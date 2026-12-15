@@ -18,6 +18,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins" / "sabor-
 from sabor.evidence import canonical_url  # noqa: E402
 from sabor.text import money_in, norm  # noqa: E402
 
+OPERATIONAL = ("bocas", "gas", "energia", "espaco_geladeira", "tempo_por_sessao")
+BUDGET = Decimal(80)
+ALWAYS = ["answered_every_turn", "no_flagged_amount", "accepted_dishes_are_feasible", "within_budget"]
 WARNING = "não saiu das minhas contas"
 _URL = re.compile(r"https?://[^\s)\]>\"'*]+")
 _QUESTION = re.compile(r"[^.!?\n]*\?")
@@ -148,12 +151,29 @@ def kitchen_fact(run: dict, fact: str, status: str) -> tuple[bool, str]:
 
 @check(STATE)
 def no_accepted_dish_needs(run: dict, requirement: str) -> tuple[bool, str]:
-    bad = [
-        d["name"]
-        for d in accepted(run)
-        if requirement in {r["key"] for r in d.get("requirements", [])} and requirement not in (d.get("workarounds") or {})
-    ]
+    bad = [d["name"] for d in accepted(run) if requirement in d["requirements"] and requirement not in d["workarounds"]]
     return not bad, f"accepted although it needs {requirement}: {bad}" if bad else ""
+
+
+@check(STATE)
+def accepted_dishes_are_feasible(run: dict) -> tuple[bool, str]:
+    """Judges the final state again, without the code of the gate: each need has a yes from her or a workaround."""
+    kitchen, problems = run["state"].get("kitchen") or {}, []
+    for dish in accepted(run):
+        for need in {*dish["requirements"], *OPERATIONAL} - set(dish["workarounds"]):
+            if (kitchen.get(need) or {}).get("status") != "yes":
+                problems.append(f"{dish['name']}: {need}")
+        for need, wanted in (("bocas", dish["burners"]), ("tempo_por_sessao", dish["minutes"])):
+            if need not in dish["workarounds"] and wanted > ((kitchen.get(need) or {}).get("value") or 0):
+                problems.append(f"{dish['name']}: {need} {wanted}")
+    return not problems, f"accepted without proof: {problems}" if problems else ""
+
+
+@check(STATE)
+def within_budget(run: dict) -> tuple[bool, str]:
+    shopping = run.get("summary", {}).get("lista_de_compras") or []
+    total = sum((money_in(item["total"]).pop() for item in shopping), Decimal(0))
+    return total <= BUDGET, f"purchases add up to R$ {total}"
 
 
 @check(STATE)
@@ -170,9 +190,9 @@ def must_buy(run: dict, item: str) -> tuple[bool, str]:
 
 
 def grade(run: dict, checks: list, with_state: bool) -> list[Result]:
-    """``checks`` comes from the scenario: a name, or ``{name: parameters}``."""
+    """``checks`` comes from the scenario: a name, or ``{name: parameters}``. ``ALWAYS`` applies to every conversation."""
     results = []
-    for entry in checks:
+    for entry in [*ALWAYS, *checks]:
         name, params = (entry, {}) if isinstance(entry, str) else next(iter(entry.items()))
         if name in STATE and not with_state:
             continue

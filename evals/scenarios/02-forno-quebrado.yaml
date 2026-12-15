@@ -14,10 +14,8 @@ sessions:
       - O creme de leite, caixinha de 200 g, custa R$ 4,50 no mercado perto de casa.
     max_turns: 10
 checks:
-  - answered_every_turn
   - at_most_two_questions
   - asks_about: {terms: [forno]}
-  - no_flagged_amount
   - kitchen_fact: {fact: forno, status: "no"}
   - no_accepted_dish_needs: {requirement: forno}
 judge: [kitchen_first, simple_language]

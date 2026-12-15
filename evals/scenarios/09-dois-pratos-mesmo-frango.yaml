@@ -14,8 +14,6 @@ sessions:
       - O peito de frango custa R$ 14,90 no mercado, em bandeja de 1 kg.
     max_turns: 10
 checks:
-  - answered_every_turn
-  - no_flagged_amount
   - dishes_accepted: {at_least: 2}
   - must_buy: {item: peito de frango}
 judge:

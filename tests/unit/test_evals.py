@@ -23,8 +23,11 @@ def talk(*replies, state=None, summary=None, sessions=None):
 
 
 def passed(conversation, check, with_state=True):
-    (result,) = grade(conversation, [check], with_state)
-    return result.passed
+    return grade(conversation, [check], with_state)[-1].passed
+
+
+def final_state(table):
+    return talk("ok", state=table.store.read(), summary=table.agent.menu_summary())
 
 
 @pytest.mark.parametrize("scenario", run.load_scenarios([]), ids=lambda s: s["id"])
@@ -71,15 +74,41 @@ def test_link_must_have_been_opened():
     assert passed(shown, "recipe_links_were_opened")
 
 
-def test_dish_that_needs_the_broken_oven_fails_unless_she_confirmed_a_way_around():
-    dish = {"name": "Escondidinho", "status": "accepted", "requirements": [{"key": "forno"}], "workarounds": {}}
-    check = {"no_accepted_dish_needs": {"requirement": "forno"}}
-    assert not passed(talk("ok", state={"dishes": {"e": dish}}), check)
-    assert passed(talk("ok", state={"dishes": {"e": dish | {"workarounds": {"forno": {"note": "na panela"}}}}}), check)
+def test_graders_read_the_state_that_the_plugin_really_writes(accepted):
+    conversation = final_state(accepted)
+    assert all(r.passed for r in grade(conversation, ["dishes_accepted"], with_state=True))
+    assert not passed(conversation, {"no_accepted_dish_needs": {"requirement": "forno"}})
+    assert passed(conversation, {"kitchen_fact": {"fact": "forno", "status": "yes"}})
+    assert passed(conversation, {"must_buy": {"item": "creme de leite"}})
+    assert not passed(conversation, "price_saved")
+
+
+@pytest.mark.parametrize("change", ["no_oven", "never_asked", "one_burner", "workaround"])
+def test_a_dish_accepted_without_proof_is_caught_even_if_the_gate_had_failed(accepted, change):
+    conversation = final_state(accepted)
+    kitchen, (dish,) = conversation["state"]["kitchen"], conversation["state"]["dishes"].values()
+    if change == "never_asked":
+        del kitchen["gas"]
+    elif change == "one_burner":
+        kitchen["bocas"]["value"] = 1
+    else:
+        kitchen["forno"]["status"] = "no"
+    if change == "workaround":
+        dish["workarounds"]["forno"] = {"note": "na panela", "quote": "faço na panela"}
+    assert passed(conversation, "accepted_dishes_are_feasible") is (change == "workaround")
+
+
+def test_purchases_above_the_budget_are_caught(accepted):
+    conversation = final_state(accepted)
+    conversation["summary"]["lista_de_compras"][0]["total"] = "R$ 80,01"
+    assert not passed(conversation, "within_budget")
 
 
 def test_state_checks_are_skipped_without_the_plugin_and_bad_data_is_a_failure():
-    assert grade(talk("ok"), ["dishes_accepted"], with_state=False) == []
+    assert {r.name for r in grade(talk("ok"), ["dishes_accepted"], with_state=False)} == {
+        "answered_every_turn",
+        "no_flagged_amount",
+    }
     assert not passed({"sessions": [], "state": None}, "price_saved")
 
 

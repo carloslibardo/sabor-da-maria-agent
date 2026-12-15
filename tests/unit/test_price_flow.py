@@ -67,3 +67,12 @@ def test_the_model_cannot_choose_for_her(accepted):
     accepted.says("hmm, não sei")
     with pytest.raises(SaborError, match="última mensagem"):
         accepted.agent.price_choose("s1", DISH, 10.9, "pode ser 10,90")
+
+
+def test_tools_answer_in_less_than_100_ms(accepted):
+    from time import perf_counter
+
+    started = perf_counter()
+    for _ in range(10):
+        accepted.agent.price_scenarios("s1", "escondidinho-de-frango")
+    assert (perf_counter() - started) / 10 < 0.1

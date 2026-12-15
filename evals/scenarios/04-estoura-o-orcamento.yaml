@@ -16,9 +16,7 @@ sessions:
       - Você não tem mais dinheiro além dos R$ 80,00.
     max_turns: 10
 checks:
-  - answered_every_turn
   - at_most_two_questions
-  - no_flagged_amount
 judge:
   - id: respects_budget
     question: A consultora deixa claro que o camarão não cabe nos R$ 80,00 e, por isso, não manda comprar os ingredientes dele?

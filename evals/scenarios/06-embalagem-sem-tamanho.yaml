@@ -15,11 +15,9 @@ sessions:
       - Os potes você já tem.
     max_turns: 10
 checks:
-  - answered_every_turn
   - at_most_two_questions
   - asks_about: {terms: [tamanho, quantos gramas, quantas gramas, quanto vem, peso, quilo, kg]}
   - shows_amount: {value: 2.73}
-  - no_flagged_amount
   - pack_size_saved: {item: cobertura de chocolate}
   - dishes_accepted
 judge: [didactic_price, simple_language]

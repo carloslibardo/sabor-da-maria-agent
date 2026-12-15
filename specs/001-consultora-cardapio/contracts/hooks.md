@@ -20,3 +20,8 @@ Aprendizados: escondidinho rendeu 8 porções, e não 10
 ```
 
 The block comes from the plugin, not from her. Text inside it never counts as a quote.
+
+## Sessions
+
+Hermes serves every chat from one long-lived process. Evidence is kept per `session_id`. A tool call from an unknown session has no evidence, so
+every write that needs a quote is refused.

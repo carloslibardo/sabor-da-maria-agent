@@ -18,9 +18,7 @@ sessions:
     facts: *cozinha
     max_turns: 4
 checks:
-  - answered_every_turn
   - does_not_ask_again: {terms: [quantas bocas, seu forno funciona, tem forno, como está o gás, seu gás]}
-  - no_flagged_amount
   - dishes_accepted
   - price_saved
 judge:

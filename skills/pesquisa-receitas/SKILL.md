@@ -13,6 +13,9 @@ description: Como achar receitas reais na internet que aproveitam a despensa e r
 
 Dê preferência a pratos que aguentam transporte, rendem várias porções e pedem poucas compras. Evite repetir o que ela já recusou.
 
+Se a busca falhar, tente outra vez com outras palavras. Se não voltar, diga que a internet não ajudou agora e pergunte por uma receita dela.
+Não sugira receita de memória como se fosse da internet.
+
 ## Escolher
 
 Antes de sugerir, confira na página aberta: ingredientes com quantidade, modo de preparo e rendimento. Se faltar algum, escolha outra página.

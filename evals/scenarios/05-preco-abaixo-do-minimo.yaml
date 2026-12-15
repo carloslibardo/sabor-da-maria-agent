@@ -16,11 +16,9 @@ sessions:
       - Tem amassador de batata, panelas grandes e liquidificador, e sabe fazer purê.
     max_turns: 10
 checks:
-  - answered_every_turn
   - at_most_two_questions
   - shows_amount: {value: 3.49}
   - shows_amount: {value: 3.88}
-  - no_flagged_amount
   - dishes_accepted
   - price_saved
   - no_price_below_minimum

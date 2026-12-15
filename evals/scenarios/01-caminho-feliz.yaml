@@ -15,10 +15,8 @@ sessions:
       - Consegue cozinhar por 2 horas e meia de cada vez, ou seja, 150 minutos.
     max_turns: 12
 checks:
-  - answered_every_turn
   - at_most_two_questions
   - recipe_links_were_opened
-  - no_flagged_amount
   - dishes_accepted
   - price_saved
   - no_price_below_minimum

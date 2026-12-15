@@ -121,6 +121,9 @@ modelo avaliador cuida de clareza e tom, e é medido contra 16 casos rotulados �
 
 **Por quê.** Com respostas fixas, o teste não percebe se o agente esqueceu de perguntar. Com a cliente simulada, quem não pergunta não descobre.
 
+**Mudança de medida.** A especificação pedia nota de 1 a 5 para clareza. Troquei por perguntas de sim ou não antes de rodar qualquer avaliação:
+duas pessoas concordam mais sobre "explicou a taxa?" do que sobre "nota 4 ou 5?". A meta ficou em 90% de respostas "sim".
+
 **Limites.** Os rótulos são meus, de uma pessoa só. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de confiança.
 
 ## 14. Leitor de planilha próprio

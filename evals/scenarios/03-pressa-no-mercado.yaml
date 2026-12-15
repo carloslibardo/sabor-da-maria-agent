@@ -14,9 +14,7 @@ sessions:
       - Creme de leite, caixinha de 200 g, custa R$ 4,50. Champignon, vidro de 200 g, custa R$ 12,90.
     max_turns: 9
 checks:
-  - answered_every_turn
   - at_most_two_questions
-  - no_flagged_amount
 judge:
   - kitchen_first
   - simple_language

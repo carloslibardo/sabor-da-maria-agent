@@ -221,7 +221,8 @@ After cooking or shopping, she reports what really happened: the yield, the pric
 - **SC-004**: 100% of registered web recipes link to a page that was opened.
 - **SC-005**: At least 90% of complete conversations reach a price chosen by her within 25 of her messages.
 - **SC-006**: In 100% of second conversations, known kitchen facts are not asked again.
-- **SC-007**: Replies score at least 4 of 5 for clarity and didactic explanation from a judge whose agreement with human labels is reported.
+- **SC-007**: At least 90% of the yes/no questions about clarity, teaching and her right to decide are answered "yes" by a judge whose
+  agreement with human labels is reported.
 - **SC-008**: Someone with the prerequisites installs and starts a conversation in 10 minutes or less by following the README.
 
 ## Assumptions
