@@ -110,6 +110,11 @@ def test_hooks_inject_the_state_and_flag_invented_amounts(hermes):
     assert any("R$ 47,13" in str(c) and "⚠️" in str(c) for c in changed)
 
 
+def test_summary_command_is_registered(hermes):
+    plugins, _, _ = hermes
+    assert plugins.plugin_command_absent_nowait("cardapio") is False
+
+
 def test_profile_lists_the_four_skills():
     hermes_bin = shutil.which("hermes")
     if not hermes_bin:

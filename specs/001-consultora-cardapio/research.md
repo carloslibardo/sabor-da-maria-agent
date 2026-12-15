@@ -94,4 +94,4 @@ Hermes facts come from the source and documentation at commit `e4daf7dec4451ed4a
 ## R12. Spreadsheet reader
 
 - **Decision**: A small reader over `zipfile` and `xml.etree`.
-- **Why**: `openpyxl` is not a Hermes dependency, and plugins do not install packages. Two flat tabs need about 40 lines.
+- **Why**: `openpyxl` is not a Hermes dependency, and plugins do not install packages. Two flat tabs need under 70 lines.

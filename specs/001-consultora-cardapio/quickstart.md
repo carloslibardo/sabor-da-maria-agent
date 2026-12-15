@@ -39,9 +39,10 @@ Close the session and open another one.
 ## 5. Automated checks
 
 ```bash
-pytest tests/unit                 # rules, no Hermes, no key
-pytest tests/contract tests/e2e   # real Hermes, no key
-python -m evals.run --trials 3    # live conversations, needs the key
+pytest                                      # rules, no Hermes, no key
+scripts/contract.sh                         # real Hermes, no key
+python -m pytest tests/e2e                  # real Hermes with a scripted model, no key
+python -m evals.run --k 3 --max-usd 10      # live conversations, needs the key
 ```
 
 Details: [tools](./contracts/tools.md), [hooks](./contracts/hooks.md), [data model](./data-model.md).
