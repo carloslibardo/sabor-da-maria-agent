@@ -1,0 +1,61 @@
+"""User story 2: cost and price. Expected numbers were worked out by hand from the spreadsheet.
+
+600 g chicken x 0.014 = 8.40; 1000 g potato x 0.006 = 6.00; 2 tbsp butter = 28.5 g x 0.04 = 1.14; 200 g cream = 4.50.
+Total 20.04, six portions: 3.34 each. Minimum 3.34 / 0.90 = 3.7111, so 3.72.
+"""
+
+import pytest
+
+from sabor.consultant import SaborError
+
+DISH = "escondidinho-de-frango"
+
+
+def test_cost_and_minimum_match_the_hand_calculation(accepted):
+    check = accepted.agent.dish_check("s1", DISH)
+    assert (check["custo_ingredientes"], check["custo_por_porcao"]) == ("R$ 20,04", "R$ 3,34")
+    assert accepted.agent.price_scenarios("s1", DISH)["preco_minimo"]["valor"] == "R$ 3,72"
+
+
+def test_scenarios_show_fee_net_and_profit(accepted):
+    options = accepted.agent.price_scenarios("s1", DISH)["opcoes"]
+    assert [o["preco"] for o in options] == ["R$ 8,90", "R$ 10,90", "R$ 11,90"]
+    assert options[0] | {"conta": ""} == {
+        "nome": "Preço de entrada", "preco": "R$ 8,90", "taxa_do_app_10": "R$ 0,89", "voce_recebe": "R$ 8,01", "lucro_por_porcao": "R$ 4,67",
+        "ingredientes_no_preco": "38%", "conta": "", "lucro_da_leva": "R$ 28,02 em 6 porções"}
+
+
+def test_price_comes_only_after_acceptance(table):
+    table.escondidinho()
+    with pytest.raises(SaborError, match="depois do aceite"):
+        table.agent.price_scenarios("s1", DISH)
+
+
+def test_custom_targets(accepted):
+    assert len(accepted.agent.price_scenarios("s1", DISH, [0.35, 0.25])["opcoes"]) == 2
+    for targets in ([0.3], [0.3, 0.3], [0.9, 0.3], [0.2, 0.25, 0.3, 0.35]):
+        with pytest.raises(SaborError):
+            accepted.agent.price_scenarios("s1", DISH, targets)
+
+
+def test_she_chooses_the_price(accepted):
+    accepted.says("vou de 10,90")
+    result = accepted.agent.price_choose("s1", DISH, "10,90", "vou de 10,90")
+    assert result["preco_escolhido"]["lucro_por_porcao"] == "R$ 6,47"
+    assert "gás, embalagem" in result["aviso"]
+
+
+def test_price_below_the_minimum_needs_insistence(accepted):
+    accepted.says("quero vender a 3 reais")
+    with pytest.raises(SaborError, match=r"prejuízo de R\$ 0,64") as error:
+        accepted.agent.price_choose("s1", DISH, 3, "quero vender a 3 reais")
+    assert error.value.payload["preco_minimo"] == "R$ 3,72"
+    accepted.says("eu sei, mas é 3 reais mesmo, só na estreia")
+    accepted.agent.price_choose("s1", DISH, 3, "é 3 reais mesmo", insists_below_minimum=True)
+    assert accepted.store.read()["dishes"][DISH]["price"]["below_minimum"]
+
+
+def test_the_model_cannot_choose_for_her(accepted):
+    accepted.says("hmm, não sei")
+    with pytest.raises(SaborError, match="última mensagem"):
+        accepted.agent.price_choose("s1", DISH, 10.9, "pode ser 10,90")

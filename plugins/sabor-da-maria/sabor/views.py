@@ -7,9 +7,9 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from .catalog import BASICS, OPERATIONAL
-from .ledger import Ledger, Line, Problem
+from .ledger import BUDGET, Ledger, Line, Plan, Problem
 from .pantry import PantryItem
-from .pricing import Breakdown, min_price
+from .pricing import Breakdown, breakdown, min_price, portion_cost
 from .text import brl, percent, qty
 
 if TYPE_CHECKING:
@@ -32,9 +32,7 @@ CONTEXT_LIMIT = 2500
 
 
 def budget(books: Books) -> dict:
-    from .consultant import BUDGET
-
-    return {"limite": brl(BUDGET), "comprometido": brl(books.ledger.spent), "livre": brl(BUDGET - books.ledger.spent)}
+    return {"limite": brl(BUDGET), "comprometido": brl(books.ledger.spent), "livre": brl(books.free)}
 
 
 def pantry_item(item: PantryItem, ledger: Ledger) -> dict:
@@ -90,11 +88,7 @@ def line(item: Line) -> dict:
     return view
 
 
-def check(key: str, dish: dict, plan, books: Books, blockers: list[dict]) -> dict:
-    from .consultant import _servings
-    from .pricing import portion_cost
-
-    servings = _servings(dish)
+def check(key: str, dish: dict, plan: Plan, books: Books, blockers: list[dict], servings: int) -> dict:
     accepted = key in books.plans
     free = books.free + (plan.purchase_total if accepted else 0)
     result = {
@@ -192,8 +186,6 @@ def summary(books: Books, costs: dict[str, Decimal], questions: dict[str, list[s
         dish, cost = dishes[key], costs[key]
         entry = {"prato": dish["name"], "custo_por_porcao": brl(cost), "preco_minimo": brl(min_price(cost))}
         if dish.get("price"):
-            from .pricing import breakdown
-
             entry["preco_escolhido"] = breakdown_view(breakdown(Decimal(dish["price"]["value"]), cost))
         accepted.append(entry)
     return {

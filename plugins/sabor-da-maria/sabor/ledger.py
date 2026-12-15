@@ -9,6 +9,7 @@ from decimal import ROUND_CEILING, Decimal
 from .pantry import Pantry
 
 ZERO = Decimal(0)
+BUDGET = Decimal("80.00")
 
 
 @dataclass(frozen=True)

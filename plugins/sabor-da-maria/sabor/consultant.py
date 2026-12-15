@@ -9,14 +9,12 @@ from pathlib import Path
 
 from . import catalog, views
 from .evidence import Evidence, canonical_url
-from .ledger import Ledger, Need, Offer, Plan
+from .ledger import BUDGET, Ledger, Need, Offer, Plan
 from .pantry import Pantry, clean_name, load_pantry
 from .pricing import HIGHEST_TARGET, LOWEST_TARGET, breakdown, min_price, portion_cost, scenarios
 from .store import Store, now
 from .text import brl, contains, money_in, norm, numbers_in, parse_decimal, percent
 from .units import convert, to_base
-
-BUDGET = Decimal("80.00")
 
 _SEASONING = re.compile(
     r"\b(agua|sal|pimenta|cheiro verde|salsinha|salsa|cebolinha|coentro|oregano|louro|manjericao|temperos?|ervas?|noz moscada|cominho"
@@ -141,7 +139,7 @@ class Consultant:
     def dish_check(self, session: str | None, dish_id: str) -> dict:
         books = self.books()
         key, dish = _find(books.state, dish_id)
-        return views.check(key, dish, self._plan(books, key), books, self.blockers(books, key))
+        return views.check(key, dish, self._plan(books, key), books, self.blockers(books, key), _servings(dish))
 
     # ---------------------------------------------------------------- kitchen
 

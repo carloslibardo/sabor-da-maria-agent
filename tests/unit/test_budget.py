@@ -1,0 +1,85 @@
+"""User story 4: what is missing and whether it fits R$ 80.00."""
+
+import pytest
+
+from sabor.consultant import SaborError
+
+
+def chicken(table, name, grams):
+    return table.escondidinho(name=name, ingredients=[{"name": "peito de frango", "quantity": grams, "unit": "g"}])
+
+
+def line(result, name):
+    return next(i for i in result["ingredientes"] if i["item"] == name)
+
+
+def test_second_dish_sees_only_what_is_left(table):
+    table.kitchen_is_ready()
+    chicken(table, "Frango um", 1500)
+    table.accepts("frango-um")
+    second = chicken(table, "Frango dois", 800)
+    assert line(second, "peito de frango") | {"custo_no_prato": ""} == {
+        "item": "peito de frango", "precisa": "800 g", "da_despensa": "500 g", "falta": "300 g", "custo_no_prato": ""}
+
+
+def test_withdrawing_gives_stock_and_budget_back(accepted):
+    accepted.says("desisti do escondidinho")
+    accepted.agent.dish_decide("s1", "escondidinho-de-frango", "withdraw", "desisti do escondidinho")
+    assert accepted.agent.menu_summary()["orcamento"]["livre"] == "R$ 80,00"
+    assert accepted.agent.pantry_view(search="frango")["itens"][0]["sobra"] == "2 kg"
+
+
+def test_budget_counts_whole_packs(table):
+    table.kitchen_is_ready()
+    table.escondidinho(batches=2)
+    result = table.cream_costs("45,00")
+    assert result["falta_por_prato"]["escondidinho-de-frango"] == ["Quer trocar um ingrediente, fazer menos, ou escolher outro prato?"]
+    with pytest.raises(SaborError) as error:
+        table.accepts()
+    assert error.value.payload["pendencias"][0]["detalhe"] == "as compras somam R$ 90,00 e sobram R$ 80,00"
+
+
+def test_exactly_the_budget_is_allowed(table):
+    table.kitchen_is_ready()
+    table.escondidinho()
+    table.cream_costs("80,00")
+    assert table.accepts()["orcamento"]["livre"] == "R$ 0,00"
+
+
+def test_budget_is_shared_between_dishes(table):
+    table.kitchen_is_ready()
+    table.escondidinho()
+    table.cream_costs("50,00")
+    table.accepts()
+    second = table.escondidinho(name="Outro escondidinho")
+    assert [b["tipo"] for b in second["pendencias"]] == ["passa_do_orcamento"]
+
+
+def test_a_guess_needs_her_confirmation(table):
+    table.kitchen_is_ready()
+    table.escondidinho()
+    offer = {"ingredient": "creme de leite", "pack_quantity": 200, "pack_unit": "g", "price": 4.5}
+    table.agent.purchase_quote("s1", [{**offer, "source": "estimate"}])
+    with pytest.raises(SaborError) as error:
+        table.accepts()
+    assert error.value.payload["pendencias"][0]["tipo"] == "price_estimated"
+
+
+def test_web_price_must_be_on_the_opened_page(table):
+    table.escondidinho()
+    offer = {"ingredient": "creme de leite", "pack_quantity": 200, "pack_unit": "g", "source": "web", "url": "https://www.receitas.com.br/escondidinho"}
+    with pytest.raises(SaborError, match="não aparece na página"):
+        table.agent.purchase_quote("s1", [{**offer, "price": 3.99}])
+    assert table.agent.purchase_quote("s1", [{**offer, "price": 4.50}])["ok"]
+
+
+def test_price_increase_after_acceptance_raises_an_alert(accepted):
+    result = accepted.cream_costs("90,00")
+    assert result["alertas"] == ["As compras somam R$ 90,00 e passam do orçamento de R$ 80,00."]
+
+
+def test_price_for_something_no_dish_uses_is_reported(table):
+    table.says("palmito custa 20 reais o vidro de 300 g")
+    result = table.agent.purchase_quote(
+        "s1", [{"ingredient": "palmito", "pack_quantity": 300, "pack_unit": "g", "price": 20, "source": "maria", "quote": "palmito custa 20 reais"}])
+    assert result["nao_usados_em_nenhum_prato"] == ["palmito"]
