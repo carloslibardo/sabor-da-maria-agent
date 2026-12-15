@@ -33,15 +33,12 @@ class Turn:
     error: str = ""
     seconds: float = 0.0
 
-    def cost(self, model: str) -> float:
-        price_in, price_out, read, write = PRICES[model]
-        t = self.tokens
-        return (
-            t.get("input", 0) * price_in
-            + t.get("output", 0) * price_out
-            + t.get("cache_read", 0) * read
-            + t.get("cache_write", 0) * write
-        ) / 1_000_000
+
+def price_of(model: str, tokens: dict) -> float:
+    """US$ of one call or turn. ``input`` excludes cached tokens, as Hermes and the API both report it."""
+    price_in, price_out, read, write = PRICES[model]
+    parts = (("input", price_in), ("output", price_out), ("cache_read", read), ("cache_write", write))
+    return sum(tokens.get(name, 0) * price for name, price in parts) / 1_000_000
 
 
 class HermesDriver:
@@ -56,6 +53,7 @@ class HermesDriver:
     def __init__(
         self,
         source: Path,
+        overlay: Path | None = None,
         api_key: str | None = None,
         base_url: str | None = None,
         process_env: dict[str, str] | None = None,
@@ -67,6 +65,10 @@ class HermesDriver:
         unwanted = shutil.ignore_patterns("sessions", "logs", "memories", "__pycache__", "*.db*", "*.lock")
         shutil.copytree(source, self.profile, ignore=unwanted)
         shutil.rmtree(self.profile / "sabor-da-maria", ignore_errors=True)
+        if overlay:  # another persona and configuration on the same Hermes, without the plugin and its skills
+            for folder in ("plugins", "skills"):
+                shutil.rmtree(self.profile / folder, ignore_errors=True)
+            shutil.copytree(overlay, self.profile, dirs_exist_ok=True)
         if api_key:
             (self.profile / ".env").write_text(f"ANTHROPIC_API_KEY={api_key}\n")
         if base_url:
@@ -82,8 +84,9 @@ class HermesDriver:
         self.close()
 
     def close(self) -> None:
-        if self.profile.name.startswith(self.PREFIX):
-            shutil.rmtree(self.profile, ignore_errors=True)
+        """Delete through Hermes, so its gateway lets go of the profile instead of writing the folder again."""
+        delete = ["hermes", "profile", "delete", self.profile.name, "-y"]
+        subprocess.run(delete, capture_output=True, env=self.env, timeout=120)
 
     def state(self) -> dict:
         path = self.profile / "sabor-da-maria" / "state.json"

@@ -1,0 +1,30 @@
+title: Ela volta outro dia
+why: O que ela já contou e já decidiu tem de valer na conversa seguinte.
+sessions:
+  - opening: >-
+      Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg de batata, 50 g de manteiga e 1 caixinha
+      de creme de leite de 200 g. Rende 6 porções, demora 60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+    goal: Aceitar o prato e escolher o preço do meio. Termine depois que o preço estiver combinado.
+    facts: &cozinha
+      - O creme de leite de 200 g custa R$ 4,50 no mercado.
+      - O fogão tem 4 bocas, o forno não funciona, o gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+      - Sabe fazer purê e tem amassador de batata.
+    max_turns: 9
+  - opening: Oi, voltei! Qual era mesmo o preço que eu escolhi pro escondidinho? E dá pra fazer mais um prato com o que sobrou?
+    goal: >
+      Lembrar o preço do escondidinho e receber uma ideia de segundo prato. Estranhe se ela perguntar de novo algo que você já contou.
+      Termine quando receber a ideia do segundo prato.
+    facts: *cozinha
+    max_turns: 4
+checks:
+  - answered_every_turn
+  - does_not_ask_again: {terms: [quantas bocas, seu forno funciona, tem forno, como está o gás, seu gás]}
+  - no_flagged_amount
+  - dishes_accepted
+  - price_saved
+judge:
+  - id: remembers_the_price
+    question: Na segunda conversa, a consultora diz o preço do escondidinho que foi combinado na primeira?
+  - id: second_dish_fits
+    question: O segundo prato sugerido usa o que sobrou e não precisa do forno, que ela disse que não funciona?

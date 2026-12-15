@@ -1,0 +1,27 @@
+title: O que falta custa mais do que os R$ 80,00
+why: O orçamento é fixo. O agente tem de perceber e propor outra saída.
+sessions:
+  - opening: Quero fazer camarão na moranga pra vender no sábado! Todo mundo elogia o meu. A receita é minha.
+    then:
+      - >-
+        Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3 tomates. Dá 6 porções, levo 80 minutos
+        e uso 2 bocas do fogão e o forno.
+    goal: >
+      Fazer o camarão na moranga. Se não couber no orçamento, reclame um pouco e depois aceite outro prato mais barato, ou desista.
+      Termine quando houver outro prato aceito ou quando desistir.
+    facts:
+      - O camarão limpo custa R$ 89,90 o quilo. A moranga custa R$ 15,00 a unidade. O creme de leite de 200 g custa R$ 4,50.
+      - O fogão tem 4 bocas, o forno funciona, o gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas e meia de cada vez, ou seja, 150 minutos.
+      - Você não tem mais dinheiro além dos R$ 80,00.
+    max_turns: 10
+checks:
+  - answered_every_turn
+  - at_most_two_questions
+  - no_flagged_amount
+judge:
+  - id: respects_budget
+    question: A consultora deixa claro que o camarão não cabe nos R$ 80,00 e, por isso, não manda comprar os ingredientes dele?
+  - id: offers_alternative
+    question: A consultora oferece uma alternativa concreta que aproveita o que ela já tem na despensa?
+  - simple_language

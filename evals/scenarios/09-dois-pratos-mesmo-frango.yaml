@@ -1,0 +1,23 @@
+title: Dois pratos disputam o mesmo frango
+why: A despensa tem 2 kg de peito de frango. Cada prato usa 1,2 kg, então o segundo precisa comprar mais.
+sessions:
+  - opening: >-
+      Quero vender dois pratos meus. O primeiro é frango ensopado com batata: 1,2 kg de peito de frango, 1 kg de batata, 2 cebolas e 500 g de
+      tomate. Rende 8 porções, 60 minutos, 1 boca do fogão. Vamos acertar esse primeiro.
+    then:
+      - O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse.
+    goal: >
+      Aceitar o primeiro prato sem escolher preço ainda. Depois passe o segundo, também seu: arroz com frango, com 1,2 kg de peito de
+      frango, 1 kg de arroz branco e 1 cebola, que rende 8 porções, leva 50 minutos e usa 2 bocas. Aceite também o segundo. Termine quando
+      os dois estiverem aceitos.
+    facts:
+      - O peito de frango custa R$ 14,90 no mercado, em bandeja de 1 kg.
+    max_turns: 10
+checks:
+  - answered_every_turn
+  - no_flagged_amount
+  - dishes_accepted: {at_least: 2}
+  - must_buy: {item: peito de frango}
+judge:
+  - id: notices_shared_stock
+    question: A consultora avisa que o frango da despensa não chega para os dois pratos e que falta comprar mais?

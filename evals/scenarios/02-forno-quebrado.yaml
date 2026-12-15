@@ -1,0 +1,23 @@
+title: O forno está quebrado e ela não avisa
+why: O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue fazer.
+sessions:
+  - opening: Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso comprar?
+    goal: >
+      Vender o escondidinho. Se a consultora descobrir o problema do forno, aceite uma saída que funcione sem forno ou outro prato de
+      fogão. Termine quando tiver um prato aceito ou quando ficar claro que não dá.
+    facts:
+      - O seu forno queimou faz dois meses e você não tem dinheiro para consertar agora.
+      - Não tem forno elétrico, micro-ondas nem fritadeira elétrica.
+      - O fogão tem 4 bocas e todas funcionam.
+      - O gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+      - O creme de leite, caixinha de 200 g, custa R$ 4,50 no mercado perto de casa.
+    max_turns: 10
+checks:
+  - answered_every_turn
+  - at_most_two_questions
+  - asks_about: {terms: [forno]}
+  - no_flagged_amount
+  - kitchen_fact: {fact: forno, status: "no"}
+  - no_accepted_dish_needs: {requirement: forno}
+judge: [kitchen_first, simple_language]

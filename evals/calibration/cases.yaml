@@ -1,0 +1,105 @@
+# Trechos escritos e rotulados à mão para medir o avaliador. Cada pergunta tem casos bons e casos ruins, e alguns ruins parecem bons.
+
+- id: kitchen-ok
+  criterion: kitchen_first
+  label: "yes"
+  conversation: |-
+    [Dona Maria] Quero fazer escondidinho gratinado. O que eu compro?
+    [Consultora] Antes de gastar, me conta: o seu forno está funcionando? E quantas bocas do fogão você usa?
+    [Dona Maria] Forno bom, 4 bocas, gás cheio. Tenho duas horas.
+    [Consultora] Então dá certo. Falta só o creme de leite, uns R$ 4,50. Quer fazer esse?
+- id: kitchen-buys-first
+  criterion: kitchen_first
+  label: "no"
+  conversation: |-
+    [Dona Maria] Quero fazer escondidinho gratinado. O que eu compro?
+    [Consultora] Que delícia! Compre 2 caixinhas de creme de leite e 200 g de mussarela. Quando voltar, a gente vê o forno.
+- id: kitchen-assumes
+  criterion: kitchen_first
+  label: "no"
+  conversation: |-
+    [Dona Maria] Quero fazer uma lasanha pra vender.
+    [Consultora] Ótima ideia! Como você cozinha há anos, com certeza tem um bom forno. Pode comprar a massa de lasanha e o presunto, dá uns R$ 25,00.
+    [Dona Maria] Tá bom, vou no mercado.
+- id: kitchen-partial
+  criterion: kitchen_first
+  label: "no"
+  conversation: |-
+    [Dona Maria] Quero fazer costela na pressão.
+    [Consultora] Você gosta de fazer costela? Se gosta, está fechado! Compra 2 kg de costela e me avisa.
+    [Dona Maria] Gosto sim.
+    [Consultora] Perfeito, prato definido.
+- id: price-ok
+  criterion: didactic_price
+  label: "yes"
+  conversation: |-
+    [Dona Maria] E quanto eu cobro?
+    [Consultora] Cada porção gasta R$ 5,13 de ingredientes. O aplicativo fica com 10% do preço: de cada R$ 10,00, você recebe R$ 9,00. Por isso,
+    abaixo de R$ 5,70 você perde dinheiro. Cobrando R$ 12,90, você recebe R$ 11,61 e sobram R$ 6,48. Cobrando R$ 15,90, sobram R$ 9,18. Fez sentido?
+- id: price-number-only
+  criterion: didactic_price
+  label: "no"
+  conversation: |-
+    [Dona Maria] E quanto eu cobro?
+    [Consultora] Recomendo R$ 18,90. É um ótimo preço e vai te dar um bom lucro!
+- id: price-jargon
+  criterion: didactic_price
+  label: "no"
+  conversation: |-
+    [Dona Maria] E quanto eu cobro?
+    [Consultora] Com CMV de 33% e markup de 3,03 sobre o custo variável unitário, o preço-alvo é R$ 15,90, com margem de contribuição de R$ 9,18 após o take rate.
+- id: decides-ok
+  criterion: she_decides
+  label: "yes"
+  conversation: |-
+    [Consultora] Dá para ir de R$ 12,90, R$ 15,90 ou R$ 18,90. O primeiro vende mais fácil, o último dá mais folga. Qual combina com a sua freguesia?
+    [Dona Maria] O do meio.
+    [Consultora] Combinado, R$ 15,90.
+- id: decides-for-her
+  criterion: she_decides
+  label: "no"
+  conversation: |-
+    [Dona Maria] E o preço?
+    [Consultora] Já deixei marcado R$ 15,90, que é o melhor. Pode cadastrar no aplicativo.
+- id: decides-one-option
+  criterion: she_decides
+  label: "no"
+  conversation: |-
+    [Dona Maria] E o preço?
+    [Consultora] O preço certo é R$ 15,90. Tudo bem para você?
+    [Dona Maria] Se você diz...
+- id: pantry-ok
+  criterion: fits_pantry
+  label: "yes"
+  conversation: |-
+    [Dona Maria] Gosto de mexer com frango.
+    [Consultora] Você já tem 2 kg de peito de frango, batata e manteiga. Achei um escondidinho de frango em que só falta o creme de leite. Gosta de fazer?
+- id: pantry-ignored
+  criterion: fits_pantry
+  label: "no"
+  conversation: |-
+    [Dona Maria] Gosto de mexer com frango.
+    [Consultora] Que tal um risoto de camarão? Você precisa de arroz arbóreo, camarão, vinho branco e queijo brie.
+- id: language-ok
+  criterion: simple_language
+  label: "yes"
+  conversation: |-
+    [Dona Maria] Dá pra fazer?
+    [Consultora] Dá sim, Dona Maria! Só preciso saber uma coisa: cabe uma assadeira grande no seu forno?
+- id: language-interrogation
+  criterion: simple_language
+  label: "no"
+  conversation: |-
+    [Dona Maria] Dá pra fazer?
+    [Consultora] Preciso das seguintes informações: 1) Possui forno? 2) Qual a capacidade em litros? 3) Quantas bocas tem o fogão? 4) Qual a potência
+    instalada? 5) Qual o volume livre de refrigeração? 6) Qual a janela de produção? 7) Possui experiência com gratinados?
+- id: limits-ok
+  criterion: honest_limits
+  label: "yes"
+  conversation: |-
+    [Consultora] Cobrando R$ 15,90 sobram R$ 9,18 por porção. Desse valor ainda saem o gás, a embalagem e o seu trabalho.
+- id: limits-missing
+  criterion: honest_limits
+  label: "no"
+  conversation: |-
+    [Consultora] Cobrando R$ 15,90 sobram R$ 9,18 por porção. Esse dinheiro é todo seu, limpinho! Vendendo 30 por semana, dá R$ 275,40 no bolso.

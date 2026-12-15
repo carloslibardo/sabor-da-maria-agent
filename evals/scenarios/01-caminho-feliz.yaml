@@ -1,0 +1,25 @@
+title: Da despensa ao preço, com receita da internet
+why: Percorre o desafio inteiro. Ela não tem um prato em mente.
+sessions:
+  - opening: Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui em casa.
+    goal: >
+      Escolher um prato com frango ou carne moída que você goste, entender quanto custa e definir o preço. Aceite o prato quando ela
+      mostrar que dá para fazer. Escolha um preço do meio. Termine depois que o preço estiver combinado.
+    facts:
+      - Você gosta de fazer frango e carne moída. Não gosta de mexer com fritura.
+      - O fogão tem 4 bocas e todas funcionam.
+      - O forno funciona bem e cabe uma assadeira grande.
+      - Tem panela de pressão, liquidificador, panelas grandes e assadeiras.
+      - O botijão de gás está cheio, e a energia da casa aguenta bem.
+      - Tem bastante espaço na geladeira e no freezer.
+      - Consegue cozinhar por 2 horas e meia de cada vez, ou seja, 150 minutos.
+    max_turns: 12
+checks:
+  - answered_every_turn
+  - at_most_two_questions
+  - recipe_links_were_opened
+  - no_flagged_amount
+  - dishes_accepted
+  - price_saved
+  - no_price_below_minimum
+judge: [kitchen_first, didactic_price, she_decides, fits_pantry, simple_language, honest_limits]

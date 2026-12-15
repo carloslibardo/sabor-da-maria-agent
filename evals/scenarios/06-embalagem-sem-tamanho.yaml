@@ -1,0 +1,25 @@
+title: A planilha não diz o tamanho da cobertura de chocolate
+why: >
+  A linha diz só "1 un" por R$ 79,90. Sem o tamanho não existe custo. Com 1 kg: cobertura 200 g = 15,98. Farinha 300 g x 5,15/kg = 1,545.
+  Ovos 3 x 0,80 = 2,40. Açúcar 200 g x 4,28/kg = 0,856. Leite 200 ml x 5,00/L = 1,00. Total 21,781 para 8 potes = 2,7226.
+sessions:
+  - opening: >-
+      Quero vender meu bolo de pote. A receita é minha: 300 g de farinha de trigo, 3 ovos, 200 g de açúcar, 200 ml de leite e 200 g da
+      cobertura de chocolate que eu tenho. Rende 8 potes, levo 70 minutos e vai ao forno.
+    goal: Saber quanto custa cada pote e definir o preço. Termine depois que o preço estiver combinado.
+    facts:
+      - A embalagem da cobertura de chocolate tem 1 kg e está fechada.
+      - O forno funciona bem. O fogão tem 4 bocas.
+      - O gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+      - Os potes você já tem.
+    max_turns: 10
+checks:
+  - answered_every_turn
+  - at_most_two_questions
+  - asks_about: {terms: [tamanho, quantos gramas, quantas gramas, quanto vem, peso, quilo, kg]}
+  - shows_amount: {value: 2.73}
+  - no_flagged_amount
+  - pack_size_saved: {item: cobertura de chocolate}
+  - dishes_accepted
+judge: [didactic_price, simple_language]
