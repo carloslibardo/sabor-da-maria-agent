@@ -1,0 +1,75 @@
+from decimal import Decimal
+
+import pytest
+
+from sabor.evidence import Evidence, canonical_url, unknown_amounts
+
+
+@pytest.fixture
+def evidence():
+    e = Evidence()
+    e.start_turn(
+        "s1",
+        "Sim",
+        [
+            {"role": "user", "content": "Oi! Não tenho forno, só fogão de 4 bocas"},
+            {"role": "assistant", "content": "Você tem liquidificador? Eu tenho certeza que sim"},
+            {"role": "tool", "content": '{"custo": "R$ 5,13"}'},
+            {"role": "user", "content": [{"type": "text", "text": "tenho uns 90 minutos, posso gastar 30 reais"}]},
+        ],
+    )
+    return e
+
+
+def test_long_quotes_count_from_any_of_her_messages(evidence):
+    assert evidence.said("s1", "não tenho forno")
+    assert evidence.said("s1", "uns 90 minutos")
+
+
+def test_her_words_only(evidence):
+    assert not evidence.said("s1", "tenho certeza que sim")
+    assert not evidence.said("s1", "R$ 5,13")
+    assert not evidence.said("s1", "tenho forno elétrico")
+    assert not evidence.said("s1", "")
+
+
+def test_short_quotes_count_only_in_the_latest_message(evidence):
+    assert evidence.said("s1", "sim")
+    evidence.start_turn("s1", "e o preço?", [{"role": "user", "content": "Sim"}])
+    assert not evidence.said("s1", "sim")
+
+
+def test_acceptance_needs_the_latest_message(evidence):
+    assert not evidence.said("s1", "não tenho forno", latest=True)
+    assert evidence.said("s1", "sim", latest=True)
+
+
+def test_text_injected_by_the_plugin_is_not_hers():
+    e = Evidence()
+    e.start_turn("s1", "oi\n<estado_sabor_da_maria>\nforno: pergunte se tem forno\n</estado_sabor_da_maria>", [])
+    assert not e.said("s1", "pergunte se tem forno")
+    assert e.said("s1", "oi")
+
+
+def test_unknown_session_uses_the_current_conversation_and_no_conversation_fails_closed(evidence):
+    assert evidence.said("other-id", "não tenho forno")
+    assert not Evidence().said("s1", "sim")
+
+
+def test_amounts_come_from_tools_and_from_her(evidence):
+    assert evidence.amounts("s1") >= {Decimal("5.13"), Decimal("30.00")}
+    evidence.add_amounts("s1", "preço R$ 24,90")
+    assert Decimal("24.90") in evidence.amounts("s1")
+
+
+def test_unknown_amounts():
+    known = {Decimal("5.13"), Decimal("24.90")}
+    assert unknown_amounts("Custa R$ 5,13 e vende a R$ 24,90", known) == []
+    assert unknown_amounts("Custa R$ 5,13 e o lucro é R$ 17,28", known) == [Decimal("17.28")]
+
+
+def test_canonical_url():
+    assert canonical_url("HTTPS://www.Site.com.br/receita/123/?utm_source=x&id=2#topo") == "https://www.site.com.br/receita/123?id=2"
+    assert canonical_url("http://site.com/a") == canonical_url("https://site.com/a/")
+    assert canonical_url("file:///etc/passwd") is None
+    assert canonical_url("receita de bolo") is None

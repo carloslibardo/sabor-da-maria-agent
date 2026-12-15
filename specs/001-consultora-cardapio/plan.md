@@ -1,113 +1,118 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Menu and Pricing Consultant for Dona Maria
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `001-consultora-cardapio` | **Date**: 2026-12-15 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `/specs/001-consultora-cardapio/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Dona Maria talks to a Hermes Agent profile. The model runs the conversation and reads recipes. A single Hermes plugin owns every fact that
+must not be wrong: stock, unit cost, budget, kitchen facts, the acceptance gate and the price formula. The model can ask the plugin for a
+result, but it cannot skip the gate, because acceptance is a tool call that the plugin refuses while anything is open.
+
+The repository root is itself a Hermes *profile distribution*, so `hermes profile install` gives an evaluator the persona, the settings, the
+skills, the plugin and the spreadsheet in one step.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3.11+ (the version Hermes Agent runs on)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: Hermes Agent, pinned to commit `e4daf7dec4451ed4ad8b5b507a1a413764a4c5f2`. The plugin uses the standard library
+only. The evaluation harness adds `anthropic` and `pyyaml`.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: One JSON state file with atomic replace, plus an append-only JSONL audit log, under the profile folder
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: pytest for the core, contract tests against the real Hermes, a scripted end-to-end conversation with a stub model, and live
+evaluations with a simulated Dona Maria
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Linux or macOS terminal. Any Hermes gateway channel works with the same profile
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: Agent profile (persona, skills, plugin) with an evaluation harness
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: Tool calls under 100 ms without network. A conversation costs under US$ 2 with the default model
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: No secrets in the repository. No shell, file, browser or code tools for the agent. All money in `Decimal`
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: One cook, one kitchen, 37 pantry items, tens of dishes
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+*Checked before research and again after the design.*
 
-[Gates determined based on constitution file]
+| Principle | How the design meets it | Status |
+|---|---|---|
+| I. Code Decides, the Model Converses | Stock, cost, budget, gate and price live in `plugins/sabor-da-maria/sabor/`. Tools return finished, formatted numbers | Pass |
+| II. No Purchase Before Proof | `dish_decide` refuses to accept while the readiness report has a blocker. The shopping list reads accepted dishes only | Pass |
+| III. Every Claim Has a Source | Web recipes need a page opened in this profile. Confirmations need her literal words. Amounts in replies are checked against known amounts | Pass |
+| IV. Test-First, Then Evaluate | Each core module starts from a failing test. Live behaviour has scenarios, code graders and a calibrated judge | Pass |
+| V. Least Privilege | Toolset allowlist: web, skills, memory, session search and the plugin. Skill edits wait for approval | Pass |
+| VI. Simplicity | One plugin, one state file, no database, no external memory service, no server | Pass |
+
+Post-design check: no violations, so Complexity Tracking stays empty.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/001-consultora-cardapio/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/
+│   ├── tools.md
+│   └── hooks.md
+├── checklists/requirements.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
+distribution.yaml            # Hermes profile distribution manifest
+SOUL.md                      # persona and non-negotiable rules (pt-BR)
+config.yaml                  # model, toolset allowlist, plugin, approvals
+data/despensa_dona_maria.xlsx
+skills/
+├── consultoria-cardapio/    # main flow, from first message to price
+├── pesquisa-receitas/       # how to search, read and register a recipe
+├── entrevista-cozinha/      # how to ask about the kitchen without an interrogation
+└── precificacao-delivery/   # how to explain cost, fee and profit
+plugins/sabor-da-maria/
+├── plugin.yaml
+├── __init__.py              # Hermes adapter: tools, hooks, slash command
+├── schemas.py               # tool schemas
+└── sabor/                   # pure core, no Hermes import
+    ├── text.py              # normalisation, quotes, money parsing and formatting
+    ├── units.py             # base units, kitchen measures, pack sizes
+    ├── xlsx.py              # minimal spreadsheet reader
+    ├── pantry.py            # pantry, unit cost, ingredient matching
+    ├── catalog.py           # equipment, techniques and operational facts
+    ├── ledger.py            # stock lots, purchases, budget, dish cost
+    ├── pricing.py           # minimum price, scenarios, profit
+    ├── store.py             # state file and audit log
+    ├── evidence.py          # her words, opened pages, known amounts
+    └── consultant.py        # use cases behind the tools
 tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+├── unit/                    # core
+├── contract/                # plugin on the real Hermes
+└── e2e/                     # scripted conversation with a stub model
+evals/
+├── scenarios/               # personas with hidden facts
+├── calibration/             # labelled transcripts for the judge
+├── results/                 # curated, committed results
+└── *.py                     # driver, persona, graders, judge, report
+docs/
+├── desafio.md               # challenge text
+├── decisoes.md              # decision records with evidence (pt-BR)
+└── demo.md                  # video script and transcript
+README.md                    # pt-BR
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: A single project whose root is the installable profile. The core is a plain package inside the plugin, so it is
+tested without Hermes and shipped without a build step.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No violations.
