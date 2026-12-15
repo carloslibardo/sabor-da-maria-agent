@@ -1,0 +1,32 @@
+# Credentials: never commit
+.env
+.env.*
+!.env.example
+auth.json
+*.key
+
+# Hermes runtime state and user data (belongs to the installed profile)
+memories/
+sessions/
+logs/
+workspace/
+plans/
+home/
+local/
+cache/
+*_cache/
+state.db*
+gateway*.json
+gateway.pid
+processes.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Eval scratch; curated results are committed under evals/results/
+evals/.runs/
+.DS_Store
