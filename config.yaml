@@ -19,6 +19,8 @@ platform_toolsets:
 
 plugins:
   enabled: [sabor-da-maria]
+  # Hermes ships the mobile connector on by default: it would add 16 phone tools (contacts, location, alarms).
+  disabled: [hermes-mobile-app-connector]
 
 # The consultant tools are used in almost every turn, so none of them hides behind tool search.
 tools:
