@@ -61,18 +61,25 @@ class Consultant:
             match = books.pantry.match(search)
             names = [match.item.name] if match.item else match.candidates
             items = [books.pantry.get(name) for name in names]
-        return {"ok": True, "itens": [views.pantry_item(i, books.ledger) for i in items], "avisos_da_planilha": books.pantry.warnings,
-                "orcamento": views.budget(books)}
+        return {
+            "ok": True,
+            "itens": [views.pantry_item(i, books.ledger) for i in items],
+            "avisos_da_planilha": books.pantry.warnings,
+            "orcamento": views.budget(books),
+        }
 
-    def pantry_update(self, session: str | None, item: str, unit: str, quote: str, stock_quantity: object = None,
-                      pack_quantity: object = None) -> dict:
+    def pantry_update(
+        self, session: str | None, item: str, unit: str, quote: str, stock_quantity: object = None, pack_quantity: object = None
+    ) -> dict:
         self._require_quote(session, quote)
         books = self.books()
         found = books.pantry.match(item).item
         if not found:
             raise SaborError(f"“{item}” não está na despensa", "use o nome que aparece em pantry_view")
         if (stock_quantity is None) == (pack_quantity is None):
-            raise SaborError("informe o estoque ou o tamanho da embalagem, um de cada vez", "envie stock_quantity ou pack_quantity")
+            raise SaborError(
+                "informe o estoque ou o tamanho da embalagem, um de cada vez", "envie stock_quantity ou pack_quantity"
+            )
         update = dict(books.state["pantry_updates"].get(found.key, {}))
         if pack_quantity is not None:
             if found.unit != "un":
@@ -93,9 +100,22 @@ class Consultant:
 
     # --------------------------------------------------------------- recipes
 
-    def recipe_register(self, session: str | None, name: str, portions: int, minutes: int, burners: int, ingredients: list[dict],
-                        steps: str, equipment: list[str] | None = None, techniques: list[str] | None = None, source_url: str = "",
-                        own_recipe_quote: str = "", batches: int = 1, dish_id: str = "") -> dict:
+    def recipe_register(
+        self,
+        session: str | None,
+        name: str,
+        portions: int,
+        minutes: int,
+        burners: int,
+        ingredients: list[dict],
+        steps: str,
+        equipment: list[str] | None = None,
+        techniques: list[str] | None = None,
+        source_url: str = "",
+        own_recipe_quote: str = "",
+        batches: int = 1,
+        dish_id: str = "",
+    ) -> dict:
         page_text, source = self._source(session, source_url, own_recipe_quote)
         if not ingredients or not steps.strip():
             raise SaborError("a receita precisa de ingredientes e modo de preparo", "copie os dois da receita")
@@ -124,7 +144,9 @@ class Consultant:
 
     def _source(self, session: str | None, url: str, quote: str) -> tuple[str, dict]:
         if bool(url) == bool(quote):
-            raise SaborError("diga de onde veio a receita", "envie source_url de uma página aberta, ou own_recipe_quote se a receita é dela")
+            raise SaborError(
+                "diga de onde veio a receita", "envie source_url de uma página aberta, ou own_recipe_quote se a receita é dela"
+            )
         if quote:
             self._require_quote(session, quote)
             return "", {"type": "maria", "quote": quote}
@@ -133,7 +155,9 @@ class Consultant:
     def _page(self, url: str) -> dict:
         page = self.store.page(canonical_url(url) or "")
         if not page:
-            raise SaborError("esta página não foi aberta", "abra o link com web_extract e registre a receita com o que está escrito lá")
+            raise SaborError(
+                "esta página não foi aberta", "abra o link com web_extract e registre a receita com o que está escrito lá"
+            )
         return page
 
     def dish_check(self, session: str | None, dish_id: str) -> dict:
@@ -161,7 +185,12 @@ class Consultant:
             if detour:
                 state["dishes"][detour[0]]["workarounds"][detour[1]] = detour[2]
         books = self.books()
-        return {"ok": True, "cozinha": views.kitchen(books.state), "falta_por_prato": self._open_questions(books), "alertas": self.alerts(books)}
+        return {
+            "ok": True,
+            "cozinha": views.kitchen(books.state),
+            "falta_por_prato": self._open_questions(books),
+            "alertas": self.alerts(books),
+        }
 
     def _fact(self, session: str | None, state: dict, fact: dict) -> tuple[str, dict]:
         self._require_quote(session, fact["quote"])
@@ -212,10 +241,20 @@ class Consultant:
         if source == "maria":
             self._require_quote(session, item.get("quote", ""))
         if source == "web" and price not in money_in(self._page(item.get("url", ""))["text"]):
-            raise SaborError(f"o preço {brl(price)} de {name} não aparece na página", "confira a página, ou pergunte o preço para ela")
+            raise SaborError(
+                f"o preço {brl(price)} de {name} não aparece na página", "confira a página, ou pergunte o preço para ela"
+            )
         key = _key(name, pantry)
         origin = {k: item[k] for k in ("quote", "url") if item.get(k)}
-        return key, {"name": name, "pack": str(size[0].quantity), "unit": size[1], "price": str(price), "source": source, **origin, "at": now()}
+        return key, {
+            "name": name,
+            "pack": str(size[0].quantity),
+            "unit": size[1],
+            "price": str(price),
+            "source": source,
+            **origin,
+            "at": now(),
+        }
 
     # --------------------------------------------------------------- decisions
 
@@ -229,8 +268,11 @@ class Consultant:
         if decision == "accept":
             blockers = self.blockers(self.books(state), key)
             if blockers:
-                raise SaborError(f"{dish['name']} ainda não pode ser aceito, então nada de comprar", "resolva as pendências com ela, uma ou duas por vez",
-                                 pendencias=blockers)
+                raise SaborError(
+                    f"{dish['name']} ainda não pode ser aceito, então nada de comprar",
+                    "resolva as pendências com ela, uma ou duas por vez",
+                    pendencias=blockers,
+                )
         target = {"accept": "accepted", "withdraw": "candidate", "reject": "rejected", "reopen": "candidate"}[decision]
         with self.store.change("dish_decide", {"dish": key, "decision": decision, "quote": quote, "reason": reason}) as state:
             dish = state["dishes"][key]
@@ -242,12 +284,20 @@ class Consultant:
             if decision == "withdraw":
                 dish.pop("price", None)
         books = self.books()
-        result = {"ok": True, "prato": dish["name"], "situacao": views.STATUS[target], "orcamento": views.budget(books), "alertas": self.alerts(books)}
+        result = {
+            "ok": True,
+            "prato": dish["name"],
+            "situacao": views.STATUS[target],
+            "orcamento": views.budget(books),
+            "alertas": self.alerts(books),
+        }
         if decision == "accept":
             result |= {"compras": views.shopping(books), "proximo_passo": "mostre a lista de compras e siga para price_scenarios"}
         return result
 
-    def dish_feedback(self, session: str | None, dish_id: str, quote: str, portions: object = None, minutes: object = None, note: str = "") -> dict:
+    def dish_feedback(
+        self, session: str | None, dish_id: str, quote: str, portions: object = None, minutes: object = None, note: str = ""
+    ) -> dict:
         self._require_quote(session, quote)
         books = self.books()
         key, dish = _find(books.state, dish_id)
@@ -278,21 +328,29 @@ class Consultant:
         if targets:
             shares = tuple(sorted({parse_decimal(t) for t in targets}, reverse=True))
             if not 2 <= len(shares) <= 3 or not all(LOWEST_TARGET <= s <= HIGHEST_TARGET for s in shares):
-                raise SaborError("preciso de 2 ou 3 opções diferentes", f"use valores entre {percent(LOWEST_TARGET)} e {percent(HIGHEST_TARGET)}, como 0.33")
+                raise SaborError(
+                    "preciso de 2 ou 3 opções diferentes",
+                    f"use valores entre {percent(LOWEST_TARGET)} e {percent(HIGHEST_TARGET)}, como 0.33",
+                )
             options = scenarios(cost, shares)
         else:
             options = scenarios(cost)
         return views.price_options(dish, cost, options, _servings(dish))
 
-    def price_choose(self, session: str | None, dish_id: str, price: object, quote: str, insists_below_minimum: bool = False) -> dict:
+    def price_choose(
+        self, session: str | None, dish_id: str, price: object, quote: str, insists_below_minimum: bool = False
+    ) -> dict:
         self._require_quote(session, quote, latest=True)
         books = self.books()
         key, dish = self._accepted(books, dish_id)
         cost, value = self._portion(books, key), _positive(price, "preço")
         result = breakdown(value, cost)
         if result.profit < 0 and not insists_below_minimum:
-            raise SaborError(f"{brl(value)} dá prejuízo de {brl(-result.profit)} por porção", "explique o prejuízo e só insista se ela confirmar mesmo assim",
-                             preco_minimo=brl(min_price(cost)))
+            raise SaborError(
+                f"{brl(value)} dá prejuízo de {brl(-result.profit)} por porção",
+                "explique o prejuízo e só insista se ela confirmar mesmo assim",
+                preco_minimo=brl(min_price(cost)),
+            )
         with self.store.change("price_choose", {"dish": key, "price": str(value), "quote": quote}) as state:
             state["dishes"][key]["price"] = {"value": str(value), "quote": quote, "below_minimum": result.profit < 0, "at": now()}
         return {"ok": True, "prato": dish["name"], "preco_escolhido": views.breakdown_view(result), "aviso": views.PROFIT_NOTE}
@@ -301,7 +359,9 @@ class Consultant:
 
     def menu_summary(self, session: str | None = None) -> dict:
         books = self.books()
-        return views.summary(books, {k: self._portion(books, k) for k in books.plans}, self._open_questions(books), self.alerts(books))
+        return views.summary(
+            books, {k: self._portion(books, k) for k in books.plans}, self._open_questions(books), self.alerts(books)
+        )
 
     def context(self) -> str:
         """Live state added to each turn, so the model never works from memory."""
@@ -313,7 +373,10 @@ class Consultant:
     def books(self, state: dict | None = None) -> Books:
         state = state or self.store.read()
         pantry = self._pantry(state)
-        offers = {k: Offer(o["name"], Decimal(o["pack"]), o["unit"], Decimal(o["price"]), o["source"]) for k, o in state["offers"].items()}
+        offers = {
+            k: Offer(o["name"], Decimal(o["pack"]), o["unit"], Decimal(o["price"]), o["source"])
+            for k, o in state["offers"].items()
+        }
         ledger = Ledger(pantry, offers)
         accepted = sorted((d["sequence"], k) for k, d in state["dishes"].items() if d["status"] == "accepted")
         plans = {key: ledger.commit(_needs(state["dishes"][key], pantry)) for _, key in accepted}
@@ -332,18 +395,34 @@ class Consultant:
             if not fact:
                 found.append({"tipo": "falta_perguntar", "detalhe": label, "pergunta": question})
             elif fact["status"] == "no":
-                found.append({"tipo": "ela_nao_tem", "detalhe": label, "pergunta": f"Sem {label}, quer adaptar a receita ou prefere outro prato?"})
+                found.append(
+                    {
+                        "tipo": "ela_nao_tem",
+                        "detalhe": label,
+                        "pergunta": f"Sem {label}, quer adaptar a receita ou prefere outro prato?",
+                    }
+                )
         limits = (("bocas", "burners", "bocas"), ("tempo_por_sessao", "minutes", "minutos"))
         for name, field, unit in limits:
             has = (kitchen.get(name) or {}).get("value")
             if has and dish[field] > has and name not in dish["workarounds"]:
-                found.append({"tipo": "nao_cabe", "detalhe": f"a receita usa {dish[field]} {unit} e ela tem {has}",
-                              "pergunta": "Dá para dividir o preparo em etapas, ou prefere outro prato?"})
+                found.append(
+                    {
+                        "tipo": "nao_cabe",
+                        "detalhe": f"a receita usa {dish[field]} {unit} e ela tem {has}",
+                        "pergunta": "Dá para dividir o preparo em etapas, ou prefere outro prato?",
+                    }
+                )
         plan = self._plan(books, key)
         found += [views.purchase_blocker(p, books.state["offers"]) for p in plan.problems]
         if key not in books.plans and plan.purchase_total > books.free:
-            found.append({"tipo": "passa_do_orcamento", "detalhe": f"as compras somam {brl(plan.purchase_total)} e sobram {brl(books.free)}",
-                          "pergunta": "Quer trocar um ingrediente, fazer menos, ou escolher outro prato?"})
+            found.append(
+                {
+                    "tipo": "passa_do_orcamento",
+                    "detalhe": f"as compras somam {brl(plan.purchase_total)} e sobram {brl(books.free)}",
+                    "pergunta": "Quer trocar um ingrediente, fazer menos, ou escolher outro prato?",
+                }
+            )
         return found
 
     def alerts(self, books: Books) -> list[str]:
@@ -356,8 +435,13 @@ class Consultant:
             found += [f"{dish['name']}: {b['detalhe']} ({views.BLOCKER[b['tipo']]})." for b in self.blockers(books, key)]
             price = dish.get("price")
             if price and not price["below_minimum"] and Decimal(price["value"]) < min_price(self._portion(books, key)):
-                found.append(f"{dish['name']}: o preço {brl(Decimal(price['value']))} ficou abaixo do mínimo {brl(min_price(self._portion(books, key)))}.")
-            limit, real = (books.state["kitchen"].get("tempo_por_sessao") or {}).get("value"), dish.get("feedback", {}).get("minutes")
+                found.append(
+                    f"{dish['name']}: o preço {brl(Decimal(price['value']))} ficou abaixo do mínimo {brl(min_price(self._portion(books, key)))}."
+                )
+            limit, real = (
+                (books.state["kitchen"].get("tempo_por_sessao") or {}).get("value"),
+                dish.get("feedback", {}).get("minutes"),
+            )
             if limit and real and real > limit:
                 found.append(f"{dish['name']}: levou {real} minutos e ela tem {limit} por sessão.")
         return found
@@ -487,5 +571,3 @@ def _whole(value: object, what: str, zero: bool = False) -> int:
     if number != number.to_integral_value():
         raise SaborError(f"{what}: “{value}” precisa ser um número inteiro", "arredonde para baixo")
     return int(number)
-
-

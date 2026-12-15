@@ -1,0 +1,34 @@
+# Settings of the sabor-da-maria profile. The reasons are in docs/decisoes.md.
+
+model:
+  provider: anthropic
+  default: claude-opus-5-5
+
+agent:
+  reasoning_effort: medium
+  max_turns: 40
+
+# Allowlist: no terminal, files, browser, code or messages to other people. The same list applies on every channel.
+platform_toolsets:
+  cli: [sabor, web, skills, memory, session_search]
+  telegram: [sabor, web, skills, memory, session_search]
+  whatsapp: [sabor, web, skills, memory, session_search]
+  discord: [sabor, web, skills, memory, session_search]
+  slack: [sabor, web, skills, memory, session_search]
+  signal: [sabor, web, skills, memory, session_search]
+
+plugins:
+  enabled: [sabor-da-maria]
+
+# The consultant tools are used in almost every turn, so none of them hides behind tool search.
+tools:
+  tool_search:
+    defer: []
+
+memory:
+  memory_enabled: true
+  user_profile_enabled: true
+
+# The agent may propose changes to its own procedures. A person approves them with /skills pending.
+skills:
+  write_approval: true

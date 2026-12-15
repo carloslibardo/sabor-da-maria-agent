@@ -1,0 +1,131 @@
+"""Hermes adapter for the menu consultant: tools, hooks and the /cardapio command.
+
+The rules live in the ``sabor`` package, which does not import Hermes. This file only translates between the two.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+from pathlib import Path
+
+from . import schemas
+from .sabor import views
+from .sabor.consultant import Consultant, SaborError
+from .sabor.evidence import Evidence, canonical_url, unknown_amounts
+from .sabor.store import StateError, Store
+
+TOOLSET = "sabor"
+SHEET = "despensa_dona_maria.xlsx"
+WARNING_MARK = "não saiu das minhas contas"
+AMOUNT_WARNING = f"\n\n⚠️ Confira antes de usar: {{amounts}} {WARNING_MARK}. Peça para eu recalcular."
+logger = logging.getLogger(__name__)
+
+
+def _home() -> Path:
+    try:
+        from hermes_constants import get_hermes_home
+
+        return Path(get_hermes_home())
+    except ImportError:
+        return Path(os.environ.get("HERMES_HOME") or Path.home() / ".hermes")
+
+
+def _sheet(home: Path) -> Path:
+    """The spreadsheet shipped with the profile, unless SABOR_DESPENSA points to another one."""
+    configured = os.environ.get("SABOR_DESPENSA")
+    if configured:
+        return Path(configured).expanduser()
+    shipped = home / "data" / SHEET
+    return shipped if shipped.exists() else Path(__file__).resolve().parents[2] / "data" / SHEET
+
+
+class Plugin:
+    def __init__(self, home: Path) -> None:
+        self.evidence = Evidence()
+        self.store = Store(home / "sabor-da-maria")
+        self.consultant = Consultant(self.store, _sheet(home), self.evidence)
+
+    def handler(self, name: str):
+        method = getattr(self.consultant, name)
+
+        def handle(args: dict, session_id: str | None = None, **_: object) -> str:
+            try:
+                result = method(session_id, **(args or {}))
+            except SaborError as error:
+                result = error.payload
+            except (StateError, ValueError, KeyError, TypeError) as error:
+                result = {"ok": False, "erro": str(error), "como_resolver": "confira os campos da chamada e tente de novo"}
+            return json.dumps(result, ensure_ascii=False)
+
+        return handle
+
+    def pre_llm_call(
+        self, session_id: str = "", user_message: object = "", conversation_history: list | None = None, **_: object
+    ) -> dict:
+        self.evidence.start_turn(session_id, user_message, conversation_history or [])
+        context = self.consultant.context()
+        self.evidence.add_amounts(session_id, context)
+        if _last_reply_was_flagged(conversation_history or []):
+            context += (
+                "\nSua resposta anterior citou um valor que não veio de ferramenta. Recalcule com as ferramentas e corrija."
+            )
+        return {"context": context}
+
+    def post_tool_call(
+        self, tool_name: str = "", args: dict | None = None, result: object = None, session_id: str = "", **_: object
+    ) -> None:
+        text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, default=str)
+        self.evidence.add_amounts(session_id, text)
+        if tool_name == "web_extract":
+            self._keep_pages((args or {}).get("urls") or [], text)
+
+    def _keep_pages(self, requested: list, text: str) -> None:
+        """Remember what each page says. A redirect is kept under the address the agent asked for as well."""
+        try:
+            pages = json.loads(text[text.find("{") : text.rfind("}") + 1]).get("results", [])
+        except (ValueError, AttributeError):
+            return
+        asked = requested if len(requested) == len(pages) else [""] * len(pages)
+        for address, page in zip(asked, pages, strict=True):
+            content = page.get("content") or ""
+            if not content or page.get("error"):
+                continue
+            for url in {canonical_url(str(address)), canonical_url(page.get("url") or "")} - {None}:
+                self.store.save_page(url, page.get("title") or "", content)
+
+    def transform_llm_output(self, response_text: str = "", session_id: str = "", **_: object) -> str | None:
+        unknown = unknown_amounts(response_text, self.evidence.amounts(session_id))
+        if not unknown:
+            return None
+        shown = [views.brl(v) for v in unknown]
+        logger.warning("sabor-da-maria: amounts without a source in a reply: %s", shown)
+        return response_text + AMOUNT_WARNING.format(amounts=", ".join(shown))
+
+    def cardapio(self, raw_args: str = "") -> str:
+        return views.summary_text(self.consultant.menu_summary())
+
+
+def _last_reply_was_flagged(history: list[dict]) -> bool:
+    last = next((m for m in reversed(history) if m.get("role") == "assistant" and m.get("content")), {})
+    return WARNING_MARK in str(last.get("content"))
+
+
+def register(ctx) -> None:
+    plugin = Plugin(_home())
+    for spec in schemas.TOOLS:
+        ctx.register_tool(
+            name=spec["name"],
+            toolset=TOOLSET,
+            schema=spec,
+            handler=plugin.handler(spec["name"]),
+            description=spec["description"],
+            emoji="🍲",
+        )
+    ctx.register_hook("pre_llm_call", plugin.pre_llm_call)
+    ctx.register_hook("post_tool_call", plugin.post_tool_call)
+    ctx.register_hook("transform_llm_output", plugin.transform_llm_output)
+    ctx.register_command(
+        "cardapio", plugin.cardapio, description="Resumo do cardápio, das compras e dos preços, sem chamar o modelo"
+    )

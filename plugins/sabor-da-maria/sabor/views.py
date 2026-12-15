@@ -37,7 +37,11 @@ def budget(books: Books) -> dict:
 
 def pantry_item(item: PantryItem, ledger: Ledger) -> dict:
     unit, factor = _UNIT_PRICE[item.unit]
-    view = {"item": item.name, "sobra": qty(ledger.available(item.key), item.unit), "custo": f"{brl(item.unit_cost * factor)} por {unit}"}
+    view = {
+        "item": item.name,
+        "sobra": qty(ledger.available(item.key), item.unit),
+        "custo": f"{brl(item.unit_cost * factor)} por {unit}",
+    }
     if item.pack_unknown:
         view["atencao"] = "tamanho da embalagem desconhecido; pergunte antes de usar"
     return view
@@ -55,8 +59,15 @@ def registered(ingredient: dict) -> dict:
 
 
 def offer(o: dict) -> dict:
-    origin = {"maria": "ela informou", "web": f"página {o.get('url', '')}", "estimate": "estimativa, confirme com ela"}[o["source"]]
-    return {"item": o["name"], "embalagem": qty(Decimal(o["pack"]), o["unit"]), "preco": brl(Decimal(o["price"])), "origem": origin}
+    origin = {"maria": "ela informou", "web": f"página {o.get('url', '')}", "estimate": "estimativa, confirme com ela"}[
+        o["source"]
+    ]
+    return {
+        "item": o["name"],
+        "embalagem": qty(Decimal(o["pack"]), o["unit"]),
+        "preco": brl(Decimal(o["price"])),
+        "origem": origin,
+    }
 
 
 def purchase_blocker(problem: Problem, offers: dict) -> dict:
@@ -132,8 +143,10 @@ def _requirements(dish: dict, kitchen: dict) -> list[dict]:
 
 
 def kitchen(state: dict) -> list[str]:
-    return [f"{f['label']}: {'sim' if f['status'] == 'yes' else 'não'}" + (f" ({f['value']})" if f.get("value") else "")
-            for f in state["kitchen"].values()]
+    return [
+        f"{f['label']}: {'sim' if f['status'] == 'yes' else 'não'}" + (f" ({f['value']})" if f.get("value") else "")
+        for f in state["kitchen"].values()
+    ]
 
 
 def shopping(books: Books) -> list[dict]:
@@ -145,7 +158,10 @@ def shopping(books: Books) -> list[dict]:
                 entry["embalagens"] += item.packs
                 entry["total"] += item.purchase_total
                 entry["pratos"].append(books.state["dishes"][key]["name"])
-    return [{"item": n, "embalagens": e["embalagens"], "total": brl(e["total"]), "para": ", ".join(e["pratos"])} for n, e in totals.items()]
+    return [
+        {"item": n, "embalagens": e["embalagens"], "total": brl(e["total"]), "para": ", ".join(e["pratos"])}
+        for n, e in totals.items()
+    ]
 
 
 def breakdown_view(b: Breakdown) -> dict:
@@ -192,7 +208,11 @@ def summary(books: Books, costs: dict[str, Decimal], questions: dict[str, list[s
         "ok": True,
         "aceitos": accepted,
         "em_conversa": {dishes[k]["name"]: q for k, q in questions.items()},
-        "recusados": [{"prato": d["name"], "motivo": d.get("decision", {}).get("reason", "")} for d in dishes.values() if d["status"] == "rejected"],
+        "recusados": [
+            {"prato": d["name"], "motivo": d.get("decision", {}).get("reason", "")}
+            for d in dishes.values()
+            if d["status"] == "rejected"
+        ],
         "lista_de_compras": shopping(books),
         "orcamento": budget(books),
         "alertas": alerts,
@@ -207,7 +227,9 @@ def summary_text(data: dict) -> str:
     lines += [f"- {name} (em conversa): falta {len(q)} resposta(s)" for name, q in data["em_conversa"].items()]
     lines += [f"- {d['prato']} (recusado){': ' + d['motivo'] if d['motivo'] else ''}" for d in data["recusados"]]
     if data["lista_de_compras"]:
-        lines += ["", "Compras:"] + [f"- {c['item']}: {c['embalagens']} embalagem(ns), {c['total']}" for c in data["lista_de_compras"]]
+        lines += ["", "Compras:"] + [
+            f"- {c['item']}: {c['embalagens']} embalagem(ns), {c['total']}" for c in data["lista_de_compras"]
+        ]
     b = data["orcamento"]
     lines += ["", f"Orçamento: {b['comprometido']} de {b['limite']} (livre {b['livre']})"]
     lines += [f"Atenção: {a}" for a in data["alertas"]]
@@ -216,11 +238,25 @@ def summary_text(data: dict) -> str:
 
 def context(books: Books, questions: dict[str, list[str]], alerts: list[str]) -> str:
     dishes, b = books.state["dishes"], budget(books)
-    accepted = [d["name"] + (f" (preço {brl(Decimal(d['price']['value']))})" if d.get("price") else " (sem preço ainda)")
-                for k, d in dishes.items() if k in books.plans]
-    talking = [f"{dishes[k]['name']} [id {k}] (falta: {'; '.join(q[:3]) or 'nada, pode oferecer o aceite'})" for k, q in questions.items()]
-    rejected = [f"{d['name']} ({d.get('decision', {}).get('reason') or 'sem motivo'})" for d in dishes.values() if d["status"] == "rejected"]
-    learned = [f"{d['name']}: rendeu {d['feedback']['portions']} porções" for d in dishes.values() if d.get("feedback", {}).get("portions")]
+    accepted = [
+        d["name"] + (f" (preço {brl(Decimal(d['price']['value']))})" if d.get("price") else " (sem preço ainda)")
+        for k, d in dishes.items()
+        if k in books.plans
+    ]
+    talking = [
+        f"{dishes[k]['name']} [id {k}] (falta: {'; '.join(q[:3]) or 'nada, pode oferecer o aceite'})"
+        for k, q in questions.items()
+    ]
+    rejected = [
+        f"{d['name']} ({d.get('decision', {}).get('reason') or 'sem motivo'})"
+        for d in dishes.values()
+        if d["status"] == "rejected"
+    ]
+    learned = [
+        f"{d['name']}: rendeu {d['feedback']['portions']} porções"
+        for d in dishes.values()
+        if d.get("feedback", {}).get("portions")
+    ]
     learned += [f"{d['name']}: {d['feedback']['note']}" for d in dishes.values() if d.get("feedback", {}).get("note")]
     rows = [
         f"Orçamento de compras: {b['limite']}; comprometido {b['comprometido']}; livre {b['livre']}",

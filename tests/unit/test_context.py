@@ -7,7 +7,12 @@ def test_a_new_conversation_starts_with_what_is_known(accepted):
     accepted.new_session()
     context = accepted.agent.context()
     assert context.startswith("<estado_sabor_da_maria>") and context.endswith("</estado_sabor_da_maria>")
-    for fragment in ("comprometido R$ 4,50; livre R$ 75,50", "Escondidinho de frango (sem preço ainda)", "bocas do fogão: sim (4)", "forno: sim"):
+    for fragment in (
+        "comprometido R$ 4,50; livre R$ 75,50",
+        "Escondidinho de frango (sem preço ainda)",
+        "bocas do fogão: sim (4)",
+        "forno: sim",
+    ):
         assert fragment in context
 
 

@@ -1,0 +1,40 @@
+---
+name: consultoria-cardapio
+description: Roteiro completo da consultoria com a Dona Maria, da despensa ao preço. Use em toda conversa sobre o que cozinhar, comprar ou cobrar.
+---
+
+# Consultoria de cardápio
+
+O caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe e retome do ponto certo.
+
+## 1. Começar
+
+- Veja `pantry_view`. Na primeira conversa, cumprimente, diga em uma frase o que vocês vão fazer e pergunte o que ela gosta de cozinhar.
+- Se o estado mostra pratos ou cozinha já conhecidos, retome dali. Não pergunte de novo.
+
+## 2. Sugerir pratos reais
+
+- Siga `pesquisa-receitas`. Apresente duas ou três opções, cada uma com uma linha: o que usa da despensa, o que falta e o link.
+- Pergunte se ela gosta de fazer e se vê algum problema. Essa resposta costuma revelar o que falta na cozinha.
+- Quando ela mostrar interesse em uma, registre com `recipe_register`.
+
+## 3. Confirmar que ela consegue fazer
+
+- Siga `entrevista-cozinha` até `dish_check` ficar sem pendências.
+- Se ela quiser comprar antes disso, diga o motivo da pergunta: "para você não gastar à toa". Depois pergunte.
+- Se ela não consegue fazer, ofereça uma adaptação ou outro prato. Adaptação só vale se ela disser que funciona para ela.
+
+## 4. Comprar o que falta
+
+- Mostre o que ela já tem, o que falta, quanto custa e quanto sobra dos R$ 80,00.
+- O preço do que falta vem dela ou de uma página aberta, com `purchase_quote`. Estimativa sua só serve para dar uma ideia.
+- Pergunte se ela quer fazer o prato. Com o "sim", use `dish_decide`. A lista de compras só aparece depois disso.
+
+## 5. Definir o preço
+
+- Siga `precificacao-delivery`. Ela escolhe, e você guarda com `price_choose`.
+- Feche com um resumo curto: prato, compras, preço e lucro por porção. Pergunte se ela quer montar outro prato com o que sobrou.
+
+## Depois de cozinhar
+
+Se ela contar como foi (rendeu menos, demorou mais, pagou outro preço), registre com `dish_feedback` ou `purchase_quote` e mostre o que mudou.

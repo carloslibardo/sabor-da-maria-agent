@@ -63,7 +63,9 @@ class Table:
         return self.agent.recipe_register("s1", **recipe)
 
     def kitchen_is_ready(self, oven: str = "yes") -> None:
-        self.says("tenho fogão de 4 bocas, o gás dá conta, a energia é boa, sobra espaço na geladeira e tenho 120 minutos. Sobre o forno, respondi já")
+        self.says(
+            "tenho fogão de 4 bocas, o gás dá conta, a energia é boa, sobra espaço na geladeira e tenho 120 minutos. Sobre o forno, respondi já"
+        )
         facts = [
             ("bocas", "yes", 4, "fogão de 4 bocas"),
             ("gas", "yes", None, "o gás dá conta"),
@@ -78,7 +80,16 @@ class Table:
         self.says(f"o creme de leite de 200 g custa {price}")
         return self.agent.purchase_quote(
             "s1",
-            [{"ingredient": "creme de leite", "pack_quantity": 200, "pack_unit": "g", "price": price, "source": "maria", "quote": "creme de leite de 200 g"}],
+            [
+                {
+                    "ingredient": "creme de leite",
+                    "pack_quantity": 200,
+                    "pack_unit": "g",
+                    "price": price,
+                    "source": "maria",
+                    "quote": "creme de leite de 200 g",
+                }
+            ],
         )
 
     def accepts(self, dish="escondidinho-de-frango") -> dict:

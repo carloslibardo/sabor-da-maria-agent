@@ -19,7 +19,12 @@ def test_second_dish_sees_only_what_is_left(table):
     table.accepts("frango-um")
     second = chicken(table, "Frango dois", 800)
     assert line(second, "peito de frango") | {"custo_no_prato": ""} == {
-        "item": "peito de frango", "precisa": "800 g", "da_despensa": "500 g", "falta": "300 g", "custo_no_prato": ""}
+        "item": "peito de frango",
+        "precisa": "800 g",
+        "da_despensa": "500 g",
+        "falta": "300 g",
+        "custo_no_prato": "",
+    }
 
 
 def test_withdrawing_gives_stock_and_budget_back(accepted):
@@ -33,7 +38,9 @@ def test_budget_counts_whole_packs(table):
     table.kitchen_is_ready()
     table.escondidinho(batches=2)
     result = table.cream_costs("45,00")
-    assert result["falta_por_prato"]["escondidinho-de-frango"] == ["Quer trocar um ingrediente, fazer menos, ou escolher outro prato?"]
+    assert result["falta_por_prato"]["escondidinho-de-frango"] == [
+        "Quer trocar um ingrediente, fazer menos, ou escolher outro prato?"
+    ]
     with pytest.raises(SaborError) as error:
         table.accepts()
     assert error.value.payload["pendencias"][0]["detalhe"] == "as compras somam R$ 90,00 e sobram R$ 80,00"
@@ -67,7 +74,13 @@ def test_a_guess_needs_her_confirmation(table):
 
 def test_web_price_must_be_on_the_opened_page(table):
     table.escondidinho()
-    offer = {"ingredient": "creme de leite", "pack_quantity": 200, "pack_unit": "g", "source": "web", "url": "https://www.receitas.com.br/escondidinho"}
+    offer = {
+        "ingredient": "creme de leite",
+        "pack_quantity": 200,
+        "pack_unit": "g",
+        "source": "web",
+        "url": "https://www.receitas.com.br/escondidinho",
+    }
     with pytest.raises(SaborError, match="não aparece na página"):
         table.agent.purchase_quote("s1", [{**offer, "price": 3.99}])
     assert table.agent.purchase_quote("s1", [{**offer, "price": 4.50}])["ok"]
@@ -81,5 +94,16 @@ def test_price_increase_after_acceptance_raises_an_alert(accepted):
 def test_price_for_something_no_dish_uses_is_reported(table):
     table.says("palmito custa 20 reais o vidro de 300 g")
     result = table.agent.purchase_quote(
-        "s1", [{"ingredient": "palmito", "pack_quantity": 300, "pack_unit": "g", "price": 20, "source": "maria", "quote": "palmito custa 20 reais"}])
+        "s1",
+        [
+            {
+                "ingredient": "palmito",
+                "pack_quantity": 300,
+                "pack_unit": "g",
+                "price": 20,
+                "source": "maria",
+                "quote": "palmito custa 20 reais",
+            }
+        ],
+    )
     assert result["nao_usados_em_nenhum_prato"] == ["palmito"]

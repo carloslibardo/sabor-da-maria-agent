@@ -41,7 +41,9 @@ def write_xlsx(path: Path, sheets: dict[str, list[list[object]]], shared: bool =
                 f'<row r="{r}">' + "".join(cell(f"{'ABCDEFG'[c]}{r}", v) for c, v in enumerate(row)) + "</row>"
                 for r, row in enumerate(sheets[name], 1)
             )
-            book.writestr(f"xl/worksheets/sheet{index}.xml", f'<worksheet xmlns="{_NS}"><sheetData>{rows}</sheetData></worksheet>')
+            book.writestr(
+                f"xl/worksheets/sheet{index}.xml", f'<worksheet xmlns="{_NS}"><sheetData>{rows}</sheetData></worksheet>'
+            )
         if shared:
             items = "".join(f"<si><t>{escape(s)}</t></si>" for s in strings)
             book.writestr("xl/sharedStrings.xml", f'<sst xmlns="{_NS}">{items}</sst>')

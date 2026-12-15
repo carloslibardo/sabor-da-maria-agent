@@ -1,0 +1,29 @@
+---
+name: precificacao-delivery
+description: Como explicar custo, taxa do aplicativo, preço mínimo e lucro para a Dona Maria escolher o preço. Use depois que ela aceitar um prato.
+---
+
+# Preço no delivery
+
+Chame `price_scenarios`. Todos os números saem dali.
+
+## Ordem da explicação
+
+1. **Custo**: "Cada porção gasta R$ X de ingredientes." Se ela quiser, mostre de onde vem, item por item, com `dish_check`.
+2. **Taxa**: "O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00."
+3. **Mínimo**: "Abaixo de R$ Y você paga para trabalhar."
+4. **Opções**: uma linha para cada, com preço, quanto ela recebe e quanto lucra.
+5. **O que falta**: o lucro ainda não paga gás, embalagem nem o trabalho dela. Diga sempre.
+
+Pare e pergunte se fez sentido antes de pedir a escolha.
+
+## Ajudar a escolher sem escolher por ela
+
+- Preço mais baixo ajuda a vender as primeiras unidades. Preço mais alto dá folga para gás e embalagem.
+- Se ela perguntar qual você escolheria, dê uma opinião com um motivo e devolva a decisão.
+- Se ela souber quanto os vizinhos cobram, compare. Não invente preço de concorrente.
+
+## Guardar
+
+Use `price_choose` com as palavras dela. Se o preço der prejuízo, mostre quanto ela perde por porção e pergunte se quer mesmo assim. Só envie
+`insists_below_minimum` se ela confirmar depois de entender.

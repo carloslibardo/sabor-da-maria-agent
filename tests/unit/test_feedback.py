@@ -11,7 +11,9 @@ def test_real_yield_changes_cost_and_warns_about_the_price(accepted):
     accepted.says("vou cobrar 3,90")
     accepted.agent.price_choose("s1", DISH, "3,90", "cobrar 3,90")
     accepted.says("fiz ontem e rendeu só 4 porções, levou 150 minutos")
-    result = accepted.agent.dish_feedback("s1", DISH, "rendeu só 4 porções", portions=4, minutes=150, note="rende menos que a receita diz")
+    result = accepted.agent.dish_feedback(
+        "s1", DISH, "rendeu só 4 porções", portions=4, minutes=150, note="rende menos que a receita diz"
+    )
     assert result["custo_por_porcao"] == {"antes": "R$ 3,34", "agora": "R$ 5,01"}
     assert result["preco_minimo"] == {"antes": "R$ 3,72", "agora": "R$ 5,57"}
     assert result["alertas"] == [

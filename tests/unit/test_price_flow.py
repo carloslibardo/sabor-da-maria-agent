@@ -2,6 +2,7 @@
 
 600 g chicken x 0.014 = 8.40; 1000 g potato x 0.006 = 6.00; 2 tbsp butter = 28.5 g x 0.04 = 1.14; 200 g cream = 4.50.
 Total 20.04, six portions: 3.34 each. Minimum 3.34 / 0.90 = 3.7111, so 3.72.
+Scenarios 3.34 / 0.40 = 8.35, / 0.33 = 10.12, / 0.28 = 11.93, each rounded up to ",90".
 """
 
 import pytest
@@ -19,10 +20,17 @@ def test_cost_and_minimum_match_the_hand_calculation(accepted):
 
 def test_scenarios_show_fee_net_and_profit(accepted):
     options = accepted.agent.price_scenarios("s1", DISH)["opcoes"]
-    assert [o["preco"] for o in options] == ["R$ 8,90", "R$ 10,90", "R$ 11,90"]
+    assert [o["preco"] for o in options] == ["R$ 8,90", "R$ 10,90", "R$ 12,90"]
     assert options[0] | {"conta": ""} == {
-        "nome": "Preço de entrada", "preco": "R$ 8,90", "taxa_do_app_10": "R$ 0,89", "voce_recebe": "R$ 8,01", "lucro_por_porcao": "R$ 4,67",
-        "ingredientes_no_preco": "38%", "conta": "", "lucro_da_leva": "R$ 28,02 em 6 porções"}
+        "nome": "Preço de entrada",
+        "preco": "R$ 8,90",
+        "taxa_do_app_10": "R$ 0,89",
+        "voce_recebe": "R$ 8,01",
+        "lucro_por_porcao": "R$ 4,67",
+        "ingredientes_no_preco": "38%",
+        "conta": "",
+        "lucro_da_leva": "R$ 28,02 em 6 porções",
+    }
 
 
 def test_price_comes_only_after_acceptance(table):

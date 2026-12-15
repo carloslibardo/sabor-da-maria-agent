@@ -1,0 +1,24 @@
+name: sabor-da-maria
+version: 1.0.0
+description: "Consultora de cardápio e preço para a Dona Maria vender marmita e prato pronto no delivery"
+author: "Carlos Eduardo Libardo"
+license: "MIT"
+
+env_requires:
+  - name: ANTHROPIC_API_KEY
+    description: "Chave da API da Anthropic, criada em platform.claude.com"
+    required: true
+  - name: SABOR_DESPENSA
+    description: "Caminho de outra planilha de despensa, com as abas Despensa e Precos"
+    required: false
+
+distribution_owned:
+  - distribution.yaml
+  - SOUL.md
+  - config.yaml
+  - data/despensa_dona_maria.xlsx
+  - plugins/sabor-da-maria
+  - skills/consultoria-cardapio
+  - skills/pesquisa-receitas
+  - skills/entrevista-cozinha
+  - skills/precificacao-delivery

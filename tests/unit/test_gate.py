@@ -19,7 +19,13 @@ def test_a_new_dish_starts_blocked_and_tells_what_to_ask(table):
     result = table.escondidinho()
     assert not result["pode_aceitar"]
     assert {b["detalhe"] for b in result["pendencias"] if b["tipo"] == "falta_perguntar"} == {
-        "forno", "bocas do fogão", "gás", "energia", "espaço na geladeira", "tempo por sessão"}
+        "forno",
+        "bocas do fogão",
+        "gás",
+        "energia",
+        "espaço na geladeira",
+        "tempo por sessão",
+    }
     assert "Prato ainda não aceito" in result["aviso"]
 
 
@@ -52,8 +58,15 @@ def test_a_workaround_in_her_words_unblocks_only_that_dish(table):
     table.kitchen_is_ready(oven="no")
     table.cream_costs()
     table.says("eu gratino na frigideira tampada, sempre fiz assim")
-    table.agent.kitchen_confirm("s1", workaround={"dish_id": DISH, "fact": "forno", "note": "gratinar na frigideira tampada",
-                                                  "quote": "gratino na frigideira tampada"})
+    table.agent.kitchen_confirm(
+        "s1",
+        workaround={
+            "dish_id": DISH,
+            "fact": "forno",
+            "note": "gratinar na frigideira tampada",
+            "quote": "gratino na frigideira tampada",
+        },
+    )
     assert table.accepts()["situacao"] == "aceito"
     assert "forno" in details(table.agent.dish_check("s1", "Frango gratinado"))
 
@@ -64,7 +77,9 @@ def test_accepts_when_everything_is_proven(accepted):
     assert summary["orcamento"] == {"limite": "R$ 80,00", "comprometido": "R$ 4,50", "livre": "R$ 75,50"}
 
 
-@pytest.mark.parametrize("field, value, detail", [("burners", 5, "usa 5 bocas e ela tem 4"), ("minutes", 180, "usa 180 minutos e ela tem 120")])
+@pytest.mark.parametrize(
+    "field, value, detail", [("burners", 5, "usa 5 bocas e ela tem 4"), ("minutes", 180, "usa 180 minutos e ela tem 120")]
+)
 def test_limits_are_compared_by_number(table, field, value, detail):
     table.escondidinho(**{field: value})
     table.kitchen_is_ready()
@@ -85,7 +100,10 @@ def test_the_model_cannot_confirm_for_her(table):
 
 def test_one_bad_quote_saves_nothing(table):
     table.says("tenho forno sim")
-    facts = [{"fact": "forno", "status": "yes", "quote": "tenho forno"}, {"fact": "gas", "status": "yes", "quote": "gás encanado"}]
+    facts = [
+        {"fact": "forno", "status": "yes", "quote": "tenho forno"},
+        {"fact": "gas", "status": "yes", "quote": "gás encanado"},
+    ]
     with pytest.raises(SaborError):
         table.agent.kitchen_confirm("s1", facts)
     assert table.store.read()["kitchen"] == {}

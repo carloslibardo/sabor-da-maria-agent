@@ -83,8 +83,14 @@ def test_reports_inconsistencies(tmp_path):
     )
     pantry = load_pantry(path)
     text = " | ".join(pantry.warnings)
-    for fragment in ("Arroz: sem preço", "Feijão: aparece mais de uma vez", "Óleo: unidades diferentes", "Sal: estoque maior",
-                     "Açúcar: quantidade inválida", "Milho: está em Precos mas não na Despensa"):
+    for fragment in (
+        "Arroz: sem preço",
+        "Feijão: aparece mais de uma vez",
+        "Óleo: unidades diferentes",
+        "Sal: estoque maior",
+        "Açúcar: quantidade inválida",
+        "Milho: está em Precos mas não na Despensa",
+    ):
         assert fragment in text
     assert set(pantry.items) == {"feijao", "sal"}
 

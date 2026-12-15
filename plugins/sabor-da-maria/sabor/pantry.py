@@ -114,7 +114,11 @@ class Pantry:
             if update.get("stock") is not None:
                 item = replace(item, stock=Decimal(update["stock"]))
             items[key] = item
-        pending = [w for w in self.warnings if not any(w.startswith(items[k].name) and updates[k].get("pack") for k in updates if k in items)]
+        pending = [
+            w
+            for w in self.warnings
+            if not any(w.startswith(items[k].name) and updates[k].get("pack") for k in updates if k in items)
+        ]
         return Pantry(items, pending)
 
 

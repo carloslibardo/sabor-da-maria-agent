@@ -17,13 +17,21 @@ def test_lines_that_do_not_match_the_page_are_marked(table):
         {"name": "batata", "quantity": 1, "unit": "kg", "source_text": "1 kg de batata"},
     ]
     lines = table.escondidinho(ingredients=ingredients)["ingredientes_registrados"]
-    assert [line.get("conferir") for line in lines] == ["a página diz “600 g de peito de frango”", "não achei esta linha na página", None]
+    assert [line.get("conferir") for line in lines] == [
+        "a página diz “600 g de peito de frango”",
+        "não achei esta linha na página",
+        None,
+    ]
 
 
 def test_words_outside_the_preparation_do_not_create_requirements(table):
     table.opens("https://a.com/x", "Batedeira em promoção! Ingredientes: 1 ovo. Modo de preparo: frite o ovo.")
-    result = table.escondidinho(name="Ovo", source_url="https://a.com/x", steps="Frite o ovo",
-                                ingredients=[{"name": "ovo", "quantity": 1, "unit": "un", "source_text": "1 ovo"}])
+    result = table.escondidinho(
+        name="Ovo",
+        source_url="https://a.com/x",
+        steps="Frite o ovo",
+        ingredients=[{"name": "ovo", "quantity": 1, "unit": "un", "source_text": "1 ovo"}],
+    )
     assert "batedeira" not in {r["o_que"] for r in result["requisitos"]}
 
 
@@ -49,7 +57,9 @@ def test_ambiguous_ingredient_returns_candidates_and_is_not_matched(table):
 
 
 def test_explicit_choice_is_reported_as_a_substitution(table):
-    result = table.escondidinho(ingredients=[{"name": "carne seca", "quantity": 500, "unit": "g", "pantry_item": "Carne de panela (acém)"}])
+    result = table.escondidinho(
+        ingredients=[{"name": "carne seca", "quantity": 500, "unit": "g", "pantry_item": "Carne de panela (acém)"}]
+    )
     assert result["ingredientes_registrados"][0]["usando_da_despensa"] == "Carne de panela (acém)"
 
 
@@ -64,11 +74,15 @@ def test_only_seasoning_can_skip_the_quantity(table):
 
 
 def test_water_is_free(table):
-    result = table.escondidinho(ingredients=[{"name": "água", "quantity": 1, "unit": "L"}, {"name": "ovo", "quantity": 2, "unit": ""}])
+    result = table.escondidinho(
+        ingredients=[{"name": "água", "quantity": 1, "unit": "L"}, {"name": "ovo", "quantity": 2, "unit": ""}]
+    )
     assert [i["item"] for i in result["ingredientes"]] == ["ovo"]
 
 
-@pytest.mark.parametrize("changes", [{"portions": 0}, {"portions": 2.5}, {"minutes": "muito"}, {"ingredients": []}, {"steps": " "}])
+@pytest.mark.parametrize(
+    "changes", [{"portions": 0}, {"portions": 2.5}, {"minutes": "muito"}, {"ingredients": []}, {"steps": " "}]
+)
 def test_invalid_recipes_are_refused(table, changes):
     with pytest.raises(SaborError):
         table.escondidinho(**changes)

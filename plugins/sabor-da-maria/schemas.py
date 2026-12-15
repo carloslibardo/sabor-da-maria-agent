@@ -1,0 +1,214 @@
+"""Tool schemas. Descriptions tell the model when to call each tool; the rules themselves are enforced in code."""
+
+QUOTE = {
+    "type": "string",
+    "description": "Dona Maria's literal words, copied from her messages, that prove this. Never paraphrase and never write words for her.",
+}
+
+
+def _object(properties: dict, required: list[str]) -> dict:
+    return {"type": "object", "properties": properties, "required": required, "additionalProperties": False}
+
+
+_INGREDIENT = _object(
+    {
+        "name": {"type": "string", "description": "Ingredient as written in the recipe, e.g. 'cebola média picada'."},
+        "quantity": {"type": "number", "description": "Amount as written in the recipe. Omit only for seasoning 'a gosto'."},
+        "unit": {
+            "type": "string",
+            "description": "Unit as written: g, kg, ml, L, un, xícara, colher de sopa, dente... Empty for units.",
+        },
+        "source_text": {"type": "string", "description": "The ingredient line copied from the page, used to check it."},
+        "pantry_item": {
+            "type": "string",
+            "description": "Exact pantry name, only to resolve an item that pantry_view listed as similar.",
+        },
+        "to_taste": {"type": "boolean", "description": "True for water, salt, pepper or herbs 'a gosto' without an amount."},
+        "estimated": {"type": "boolean", "description": "True when you converted the amount yourself."},
+    },
+    ["name"],
+)
+
+TOOLS = [
+    {
+        "name": "pantry_view",
+        "description": "Dona Maria's pantry: what is left of each item after accepted dishes, unit cost, spreadsheet warnings and budget left.",
+        "parameters": _object({"search": {"type": "string", "description": "Optional item name to look up."}}, []),
+    },
+    {
+        "name": "pantry_update",
+        "description": "Correct the pantry when she says so: stock left of an item, or the package size the spreadsheet does not give.",
+        "parameters": _object(
+            {
+                "item": {"type": "string"},
+                "stock_quantity": {"type": "number", "description": "How much is left now."},
+                "pack_quantity": {"type": "number", "description": "Content of one package, for items listed only as 'un'."},
+                "unit": {"type": "string"},
+                "quote": QUOTE,
+            },
+            ["item", "unit", "quote"],
+        ),
+    },
+    {
+        "name": "recipe_register",
+        "description": (
+            "Register a candidate dish so it can be checked. A web recipe needs a page you opened with web_extract in this "
+            "conversation; copy quantities exactly as on the page. Her own recipe needs her words. Returns ingredients matched "
+            "to the pantry, what to buy, cost, and the open questions about her kitchen. Registering does not accept anything."
+        ),
+        "parameters": _object(
+            {
+                "name": {"type": "string"},
+                "dish_id": {"type": "string", "description": "Id of a dish to replace. Omit for a new dish."},
+                "source_url": {"type": "string", "description": "Page the recipe came from, opened with web_extract."},
+                "own_recipe_quote": QUOTE | {"description": "For her own recipe: her words saying the recipe is hers."},
+                "portions": {"type": "integer", "minimum": 1},
+                "batches": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "How many times she will make the recipe. Default 1.",
+                },
+                "minutes": {"type": "integer", "minimum": 1, "description": "Total time of one batch, from the recipe."},
+                "burners": {"type": "integer", "minimum": 0, "description": "Stove burners used at the same time."},
+                "ingredients": {"type": "array", "items": _INGREDIENT, "minItems": 1},
+                "steps": {"type": "string", "description": "The preparation steps, copied or summarised from the recipe."},
+                "equipment": {"type": "array", "items": {"type": "string"}, "description": "Equipment beyond pans and a stove."},
+                "techniques": {"type": "array", "items": {"type": "string"}, "description": "Techniques she must master."},
+            },
+            ["name", "portions", "minutes", "burners", "ingredients", "steps"],
+        ),
+    },
+    {
+        "name": "kitchen_confirm",
+        "description": (
+            "Save what she told you about her kitchen: equipment, techniques, stove burners, gas, energy, fridge space and minutes "
+            "per cooking session. Or save a workaround she confirmed for one dish. Facts are kept for future conversations."
+        ),
+        "parameters": _object(
+            {
+                "facts": {
+                    "type": "array",
+                    "items": _object(
+                        {
+                            "fact": {
+                                "type": "string",
+                                "description": "Requirement name as dish_check shows it, e.g. 'forno', 'bocas'.",
+                            },
+                            "status": {"type": "string", "enum": ["yes", "no"]},
+                            "value": {"type": "integer", "description": "Number of burners, or minutes per session."},
+                            "quote": QUOTE,
+                        },
+                        ["fact", "status", "quote"],
+                    ),
+                },
+                "workaround": _object(
+                    {"dish_id": {"type": "string"}, "fact": {"type": "string"}, "note": {"type": "string"}, "quote": QUOTE},
+                    ["dish_id", "fact", "note", "quote"],
+                ),
+            },
+            [],
+        ),
+    },
+    {
+        "name": "purchase_quote",
+        "description": (
+            "Save the price of something she must buy. source 'maria' needs her words; 'web' needs an opened page that shows "
+            "the price; 'estimate' is allowed only to show her a number, and blocks acceptance until she confirms it."
+        ),
+        "parameters": _object(
+            {
+                "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": _object(
+                        {
+                            "ingredient": {"type": "string"},
+                            "pack_quantity": {"type": "number"},
+                            "pack_unit": {"type": "string"},
+                            "price": {"type": "number"},
+                            "source": {"type": "string", "enum": ["maria", "web", "estimate"]},
+                            "quote": QUOTE,
+                            "url": {"type": "string"},
+                        },
+                        ["ingredient", "pack_quantity", "pack_unit", "price", "source"],
+                    ),
+                }
+            },
+            ["items"],
+        ),
+    },
+    {
+        "name": "dish_check",
+        "description": "Full check of one dish: pantry use, purchases, cost, budget after it, and every open item with the question to ask.",
+        "parameters": _object({"dish_id": {"type": "string"}}, ["dish_id"]),
+    },
+    {
+        "name": "dish_decide",
+        "description": (
+            "Record her decision. 'accept' works only when dish_check has no open item and her latest message says she accepts. "
+            "'reject' keeps her reason. 'withdraw' undoes an acceptance and frees stock and budget. 'reopen' brings back a rejected dish."
+        ),
+        "parameters": _object(
+            {
+                "dish_id": {"type": "string"},
+                "decision": {"type": "string", "enum": ["accept", "reject", "withdraw", "reopen"]},
+                "quote": QUOTE,
+                "reason": {"type": "string"},
+            },
+            ["dish_id", "decision", "quote"],
+        ),
+    },
+    {
+        "name": "dish_feedback",
+        "description": "After she cooks an accepted dish: real portions, real minutes and notes. Cost and minimum price are recalculated.",
+        "parameters": _object(
+            {
+                "dish_id": {"type": "string"},
+                "portions": {"type": "integer", "minimum": 1},
+                "minutes": {"type": "integer", "minimum": 1},
+                "note": {"type": "string"},
+                "quote": QUOTE,
+            },
+            ["dish_id", "quote"],
+        ),
+    },
+    {
+        "name": "price_scenarios",
+        "description": (
+            "Price options for an accepted dish: cost per portion, minimum price, and 2 or 3 prices with the 10% platform fee, "
+            "what she receives and her profit, with the worked arithmetic to explain. Never calculate prices yourself."
+        ),
+        "parameters": _object(
+            {
+                "dish_id": {"type": "string"},
+                "targets": {
+                    "type": "array",
+                    "items": {"type": "number"},
+                    "description": "Optional 2 or 3 shares of ingredient cost in the price, between 0.15 and 0.60. Default 0.40, 0.33, 0.28.",
+                },
+            },
+            ["dish_id"],
+        ),
+    },
+    {
+        "name": "price_choose",
+        "description": "Save the price she chose, from her latest message. A price below the minimum needs her explicit insistence.",
+        "parameters": _object(
+            {
+                "dish_id": {"type": "string"},
+                "price": {"type": "number"},
+                "quote": QUOTE,
+                "insists_below_minimum": {
+                    "type": "boolean",
+                    "description": "Only after you explained the loss and she still wants it.",
+                },
+            },
+            ["dish_id", "price", "quote"],
+        ),
+    },
+    {
+        "name": "menu_summary",
+        "description": "Accepted dishes with cost and price, dishes still in conversation, rejected dishes, the shopping list and the budget.",
+        "parameters": _object({}, []),
+    },
+]

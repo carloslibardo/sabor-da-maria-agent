@@ -69,7 +69,9 @@ def test_unknown_amounts():
 
 
 def test_canonical_url():
-    assert canonical_url("HTTPS://www.Site.com.br/receita/123/?utm_source=x&id=2#topo") == "https://www.site.com.br/receita/123?id=2"
+    assert (
+        canonical_url("HTTPS://www.Site.com.br/receita/123/?utm_source=x&id=2#topo") == "https://www.site.com.br/receita/123?id=2"
+    )
     assert canonical_url("http://site.com/a") == canonical_url("https://site.com/a/")
     assert canonical_url("file:///etc/passwd") is None
     assert canonical_url("receita de bolo") is None
