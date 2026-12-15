@@ -51,11 +51,6 @@ def test_text_injected_by_the_plugin_is_not_hers():
     assert e.said("s1", "oi")
 
 
-def test_unknown_session_uses_the_current_conversation_and_no_conversation_fails_closed(evidence):
-    assert evidence.said("other-id", "não tenho forno")
-    assert not Evidence().said("s1", "sim")
-
-
 def test_amounts_come_from_tools_and_from_her(evidence):
     assert evidence.amounts("s1") >= {Decimal("5.13"), Decimal("30.00")}
     evidence.add_amounts("s1", "preço R$ 24,90")
@@ -75,3 +70,12 @@ def test_canonical_url():
     assert canonical_url("http://site.com/a") == canonical_url("https://site.com/a/")
     assert canonical_url("file:///etc/passwd") is None
     assert canonical_url("receita de bolo") is None
+
+
+def test_words_of_one_chat_never_count_in_another():
+    evidence = Evidence()
+    evidence.start_turn("chat-a", "aceito esse prato", [])
+    assert evidence.said("chat-a", "aceito esse prato")
+    assert not evidence.said("chat-b", "aceito esse prato")
+    assert not evidence.said(None, "aceito esse prato")
+    assert not Evidence().said("chat-a", "sim")

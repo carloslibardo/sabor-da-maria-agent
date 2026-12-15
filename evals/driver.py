@@ -1,0 +1,126 @@
+"""Talks to the real Hermes the way Dona Maria would: one ``hermes chat -q`` per message.
+
+Hermes answers through its gateway, a background process it starts by itself and shares between profiles. The gateway does
+not see the environment of the caller, so the key goes in the ``.env`` of the profile and the address in its ``config.yaml``.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+
+# US$ per million tokens: input, output, cache read, cache write.
+PRICES = {
+    "claude-opus-5-5": (4.00, 20.00, 0.20, 5.00),
+    "claude-sonnet-5-5": (2.00, 10.00, 0.10, 2.50),
+    "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125),
+}
+
+
+@dataclass
+class Turn:
+    user: str
+    text: str
+    session_id: str
+    tools: list[dict] = field(default_factory=list)
+    tokens: dict = field(default_factory=dict)
+    exit_code: int = 0
+    error: str = ""
+    seconds: float = 0.0
+
+    def cost(self, model: str) -> float:
+        price_in, price_out, read, write = PRICES[model]
+        t = self.tokens
+        return (
+            t.get("input", 0) * price_in
+            + t.get("output", 0) * price_out
+            + t.get("cache_read", 0) * read
+            + t.get("cache_write", 0) * write
+        ) / 1_000_000
+
+
+class HermesDriver:
+    """Hermes on a throw-away copy of the profile, so a run never sees or changes the dishes and memories in real use.
+
+    The copy sits beside the original, under a unique name. A separate Hermes root looks cleaner but is not safe: Hermes
+    rewrites the launcher of the shared install to point to whichever root ran last.
+    """
+
+    PREFIX = "sabor-run-"
+
+    def __init__(
+        self,
+        source: Path,
+        api_key: str | None = None,
+        base_url: str | None = None,
+        process_env: dict[str, str] | None = None,
+        model: str | None = None,
+        timeout: int = 600,
+    ):
+        self.model, self.timeout = model, timeout
+        self.profile = source.parent / f"{self.PREFIX}{uuid.uuid4().hex[:8]}"
+        unwanted = shutil.ignore_patterns("sessions", "logs", "memories", "__pycache__", "*.db*", "*.lock")
+        shutil.copytree(source, self.profile, ignore=unwanted)
+        shutil.rmtree(self.profile / "sabor-da-maria", ignore_errors=True)
+        if api_key:
+            (self.profile / ".env").write_text(f"ANTHROPIC_API_KEY={api_key}\n")
+        if base_url:
+            config = self.profile / "config.yaml"
+            config.write_text(config.read_text().replace("\nmodel:\n", f"\nmodel:\n  base_url: {base_url}\n", 1))
+        self._spent: dict[str, dict] = {}  # Hermes reports the tokens of the whole session; this gives those of one turn
+        self.env = {k: v for k, v in os.environ.items() if k != "HERMES_HOME"} | {"NO_COLOR": "1"} | (process_env or {})
+
+    def __enter__(self) -> HermesDriver:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+    def close(self) -> None:
+        if self.profile.name.startswith(self.PREFIX):
+            shutil.rmtree(self.profile, ignore_errors=True)
+
+    def state(self) -> dict:
+        path = self.profile / "sabor-da-maria" / "state.json"
+        return json.loads(path.read_text()) if path.exists() else {}
+
+    def send(self, text: str, session_id: str | None = None) -> Turn:
+        command = ["hermes", "-p", self.profile.name, "chat", "-q", text, "--format", "stream-json"]
+        if session_id:
+            command += ["--resume", session_id]
+        if self.model:
+            command += ["--model", self.model]
+        run = subprocess.run(command, capture_output=True, text=True, env=self.env, timeout=self.timeout)
+        turn = Turn(user=text, text="", session_id=session_id or "")
+        for line in run.stdout.splitlines():
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            kind = event.get("type")
+            if kind == "system" and event.get("session_id"):
+                turn.session_id = turn.session_id or event["session_id"]
+            elif kind == "tool_use":
+                turn.tools.append({"name": event.get("name"), "input": event.get("input") or {}, "id": event.get("tool_call_id")})
+            elif kind == "tool_result":
+                waiting = [c for c in turn.tools if "output" not in c and c["name"] == event.get("name")]
+                same_id = [c for c in waiting if c["id"] and c["id"] == event.get("tool_call_id")]
+                if waiting:
+                    (same_id or waiting)[0]["output"] = event.get("output", "")
+            elif kind == "result":
+                turn.session_id = event.get("session_id") or turn.session_id
+                turn.text, turn.tokens = event.get("text") or "", event.get("tokens") or {}
+                turn.exit_code, turn.error = event.get("exit_code") or 0, event.get("error") or ""
+                turn.seconds = (event.get("duration_ms") or 0) / 1000
+        if not turn.text and run.returncode:
+            turn.error = turn.error or run.stderr[-2000:]
+            turn.exit_code = turn.exit_code or run.returncode
+        total, before = turn.tokens, self._spent.get(turn.session_id, {})
+        self._spent[turn.session_id] = total or before
+        turn.tokens = {k: max(0, v - before.get(k, 0)) for k, v in total.items()}
+        return turn

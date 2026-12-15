@@ -25,7 +25,6 @@ class Conversation:
 class Evidence:
     def __init__(self) -> None:
         self._conversations: dict[str, Conversation] = {}
-        self._current: str | None = None
         self._lock = threading.RLock()
 
     def start_turn(self, session_id: str, user_message: object, history: list[dict]) -> None:
@@ -44,7 +43,6 @@ class Evidence:
             talk.messages.append(latest)
         with self._lock:
             self._conversations[session_id] = talk
-            self._current = session_id
 
     def add_amounts(self, session_id: str | None, text: str) -> None:
         talk = self._talk(session_id)
@@ -66,7 +64,7 @@ class Evidence:
 
     def _talk(self, session_id: str | None) -> Conversation | None:
         with self._lock:
-            return self._conversations.get(session_id or "") or self._conversations.get(self._current or "")
+            return self._conversations.get(session_id or "")
 
 
 def _plain(content: object) -> str:

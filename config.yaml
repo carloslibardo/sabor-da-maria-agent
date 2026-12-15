@@ -1,5 +1,7 @@
 # Settings of the sabor-da-maria profile. The reasons are in docs/decisoes.md.
 
+_config_version: 59
+
 model:
   provider: anthropic
   default: claude-opus-5-5
@@ -22,10 +24,11 @@ plugins:
   # Hermes ships the mobile connector on by default: it would add 16 phone tools (contacts, location, alarms).
   disabled: [hermes-mobile-app-connector]
 
-# The consultant tools are used in almost every turn, so none of them hides behind tool search.
+# The consultant tools are used in almost every turn, so none of them hides behind tool search. An empty `defer` list is
+# not enough: Hermes still defers the tools of plugins. tests/e2e checks the real request.
 tools:
   tool_search:
-    defer: []
+    enabled: off
 
 memory:
   memory_enabled: true
