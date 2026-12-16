@@ -48,5 +48,5 @@ Ele lembra do prato, refaz o custo e avisa se o preço ainda compensa. Não perg
 
 ## 6. Como sei que funciona (1 min)
 
-Mostre o relatório em `evals/results/`, a comparação com a versão só com prompt e uma conversa que falhou. Feche com a seção 10 das decisões,
+Mostre o relatório em `evals/results/` e uma conversa que falhou, e diga que a rodada é parcial, de uma versão anterior. Feche com a seção 10 das decisões,
 sobre as 16 ferramentas de celular que o teste de contrato encontrou.

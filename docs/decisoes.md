@@ -134,7 +134,8 @@ Para teste pessoal existe o plugin `claude-subscription-directsdk`, dos autores 
 avaliações, e os custos abaixo são o equivalente em preço de API.
 
 <!-- model:start -->
-**Situação.** A comparação ainda não foi rodada.
+**Situação.** Só o `claude-opus-5-5` foi rodado, uma vez por cenário e numa versão anterior do código: US$ 0,49 por conversa e mediana de 9 s por
+resposta. Sem os outros dois, a escolha do padrão ainda é uma aposta, e não um resultado.
 <!-- model:end -->
 
 ## 13. Avaliação com cliente simulada
@@ -157,7 +158,19 @@ fazer?". Um ponto fica misturado: sem o plugin, as skills também saem, porque d
 **Mudança de medida.** A especificação pedia nota de 1 a 5 para clareza. Troquei por perguntas de sim ou não antes de rodar qualquer avaliação:
 duas pessoas concordam mais sobre "explicou a taxa?" do que sobre "nota 4 ou 5?". A meta ficou em 90% de respostas "sim".
 
-**Limites.** Os rótulos são meus, de uma pessoa só. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de confiança.
+**O que a primeira bateria mostrou.** Passaram 7 de 14 conversas. Nenhuma mandou comprar para um prato impossível, mas ler as conversas mostrou
+três defeitos que os testes não pegavam:
+
+- Dicas, comentários e links no fim da página da receita viravam exigência de equipamento. Agora só o modo de preparo conta, e "não vai ao forno" não
+  pede forno.
+- As perguntas da cozinha vinham pingadas, em muitas mensagens. O avaliador chamou isso de interrogatório em 7 de 8 conversas. A entrevista agora
+  começa pelo risco maior e junta o resto em uma pergunta aberta.
+- As bocas que a receita usa foram salvas como se fossem as bocas do fogão dela. A descrição da ferramenta agora separa as duas coisas.
+
+A pergunta sobre linguagem simples mistura tamanho, tom e número de perguntas, e por isso é dura. Não afrouxei: mudei o agente. O efeito ainda não foi
+medido, porque a repetição foi interrompida.
+
+**Limites.** Os rótulos são meus, de uma pessoa só. Os mesmos 14 cenários serviram para desenvolver e para medir, sem um conjunto separado. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de confiança.
 
 ## 14. Leitor de planilha próprio
 

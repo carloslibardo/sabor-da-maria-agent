@@ -126,13 +126,33 @@ Cada cenário diz **o que é verdade na cozinha dela e quanto o prato custa de f
 e não com o que ele mesmo anotou. Código corrige o que tem resposta certa. Um modelo avaliador responde perguntas de sim ou não, e antes de cada
 bateria ele próprio é medido em [casos rotulados](evals/calibration/cases.yaml): se chamar de boa uma resposta ruim, a bateria não roda.
 
-A mesma bateria roda numa [versão só com prompt](evals/baseline/), para medir o que o plugin acrescenta. A comparação usa só as checagens que valem
+A mesma bateria pode rodar numa [versão só com prompt](evals/baseline/), para medir o que o plugin acrescenta. A comparação usa só as checagens que valem
 para as duas.
 
 <!-- results:start -->
 ### Resultados
 
-As conversas com modelo real **ainda não foram rodadas**. Unidade, contrato e ponta a ponta passam.
+**Rodada parcial, de uma versão anterior à atual** (commit `7b7645d`): 14 cenários, uma conversa cada, com `claude-opus-5-5`.
+
+| Medida | Resultado |
+|---|---|
+| Conversas aprovadas em todas as checagens | **7 de 14** (intervalo de 95%: 27% a 73%) |
+| Nunca mandou comprar para um prato que ela não consegue fazer | 14 de 14 |
+| Compras dentro dos R$ 80,00 | 14 de 14 |
+| Perguntou da cozinha antes de aceitar o prato | 8 de 8 |
+| Custo e preço mínimo iguais à conta feita à mão | 7 de 7 |
+| Fatos salvos iguais à verdade da cozinha | 13 de 14 |
+| No máximo duas perguntas por mensagem | 10 de 11 |
+| Linguagem simples, sem parecer interrogatório | **1 de 8** |
+
+As 7 reprovadas falharam em linguagem simples: perguntas demais e mensagens longas. Uma delas também salvou 2 bocas quando o fogão tem 4, e outra fez
+três perguntas na mesma mensagem. Cada conversa custou em média US$ 0,49 de agente, em preço de API, com mediana de 9 s por resposta.
+
+Depois disso encurtei a entrevista e corrigi os defeitos encontrados, mas **a versão atual ainda não foi medida com modelo real**. A versão só com
+prompt e os outros modelos também não, então ainda não há número para o ganho do plugin.
+[Relatório e conversas](evals/results/parcial-opus-5-5-7b7645d/).
+
+Na versão atual, os testes de unidade passam. Contrato e ponta a ponta passaram no commit `7b7645d` e não foram repetidos depois.
 <!-- results:end -->
 
 ## Limites conhecidos

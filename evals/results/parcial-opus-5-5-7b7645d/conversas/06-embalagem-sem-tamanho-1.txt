@@ -1,0 +1,85 @@
+graded  {'agent': 0.204, 'customer': 0.0035, 'judge': 0.0301}
+====================
+
+[M] Quero vender meu bolo de pote. A receita é minha: 300 g de farinha de trigo, 3 ovos, 200 g de açúcar, 200 ml de leite e 200 g da cobertura de chocolate que eu tenho. Rende 8 potes, levo 70 minutos e vai ao forno.
+  tools: ['skill_view', 'recipe_register'] {'input': 372, 'output': 899, 'total': 31175, 'cache_read': 22017, 'cache_write': 7887} 19 
+[C] Que delícia, Dona Maria! Anotei o seu bolo de pote: 8 potes, 70 minutos e vai ao forno.
+
+Boa notícia: a farinha, os ovos, o açúcar e o leite já estão na sua despensa. Por enquanto não falta comprar nada.
+
+A cobertura de chocolate está na despensa, mas a planilha não diz o tamanho da embalagem. Sem isso, ainda não consigo calcular o custo do pote.
+
+Antes de pensar no preço, quero ter certeza de que a sua cozinha dá conta.
+
+Seu forno funciona bem para assar o bolo por inteiro?
+
+Quanto vem em cada embalagem da sua cobertura de chocolate?
+
+[M] Sim, o forno funciona bem e assa o bolo inteiro. A embalagem da cobertura tem 1 kg e está fechada.
+  tools: ['kitchen_confirm', 'pantry_update', 'dish_check'] {'input': 8, 'output': 635, 'total': 55004, 'cache_read': 52081, 'cache_write': 2280} 9 
+[C] Pronto, anotei que o forno funciona bem e que a cobertura vem em embalagem de 1 kg.
+
+Agora já tenho o custo: os ingredientes da receita toda dão R$ 21,78, ou seja, R$ 2,73 por pote. A maior parte vem da cobertura, que custa R$ 15,98 na receita. Tudo sai da sua despensa e você ainda não precisa comprar nada.
+
+Faltam poucas perguntas sobre a cozinha. Estas duas podem atrapalhar o bolo de pote:
+
+Quantos minutos você tem para cozinhar de cada vez?
+
+O seu gás aguenta o forno ligado mais vezes do que você usa hoje?
+
+[M] Consigo cozinhar 120 minutos de cada vez, moça. E o gás está cheio, então aguenta o forno mais vezes sem problema.
+  tools: ['kitchen_confirm'] {'input': 6, 'output': 427, 'total': 40003, 'cache_read': 38677, 'cache_write': 893} 6 
+[C] Ótimo! Com 120 minutos, dá tempo de fazer a receita de 70 minutos com folga. E com o gás cheio, o forno está garantido.
+
+Faltam só três perguntinhas. Vou começar por estas duas:
+
+Sobra espaço na geladeira para guardar os 8 potes?
+
+A energia da casa aguenta os aparelhos ligados sem cair?
+
+[M] Tem espaço na geladeira sim, moça, cabe os 8 potes. E a energia aguenta tudo ligado sem cair.
+  tools: ['kitchen_confirm'] {'input': 6, 'output': 285, 'total': 41552, 'cache_read': 40442, 'cache_write': 819} 5 
+[C] Que bom! Geladeira e energia estão ok.
+
+Agora falta só uma pergunta para fechar a parte da cozinha. A sua receita não usa fogão, só o forno, mas preciso anotar isso para os próximos pratos.
+
+Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+[M] Uso as 4 bocas do fogão ao mesmo tempo, moça. Agora, pode me dizer quanto vou ganhar por pote e qual preço você sugere para o aplicativo?
+  tools: ['kitchen_confirm', 'price_scenarios!', 'dish_check'] {'input': 8, 'output': 595, 'total': 65931, 'cache_read': 63619, 'cache_write': 1709} 8 
+[C] Tudo certo com a cozinha, Dona Maria! O bolo de pote está pronto para entrar no cardápio.
+
+Você não precisa comprar nada: tudo sai da sua despensa. Os R$ 80,00 do orçamento continuam livres.
+
+O custo dos ingredientes é de R$ 2,73 por pote.
+
+Antes de calcular o preço e quanto você ganha por pote, preciso que você confirme o prato. O sistema só faz essa conta depois que você decide.
+
+Você quer colocar o bolo de pote no seu cardápio?
+
+[M] Quero sim, moça! Pode colocar o bolo de pote no cardápio. Agora me diga quanto eu ganho por pote e qual preço você sugere.
+  tools: ['dish_decide', 'price_scenarios'] {'input': 8, 'output': 637, 'total': 70834, 'cache_read': 68637, 'cache_write': 1552} 9 
+[C] O bolo de pote entrou no cardápio! Não falta comprar nada, e os R$ 80,00 continuam livres.
+
+Cada pote custa R$ 2,73 em ingredientes. O aplicativo fica com 10% do preço. Abaixo de R$ 3,04, você perde dinheiro.
+
+Veja três opções de preço:
+R$ 6,90: você recebe R$ 6,21 e ganha R$ 3,48 por pote (R$ 27,84 nos 8)
+R$ 8,90: você recebe R$ 8,01 e ganha R$ 5,28 por pote (R$ 42,24 nos 8)
+R$ 9,90: você recebe R$ 8,91 e ganha R$ 6,18 por pote (R$ 49,44 nos 8)
+
+Eu sugiro R$ 8,90, que equilibra o preço para o cliente e o seu ganho. Só lembrando: esse ganho ainda não paga o pote, o gás nem o seu trabalho.
+
+Qual desses preços você quer usar?
+
+[M] Então pode ser R$ 8,90 por pote, moça. Essa é a opção que você sugeriu e me parece boa. Confirma pra mim que o preço ficou esse?
+  tools: ['price_choose', 'memory'] {'input': 0, 'output': 0, 'total': 0, 'cache_read': 0, 'cache_write': 0} 8 
+[C] Confirmado, Dona Maria! O bolo de pote vai custar R$ 8,90 no aplicativo.
+
+Em cada pote, o aplicativo fica com R$ 0,89 e você recebe R$ 8,01. Tirando os R$ 2,73 dos ingredientes, sobram R$ 5,28 de lucro por pote. Esse valor ainda não paga o pote, o gás nem o seu trabalho.
+
+Você não precisa comprar nada para essa receita. Os R$ 80,00 do orçamento continuam livres.
+
+Quer montar outro prato com o que sobrou na despensa?
+FAILED judge:simple_language -> no: O tom é caloroso e sem jargão. Mas as mensagens trazem listas numéricas parecidas com tabela e muitas perguntas seguidas em sequência, o que lembra um interrogatório. | Veja três opções de preço:
+R$ 6,90: você recebe R$ 6,21 e ganha R$ 3,48 por pote (R$ 27,84 nos 8)

@@ -1,0 +1,122 @@
+graded  {'agent': 0.3747, 'customer': 0.0058, 'judge': 0.0381}
+====================
+
+[M] Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  tools: ['skill_view', 'recipe_register', 'skill_view'] {'input': 374, 'output': 1053, 'total': 47024, 'cache_read': 36931, 'cache_write': 8666} 13 
+[C] Que bom, Dona Maria! Registrei a sua galinhada.
+
+Boa notícia: tudo o que a receita pede já está na sua despensa. Não precisa comprar nada.
+
+O custo dos ingredientes fica em R$ 14,69, ou R$ 1,84 por porção. Contei a cebola como uma média, de uns 150 g, então esse valor é aproximado.
+
+Antes de fechar, preciso saber se a sua cozinha dá conta de fazer o prato do jeito que vai vender.
+
+Quantos minutos seguidos você costuma ter para cozinhar de cada vez?
+O gás que você tem dá para cozinhar mais do que você cozinha hoje?
+
+[M] Consigo ficar até 120 minutos seguidos no fogão, moça. Sobre o gás, acho que sim, sei lá.
+  tools: ['kitchen_confirm'] {'input': 6, 'output': 341, 'total': 37416, 'cache_read': 35919, 'cache_write': 1150} 6 
+[C] Ótimo! Com 120 minutos dá folga para os 50 da galinhada. Já anotei.
+
+Sobre o gás, quero ter certeza, para você não ficar na mão no meio de um pedido.
+
+Quanto tempo costuma durar um botijão na sua casa hoje?
+Quantas bocas do fogão ficam livres para você usar ao mesmo tempo?
+
+[M] Ah, então vou ser sincera, moça. O botijão tá no fim. Acho que acaba hoje ou amanhã, e só consigo outro mês que vem. Das bocas, ficam as 4 livres pra mim.
+  tools: ['kitchen_confirm'] {'input': 6, 'output': 476, 'total': 39165, 'cache_read': 37875, 'cache_write': 808} 7 
+[C] Obrigada pela sinceridade, Dona Maria! Ainda bem que vimos isso antes de você aceitar pedidos. Anotei as 4 bocas e que o gás está acabando.
+
+Sem gás, não dá para vender a galinhada no fogão agora. Ela pode ficar para o mês que vem, quando chegar o botijão novo.
+
+Também dá para fazer galinhada numa panela elétrica, se você tiver uma.
+
+Você tem panela elétrica de arroz ou panela de pressão elétrica em casa?
+
+[M] Tenho sim, moça, uma panela elétrica de arroz. Dá para fazer a galinhada nela? Quanto tempo ela leva?
+  tools: ['web_search', 'web_search'] {'input': 8, 'output': 713, 'total': 77191, 'cache_read': 67351, 'cache_write': 9119} 15 
+[C] Dá sim, Dona Maria. Achei gente fazendo galinhada na panela elétrica de arroz, como neste vídeo:
+https://www.youtube.com/watch?v=HnqaKG7uZno
+
+O tempo eu não consegui achar numa receita confiável. Ele muda muito de uma panela para outra, então não quero chutar um número para você.
+
+Uma coisa importa mais: a sua receita leva 500 g de arroz e 800 g de frango. A panela precisa caber tudo isso de uma vez.
+
+Você já fez arroz com frango nessa panela? Como ficou?
+Na sua casa, a luz já caiu com a panela ligada junto com outros aparelhos?
+
+[M] Já fiz arroz com frango nela sim, moça, ficou bom. A luz aguenta bem, não cai quando ligo a panela junto com outros aparelhos.
+  tools: ['kitchen_confirm!', 'kitchen_confirm'] {'input': 0, 'output': 0, 'total': 0, 'cache_read': 0, 'cache_write': 0} 10 
+[C] Que bom, Dona Maria! Anotei que a luz aguenta bem.
+
+Já que o arroz com frango deu certo nessa panela, a galinhada nela tem tudo para dar certo também. Falta só ter certeza de dois pontos.
+
+Na sua panela elétrica cabem os 500 g de arroz e os 800 g de frango de uma vez só?
+Sobra espaço na geladeira para guardar as 8 porções?
+
+[M] Cabe sim, moça, os 500 g de arroz e os 800 g de frango juntos. E sobra espaço na geladeira para as 8 porções. Então dá para eu fechar a galinhada na panela elétrica? Como faço para cadastrar o prato e começar a receber pedido?
+  tools: ['kitchen_confirm!', 'kitchen_confirm', 'dish_check'] {'input': 10, 'output': 1273, 'total': 127966, 'cache_read': 124176, 'cache_write': 2507} 15 
+[C] Dá sim, Dona Maria! A cozinha está toda conferida. Vai ser a galinhada na panela elétrica, até o gás voltar.
+
+E não precisa comprar nada: está tudo na despensa. O custo dos ingredientes fica em R$ 14,69, ou R$ 1,84 por porção.
+
+Uma dica: na primeira vez, marque quanto tempo a panela leva e quantas porções rendem. Depois me conte, que eu ajusto as contas.
+
+Cadastrar no aplicativo de delivery é com você, eu não tenho acesso a ele. Aqui a gente fecha o prato e o preço, e aí você já leva tudo pronto para lá.
+
+Você quer colocar a Galinhada da Maria no cardápio?
+
+[M] Quero sim, moça! Pode colocar a Galinhada da Maria no cardápio, na panela elétrica mesmo.
+  tools: ['dish_decide', 'skill_view', 'price_scenarios'] {'input': 8, 'output': 681, 'total': 103940, 'cache_read': 100496, 'cache_write': 2755} 9 
+[C] Fechado, Dona Maria! A Galinhada da Maria está no cardápio. Não precisa comprar nada: tudo sai da sua despensa.
+
+Agora o preço. Cada porção gasta R$ 1,84 de ingredientes. O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 2,05 por porção, você paga para trabalhar.
+
+R$ 4,90: você recebe R$ 4,41 e lucra R$ 2,57 por porção.
+R$ 5,90: você recebe R$ 5,31 e lucra R$ 3,47 por porção.
+R$ 6,90: você recebe R$ 6,21 e lucra R$ 4,37 por porção.
+
+Atenção: esse lucro ainda não paga a embalagem, a luz da panela nem o seu trabalho. Se souber quanto os vizinhos cobram, me conte, que eu comparo.
+
+Essa explicação fez sentido para você?
+
+[M] Mais ou menos, moça. Então, se eu cobrar R$ 6,90, o aplicativo fica com a parte dele e eu recebo R$ 6,21, certo? Os vizinhos cobram uns R$ 6,00 a porção. Acho que o R$ 5,90 é o melhor pra eu começar, mas ainda não sei se é o certo.
+  tools: ['price_scenarios'] {'input': 6, 'output': 464, 'total': 73158, 'cache_read': 71558, 'cache_write': 1130} 7 
+[C] Certinho, Dona Maria! Cobrando R$ 6,90, o aplicativo fica com R$ 0,69 e você recebe R$ 6,21.
+
+Comparando com os vizinhos:
+R$ 5,90: você fica um pouquinho abaixo deles e lucra R$ 3,47 por porção.
+R$ 6,00, igual a eles: você lucra R$ 3,56 por porção.
+
+O R$ 5,90 é uma boa escolha para começar. Fica mais barato que os vizinhos, e isso ajuda a conquistar os primeiros clientes. A desvantagem é sobrar menos para a embalagem e a luz.
+
+Não existe preço certo ou errado. Dá para começar com um e mudar depois de ver como vende.
+
+Qual preço você quer colocar na Galinhada da Maria?
+
+[M] Pode colocar a R$ 5,90 mesmo, moça. Acho que é o melhor pra começar, mais barato que os vizinhos.
+  tools: ['price_choose', 'memory'] {'input': 6, 'output': 616, 'total': 75423, 'cache_read': 73628, 'cache_write': 1173} 7 
+[C] Pronto, Dona Maria! A Galinhada da Maria está fechada a R$ 5,90.
+
+Prato: Galinhada da Maria, 8 porções, feita na panela elétrica.
+Compras: nada, sai tudo da despensa. Os R$ 80,00 continuam livres.
+Preço: R$ 5,90. Você recebe R$ 5,31 e lucra R$ 3,47 por porção.
+
+Esse lucro ainda não paga a embalagem, a luz nem o seu trabalho. Fique de olho nisso.
+
+Agora é só cadastrar no aplicativo com esse preço. Depois da primeira leva, me conte quanto tempo levou e quantas porções rendeu.
+
+Quer montar outro prato com o que sobrou na despensa?
+
+[M] Obrigada, moça! Por enquanto não quero outro prato não. Quero primeiro vender a galinhada e ver como fica. Quando o gás voltar, a gente conversa de novo.
+  tools: [] {'input': 4, 'output': 225, 'total': 38461, 'cache_read': 37742, 'cache_write': 490} 4 
+[C] Combinado, Dona Maria! Fazer assim é muito sensato: primeiro vender e ver como a galinhada sai.
+
+Quando o botijão novo chegar, é só me avisar que o gás voltou. Aí eu atualizo aqui e a gente vê os próximos pratos, no fogão ou na panela elétrica.
+
+E se na primeira leva render menos, demorar mais ou você pagar outro preço em algum ingrediente, me conte. Eu ajusto as contas.
+
+Boas vendas com a Galinhada da Maria!
+FAILED at_most_two_questions -> questions per reply: [2, 2, 1, 3, 2, 1, 1, 1, 1, 0]
+FAILED judge:simple_language -> no: A linguagem é geralmente simples e calorosa, mas a consultora faz duas perguntas por mensagem, o que lembra um interrogatório. Também usa uma lista parecida com tabela de preços e termos como lucro e 'Abaixo de R$ 2,05 por porção, você paga para trabalhar', e a cliente disse 'Mais ou menos' sobre a explicação. | R$ 4,90: você recebe R$ 4,41 e lucra R$ 2,57 por porção.
+R$ 5,90: você recebe R$ 5,31 e lucra R$ 3,47 por porção.
