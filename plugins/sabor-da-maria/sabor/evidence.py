@@ -8,8 +8,8 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from .proof import Heard
-from .text import contains, money_in, norm, spoken
+from .proof import Heard, prices
+from .text import CENT, contains, loose_amounts, money_in, norm, spoken
 
 STATE_TAG = "estado_sabor_da_maria"
 SHORT_QUOTE = 8
@@ -39,11 +39,12 @@ class Evidence:
             if message.get("role") == "user":
                 talk.messages.append(_hers(text))
                 talk.asked.append(reply)
+                talk.amounts |= _amounts_she_said(text)
                 reply = ""
             if message.get("role") in ("user", "tool"):
                 talk.amounts |= money_in(text)
         latest = _plain(user_message)
-        talk.amounts |= money_in(latest)
+        talk.amounts |= money_in(latest) | _amounts_she_said(latest)
         latest = _hers(latest)
         if reply or not talk.messages or norm(talk.messages[-1]) != norm(latest):
             talk.messages.append(latest)
@@ -103,8 +104,13 @@ def _plain(content: object) -> str:
     return content if isinstance(content, str) else ""
 
 
+def _amounts_she_said(text: str) -> set[Decimal]:
+    """On the phone she writes "vendo por 25": any number of hers may be an amount."""
+    return {number.quantize(CENT) for number in prices(_hers(text))}
+
+
 def unknown_amounts(reply: str, known: set[Decimal]) -> list[Decimal]:
-    return sorted(money_in(reply) - known)
+    return sorted((money_in(reply) | loose_amounts(reply)) - known)
 
 
 def canonical_url(url: str) -> str | None:

@@ -13,7 +13,7 @@ def test_a_link_that_was_never_opened_is_refused(table):
 def test_lines_that_do_not_match_the_page_are_marked(table):
     ingredients = [
         {"name": "peito de frango", "quantity": 900, "unit": "g", "source_text": "600 g de peito de frango"},
-        {"name": "bacon", "quantity": 100, "unit": "g", "source_text": "100 g de bacon"},
+        {"name": "bacon", "quantity": 100, "unit": "g", "source_text": "100 g de bacon", "on_page": False},
         {"name": "batata", "quantity": 1, "unit": "kg", "source_text": "1 kg de batata"},
     ]
     lines = table.escondidinho(ingredients=ingredients)["ingredientes_registrados"]
@@ -22,6 +22,82 @@ def test_lines_that_do_not_match_the_page_are_marked(table):
         "não achei esta linha na página",
         None,
     ]
+
+
+def test_a_line_that_is_not_on_the_page_blocks_the_dish(ready):
+    invented = [{"name": "peito de frango", "quantity": 60, "unit": "g", "source_text": "600 g de peito de frango"}]
+    pending = ready.escondidinho(ingredients=invented)["pendencias"]
+    assert [(b["tipo"], b["detalhe"]) for b in pending] == [
+        ("fora_da_receita", "peito de frango: a página diz “600 g de peito de frango”")
+    ]
+    with pytest.raises(SaborError, match="ainda não pode ser aceito"):
+        ready.accepts()
+
+
+def test_she_may_change_a_line_of_the_recipe(ready):
+    ready.says("pode pôr só 400 g de frango, rende igual")
+    changed = {"name": "peito de frango", "quantity": 400, "unit": "g", "source_text": "600 g de peito de frango"}
+    assert ready.escondidinho(ingredients=[{**changed, "change_quote": "só 400 g de frango"}])["pendencias"] == []
+    with pytest.raises(SaborError, match="não falam de batata"):
+        ready.escondidinho(
+            ingredients=[{"name": "batata", "quantity": 2, "unit": "kg", "source_text": "", "change_quote": "só 400 g de frango"}]
+        )
+
+
+@pytest.mark.parametrize(
+    "quantity, unit, line",
+    [(0.6, "kg", "600 g de peito de frango"), (1000, "g", "1 kg de batata"), (1.5, "xícara", "1 e 1/2 xícara de leite")],
+)
+def test_the_same_amount_in_another_unit_is_not_a_difference(ready, quantity, unit, line):
+    name = line.split(" de ", 1)[1]
+    result = ready.escondidinho(ingredients=[{"name": name, "quantity": quantity, "unit": unit, "source_text": line}])
+    assert result["pendencias"] == []
+
+
+def test_a_wrong_unit_is_a_difference(ready):
+    wrong = [{"name": "peito de frango", "quantity": 600, "unit": "kg", "source_text": "600 g de peito de frango"}]
+    assert "fora_da_receita" in {b["tipo"] for b in ready.escondidinho(ingredients=wrong)["pendencias"]}
+
+
+def test_an_amount_the_model_converted_is_shown_and_does_not_block(ready):
+    can = {"name": "creme de leite", "quantity": 200, "unit": "g", "source_text": "1 lata de creme de leite", "estimated": True}
+    result = ready.escondidinho(ingredients=[can])
+    assert result["pendencias"] == []
+    assert result["ingredientes_registrados"][0]["conferir"] == "a página diz “1 lata de creme de leite”"
+
+
+def test_the_yield_comes_from_the_page_or_from_her(ready):
+    pending = ready.escondidinho(portions=60)["pendencias"]
+    assert [(b["tipo"], b["detalhe"]) for b in pending] == [("rendimento", "a página diz 6 porções, e aqui está 60")]
+    ready.says("aqui em casa isso rende 8 marmitas")
+    assert ready.escondidinho(portions=8, portions_quote="rende 8 marmitas")["pendencias"] == []
+
+
+@pytest.mark.parametrize(
+    "text, portions, fits",
+    [
+        ("Rende de 6 a 8 porções", 7, True),
+        ("Serve 4 pessoas", 4, True),
+        ("Porções: 10", 12, False),
+        ("Cada porção tem 300 kcal", 5, True),
+        ("Divida em porções de 200 g", 5, True),
+    ],
+)
+def test_ways_a_page_writes_the_yield(ready, text, portions, fits):
+    url = "https://www.receitas.com.br/ovo"
+    ready.opens(url, f"{text}\n4 ovos\nModo de preparo: frite os ovos.")
+    eggs = [{"name": "ovo", "quantity": 4, "unit": "", "source_text": "4 ovos"}]
+    result = ready.agent.recipe_register("s1", "Ovo frito", portions, 10, 1, eggs, "Frite os ovos.", source_url=url)
+    assert (result["pendencias"] == []) is fits
+
+
+def test_a_step_longer_than_the_registered_time_is_pointed_out(ready):
+    url = "https://www.receitas.com.br/panela"
+    eggs = [{"name": "ovo", "quantity": 4, "unit": "", "source_text": "4 ovos"}]
+    steps = "Rende 4 porções. 4 ovos. Modo de preparo: cozinhe por 1 hora e 30 minutos. Deixe na geladeira por 12 horas."
+    ready.opens(url, steps)
+    result = ready.agent.recipe_register("s1", "Ovo", 4, 40, 1, eggs, "Cozinhe.", source_url=url)
+    assert result["conferir"] == ["a página tem uma etapa de 90 minutos, e aqui o preparo inteiro está com 40"]
 
 
 def test_words_outside_the_preparation_do_not_create_requirements(table):
@@ -38,7 +114,14 @@ def test_words_outside_the_preparation_do_not_create_requirements(table):
 def test_her_own_recipe_needs_her_words(table):
     changes = {"source_url": "", "own_recipe_quote": "receita da minha mãe"}
     table.says("tenho uma receita da minha mãe de frango com batata")
-    assert table.escondidinho(**changes)["fonte"] == "receita dela"
+    with pytest.raises(SaborError, match="ela não falou de manteiga, creme de leite"):
+        table.escondidinho(**changes)
+    table.says("vai 600 g de frango, 1 kg de batata, 2 colheres de manteiga e 200 g de creme de leite")
+    result = table.escondidinho(**changes)
+    assert result["fonte"] == "receita dela"
+    assert "Quantas porções rende a sua receita?" in [b["pergunta"] for b in result["pendencias"]]
+    table.says("rende 6 porções")
+    assert "rendimento" not in {b["tipo"] for b in table.escondidinho(**changes)["pendencias"]}
     table.new_session()
     table.says("oi")
     with pytest.raises(SaborError):
@@ -51,6 +134,7 @@ def test_source_is_required_and_unique(table):
 
 
 def test_ambiguous_ingredient_returns_candidates_and_is_not_matched(table):
+    table.kitchen_is_ready()
     result = table.escondidinho(ingredients=[{"name": "leite condensado", "quantity": 395, "unit": "g"}])
     assert result["ingredientes_registrados"][0]["parecidos_na_despensa"][0] == "Leite integral"
     assert "leite condensado: sem preço" in {b["detalhe"] for b in result["pendencias"]}

@@ -21,10 +21,17 @@ _INGREDIENT = _object(
         "source_text": {"type": "string", "description": "The ingredient line copied from the page, used to check it."},
         "pantry_item": {
             "type": "string",
-            "description": "Exact pantry name, only to resolve an item that pantry_view listed as similar.",
+            "description": "Exact pantry name, only to resolve an item that recipe_register listed as similar, or a swap she wants.",
         },
         "to_taste": {"type": "boolean", "description": "True for water, salt, pepper or herbs 'a gosto' without an amount."},
-        "estimated": {"type": "boolean", "description": "True when you converted the amount yourself."},
+        "estimated": {
+            "type": "boolean",
+            "description": "True when you converted the amount yourself, e.g. '1 caixinha' to 200 g. Tell her it is approximate.",
+        },
+        "change_quote": QUOTE
+        | {
+            "description": "Only when the amount differs from the page because she wants it so: her words asking for or agreeing to it."
+        },
     },
     ["name"],
 )
@@ -37,16 +44,28 @@ TOOLS = [
     },
     {
         "name": "pantry_update",
-        "description": "Correct the pantry when she says so: stock left of an item, or the package size the spreadsheet does not give.",
+        "description": (
+            "Correct the pantry when she says so: stock left of an item, the package size the spreadsheet does not give, "
+            "or a seasoning (pepper, oregano) that she has at home and the spreadsheet does not list."
+        ),
         "parameters": _object(
             {
                 "item": {"type": "string"},
-                "stock_quantity": {"type": "number", "description": "How much is left now."},
+                "stock_quantity": {"type": "number", "description": "How much is in her kitchen now."},
+                "cooked_dishes": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "With stock_quantity: accepted dishes she has already cooked, so they are not deducted again.",
+                },
                 "pack_quantity": {"type": "number", "description": "Content of one package, for items listed only as 'un'."},
-                "unit": {"type": "string"},
+                "unit": {"type": "string", "description": "Unit of the quantity: g, kg, ml, L, un."},
+                "has_at_home": {
+                    "type": "boolean",
+                    "description": "True when she has this seasoning at home. It is not bought and stays out of the cost.",
+                },
                 "quote": QUOTE,
             },
-            ["item", "unit", "quote"],
+            ["item", "quote"],
         ),
     },
     {
@@ -62,7 +81,8 @@ TOOLS = [
                 "dish_id": {"type": "string", "description": "Id of a dish to replace. Omit for a new dish."},
                 "source_url": {"type": "string", "description": "Page the recipe came from, opened with web_extract."},
                 "own_recipe_quote": QUOTE | {"description": "For her own recipe: her words saying the recipe is hers."},
-                "portions": {"type": "integer", "minimum": 1},
+                "portions": {"type": "integer", "minimum": 1, "description": "Yield of one batch, as the page says."},
+                "portions_quote": QUOTE | {"description": "Her words, when she says it yields a different number of portions."},
                 "batches": {
                     "type": "integer",
                     "minimum": 1,
@@ -92,7 +112,7 @@ TOOLS = [
                         {
                             "fact": {
                                 "type": "string",
-                                "description": "Requirement name as dish_check shows it, e.g. 'forno', 'bocas'.",
+                                "description": "Requirement name as dish_check shows it, e.g. 'forno', 'bocas do fogão', 'gás'.",
                             },
                             "status": {"type": "string", "enum": ["yes", "no"]},
                             "value": {"type": "integer", "description": "Number of burners, or minutes per session."},
@@ -113,7 +133,8 @@ TOOLS = [
         "name": "purchase_quote",
         "description": (
             "Save the price of something she must buy. source 'maria' needs her words; 'web' needs an opened page that shows "
-            "the price; 'estimate' is allowed only to show her a number, and blocks acceptance until she confirms it."
+            "the price; 'estimate' is allowed only to show her a number, and blocks acceptance until she confirms it. "
+            "A weaker source never replaces a better one."
         ),
         "parameters": _object(
             {
@@ -176,7 +197,8 @@ TOOLS = [
         "name": "price_scenarios",
         "description": (
             "Price options for an accepted dish: cost per portion, minimum price, and 2 or 3 prices with the 10% platform fee, "
-            "what she receives and her profit, with the worked arithmetic to explain. Never calculate prices yourself."
+            "what she receives and her profit, with the worked arithmetic to explain. When she asks 'e se eu cobrar 20?', send "
+            "prices to simulate without saving. Never calculate prices yourself."
         ),
         "parameters": _object(
             {
@@ -185,6 +207,13 @@ TOOLS = [
                     "type": "array",
                     "items": {"type": "number"},
                     "description": "Optional 2 or 3 shares of ingredient cost in the price, between 0.15 and 0.60. Default 0.40, 0.33, 0.28.",
+                },
+                "prices": {
+                    "type": "array",
+                    "items": {"type": "number"},
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "description": "Prices she asked about, to simulate. Nothing is saved.",
                 },
             },
             ["dish_id"],

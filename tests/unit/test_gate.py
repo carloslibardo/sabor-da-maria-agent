@@ -29,6 +29,36 @@ def test_a_new_dish_starts_blocked_and_tells_what_to_ask(table):
     assert "Prato ainda não aceito" in result["aviso"]
 
 
+def test_what_to_buy_appears_only_after_the_kitchen_is_confirmed(table):
+    table.cream_costs()
+    before = table.escondidinho()
+    assert not [i for i in before["ingredientes"] if "comprar" in i or "falta" in i]
+    assert before["a_comprar"] == "1 item, R$ 4,50. A lista aparece depois que a cozinha estiver confirmada."
+    table.kitchen_is_ready()
+    after = table.agent.dish_check("s1", DISH)
+    assert [i["comprar"] for i in after["ingredientes"] if "comprar" in i] == ["1 embalagem(ns): R$ 4,50"]
+
+
+def test_prices_are_asked_after_the_kitchen(table):
+    result = table.escondidinho()
+    assert "price_missing" not in {b["tipo"] for b in result["pendencias"]}
+    assert result["a_comprar"].startswith("1 item, 1 ainda sem preço.")
+    table.kitchen_is_ready()
+    assert {b["tipo"] for b in table.agent.dish_check("s1", DISH)["pendencias"]} == {"price_missing"}
+
+
+def test_the_cost_is_not_shown_while_it_is_incomplete(table):
+    assert table.escondidinho()["custo_por_porcao"] == "incompleto: falta resolver 1 ingrediente"
+
+
+def test_a_rejected_dish_does_not_come_back_by_itself(table):
+    table.escondidinho()
+    table.says("não quero esse não")
+    table.agent.dish_decide("s1", DISH, "reject", "não quero esse não")
+    with pytest.raises(SaborError, match="ela recusou este prato"):
+        table.escondidinho()
+
+
 def test_the_oven_is_found_on_the_page_when_the_model_forgets_it(table):
     table.escondidinho(equipment=[])
     assert table.store.read()["dishes"][DISH]["requirements"]["forno"]["origin"] == "detected"

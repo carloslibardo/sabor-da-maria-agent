@@ -177,6 +177,26 @@ def said_number(heard: Heard, value: int) -> Refusal | None:
     return Refusal(f"ela não disse o número {value}", "pergunte a quantidade e guarde o número que ela falar")
 
 
+def said_quantity(heard: Heard, value: Decimal, unit: str) -> Refusal | None:
+    """A stock or a package size, also when the model converted kilos to grams or she said half of something."""
+    words, said = norm(heard.message), numbers(heard.message)
+    scaled = {value, value * 1000, value / 1000}
+    half = bool(re.search(r"\bmei[oa]\b", words)) and any(s % 1 == Decimal("0.5") or s == 500 for s in scaled)
+    if said & scaled or half or (value == 0 and _negative(words)):
+        return None
+    return Refusal(f"ela não disse {_written(value)} {unit}".strip(), "use a quantidade que ela falou, ou pergunte de novo")
+
+
+def changes(heard: Heard, ingredient: str) -> Refusal | None:
+    """She asked for this change in the recipe, or agreed when the agent proposed it."""
+    words = set(_key_words(ingredient))
+    if words & set(norm(heard.message).split()) or (
+        words & set(norm(heard.asked).split()) and _GO_AHEAD.search(norm(heard.quote))
+    ):
+        return None
+    return Refusal(f"essas palavras não falam de {ingredient}", "use o que está na página, ou pergunte se ela quer mudar")
+
+
 def numbers(text: str) -> set[Decimal]:
     """Numbers written with digits or words, such as ``cento e vinte``."""
     found = set(numbers_in(text))
@@ -326,7 +346,11 @@ def _governing(clauses: list[_Clause], first: int) -> list[str]:
 
 
 def _key_words(name: str) -> list[str]:
-    return [w for w in norm(name).split() if len(w) > 3]
+    return [w for w in norm(name).split() if len(w) > 2]
+
+
+def _written(value: Decimal) -> str:
+    return format(value.normalize(), "f").replace(".", ",")
 
 
 def _value(word: str) -> int | None:

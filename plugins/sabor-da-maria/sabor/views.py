@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from .catalog import BASICS, OPERATIONAL
 from .ledger import BUDGET, Ledger, Line, Plan, Problem
-from .pantry import PantryItem
+from .pantry import PantryItem, is_seasoning
 from .pricing import Breakdown, breakdown, min_price, portion_cost
 from .text import brl, percent, qty
 
@@ -25,7 +25,10 @@ BLOCKER = {
     "price_missing": "sem preço",
     "price_estimated": "preço estimado, falta ela confirmar",
     "passa_do_orcamento": "passa do orçamento",
+    "fora_da_receita": "diferente da receita",
+    "rendimento": "rendimento sem confirmação",
 }
+KITCHEN = ("falta_perguntar", "ela_nao_tem", "nao_cabe")
 PROFIT_NOTE = "Esse lucro ainda não paga gás, embalagem nem o seu trabalho."
 _UNIT_PRICE = {"g": ("kg", 1000), "ml": ("L", 1000), "un": ("un", 1)}
 CONTEXT_LIMIT = 2500
@@ -45,6 +48,12 @@ def pantry_item(item: PantryItem, ledger: Ledger) -> dict:
     if item.pack_unknown:
         view["atencao"] = "tamanho da embalagem desconhecido; pergunte antes de usar"
     return view
+
+
+def counted(stock: Decimal, item: PantryItem, ledger: Ledger) -> dict:
+    """What she counted, and how much of it is promised to accepted dishes that she has not cooked yet."""
+    reserved = max(stock - ledger.available(item.key), Decimal(0))
+    return {"estoque_informado": qty(stock, item.unit), "reservado_para_pratos_aceitos": qty(reserved, item.unit)}
 
 
 def registered(ingredient: dict) -> dict:
@@ -70,11 +79,39 @@ def offer(o: dict) -> dict:
     }
 
 
-def purchase_blocker(problem: Problem, offers: dict) -> dict:
+def pending(blockers: list[dict]) -> list[dict]:
+    """While a question about the kitchen is open, what to buy waits: she must not get a list for a dish she may not cook."""
+    if any(b["tipo"] in KITCHEN for b in blockers):
+        return [b for b in blockers if b["tipo"] not in ("price_missing", "price_estimated")]
+    return blockers
+
+
+def recipe_blockers(dish: dict) -> list[dict]:
+    found = [
+        {
+            "tipo": "fora_da_receita",
+            "detalhe": f"{i['name']}: {i['note']}",
+            "pergunta": f"Posso mudar {i['name']} na receita? (se o erro foi do registro, registre de novo como está na página)",
+        }
+        for i in dish["ingredients"]
+        if i["blocks"]
+    ]
+    if dish["yield_problem"]:
+        question = (
+            "Quantas porções rende a sua receita?" if dish["source"]["type"] == "maria" else "Quantas porções isso rende aí?"
+        )
+        found.append({"tipo": "rendimento", "detalhe": dish["yield_problem"], "pergunta": question})
+    return found
+
+
+def purchase_blocker(problem: Problem) -> dict:
+    missing = f"Quanto custa {problem.name} no mercado onde você compra, e em que tamanho?"
+    if is_seasoning(problem.name):
+        missing = f"Você tem {problem.name} em casa? Se não tiver, quanto custa e em que tamanho?"
     questions = {
         "unit": f"Quanto de {problem.name} vai na receita, em gramas ou ml?",
         "pack_size": f"Quanto vem na embalagem de {problem.name}?",
-        "price_missing": f"Quanto custa {problem.name} no mercado onde você compra, e em que tamanho?",
+        "price_missing": missing,
         "price_estimated": f"{problem.name} custa mais ou menos isso aí perto?",
     }
     return {"tipo": problem.kind, "detalhe": f"{problem.name}: {BLOCKER[problem.kind]}", "pergunta": questions[problem.kind]}
@@ -84,7 +121,8 @@ def line(item: Line) -> dict:
     need = item.need
     view: dict = {"item": need.name}
     if need.quantity is None:
-        view["quantidade"] = "a gosto (fica fora do custo)" if need.to_taste else "medida pendente"
+        outside = "ela tem em casa (fica fora do custo)" if need.at_home else "a gosto (fica fora do custo)"
+        view["quantidade"] = outside if need.to_taste else "medida pendente"
         if item.packs:
             view["comprar"] = f"{item.packs} embalagem(ns): {brl(item.purchase_total)}"
         return view
@@ -101,6 +139,11 @@ def line(item: Line) -> dict:
 
 def check(key: str, dish: dict, plan: Plan, books: Books, blockers: list[dict], servings: int) -> dict:
     accepted = key in books.plans
+    lines, missing = [line(item) for item in plan.lines], len({p.name for p in plan.problems})
+    hidden = not accepted and any(b["tipo"] in KITCHEN for b in blockers)
+    if hidden:
+        lines = [{k: v for k, v in item.items() if k not in ("falta", "comprar")} for item in lines]
+    incomplete = f"incompleto: falta resolver {missing} ingrediente{'s' if missing > 1 else ''}" if missing else ""
     free = books.free + (plan.purchase_total if accepted else 0)
     result = {
         "ok": True,
@@ -109,20 +152,32 @@ def check(key: str, dish: dict, plan: Plan, books: Books, blockers: list[dict], 
         "situacao": STATUS[dish["status"]],
         "fonte": dish["source"].get("url") or "receita dela",
         "rende": f"{servings} porções" + (f" em {dish['batches']} levas" if dish["batches"] > 1 else ""),
-        "ingredientes": [line(item) for item in plan.lines],
-        "custo_ingredientes": brl(plan.cost),
-        "custo_por_porcao": brl(portion_cost(plan.cost, servings)) if plan.cost else "falta resolver ingredientes",
+        "ingredientes": lines,
+        "custo_ingredientes": incomplete or brl(plan.cost),
+        "custo_por_porcao": incomplete or brl(portion_cost(plan.cost, servings)),
+        "a_comprar": _to_buy(plan) + (" A lista aparece depois que a cozinha estiver confirmada." if hidden else ""),
         "compras_deste_prato": brl(plan.purchase_total),
         "orcamento_livre_antes": brl(free),
         "orcamento_livre_depois": brl(free - plan.purchase_total),
         "requisitos": _requirements(dish, books.state["kitchen"]),
         "supondo_que_ela_tem": BASICS,
         "pode_aceitar": not blockers,
-        "pendencias": blockers,
+        "pendencias": pending(blockers),
     }
     if not accepted:
         result["aviso"] = "Prato ainda não aceito: não apresente isto como lista de compras."
     return result
+
+
+def _to_buy(plan: Plan) -> str:
+    items = [item for item in plan.lines if item.to_buy or item.packs]
+    unpriced = sum(not item.packs for item in items)
+    if not items:
+        return "nada."
+    parts = [f"{len(items)} {'item' if len(items) == 1 else 'itens'}"]
+    parts += [brl(plan.purchase_total)] if plan.purchase_total else []
+    parts += [f"{unpriced} ainda sem preço"] if unpriced else []
+    return ", ".join(parts) + "."
 
 
 def _requirements(dish: dict, kitchen: dict) -> list[dict]:
@@ -188,8 +243,29 @@ def price_options(dish: dict, cost: Decimal, options: list[Breakdown], servings:
         ],
         "como_explicar": [
             "Custo por porção: quanto ela gasta de ingredientes em um prato.",
-            "O app fica com 10% do preço; ela recebe os outros 90%.",
+            "O app fica com 10% do preço: de cada R$ 10,00, ela recebe R$ 9,00.",
             "Lucro: o que ela recebe menos o custo dos ingredientes.",
+        ],
+        "aviso": PROFIT_NOTE,
+    }
+
+
+def price_simulation(dish: dict, cost: Decimal, options: list[Breakdown], servings: int) -> dict:
+    lowest = min_price(cost)
+    return {
+        "ok": True,
+        "prato": dish["name"],
+        "simulacao": "nada foi salvo; use price_choose quando ela escolher",
+        "custo_por_porcao": brl(cost),
+        "preco_minimo": brl(lowest),
+        "opcoes": [
+            {
+                "nome": f"Cobrando {brl(b.price)}" + (" (abaixo do mínimo)" if b.price < lowest else ""),
+                **breakdown_view(b),
+                "ingredientes_no_preco": percent(cost / b.price),
+                "lucro_da_leva": f"{brl(b.profit * servings)} em {servings} porções",
+            }
+            for b in options
         ],
         "aviso": PROFIT_NOTE,
     }
@@ -236,7 +312,7 @@ def summary_text(data: dict) -> str:
     return "\n".join(lines)
 
 
-def context(books: Books, questions: dict[str, list[str]], alerts: list[str]) -> str:
+def context(books: Books, questions: dict[str, list[str]], alerts: list[str], notice: str = "") -> str:
     dishes, b = books.state["dishes"], budget(books)
     accepted = [
         d["name"] + (f" (preço {brl(Decimal(d['price']['value']))})" if d.get("price") else " (sem preço ainda)")
@@ -258,7 +334,8 @@ def context(books: Books, questions: dict[str, list[str]], alerts: list[str]) ->
         if d.get("feedback", {}).get("portions")
     ]
     learned += [f"{d['name']}: {d['feedback']['note']}" for d in dishes.values() if d.get("feedback", {}).get("note")]
-    rows = [
+    rows = ([notice] if notice else []) + ([f"Alertas: {' '.join(alerts)}"] if alerts else [])
+    rows += [
         f"Orçamento de compras: {b['limite']}; comprometido {b['comprometido']}; livre {b['livre']}",
         f"Aceitos: {', '.join(accepted) or 'nenhum'}",
         f"Em conversa: {' | '.join(talking) or 'nenhum'}",
@@ -266,6 +343,5 @@ def context(books: Books, questions: dict[str, list[str]], alerts: list[str]) ->
     ]
     rows += [f"Recusados: {', '.join(rejected)}"] if rejected else []
     rows += [f"Aprendizados: {'; '.join(learned)}"] if learned else []
-    rows += [f"Alertas: {' '.join(alerts)}"] if alerts else []
     body = "\n".join(rows)[: CONTEXT_LIMIT - 60]
     return f"<estado_sabor_da_maria>\n{body}\n</estado_sabor_da_maria>"

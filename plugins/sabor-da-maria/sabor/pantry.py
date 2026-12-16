@@ -40,12 +40,16 @@ ALIASES = {
     "Adoçante líquido": ["adocante"],
 }
 
+_SEASONING = re.compile(
+    r"\b(agua|sal|pimenta|cheiro verde|salsinha|salsa|cebolinha|coentro|oregano|louro|manjericao|temperos?|ervas?|noz moscada|cominho"
+    r"|colorau|paprica|acafrao|curcuma|canela|alecrim|tomilho)\b"
+)
 _PHRASES = re.compile(
     r"\b(sem sal|a gosto|em (cubos|rodelas|tiras|fatias|pedacos|lascas|temperatura ambiente)|(para|pra) (untar|polvilhar|fritar|finalizar)"
     r"|(dentes?|cabecas?|folhas?|macos?|ramos?|fatias?) de|bem|finamente)\b"
 )
 _PREPARED = re.compile(
-    r"\b(picad|ralad|fatiad|cortad|amassad|batid|derretid|desfiad|cozid|descascad|espremid|triturad|lavad|madur|fresc|gelad|pequen|grand|medi)"
+    r"\b(picad|ralad|fatiad|cortad|amassad|batid|derretid|desfiad|descascad|espremid|triturad|lavad|madur|fresc|gelad|pequen|grand|medi)"
     r"(inh)?(o|a|os|as|e|es)\b"
 )
 _WEAK = {"de", "da", "do", "em", "e", "com", "para", "tipo", "1", "po", "branco", "extra", "creme"}
@@ -102,24 +106,25 @@ class Pantry:
         return Match(candidates=[self.items[k].name for k in ranked[:4]])
 
     def corrected(self, updates: dict[str, dict]) -> Pantry:
-        """Pantry with her corrections: a pack size (``pack`` and ``unit``) or the stock left (``stock``)."""
+        """Pantry with the pack sizes she told (``pack`` and ``unit``). Counted stock is applied by the ledger, in time order."""
         items = dict(self.items)
         for key, update in updates.items():
             item = items.get(key)
-            if item is None:
-                continue
-            if update.get("pack"):
+            if item and update.get("pack"):
                 size = Decimal(update["pack"])
-                item = replace(item, unit=update["unit"], stock=item.stock * size, bought=item.bought * size, pack_unknown=False)
-            if update.get("stock") is not None:
-                item = replace(item, stock=Decimal(update["stock"]))
-            items[key] = item
+                items[key] = replace(
+                    item, unit=update["unit"], stock=item.stock * size, bought=item.bought * size, pack_unknown=False
+                )
         pending = [
             w
             for w in self.warnings
             if not any(w.startswith(items[k].name) and updates[k].get("pack") for k in updates if k in items)
         ]
         return Pantry(items, pending)
+
+
+def is_seasoning(name: str) -> bool:
+    return bool(_SEASONING.search(norm(name)))
 
 
 def clean_name(name: str) -> str:

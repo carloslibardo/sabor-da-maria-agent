@@ -20,6 +20,7 @@ TOOLSET = "sabor"
 SHEET = "despensa_dona_maria.xlsx"
 WARNING_MARK = "não saiu das minhas contas"
 AMOUNT_WARNING = f"\n\n⚠️ Confira antes de usar: {{amounts}} {WARNING_MARK}. Peça para eu recalcular."
+RECALCULATE = "Sua resposta anterior citou um valor que não veio de ferramenta. Recalcule com as ferramentas e corrija."
 logger = logging.getLogger(__name__)
 
 
@@ -65,12 +66,8 @@ class Plugin:
         self, session_id: str = "", user_message: object = "", conversation_history: list | None = None, **_: object
     ) -> dict:
         self.evidence.start_turn(session_id, user_message, conversation_history or [])
-        context = self.consultant.context()
+        context = self.consultant.context(RECALCULATE if _last_reply_was_flagged(conversation_history or []) else "")
         self.evidence.add_amounts(session_id, context)
-        if _last_reply_was_flagged(conversation_history or []):
-            context += (
-                "\nSua resposta anterior citou um valor que não veio de ferramenta. Recalcule com as ferramentas e corrija."
-            )
         return {"context": context}
 
     def post_tool_call(

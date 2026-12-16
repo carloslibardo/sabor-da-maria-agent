@@ -60,6 +60,33 @@ def test_budget_and_text_without_money_pass(plugin):
     assert reply(plugin, "Você tem R$ 80,00 para completar. Usa 200 g de creme.") is None
 
 
+@pytest.mark.parametrize(
+    "text, shown",
+    [
+        ("Cada porção custa 12,50 e você pode cobrar 30.", "R$ 12,50, R$ 30,00"),
+        ("Dá para vender por 25 cada.", "R$ 25,00"),
+        ("O lucro fica em 7,10.", "R$ 7,10"),
+    ],
+)
+def test_invented_amount_without_the_currency_is_flagged_too(plugin, text, shown):
+    turn(plugin, "oi")
+    assert shown in reply(plugin, text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Vai 1,25 kg de batata e 0,50 L de leite.", "O app cobra 10% do preço.", "Essa receita custa 2 horas.", "Preço 1: o menor."],
+)
+def test_quantities_are_not_amounts(plugin, text):
+    turn(plugin, "oi")
+    assert reply(plugin, text) is None
+
+
+def test_amount_she_said_without_the_currency_is_known(plugin):
+    turn(plugin, "vendo por 25 hoje, e o creme é quatro e cinquenta")
+    assert reply(plugin, "Hoje você vende por 25, e o creme custa R$ 4,50.") is None
+
+
 def test_amount_of_an_earlier_tool_result_survives_a_new_process(tmp_path):
     history = [{"role": "user", "content": "quanto custa?"}, {"role": "tool", "content": '{"custo": "R$ 6,31"}'}]
     fresh = adapter.Plugin(tmp_path)
@@ -70,7 +97,8 @@ def test_amount_of_an_earlier_tool_result_survives_a_new_process(tmp_path):
 def test_agent_is_told_to_recalculate_after_a_warning(plugin):
     turn(plugin, "oi")
     flagged = reply(plugin, "Cobre R$ 23,70.")
-    assert "Recalcule" in turn(plugin, "ok", [{"role": "user", "content": "oi"}, {"role": "assistant", "content": flagged}])
+    context = turn(plugin, "ok", [{"role": "user", "content": "oi"}, {"role": "assistant", "content": flagged}])
+    assert "Recalcule" in context and context.endswith("</estado_sabor_da_maria>")
     assert "Recalcule" not in turn(plugin, "ok", [{"role": "assistant", "content": "Tudo certo."}])
 
 

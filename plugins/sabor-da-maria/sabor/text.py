@@ -10,6 +10,13 @@ CENT = Decimal("0.01")
 
 _NUMBER = r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?"
 _MONEY = re.compile(rf"R\$\s*({_NUMBER})|({_NUMBER})\s*(?:reais|real)\b", re.IGNORECASE)
+_UNITS = r"(?:kg|g|mg|l|ml|litros?|quilos?|gramas?|min|minutos?|h|horas?|cm|x[íi]caras?|colher(?:es)?)\b"
+_CENTS = re.compile(rf"(?<![\d.,/])(\d{{1,3}}(?:\.\d{{3}})*,\d{{2}})(?![\d,]|\s*%|\s*{_UNITS})", re.IGNORECASE)
+_PRICED = re.compile(
+    r"\b(?:cust\w+|cobr\w+|preço|lucro|receb\w+|ganh\w+|vend\w+|sai|sair)(?:\s+(?:por|a|de|em|é|fica|ser|uns|até|mínimo)){0,3}"
+    r"\s+(\d+(?:,\d{1,2})?)(?=\s*(?:[.;!?)]|,\s|$|por\b|cada\b|e\b|no\b|na\b))",
+    re.IGNORECASE,
+)
 _VULGAR = {"½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅛": "1/8"}
 _QUANTITY = re.compile(rf"(\d+)\s*(?:e\s+)?(\d+)/(\d+)|(\d+)/(\d+)|({_NUMBER})")
 
@@ -53,6 +60,12 @@ def parse_decimal(value: object) -> Decimal:
 def money_in(text: str) -> set[Decimal]:
     """Every amount in reais written in ``text``."""
     return {parse_decimal(a or b).quantize(CENT, ROUND_HALF_UP) for a, b in _MONEY.findall(text or "")}
+
+
+def loose_amounts(text: str) -> set[Decimal]:
+    """Amounts written without the currency: ``12,50`` on its own, or a whole number right after "custa" or "cobrar"."""
+    found = _CENTS.findall(text or "") + _PRICED.findall(text or "")
+    return {parse_decimal(number).quantize(CENT, ROUND_HALF_UP) for number in found}
 
 
 def numbers_in(text: str) -> list[Decimal]:

@@ -102,8 +102,7 @@ def test_partial_use_keeps_the_purchase_unit_cost(tmp_path):
 
 
 def test_corrections(pantry):
-    fixed = pantry.corrected({"cobertura de chocolate": {"pack": "1000", "unit": "g"}, "leite integral": {"stock": "0"}})
+    fixed = pantry.corrected({"cobertura de chocolate": {"pack": "1000", "unit": "g"}})
     item = fixed.get("Cobertura de chocolate")
     assert (item.unit, item.stock, item.unit_cost, item.pack_unknown) == ("g", Decimal(1000), Decimal("0.0799"), False)
-    assert fixed.get("Leite integral").stock == 0
-    assert pantry.get("Leite integral").stock == 2000
+    assert pantry.get("Cobertura de chocolate").pack_unknown

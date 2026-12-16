@@ -21,6 +21,7 @@ class Need:
     problem: str = ""
     to_taste: bool = False
     estimated: bool = False
+    at_home: bool = False  # a seasoning that she has and the spreadsheet does not list
 
 
 @dataclass(frozen=True)
@@ -89,8 +90,21 @@ class Ledger:
         self.spent += plan.purchase_total
         return plan
 
+    def count(self, key: str, quantity: Decimal) -> None:
+        """She counted what is left. Less than expected comes off the oldest lot; more has the cost of the pantry."""
+        lots, extra = self._lots[key], quantity - self.available(key)
+        if extra >= 0:
+            lots[0].quantity += extra
+            return
+        for lot in lots:
+            lost = min(lot.quantity, -extra)
+            lot.quantity -= lost
+            extra += lost
+
     def _take(self, need: Need, problems: list[Problem]) -> Line:
         line = Line(need)
+        if need.at_home:
+            return line
         if need.problem:
             problems.append(Problem(need.problem, need.name))
             return line

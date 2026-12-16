@@ -17,7 +17,9 @@ def test_second_dish_sees_only_what_is_left(table):
     table.kitchen_is_ready()
     chicken(table, "Frango um", 1500)
     table.accepts("frango-um")
-    second = chicken(table, "Frango dois", 800)
+    chicken(table, "Frango dois", 800)
+    table.kitchen_is_ready()
+    second = table.agent.dish_check("s1", "Frango dois")
     assert line(second, "peito de frango") | {"custo_no_prato": ""} == {
         "item": "peito de frango",
         "precisa": "800 g",

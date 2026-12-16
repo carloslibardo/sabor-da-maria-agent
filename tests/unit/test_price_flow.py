@@ -46,6 +46,25 @@ def test_custom_targets(accepted):
             accepted.agent.price_scenarios("s1", DISH, targets)
 
 
+def test_a_price_can_be_simulated_without_choosing_it(accepted):
+    result = accepted.agent.price_scenarios("s1", DISH, prices=[20, "3,50"])
+    assert [(o["nome"], o["lucro_por_porcao"]) for o in result["opcoes"]] == [
+        ("Cobrando R$ 3,50 (abaixo do mínimo)", "-R$ 0,19"),
+        ("Cobrando R$ 20,00", "R$ 14,66"),
+    ]
+    assert "nada foi salvo" in result["simulacao"]
+    assert "price" not in accepted.store.read()["dishes"][DISH]
+    for wrong in ({"prices": [1, 2, 3, 4]}, {"prices": [0]}, {"prices": [5], "targets": [0.3, 0.4]}):
+        with pytest.raises(SaborError):
+            accepted.agent.price_scenarios("s1", DISH, **wrong)
+
+
+def test_one_cent_below_the_minimum_is_below_the_minimum(accepted):
+    accepted.says("quero 3,71")
+    with pytest.raises(SaborError, match=r"abaixo do mínimo de R\$ 3,72"):
+        accepted.agent.price_choose("s1", DISH, "3,71", "quero 3,71")
+
+
 def test_she_chooses_the_price(accepted):
     accepted.says("vou de 10,90")
     result = accepted.agent.price_choose("s1", DISH, "10,90", "vou de 10,90")

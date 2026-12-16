@@ -8,6 +8,7 @@ from .helpers import REAL_SHEET
 
 URL = "https://www.receitas.com.br/escondidinho"
 PAGE = """Escondidinho de frango. Receitas de forno para o domingo.
+Rendimento: 6 porções
 Ingredientes
 - 600 g de peito de frango
 - 1 kg de batata
@@ -49,7 +50,17 @@ class Table:
         self.store.save_page(canonical_url(url), "Receita", text)
 
     def escondidinho(self, **changes) -> dict:
-        self.opens()
+        """The recipe of the page. Other ingredients are written on the page too, unless they bring their own ``source_text``."""
+        written = []
+        for item in changes.get("ingredients", []):
+            if "source_text" not in item:
+                item = item | {"source_text": f"{item.get('quantity', '')} {item.get('unit', '')} de {item['name']}"}
+            written.append(item)
+        if written:
+            changes["ingredients"] = written
+        self.opens(text="\n".join([PAGE, *(i["source_text"] for i in written if i["source_text"] and i.get("on_page", True))]))
+        for item in written:
+            item.pop("on_page", None)
         recipe = {
             "name": "Escondidinho de frango",
             "portions": 6,

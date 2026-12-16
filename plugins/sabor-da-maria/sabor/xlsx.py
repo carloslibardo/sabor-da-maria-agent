@@ -5,6 +5,7 @@ from __future__ import annotations
 import posixpath
 import re
 import zipfile
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -59,8 +60,18 @@ def _column(reference: str, default: int) -> int:
 def _value(cell: ElementTree.Element, shared: list[str]) -> str:
     if cell.get("t") == "inlineStr":
         return _text(cell)
-    raw = cell.findtext(f"{_S}v") or ""
-    return shared[int(raw)] if cell.get("t") == "s" and raw else raw.strip()
+    raw, kind = (cell.findtext(f"{_S}v") or "").strip(), cell.get("t", "n")
+    if kind == "s" and raw:
+        return shared[int(raw)]
+    return _number(raw) if kind == "n" and raw else raw
+
+
+def _number(raw: str) -> str:
+    """A numeric cell as she would write it. In the file, 0.125 uses a point, which in Brazil separates thousands."""
+    try:
+        return format(Decimal(raw), "f").replace(".", ",")
+    except InvalidOperation:
+        return raw
 
 
 def _text(node: ElementTree.Element) -> str:

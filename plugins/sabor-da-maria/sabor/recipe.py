@@ -1,0 +1,122 @@
+"""What the model registered, compared with the page it came from or with what she told about her own recipe."""
+
+from __future__ import annotations
+
+import re
+from decimal import Decimal
+
+from .checks import SaborError, positive
+from .ledger import Need
+from .pantry import Pantry, clean_name, is_seasoning
+from .proof import numbers
+from .text import contains, norm
+from .units import convert, same_amount, to_base
+
+_PREPARATION = re.compile(r"\b(modo de preparo|modo de fazer|como fazer|como preparar|preparo|instrucoes)\b")
+_PREPARATION_CHARS = 5000
+_RANGE = r"(\d+)(?: (?:a|ou|e|ate))?(?: (\d+))?"
+_YIELD = re.compile(
+    rf"\b{_RANGE} (?:porcoes|pessoas|marmitas|pratos)\b"
+    rf"|\b(?:rende|rendimento|serve|porcoes)(?: (?:de|ate|cerca|aproximadamente|em|media|para))* {_RANGE}\b(?! (?:g|kg|ml|l|min|minutos|h)\b)"
+)
+_DURATION = re.compile(r"\b(\d+) ?(?:h|horas?)(?:(?: e)? (\d+)(?: ?(?:min|minutos?))?)?\b|\b(\d+) ?(?:min|minutos?)\b")
+_WAITING = re.compile(r"geladeira|marin|descans|gelar|congel|freezer|de molho|demolh")
+
+
+def ingredient(raw: dict, pantry: Pantry, page_text: str | None, changed_by_her: bool) -> dict:
+    name = raw["name"].strip()
+    chosen = raw.get("pantry_item")
+    match = pantry.match(name)
+    if chosen and not pantry.get(chosen):
+        raise SaborError(f"“{chosen}” não é um item da despensa", "copie o nome exato de pantry_view, ou deixe pantry_item vazio")
+    key = norm(chosen) if chosen else item_key(name, pantry)
+    to_taste = bool(raw.get("to_taste")) and raw.get("quantity") is None
+    if to_taste and not is_seasoning(name):
+        raise SaborError(f"“{name}” precisa de quantidade", "só água, sal e temperos podem ficar a gosto")
+    if not to_taste and raw.get("quantity") is None:
+        raise SaborError(f"falta a quantidade de “{name}”", "copie da receita, ou marque to_taste se for tempero")
+    quantity = None if to_taste else positive(raw["quantity"], f"quantidade de {name}")
+    note = "" if page_text is None else _difference(raw.get("source_text", ""), quantity, raw.get("unit", ""), page_text)
+    on_page = contains(page_text or "", raw.get("source_text", ""))
+    return {
+        "name": name,
+        "key": key,
+        "quantity": None if quantity is None else str(quantity),
+        "unit": raw.get("unit", ""),
+        "to_taste": to_taste,
+        "estimated": bool(raw.get("estimated")),
+        "substitution": pantry.get(chosen).name if chosen and (not match.item or match.item.key != key) else "",
+        "similar": [] if key in pantry.items else match.candidates,
+        "note": note,
+        "blocks": bool(note) and not changed_by_her and not (raw.get("estimated") and on_page),
+    }
+
+
+def item_key(name: str, pantry: Pantry) -> str:
+    found = pantry.match(name).item
+    return found.key if found else clean_name(name)
+
+
+def _difference(line: str, quantity: Decimal | None, unit: str, page_text: str) -> str:
+    """Difference between what the model registered and what the page says. Empty when they agree."""
+    if not line or not contains(page_text, line):
+        return "não achei esta linha na página"
+    written = numbers(line)
+    if quantity is not None and written and not same_amount(line, written, quantity, unit):
+        return f"a página diz “{line.strip()}”"
+    return ""
+
+
+def yield_difference(page_text: str, portions: int) -> str:
+    """Empty when the page agrees with the portions, or says nothing about them."""
+    found = []
+    for match in _YIELD.finditer(norm(page_text)):
+        ends = [int(g) for g in match.groups() if g]
+        found.append((ends[0], ends[-1]) if ends[0] <= ends[-1] else (ends[-1], ends[-1]))
+    if not found or any(low <= portions <= high for low, high in found):
+        return ""
+    low, high = found[0]
+    return f"a página diz {low if low == high else f'{low} a {high}'} porções, e aqui está {portions}"
+
+
+def longest_step(page_text: str) -> int:
+    """Minutes of the longest step that keeps her at the stove. Waiting in the fridge does not count."""
+    plain, longest = preparation(page_text), 0
+    for match in _DURATION.finditer(plain):
+        if not _WAITING.search(plain[max(0, match.start() - 30) : match.end() + 14]):
+            hours, extra, minutes = (int(g or 0) for g in match.groups())
+            longest = max(longest, hours * 60 + extra, minutes)
+    return longest
+
+
+def preparation(page_text: str) -> str:
+    """Only the preparation part of a page. Menus and related recipes would raise false requirements."""
+    plain = norm(page_text)
+    start = _PREPARATION.search(plain)
+    return plain[start.start() : start.start() + _PREPARATION_CHARS] if start else ""
+
+
+def not_told(names: list[str], her_words: str) -> list[str]:
+    """Ingredients of her own recipe that she never mentioned."""
+    said = {w.rstrip("s") for w in norm(her_words).split()}
+    return [n for n in names if not is_seasoning(n) and not {w.rstrip("s") for w in clean_name(n).split() if len(w) > 2} & said]
+
+
+def needs(dish: dict, pantry: Pantry, at_home: set[str]) -> list[Need]:
+    return [_need(i, pantry, dish["batches"], at_home) for i in dish["ingredients"] if i["key"] != "agua"]
+
+
+def _need(raw: dict, pantry: Pantry, batches: int, at_home: set[str]) -> Need:
+    key, name, item = raw["key"], raw["name"], pantry.items.get(raw["key"])
+    if key in at_home:
+        return Need(key, name, None, "un", to_taste=True, at_home=True)
+    if raw["to_taste"]:
+        return Need(key, name, None, item.unit if item else "un", to_taste=True)
+    quantity = Decimal(raw["quantity"]) * batches
+    if item:
+        converted, unit = convert(quantity, raw["unit"], item.unit, key), item.unit
+    else:
+        converted, unit = to_base(quantity, raw["unit"]) or (None, "")
+    if converted is None:
+        return Need(key, name, None, unit, problem="pack_size" if item and item.pack_unknown else "unit")
+    return Need(key, name, converted.quantity, unit, estimated=converted.estimated or raw["estimated"])

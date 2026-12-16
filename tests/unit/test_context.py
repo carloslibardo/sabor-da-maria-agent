@@ -22,10 +22,14 @@ def test_the_next_dish_asks_again_only_what_grows_with_the_menu(accepted):
     assert [b["detalhe"] for b in pending] == ["gás", "espaço na geladeira"]
 
 
-def test_context_stays_small(table):
+def test_context_stays_small_and_never_loses_the_alerts(accepted):
     for i in range(30):
-        table.escondidinho(name=f"Prato com um nome bastante comprido número {i}")
-    assert len(table.agent.context()) <= 2500
+        accepted.escondidinho(name=f"Prato com um nome bastante comprido número {i}")
+    accepted.says("ih, meu forno quebrou")
+    accepted.agent.kitchen_confirm("s1", [{"fact": "forno", "status": "no", "quote": "meu forno quebrou"}])
+    context = accepted.agent.context()
+    assert len(context) <= 2500
+    assert "Alertas: Escondidinho de frango: forno (ela não tem)." in context
 
 
 def test_first_contact(table):

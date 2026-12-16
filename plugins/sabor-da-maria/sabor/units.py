@@ -148,6 +148,24 @@ def convert(quantity: Decimal, unit: str, base: str, key: str) -> Converted | No
     return None
 
 
+def same_amount(line: str, written: set[Decimal], quantity: Decimal, unit: str) -> bool:
+    """True when the recipe line has this quantity in this unit, or the same amount in another metric unit."""
+    name = unit_name(unit)
+    if name is None:
+        return quantity in written
+    words = norm(line).split()
+    spans = {" ".join(words[i : i + size]) for i in range(len(words)) for size in (1, 2, 3)}
+    units = {"un"} | {u for u in map(unit_name, spans) if u}
+    wanted_unit, wanted = _measured(quantity, name)
+    amounts = [_measured(n, u) for n in written for u in units]
+    return any(u == wanted_unit and abs(n - wanted) <= wanted / 100 for u, n in amounts)
+
+
+def _measured(quantity: Decimal, name: str) -> tuple[str, Decimal]:
+    base, factor = METRIC.get(name, (name, Decimal(1)))
+    return base, quantity * factor
+
+
 def to_base(quantity: Decimal, unit: str) -> tuple[Converted, str] | None:
     """Base quantity and unit of something that is not in the pantry, so there is no density to use."""
     name = unit_name(unit)
