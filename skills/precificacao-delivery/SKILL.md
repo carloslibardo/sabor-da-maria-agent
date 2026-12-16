@@ -21,6 +21,7 @@ Pare e pergunte se fez sentido antes de pedir a escolha.
 
 - Preço mais baixo ajuda a vender as primeiras unidades. Preço mais alto dá folga para gás e embalagem.
 - Se ela perguntar qual você escolheria, dê uma opinião com um motivo e devolva a decisão.
+- "E se eu cobrar 20?" ainda não é escolha: mostre com `price_scenarios` e o campo `prices`, que não guarda nada.
 - Se ela souber quanto os vizinhos cobram, compare. Não invente preço de concorrente.
 
 ## Guardar

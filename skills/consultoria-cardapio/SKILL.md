@@ -14,7 +14,8 @@ O caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe 
 
 ## 2. Sugerir pratos reais
 
-- Siga `pesquisa-receitas`. Apresente duas ou três opções, cada uma com uma linha: o que usa da despensa, o que falta e o link.
+- Siga `pesquisa-receitas`. Apresente duas ou três opções, cada uma com uma linha: o que usa da despensa, quantos itens
+  faltariam e o link. Diga quantos faltam, não quais: a lista vem depois que ela contar como é a cozinha.
 - Pergunte se ela gosta de fazer e se vê algum problema. Essa resposta costuma revelar o que falta na cozinha.
 - Quando ela mostrar interesse em uma, registre com `recipe_register`.
 
@@ -28,7 +29,8 @@ O caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe 
 
 - Mostre o que ela já tem, o que falta, quanto custa e quanto sobra dos R$ 80,00.
 - O preço do que falta vem dela ou de uma página aberta, com `purchase_quote`. Estimativa sua só serve para dar uma ideia.
-- Pergunte se ela quer fazer o prato. Com o "sim", use `dish_decide`. A lista de compras só aparece depois disso.
+- Tempero que a planilha não lista, como pimenta: pergunte se ela tem em casa. Se tiver, use `pantry_update` com `has_at_home`.
+- Pergunte se ela quer fazer o prato, com o nome dele na pergunta. Com o "sim", use `dish_decide` e passe a lista de compras.
 
 ## 5. Definir o preço
 
@@ -38,3 +40,4 @@ O caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe 
 ## Depois de cozinhar
 
 Se ela contar como foi (rendeu menos, demorou mais, pagou outro preço), registre com `dish_feedback` ou `purchase_quote` e mostre o que mudou.
+Se ela contar quanto sobrou de um ingrediente, use `pantry_update` e diga em `cooked_dishes` quais pratos ela já fez.

@@ -9,15 +9,15 @@ model:
 agent:
   reasoning_effort: medium
   max_turns: 40
+  # Hermes takes these away last, on every channel, including the ones that are not listed below.
+  disabled_toolsets: [terminal, file, code_execution, browser, computer_use, delegation, cronjob, connections, clarify, todo, kanban,
+    image_gen, video_gen, vision, video, tts, x_search, discord, discord_admin]
 
-# Allowlist: no terminal, files, browser, code or messages to other people. The same list applies on every channel.
+# What she needs, and nothing else: no terminal, files, browser, code or messages to other people.
 platform_toolsets:
   cli: [sabor, web, skills, memory, session_search]
   telegram: [sabor, web, skills, memory, session_search]
   whatsapp: [sabor, web, skills, memory, session_search]
-  discord: [sabor, web, skills, memory, session_search]
-  slack: [sabor, web, skills, memory, session_search]
-  signal: [sabor, web, skills, memory, session_search]
 
 plugins:
   enabled: [sabor-da-maria]

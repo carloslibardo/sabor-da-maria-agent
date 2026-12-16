@@ -91,7 +91,9 @@ def recipe_blockers(dish: dict) -> list[dict]:
         {
             "tipo": "fora_da_receita",
             "detalhe": f"{i['name']}: {i['note']}",
-            "pergunta": f"Posso mudar {i['name']} na receita? (se o erro foi do registro, registre de novo como está na página)",
+            "pergunta": f"Quanto de {i['name']} vai na sua receita?"
+            if dish["source"]["type"] == "maria"
+            else f"Posso mudar {i['name']} na receita? (se o erro foi do registro, registre de novo como está na página)",
         }
         for i in dish["ingredients"]
         if i["blocks"]

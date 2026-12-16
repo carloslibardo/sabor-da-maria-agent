@@ -156,7 +156,11 @@ def same_amount(line: str, written: set[Decimal], quantity: Decimal, unit: str) 
     words = norm(line).split()
     spans = {" ".join(words[i : i + size]) for i in range(len(words)) for size in (1, 2, 3)}
     units = {"un"} | {u for u in map(unit_name, spans) if u}
+    if name.startswith("colher") and not any(u.startswith("colher") for u in units) and {"colher", "colheres"} & set(words):
+        return quantity in written  # she says only "2 colheres"
     wanted_unit, wanted = _measured(quantity, name)
+    if "meio" in words or "meia" in words:
+        written = written | {n + Decimal("0.5") for n in written} | {Decimal("0.5")}
     amounts = [_measured(n, u) for n in written for u in units]
     return any(u == wanted_unit and abs(n - wanted) <= wanted / 100 for u, n in amounts)
 

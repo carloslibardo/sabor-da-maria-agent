@@ -76,20 +76,36 @@ def test_every_schema_is_accepted_by_hermes(hermes):
     assert names == TOOLS
 
 
-def test_cli_and_chat_platforms_get_only_the_allowlist(hermes):
+def test_no_platform_gets_a_tool_outside_the_allowlist(hermes):
+    """The final tool list, as the gateway builds it. Plugin platforms bring their own bundles, with a terminal inside."""
     from hermes_cli.config import load_config_readonly
-    from tools.toolsets import _get_platform_tools
+    from hermes_cli.platforms import get_all_platforms
+    from tools.schemas import get_tool_definitions
+    from tools.toolsets import _get_platform_tools, resolve_toolset
 
     config = load_config_readonly()
-    for platform in ("cli", "telegram", "whatsapp"):
-        assert _get_platform_tools(config, platform) == ALLOWED, platform
+    allowed = set().union(*(resolve_toolset(name) for name in ALLOWED))
+    assert allowed >= TOOLS
+    for platform in get_all_platforms():
+        definitions = get_tool_definitions(
+            enabled_toolsets=sorted(_get_platform_tools(config, platform)),
+            disabled_toolsets=config["agent"]["disabled_toolsets"],
+            quiet_mode=True,
+        )
+        names = {d["function"]["name"] for d in definitions}
+        assert names <= allowed, platform
+        assert platform not in config["platform_toolsets"] or names == allowed, platform
 
 
 def test_dispatch_hands_the_session_to_the_tool(hermes):
     plugins, registry, _ = hermes
-    plugins.invoke_hook("pre_llm_call", session_id="contract-1", user_message="oi", conversation_history=[], is_first_turn=True)
-    pantry = json.loads(registry.dispatch("pantry_view", {}, session_id="contract-1"))
-    assert pantry.get("ok", True) and "R$ 80,00" in json.dumps(pantry, ensure_ascii=False)
+    said = {"facts": [{"fact": "forno", "status": "yes", "quote": "tenho forno sim"}]}
+    plugins.invoke_hook(
+        "pre_llm_call", session_id="contract-1", user_message="tenho forno sim", conversation_history=[], is_first_turn=True
+    )
+    assert "não encontrei" in registry.dispatch("kitchen_confirm", said, session_id="another-session")
+    saved = json.loads(registry.dispatch("kitchen_confirm", said, session_id="contract-1"))
+    assert saved["cozinha"] == ["forno: sim"]
 
 
 def test_invalid_arguments_are_refused_before_the_tool(hermes):

@@ -158,7 +158,8 @@ class Consultant:
             raise SaborError("ela recusou este prato", "se ela mudou de ideia, use dish_decide com reopen e as palavras dela")
         pantry = self._pantry(state)
         her_own = source["type"] == "maria"
-        if her_own and (missing := recipe.not_told([i["name"] for i in ingredients], self.evidence.everything(session))):
+        source_text = self.evidence.everything(session) if her_own else page_text
+        if her_own and (missing := recipe.not_told([i["name"] for i in ingredients], source_text)):
             raise SaborError(
                 f"ela não falou de {', '.join(missing)}",
                 "pergunte os ingredientes e as quantidades da receita dela, sem completar",
@@ -173,7 +174,7 @@ class Consultant:
             "source": source,
             "yield_problem": self._yield_problem(session, portions, portions_quote, page_text, her_own),
             "ingredients": [
-                recipe.ingredient(i, pantry, None if her_own else page_text, self._she_changed(session, i)) for i in ingredients
+                recipe.ingredient(i, pantry, source_text, her_own, self._she_changed(session, i)) for i in ingredients
             ],
             "requirements": catalog.declared(equipment or [], techniques or [], f"{steps}\n{recipe.preparation(page_text)}"),
             "workarounds": {},

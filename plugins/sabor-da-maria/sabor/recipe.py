@@ -23,7 +23,8 @@ _DURATION = re.compile(r"\b(\d+) ?(?:h|horas?)(?:(?: e)? (\d+)(?: ?(?:min|minuto
 _WAITING = re.compile(r"geladeira|marin|descans|gelar|congel|freezer|de molho|demolh")
 
 
-def ingredient(raw: dict, pantry: Pantry, page_text: str | None, changed_by_her: bool) -> dict:
+def ingredient(raw: dict, pantry: Pantry, source: str, her_own: bool, changed_by_her: bool) -> dict:
+    """``source`` is the text that must hold this line: the page, or everything she wrote when the recipe is hers."""
     name = raw["name"].strip()
     chosen = raw.get("pantry_item")
     match = pantry.match(name)
@@ -36,19 +37,24 @@ def ingredient(raw: dict, pantry: Pantry, page_text: str | None, changed_by_her:
     if not to_taste and raw.get("quantity") is None:
         raise SaborError(f"falta a quantidade de “{name}”", "copie da receita, ou marque to_taste se for tempero")
     quantity = None if to_taste else positive(raw["quantity"], f"quantidade de {name}")
-    note = "" if page_text is None else _difference(raw.get("source_text", ""), quantity, raw.get("unit", ""), page_text)
-    on_page = contains(page_text or "", raw.get("source_text", ""))
+    line, unit = raw.get("source_text", ""), raw.get("unit", "")
+    if her_own:
+        told = to_taste or same_amount(source, numbers(source), quantity, unit)
+        note = "" if told else "ela não disse esta quantidade"
+    else:
+        note = _difference(line, quantity, unit, source)
+    converted = bool(raw.get("estimated")) and (her_own or contains(source, line))
     return {
         "name": name,
         "key": key,
         "quantity": None if quantity is None else str(quantity),
-        "unit": raw.get("unit", ""),
+        "unit": unit,
         "to_taste": to_taste,
         "estimated": bool(raw.get("estimated")),
         "substitution": pantry.get(chosen).name if chosen and (not match.item or match.item.key != key) else "",
         "similar": [] if key in pantry.items else match.candidates,
         "note": note,
-        "blocks": bool(note) and not changed_by_her and not (raw.get("estimated") and on_page),
+        "blocks": bool(note) and not changed_by_her and not converted,
     }
 
 

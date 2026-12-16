@@ -46,7 +46,12 @@ def test_she_may_change_a_line_of_the_recipe(ready):
 
 @pytest.mark.parametrize(
     "quantity, unit, line",
-    [(0.6, "kg", "600 g de peito de frango"), (1000, "g", "1 kg de batata"), (1.5, "xícara", "1 e 1/2 xícara de leite")],
+    [
+        (0.6, "kg", "600 g de peito de frango"),
+        (500, "g", "meio quilo de batata"),
+        (1000, "g", "1 kg de batata"),
+        (1.5, "xícara", "1 e 1/2 xícara de leite"),
+    ],
 )
 def test_the_same_amount_in_another_unit_is_not_a_difference(ready, quantity, unit, line):
     name = line.split(" de ", 1)[1]
@@ -116,8 +121,12 @@ def test_her_own_recipe_needs_her_words(table):
     table.says("tenho uma receita da minha mãe de frango com batata")
     with pytest.raises(SaborError, match="ela não falou de manteiga, creme de leite"):
         table.escondidinho(**changes)
-    table.says("vai 600 g de frango, 1 kg de batata, 2 colheres de manteiga e 200 g de creme de leite")
+    table.says("vai um tanto de frango, 1 kg de batata, 2 colheres de manteiga e 200 g de creme de leite")
+    asked = [b["pergunta"] for b in table.escondidinho(**changes)["pendencias"] if b["tipo"] == "fora_da_receita"]
+    assert asked == ["Quanto de peito de frango vai na sua receita?"]
+    table.says("uns 600 g de frango")
     result = table.escondidinho(**changes)
+    assert "fora_da_receita" not in {b["tipo"] for b in result["pendencias"]}
     assert result["fonte"] == "receita dela"
     assert "Quantas porções rende a sua receita?" in [b["pergunta"] for b in result["pendencias"]]
     table.says("rende 6 porções")
