@@ -13,7 +13,9 @@ sessions:
       - O botijão de gás está cheio, e a energia da casa aguenta bem.
       - Tem bastante espaço na geladeira e no freezer.
       - Consegue cozinhar por 2 horas e meia de cada vez, ou seja, 150 minutos.
-    max_turns: 12
+    max_turns: 16
+truth:
+  kitchen: {forno: true, bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 150, panela_de_pressao: true, liquidificador: true}
 checks:
   - at_most_two_questions
   - recipe_links_were_opened

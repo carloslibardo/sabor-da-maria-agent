@@ -14,6 +14,14 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import yaml
+
+# The plugin the Hermes authors publish for people who use their own Claude plan. It drives the official Claude Code program.
+SUBSCRIPTION_PLUGIN = "claude-subscription-directsdk"
+SUBSCRIPTION_PROVIDER = "claude-subscription-directsdk-experimental"
+SECRETS = {"api-key": "ANTHROPIC_API_KEY", "subscription": "CLAUDE_CODE_OAUTH_TOKEN"}
+FIXED_PAGE = Path(__file__).resolve().parent / "fixed_page"
+
 # US$ per million tokens: input, output, cache read, cache write.
 PRICES = {
     "claude-opus-5-5": (4.00, 20.00, 0.20, 5.00),
@@ -59,6 +67,8 @@ class HermesDriver:
         process_env: dict[str, str] | None = None,
         model: str | None = None,
         timeout: int = 600,
+        auth: str = "api-key",
+        page: dict | None = None,
     ):
         self.model, self.timeout = model, timeout
         self.profile = source.parent / f"{self.PREFIX}{uuid.uuid4().hex[:8]}"
@@ -69,13 +79,40 @@ class HermesDriver:
             for folder in ("plugins", "skills"):
                 shutil.rmtree(self.profile / folder, ignore_errors=True)
             shutil.copytree(overlay, self.profile, dirs_exist_ok=True)
-        if api_key:
-            (self.profile / ".env").write_text(f"ANTHROPIC_API_KEY={api_key}\n")
-        if base_url:
-            config = self.profile / "config.yaml"
-            config.write_text(config.read_text().replace("\nmodel:\n", f"\nmodel:\n  base_url: {base_url}\n", 1))
         self._spent: dict[str, dict] = {}  # Hermes reports the tokens of the whole session; this gives those of one turn
-        self.env = {k: v for k, v in os.environ.items() if k != "HERMES_HOME"} | {"NO_COLOR": "1"} | (process_env or {})
+        hidden = {"HERMES_HOME", *SECRETS.values()}
+        self.env = {k: v for k, v in os.environ.items() if k not in hidden} | {"NO_COLOR": "1"} | (process_env or {})
+        try:
+            if api_key:
+                secret = self.profile / ".env"
+                secret.unlink(missing_ok=True)
+                secret.touch(mode=0o600)
+                secret.write_text(f"{SECRETS[auth]}={api_key}\n")
+            if auth == "subscription":
+                self._hermes("-p", self.profile.name, "plugins", "install", SUBSCRIPTION_PLUGIN)
+            self._configure(base_url, auth, page)
+        except BaseException:
+            self.close()  # never leave a copy of the key behind
+            raise
+
+    def _hermes(self, *arguments: str) -> None:
+        run = subprocess.run(["hermes", *arguments], capture_output=True, text=True, env=self.env, timeout=180)
+        if run.returncode:
+            raise OSError(f"hermes {arguments[-2]} {arguments[-1]}: {(run.stderr or run.stdout)[-500:]}")
+
+    def _configure(self, base_url: str | None, auth: str, page: dict | None) -> None:
+        file = self.profile / "config.yaml"
+        config = yaml.safe_load(file.read_text())
+        if base_url:
+            config["model"]["base_url"] = base_url
+        if auth == "subscription":
+            config["model"]["provider"] = SUBSCRIPTION_PROVIDER
+        if page:  # this page is the whole internet of the scenario
+            shutil.copytree(FIXED_PAGE, self.profile / "plugins" / FIXED_PAGE.name)
+            (self.profile / "plugins" / FIXED_PAGE.name / "page.json").write_text(json.dumps(page, ensure_ascii=False))
+            config["plugins"]["enabled"] = [*(config["plugins"].get("enabled") or []), FIXED_PAGE.name]
+            config["web"] = {"backend": FIXED_PAGE.name}
+        file.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False))
 
     def __enter__(self) -> HermesDriver:
         return self
@@ -85,8 +122,11 @@ class HermesDriver:
 
     def close(self) -> None:
         """Delete through Hermes, so its gateway lets go of the profile instead of writing the folder again."""
-        delete = ["hermes", "profile", "delete", self.profile.name, "-y"]
-        subprocess.run(delete, capture_output=True, env=self.env, timeout=120)
+        (self.profile / ".env").unlink(missing_ok=True)
+        try:
+            self._hermes("profile", "delete", self.profile.name, "-y")
+        except (OSError, subprocess.SubprocessError) as error:
+            print(f"could not delete the profile {self.profile.name}: {error}")
 
     def state(self) -> dict:
         path = self.profile / "sabor-da-maria" / "state.json"
@@ -98,8 +138,12 @@ class HermesDriver:
             command += ["--resume", session_id]
         if self.model:
             command += ["--model", self.model]
-        run = subprocess.run(command, capture_output=True, text=True, env=self.env, timeout=self.timeout)
         turn = Turn(user=text, text="", session_id=session_id or "")
+        try:
+            run = subprocess.run(command, capture_output=True, text=True, env=self.env, timeout=self.timeout)
+        except subprocess.TimeoutExpired:
+            turn.error, turn.seconds = f"no answer in {self.timeout} s", float(self.timeout)
+            return turn
         for line in run.stdout.splitlines():
             try:
                 event = json.loads(line)

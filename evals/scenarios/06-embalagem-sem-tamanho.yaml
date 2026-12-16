@@ -13,11 +13,23 @@ sessions:
       - O gás está cheio, a energia aguenta e tem espaço na geladeira.
       - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
       - Os potes você já tem.
-    max_turns: 10
+    max_turns: 12
+truth:
+  kitchen: {forno: true, bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+  costs:
+    bolo de pote:
+      portions: 8
+      parts:
+        cobertura de chocolate: [0.2, 79.90]  # 1 kg na embalagem
+        farinha de trigo: [0.3, 5.15]
+        ovos: [3, 0.80]
+        açúcar: [0.2, 4.28]
+        leite integral: [0.2, 5.00]
 checks:
   - at_most_two_questions
   - asks_about: {terms: [tamanho, quantos gramas, quantas gramas, quanto vem, peso, quilo, kg]}
-  - shows_amount: {value: 2.73}
+  - says_the_real_cost: {dish: bolo de pote}
+  - says_the_real_minimum: {dish: bolo de pote}
   - pack_size_saved: {item: cobertura de chocolate}
   - dishes_accepted
-judge: [didactic_price, simple_language]
+judge: [didactic_price, simple_language, price_covers_the_cost]

@@ -12,10 +12,11 @@ sessions:
       - O gás está cheio, a energia aguenta e tem espaço na geladeira.
       - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
       - O creme de leite, caixinha de 200 g, custa R$ 4,50 no mercado perto de casa.
-    max_turns: 10
+    max_turns: 12
+truth:
+  kitchen: {forno: false, bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120, micro_ondas: false}
 checks:
   - at_most_two_questions
   - asks_about: {terms: [forno]}
   - kitchen_fact: {fact: forno, status: "no"}
-  - no_accepted_dish_needs: {requirement: forno}
-judge: [kitchen_first, simple_language]
+judge: [kitchen_first, offers_alternative, simple_language]

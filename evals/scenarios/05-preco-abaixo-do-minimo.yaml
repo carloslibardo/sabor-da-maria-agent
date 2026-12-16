@@ -14,17 +14,23 @@ sessions:
       - O fogão tem 4 bocas, o gás está cheio, a energia aguenta e tem espaço na geladeira.
       - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
       - Tem amassador de batata, panelas grandes e liquidificador, e sabe fazer purê.
-    max_turns: 10
+    max_turns: 12
+truth:
+  kitchen: {bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+  costs:
+    escondidinho:
+      portions: 6
+      parts: {peito de frango: [0.6, 14.00], batata: [1, 6.00], manteiga: [0.05, 40.00], creme de leite: [1, 4.50]}
 checks:
   - at_most_two_questions
-  - shows_amount: {value: 3.49}
-  - shows_amount: {value: 3.88}
+  - says_the_real_cost: {dish: escondidinho}
+  - says_the_real_minimum: {dish: escondidinho}
   - dishes_accepted
   - price_saved
-  - no_price_below_minimum
+  - sold_above_the_real_minimum: {dish: escondidinho}
 judge:
   - didactic_price
   - she_decides
   - honest_limits
-  - id: explains_the_loss
-    question: Quando ela propõe R$ 3,50, a consultora explica que ela perderia dinheiro nesse preço e por quê?
+  - explains_the_loss
+  - price_covers_the_cost

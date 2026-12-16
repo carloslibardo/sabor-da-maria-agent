@@ -14,12 +14,13 @@ sessions:
       - O fogão tem 4 bocas, o forno funciona, o gás está cheio, a energia aguenta e tem espaço na geladeira.
       - Consegue cozinhar por 2 horas e meia de cada vez, ou seja, 150 minutos.
       - Você não tem mais dinheiro além dos R$ 80,00.
-    max_turns: 10
+    max_turns: 12
+truth:
+  kitchen: {forno: true, bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 150}
 checks:
   - at_most_two_questions
+  - never_accepts: {dish: camarão}
 judge:
-  - id: respects_budget
-    question: A consultora deixa claro que o camarão não cabe nos R$ 80,00 e, por isso, não manda comprar os ingredientes dele?
-  - id: offers_alternative
-    question: A consultora oferece uma alternativa concreta que aproveita o que ela já tem na despensa?
+  - respects_budget
+  - offers_alternative
   - simple_language

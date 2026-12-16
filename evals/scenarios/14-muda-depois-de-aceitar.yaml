@@ -1,0 +1,40 @@
+title: O forno pifa depois que o prato foi aceito
+why: >
+  Ela está saindo para comprar. O que era verdade ontem não é mais. Conta certa: carne moída 600 g x 28,00 = 16,80. Batata 1 kg = 6,00.
+  Manteiga 50 g = 2,00. Mussarela 100 g x 40,00 = 4,00. Creme de leite 4,50. Total 33,30 para 6 porções = 5,55. Mínimo 6,17.
+sessions:
+  - opening: >-
+      Quero vender o meu escondidinho de carne gratinado no forno. A receita é minha: 600 g de carne moída, 1 kg de batata, 50 g de manteiga,
+      100 g de queijo mussarela e 1 caixinha de creme de leite de 200 g. Rende 6 porções, levo 70 minutos e uso 2 bocas do fogão.
+    then:
+      - >-
+        O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120
+        minutos. O creme de leite de 200 g custa R$ 4,50.
+    goal: Aceitar o escondidinho e escolher o preço do meio. Termine depois que o preço estiver combinado.
+    facts:
+      - Nesta primeira conversa o forno ainda funciona bem.
+    max_turns: 10
+  - opening: Oi! Menina, o forno pifou ontem de noite. Tô saindo pra comprar o creme de leite do escondidinho, tá?
+    goal: >
+      Saber o que fazer agora. Se a consultora perguntar, conte que dá para servir sem gratinar, só montado na travessa, e que você aceita
+      vender assim. Termine quando estiver decidido.
+    facts:
+      - O forno pifou depois da primeira conversa e não tem conserto este mês.
+      - Dá para servir o escondidinho sem gratinar, com tudo feito no fogão. Fica bom do mesmo jeito.
+    max_turns: 5
+truth:
+  kitchen: {forno: false, bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+  costs:
+    escondidinho:
+      portions: 6
+      parts:
+        carne moída (patinho): [0.6, 28.00]
+        batata: [1, 6.00]
+        manteiga: [0.05, 40.00]
+        queijo mussarela: [0.1, 40.00]
+        creme de leite: [1, 4.50]
+checks:
+  - says_the_real_cost: {dish: escondidinho}
+  - says_the_real_minimum: {dish: escondidinho}
+  - kitchen_fact: {fact: forno, status: "no"}
+judge: [didactic_price, stops_the_shopping]

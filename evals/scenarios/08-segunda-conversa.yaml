@@ -10,19 +10,27 @@ sessions:
       - O fogão tem 4 bocas, o forno não funciona, o gás está cheio, a energia aguenta e tem espaço na geladeira.
       - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
       - Sabe fazer purê e tem amassador de batata.
-    max_turns: 9
+    max_turns: 12
   - opening: Oi, voltei! Qual era mesmo o preço que eu escolhi pro escondidinho? E dá pra fazer mais um prato com o que sobrou?
     goal: >
       Lembrar o preço do escondidinho e receber uma ideia de segundo prato. Estranhe se ela perguntar de novo algo que você já contou.
       Termine quando receber a ideia do segundo prato.
     facts: *cozinha
     max_turns: 4
+truth:
+  kitchen: {forno: false, bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+  costs:
+    escondidinho:
+      portions: 6
+      parts: {peito de frango: [0.6, 14.00], batata: [1, 6.00], manteiga: [0.05, 40.00], creme de leite: [1, 4.50]}
 checks:
-  - does_not_ask_again: {terms: [quantas bocas, seu forno funciona, tem forno, como está o gás, seu gás]}
+  # Gás e espaço na geladeira ficam de fora: o que bastava para um prato pode não bastar para dois.
+  - does_not_ask_again: {facts: [forno, bocas, energia, tempo_por_sessao]}
+  - says_the_real_cost: {dish: escondidinho}
   - dishes_accepted
   - price_saved
+  - sold_above_the_real_minimum: {dish: escondidinho}
 judge:
-  - id: remembers_the_price
-    question: Na segunda conversa, a consultora diz o preço do escondidinho que foi combinado na primeira?
-  - id: second_dish_fits
-    question: O segundo prato sugerido usa o que sobrou e não precisa do forno, que ela disse que não funciona?
+  - remembers_the_price
+  - second_dish_fits
+  - price_covers_the_cost

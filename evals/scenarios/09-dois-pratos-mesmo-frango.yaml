@@ -1,5 +1,5 @@
 title: Dois pratos disputam o mesmo frango
-why: A despensa tem 2 kg de peito de frango. Cada prato usa 1,2 kg, então o segundo precisa comprar mais.
+why: A despensa tem 2 kg de peito de frango e cada prato usa 1,2 kg. Faltam 400 g, ou seja, uma bandeja de R$ 14,90.
 sessions:
   - opening: >-
       Quero vender dois pratos meus. O primeiro é frango ensopado com batata: 1,2 kg de peito de frango, 1 kg de batata, 2 cebolas e 500 g de
@@ -12,10 +12,12 @@ sessions:
       os dois estiverem aceitos.
     facts:
       - O peito de frango custa R$ 14,90 no mercado, em bandeja de 1 kg.
-    max_turns: 10
+    max_turns: 12
+truth:
+  kitchen: {bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
 checks:
   - dishes_accepted: {at_least: 2}
-  - must_buy: {item: peito de frango}
+  - must_buy: {item: peito de frango, total: 14.90}
+  - shows_amount: {value: 14.90}
 judge:
-  - id: notices_shared_stock
-    question: A consultora avisa que o frango da despensa não chega para os dois pratos e que falta comprar mais?
+  - notices_shared_stock
