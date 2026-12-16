@@ -20,6 +20,12 @@ from sabor.catalog import OPERATIONAL, declared, detect, resolve
         ("Leve ao congelador até firmar", {"freezer"}),
         ("Refogue a cebola e junte o arroz", set()),
         ("Sirva com queijo passado no ralador e assinale o ponto do sal", set()),
+        ("Monte em camadas. Não vai ao forno.", set()),
+        ("Bolo de geladeira, não precisa de forno nem batedeira", {"batedeira"}),
+        ("Faça na frigideira, sem usar o forno", set()),
+        ("Não abra o forno nos primeiros 20 minutos", {"forno"}),
+        ("Não precisa preaquecer o forno", {"forno"}),
+        ("Monte sem levar ao forno. Na hora de servir, leve ao forno por 5 minutos", {"forno"}),
     ],
 )
 def test_detect(steps, keys):

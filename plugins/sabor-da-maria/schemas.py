@@ -115,7 +115,12 @@ TOOLS = [
                                 "description": "Requirement name as dish_check shows it, e.g. 'forno', 'bocas do fogão', 'gás'.",
                             },
                             "status": {"type": "string", "enum": ["yes", "no"]},
-                            "value": {"type": "integer", "description": "Number of burners, or minutes per session."},
+                            "value": {
+                                "type": "integer",
+                                "description": (
+                                    "Burners she can use, or minutes she has per session. What one recipe uses or takes is not her limit: ask."
+                                ),
+                            },
                             "quote": QUOTE,
                         },
                         ["fact", "status", "quote"],

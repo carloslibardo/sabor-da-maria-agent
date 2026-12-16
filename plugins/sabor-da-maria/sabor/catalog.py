@@ -150,10 +150,14 @@ _BY_KEY = {r.key: r for r in CATALOG} | OPERATIONAL
 _BY_LABEL = {norm(r.label): r for r in _BY_KEY.values()}
 
 
+# "não vai ao forno" needs no oven, while "não abra o forno" does
+_NOT_USED = r"\b(?:nao (?:vai|precisa|usa|uso|leva)|sem)(?: (?:ao?|o|de|do|da|no|na|um|uma|ir|levar|usar|precisar))* "
+
+
 def detect(text: str) -> list[Requirement]:
     """Requirements that the preparation text reveals, even when the model did not list them."""
     plain = norm(text)
-    return [r for r in CATALOG if re.search(rf"\b(?:{r.pattern})\b", plain)]
+    return [r for r in CATALOG if re.search(rf"\b(?:{r.pattern})\b", re.sub(rf"{_NOT_USED}(?:{r.pattern})\b", " ", plain))]
 
 
 def resolve(name: str, kind: str = "equipment") -> Requirement:
