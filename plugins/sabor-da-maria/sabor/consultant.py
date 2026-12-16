@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 
-from . import catalog, views
+from . import catalog, proof, views
 from .evidence import Evidence, canonical_url
 from .ledger import BUDGET, Ledger, Need, Offer, Plan
 from .pantry import Pantry, clean_name, load_pantry
@@ -172,14 +172,8 @@ class Consultant:
             raise SaborError("nada para guardar", "envie facts ou workaround")
         state = self.store.read()
         saved = {key: fact for key, fact in (self._fact(session, state, f) for f in facts or [])}
-        detour = None
-        if workaround:
-            self._require_quote(session, workaround["quote"])
-            dish_key, dish = _find(state, workaround["dish_id"])
-            need = self._fact_key(state, workaround["fact"])
-            if need not in dish["requirements"] and need not in catalog.OPERATIONAL:
-                raise SaborError(f"“{workaround['fact']}” não é exigência deste prato", "veja os requisitos em dish_check")
-            detour = (dish_key, need, {"note": workaround["note"], "quote": workaround["quote"], "at": now()})
+        self._limit_short_answers(state["kitchen"], saved)
+        detour = self._workaround(session, state, workaround) if workaround else None
         with self.store.change("kitchen_confirm", {"facts": saved, "workaround": detour}) as state:
             state["kitchen"].update(saved)
             if detour:
@@ -193,25 +187,52 @@ class Consultant:
         }
 
     def _fact(self, session: str | None, state: dict, fact: dict) -> tuple[str, dict]:
-        self._require_quote(session, fact["quote"])
-        key = self._fact_key(state, fact["fact"])
-        value = fact.get("value")
-        if key in catalog.WITH_VALUE and fact["status"] == "yes":
+        heard = self._require_quote(session, fact["quote"])
+        key, label = self._fact_key(state, fact["fact"])
+        value, status = fact.get("value"), fact["status"]
+        if key in catalog.WITH_VALUE and status == "yes":
             if value is None:
                 raise SaborError(f"falta o número em “{fact['fact']}”", "envie value: número de bocas, ou minutos por sessão")
             value = _whole(value, fact["fact"])
-        label = next((d["requirements"][key]["label"] for d in state["dishes"].values() if key in d["requirements"]), None)
-        item = catalog.resolve(key.replace("_", " ") if key not in catalog.OPERATIONAL else key)
-        return key, {"label": label or item.label, "status": fact["status"], "value": value, "quote": fact["quote"], "at": now()}
+        short = self._accept_proof(proof.confirms(heard, catalog.subject(key, label), status, value))
+        before = state["kitchen"].get(key)
+        if before and before["status"] != status and self.evidence.position(session, before["quote"]) > heard.index:
+            raise SaborError(
+                f"a resposta “{before['quote']}” é mais recente que “{fact['quote']}”",
+                "vale a última palavra dela; pergunte de novo",
+            )
+        answer = f"{heard.session}:{heard.index}" if short else ""
+        saved = {"label": label, "status": status, "value": value, "quote": fact["quote"], "answer": answer}
+        return key, {**saved, "sequence": state["sequence"], "at": now()}
 
     @staticmethod
-    def _fact_key(state: dict, name: str) -> str:
+    def _limit_short_answers(known: dict, saved: dict) -> None:
+        """A single "sim" answers the question or two that came before it, not the whole interview."""
+        for answer in {f["answer"] for f in saved.values()} - {""}:
+            facts = {k for k, f in {**known, **saved}.items() if f.get("answer") == answer}
+            if len(facts) > proof.SHORT_ANSWERS:
+                raise SaborError("uma resposta curta confirma no máximo dois fatos", "pergunte os outros na próxima mensagem")
+
+    def _workaround(self, session: str | None, state: dict, raw: dict) -> tuple[str, str, dict]:
+        heard = self._require_quote(session, raw["quote"])
+        dish_key, dish = _find(state, raw["dish_id"])
+        need, label = self._fact_key(state, raw["fact"])
+        if need not in dish["requirements"] and need not in catalog.OPERATIONAL:
+            raise SaborError(f"“{label}” não é exigência deste prato", "veja os requisitos em dish_check")
+        self._accept_proof(proof.works_for_her(heard))
+        return dish_key, need, {"note": raw["note"], "quote": raw["quote"], "at": now()}
+
+    @staticmethod
+    def _fact_key(state: dict, name: str) -> tuple[str, str]:
         wanted = norm(name)
         for dish in state["dishes"].values():
             for key, item in dish["requirements"].items():
                 if wanted in (norm(key), norm(item["label"])):
-                    return key
-        return catalog.resolve(name).key
+                    return key, item["label"]
+        item = catalog.resolve(name)
+        if not catalog.is_known(item.key):
+            raise SaborError(f"não conheço o fato “{name}”", "use o nome que aparece nos requisitos de dish_check")
+        return item.key, item.label
 
     # --------------------------------------------------------------- purchases
 
@@ -239,7 +260,7 @@ class Consultant:
         if not size:
             raise SaborError(f"não entendi a embalagem de {name}", "use g, kg, ml, L ou un")
         if source == "maria":
-            self._require_quote(session, item.get("quote", ""))
+            self._accept_proof(proof.said_price(self._require_quote(session, item.get("quote", "")), price))
         if source == "web" and price not in money_in(self._page(item.get("url", ""))["text"]):
             raise SaborError(
                 f"o preço {brl(price)} de {name} não aparece na página", "confira a página, ou pergunte o preço para ela"
@@ -264,8 +285,9 @@ class Consultant:
         allowed = {"accept": "candidate", "withdraw": "accepted", "reject": "candidate", "reopen": "rejected"}
         if dish["status"] != allowed[decision]:
             raise SaborError(f"o prato está como “{views.STATUS[dish['status']]}”", "veja a situação em menu_summary")
-        self._require_quote(session, quote, latest=decision == "accept")
+        heard = self._require_quote(session, quote, latest=decision == "accept")
         if decision == "accept":
+            self._accept_proof(proof.accepts(heard, dish["name"]))
             blockers = self.blockers(self.books(state), key)
             if blockers:
                 raise SaborError(
@@ -298,14 +320,17 @@ class Consultant:
     def dish_feedback(
         self, session: str | None, dish_id: str, quote: str, portions: object = None, minutes: object = None, note: str = ""
     ) -> dict:
-        self._require_quote(session, quote)
+        heard = self._require_quote(session, quote)
         books = self.books()
         key, dish = _find(books.state, dish_id)
         if dish["status"] != "accepted":
             raise SaborError("só dá para aprender com um prato aceito", "use isto depois que ela cozinhar")
         before = self._portion(books, key)
         feedback = dict(dish.get("feedback", {}))
-        feedback |= {k: _whole(v, k) for k, v in (("portions", portions), ("minutes", minutes)) if v is not None}
+        told = {k: _whole(v, k) for k, v in (("portions", portions), ("minutes", minutes)) if v is not None}
+        for value in told.values():
+            self._accept_proof(proof.said_number(heard, value))
+        feedback |= told
         feedback |= {"quote": quote, "at": now()} | ({"note": note} if note else {})
         with self.store.change("dish_feedback", {"dish": key, **feedback}) as state:
             state["dishes"][key]["feedback"] = feedback
@@ -340,10 +365,11 @@ class Consultant:
     def price_choose(
         self, session: str | None, dish_id: str, price: object, quote: str, insists_below_minimum: bool = False
     ) -> dict:
-        self._require_quote(session, quote, latest=True)
+        heard = self._require_quote(session, quote, latest=True)
         books = self.books()
         key, dish = self._accepted(books, dish_id)
         cost, value = self._portion(books, key), _positive(price, "preço")
+        self._accept_proof(proof.chose_price(heard, value))
         result = breakdown(value, cost)
         if result.profit < 0 and not insists_below_minimum:
             raise SaborError(
@@ -392,6 +418,8 @@ class Consultant:
             fact = kitchen.get(name)
             if name in dish["workarounds"]:
                 continue
+            if fact and self._menu_grew(books, key, name, fact):
+                fact, question = None, f"Com mais {_servings(dish)} porções além do que já está no cardápio: {question}"
             if not fact:
                 found.append({"tipo": "falta_perguntar", "detalhe": label, "pergunta": question})
             elif fact["status"] == "no":
@@ -424,6 +452,13 @@ class Consultant:
                 }
             )
         return found
+
+    @staticmethod
+    def _menu_grew(books: Books, key: str, name: str, fact: dict) -> bool:
+        """Gas and fridge space were confirmed for a smaller menu than the one this dish would make."""
+        if name not in catalog.PER_MENU or fact["status"] == "no" or key in books.plans:
+            return False
+        return any(books.state["dishes"][k]["sequence"] > fact.get("sequence", 0) for k in books.plans)
 
     def alerts(self, books: Books) -> list[str]:
         """Accepted dishes that stopped being safe after something changed."""
@@ -467,9 +502,15 @@ class Consultant:
             raise SaborError("o custo deu zero", "confira os ingredientes e as quantidades do prato")
         return key, dish
 
-    def _require_quote(self, session: str | None, quote: str, latest: bool = False) -> None:
-        if self.evidence.said(session, quote, latest=latest):
-            return
+    @staticmethod
+    def _accept_proof(result: proof.Refusal | bool | None) -> bool:
+        if isinstance(result, proof.Refusal):
+            raise SaborError(result.problem, result.fix)
+        return bool(result)
+
+    def _require_quote(self, session: str | None, quote: str, latest: bool = False) -> proof.Heard:
+        if heard := self.evidence.find(session, quote, latest=latest):
+            return heard
         where = "na última mensagem dela" if latest else "nas mensagens dela"
         raise SaborError(f"não encontrei “{quote}” {where}", "pergunte para ela e copie as palavras exatas da resposta")
 

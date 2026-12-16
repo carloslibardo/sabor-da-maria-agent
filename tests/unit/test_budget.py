@@ -59,7 +59,7 @@ def test_budget_is_shared_between_dishes(table):
     table.cream_costs("50,00")
     table.accepts()
     second = table.escondidinho(name="Outro escondidinho")
-    assert [b["tipo"] for b in second["pendencias"]] == ["passa_do_orcamento"]
+    assert "passa_do_orcamento" in [b["tipo"] for b in second["pendencias"]]
 
 
 def test_a_guess_needs_her_confirmation(table):

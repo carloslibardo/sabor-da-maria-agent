@@ -33,6 +33,11 @@ class Table:
         self.evidence.start_turn("s1", text, self.history)
         self.history.append({"role": "user", "content": text})
 
+    def asks(self, text: str) -> None:
+        """What the agent wrote before her next message."""
+        if text:
+            self.history.append({"role": "assistant", "content": text})
+
     def new_session(self) -> None:
         self.evidence = Evidence()
         self.agent = Consultant(Store(self.store.root), REAL_SHEET, self.evidence)
@@ -63,8 +68,9 @@ class Table:
         return self.agent.recipe_register("s1", **recipe)
 
     def kitchen_is_ready(self, oven: str = "yes") -> None:
+        has_oven = "tenho forno" if oven == "yes" else "não tenho forno"
         self.says(
-            "tenho fogão de 4 bocas, o gás dá conta, a energia é boa, sobra espaço na geladeira e tenho 120 minutos. Sobre o forno, respondi já"
+            f"tenho fogão de 4 bocas, o gás dá conta, a energia é boa, sobra espaço na geladeira e tenho 120 minutos. E {has_oven}"
         )
         facts = [
             ("bocas", "yes", 4, "fogão de 4 bocas"),
@@ -72,7 +78,7 @@ class Table:
             ("energia", "yes", None, "a energia é boa"),
             ("espaco_geladeira", "yes", None, "sobra espaço na geladeira"),
             ("tempo_por_sessao", "yes", 120, "tenho 120 minutos"),
-            ("forno", oven, None, "sobre o forno"),
+            ("forno", oven, None, has_oven),
         ]
         self.agent.kitchen_confirm("s1", [{"fact": f, "status": s, "value": v, "quote": q} for f, s, v, q in facts])
 
@@ -103,9 +109,15 @@ def table(tmp_path):
 
 
 @pytest.fixture
-def accepted(table):
+def ready(table):
+    """Everything is proven; only her acceptance is missing."""
     table.escondidinho()
     table.kitchen_is_ready()
     table.cream_costs()
-    table.accepts()
     return table
+
+
+@pytest.fixture
+def accepted(ready):
+    ready.accepts()
+    return ready

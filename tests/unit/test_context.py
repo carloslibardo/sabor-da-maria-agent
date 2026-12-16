@@ -16,9 +16,10 @@ def test_a_new_conversation_starts_with_what_is_known(accepted):
         assert fragment in context
 
 
-def test_known_facts_are_not_asked_again_for_the_next_dish(accepted):
+def test_the_next_dish_asks_again_only_what_grows_with_the_menu(accepted):
     accepted.new_session()
-    assert accepted.escondidinho(name="Outro escondidinho")["pendencias"] == []
+    pending = accepted.escondidinho(name="Outro escondidinho")["pendencias"]
+    assert [b["detalhe"] for b in pending] == ["gás", "espaço na geladeira"]
 
 
 def test_context_stays_small(table):

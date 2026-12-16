@@ -21,6 +21,13 @@ def norm(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9]+", " ", plain.casefold()).split())
 
 
+def spoken(text: str) -> str:
+    """Her message with the thumbs read as words, since on a phone they are the whole answer."""
+    for symbols, word in (("👍👌✅🆗", " sim "), ("👎❌🚫", " não ")):
+        text = re.sub(f"[{symbols}]", word, text)
+    return text
+
+
 def contains(text: str, fragment: str) -> bool:
     """True when the words of ``fragment`` appear together in ``text``."""
     wanted = norm(fragment)

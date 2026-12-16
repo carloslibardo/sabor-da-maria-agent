@@ -14,15 +14,33 @@ class Requirement:
     kind: str
     label: str
     question: str
-    pattern: str = ""
+    pattern: str = ""  # how a recipe reveals it
+    speech: str = ""  # how she talks about it, when that differs from a recipe
 
 
-def _equipment(key: str, label: str, pattern: str, question: str = "") -> Requirement:
-    return Requirement(key, "equipment", label, question or f"Você tem {label} funcionando?", pattern)
+@dataclass(frozen=True)
+class Subject:
+    """What a confirmation is about, and the words that name it."""
+
+    key: str
+    label: str
+    speech: str
+    question: str
+    has_number: bool = False
+
+    def in_speech(self, words: str) -> bool:
+        return bool(re.search(rf"\b(?:{self.speech})\b", words))
+
+    def in_question(self, words: str) -> bool:
+        return bool(re.search(rf"\b(?:{self.question})\b", words))
 
 
-def _technique(key: str, label: str, pattern: str, question: str) -> Requirement:
-    return Requirement(key, "technique", label, question, pattern)
+def _equipment(key: str, label: str, pattern: str, question: str = "", speech: str = "") -> Requirement:
+    return Requirement(key, "equipment", label, question or f"Você tem {label} funcionando?", pattern, speech)
+
+
+def _technique(key: str, label: str, pattern: str, question: str, speech: str = "") -> Requirement:
+    return Requirement(key, "technique", label, question, pattern, speech)
 
 
 CATALOG = [
@@ -31,6 +49,7 @@ CATALOG = [
         "forno",
         r"forno|ass(e|ar|ado|ada|ados|adas|ando)|gratin\w+|assadeira|refratario",
         "Você tem forno que funcione bem?",
+        r"forn(o|os|inho)",
     ),
     _equipment("air_fryer", "air fryer", r"air ?fryer|fritadeira (eletrica|sem oleo)"),
     _equipment("panela_de_pressao", "panela de pressão", r"pressao", "Você tem panela de pressão e se sente tranquila usando?"),
@@ -42,12 +61,19 @@ CATALOG = [
     _equipment("freezer", "freezer ou congelador com espaço", r"freezer|congel\w+"),
     _equipment("churrasqueira", "churrasqueira ou grelha", r"churrasqueira|grelha"),
     _equipment("termometro", "termômetro de cozinha", r"termometro"),
-    _technique("massa_fresca", "massa fresca", r"massa fresca|cilindro|abra a massa", "Você já fez massa fresca em casa?"),
+    _technique(
+        "massa_fresca",
+        "massa fresca",
+        r"massa fresca|cilindro|abra a massa",
+        "Você já fez massa fresca em casa?",
+        r"massas?|macarrao",
+    ),
     _technique(
         "massa_de_pao",
         "massa que cresce",
         r"sov(e|ar|ando)|fermento biologico|deixe crescer",
         "Você já fez massa que precisa sovar e crescer, como pão?",
+        r"sov\w+|fermento|pao|paes|massas?|pizzas?",
     ),
     _technique(
         "molho_bechamel", "molho branco (bechamel)", r"bechamel|molho branco|roux", "Você já fez molho branco sem empelotar?"
@@ -57,12 +83,14 @@ CATALOG = [
         "ponto da carne",
         r"sel(e|ar) (a|as|os|o) (carnes?|bifes?|files?)|carne ao ponto|mal passad\w+|ponto da carne|sirva ao ponto",
         "Você se sente segura para acertar o ponto da carne?",
+        r"ponto|carnes?|bifes?",
     ),
     _technique(
         "fritura_imersao",
         "fritura em bastante óleo",
         r"imersao|(bastante|muito) oleo|oleo (bem )?quente",
         "Você costuma fritar em bastante óleo? Tudo bem fazer isso na sua cozinha?",
+        r"frit\w+|oleo",
     ),
     _technique("empanar", "empanar", r"empan\w+|farinha de rosca", "Você já empanou, passando no ovo e na farinha?"),
     _technique("claras_em_neve", "claras em neve", r"claras? em neve|em neve", "Você já bateu claras em neve?"),
@@ -79,16 +107,40 @@ CATALOG = [
 OPERATIONAL = {
     r.key: r
     for r in [
-        Requirement("bocas", "operational", "bocas do fogão", "Quantas bocas do fogão você pode usar ao mesmo tempo?"),
-        Requirement("gas", "operational", "gás", "O gás dá conta de cozinhar mais do que hoje?"),
-        Requirement("energia", "operational", "energia", "A energia aguenta os aparelhos ligados sem cair?"),
         Requirement(
-            "espaco_geladeira", "operational", "espaço na geladeira", "Sobra espaço na geladeira para guardar as porções?"
+            "bocas",
+            "operational",
+            "bocas do fogão",
+            "Quantas bocas do fogão você pode usar ao mesmo tempo?",
+            speech=r"bocas?|fogao|queimador(es)?",
         ),
-        Requirement("tempo_por_sessao", "operational", "tempo por sessão", "Quantos minutos você tem para cozinhar de cada vez?"),
+        Requirement("gas", "operational", "gás", "O gás dá conta de cozinhar mais do que hoje?", speech=r"gas|botij\w+|encanado"),
+        Requirement(
+            "energia",
+            "operational",
+            "energia",
+            "A energia aguenta os aparelhos ligados sem cair?",
+            speech=r"energia|luz|disjuntor|tomadas?",
+        ),
+        Requirement(
+            "espaco_geladeira",
+            "operational",
+            "espaço na geladeira",
+            "Sobra espaço na geladeira para guardar as porções?",
+            speech=r"espaco|cabe\w*|sobra\w*|vazi[oa]|lugar",
+        ),
+        Requirement(
+            "tempo_por_sessao",
+            "operational",
+            "tempo por sessão",
+            "Quantos minutos você tem para cozinhar de cada vez?",
+            speech=r"\d*(min|minutos?|h|horas?)|\d+h\d+|tempo|manha|tarde|noite|dia",
+        ),
     ]
 }
 WITH_VALUE = ("bocas", "tempo_por_sessao")
+PER_MENU = ("gas", "espaco_geladeira")  # enough for one dish does not mean enough for three
+_EVERYDAY_NAMES = {"geladeira": "espaco_geladeira", "espaco": "espaco_geladeira", "tempo": "tempo_por_sessao", "fogao": "bocas"}
 
 BASICS = "fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres"
 _BASIC = re.compile(
@@ -107,6 +159,7 @@ def detect(text: str) -> list[Requirement]:
 def resolve(name: str, kind: str = "equipment") -> Requirement:
     """Catalogue entry for a name or key. An unknown name becomes a requirement of its own."""
     key = norm(name).replace(" ", "_")
+    key = _EVERYDAY_NAMES.get(key, key)
     if key in _BY_KEY or norm(name) in _BY_LABEL:
         return _BY_KEY.get(key) or _BY_LABEL[norm(name)]
     known = next((r for r in detect(name) if r.kind == kind), None) or next(iter(detect(name)), None)
@@ -132,3 +185,27 @@ def declared(equipment: list[str], techniques: list[str], text: str) -> dict[str
 
 def _entry(item: Requirement, origin: str) -> dict:
     return {"kind": item.kind, "label": item.label, "question": item.question, "origin": origin}
+
+
+def is_known(key: str) -> bool:
+    return key in _BY_KEY
+
+
+def subject(key: str, label: str) -> Subject:
+    """The words that name a fact. A requirement outside the catalogue is named by the words of its label."""
+    item = _BY_KEY.get(key)
+    if item is None:
+        words = "|".join(re.escape(w) for w in norm(label).split() if len(w) > 3) or re.escape(norm(label))
+        return Subject(key, label, words, words)
+    speech = item.speech or item.pattern
+    extra = [item.pattern] if item.pattern else []
+    extra += ["geladeira"] if key == "espaco_geladeira" else []
+    return Subject(key, item.label, speech, "|".join([speech, *extra]), key in WITH_VALUE)
+
+
+def mentioned(words: str) -> set[str]:
+    """Catalogue facts that a piece of her message names."""
+    return {key for key, item in _SUBJECTS.items() if item.in_speech(words)}
+
+
+_SUBJECTS = {key: subject(key, item.label) for key, item in _BY_KEY.items()}

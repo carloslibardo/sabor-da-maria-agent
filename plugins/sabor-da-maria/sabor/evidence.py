@@ -8,7 +8,8 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from .text import contains, money_in, norm
+from .proof import Heard
+from .text import contains, money_in, norm, spoken
 
 STATE_TAG = "estado_sabor_da_maria"
 SHORT_QUOTE = 8
@@ -19,6 +20,7 @@ _ALWAYS_KNOWN = {Decimal("0.00"), Decimal("80.00")}
 @dataclass
 class Conversation:
     messages: list[str] = field(default_factory=list)
+    asked: list[str] = field(default_factory=list)  # what the agent wrote just before each message
     amounts: set[Decimal] = field(default_factory=set)
 
 
@@ -29,18 +31,23 @@ class Evidence:
 
     def start_turn(self, session_id: str, user_message: object, history: list[dict]) -> None:
         """Rebuild the conversation from the history that Hermes hands over at each turn."""
-        talk = Conversation()
+        talk, reply = Conversation(), ""
         for message in history:
             text = _plain(message.get("content"))
+            if message.get("role") == "assistant":
+                reply = text or reply
             if message.get("role") == "user":
-                talk.messages.append(_BLOCKS.sub(" ", text))
+                talk.messages.append(_hers(text))
+                talk.asked.append(reply)
+                reply = ""
             if message.get("role") in ("user", "tool"):
                 talk.amounts |= money_in(text)
         latest = _plain(user_message)
         talk.amounts |= money_in(latest)
-        latest = _BLOCKS.sub(" ", latest)
-        if not talk.messages or norm(talk.messages[-1]) != norm(latest):
+        latest = _hers(latest)
+        if reply or not talk.messages or norm(talk.messages[-1]) != norm(latest):
             talk.messages.append(latest)
+            talk.asked.append(reply)
         with self._lock:
             self._conversations[session_id] = talk
 
@@ -55,16 +62,39 @@ class Evidence:
         return _ALWAYS_KNOWN | (talk.amounts if talk else set())
 
     def said(self, session_id: str | None, quote: str, latest: bool = False) -> bool:
-        """True when she wrote these words. Short answers such as "sim" count only in her latest message."""
-        talk = self._talk(session_id)
+        return self.find(session_id, quote, latest) is not None
+
+    def find(self, session_id: str | None, quote: str, latest: bool = False) -> Heard | None:
+        """Her newest message with these words. Short answers such as "sim" count only in her latest message."""
+        talk, quote = self._talk(session_id), spoken(quote or "")
         if not talk or not talk.messages:
-            return False
-        only_latest = latest or len(norm(quote)) < SHORT_QUOTE
-        return any(contains(message, quote) for message in (talk.messages[-1:] if only_latest else talk.messages))
+            return None
+        newest = len(talk.messages) - 1
+        oldest = newest if latest or len(norm(quote)) < SHORT_QUOTE else 0
+        for index in range(newest, oldest - 1, -1):
+            if contains(talk.messages[index], quote):
+                later = tuple(talk.messages[index + 1 :])
+                return Heard(session_id or "", index, quote, talk.messages[index], talk.asked[index], later)
+        return None
+
+    def position(self, session_id: str | None, quote: str) -> int:
+        """Index of her newest message with these words, however short. -1 when they are from another conversation."""
+        talk = self._talk(session_id)
+        places = [i for i, m in enumerate(talk.messages) if contains(m, spoken(quote))] if talk else []
+        return places[-1] if places else -1
+
+    def everything(self, session_id: str | None) -> str:
+        talk = self._talk(session_id)
+        return "\n".join(talk.messages) if talk else ""
 
     def _talk(self, session_id: str | None) -> Conversation | None:
         with self._lock:
             return self._conversations.get(session_id or "")
+
+
+def _hers(text: str) -> str:
+    """Only what she typed: blocks added by Hermes or by this plugin are not her words."""
+    return spoken(_BLOCKS.sub(" ", text))
 
 
 def _plain(content: object) -> str:
