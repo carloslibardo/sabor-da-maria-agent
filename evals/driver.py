@@ -43,10 +43,16 @@ class Turn:
 
 
 def price_of(model: str, tokens: dict) -> float:
-    """US$ of one call or turn. ``input`` excludes cached tokens, as Hermes and the API both report it."""
+    """US$ of one call or turn. ``input`` excludes cached tokens."""
     price_in, price_out, read, write = PRICES[model]
     parts = (("input", price_in), ("output", price_out), ("cache_read", read), ("cache_write", write))
     return sum(tokens.get(name, 0) * price for name, price in parts) / 1_000_000
+
+
+def without_cached(tokens: dict) -> dict:
+    """Some providers of Hermes count the cached tokens inside ``input``, others leave them out. The total tells which."""
+    fresh = tokens.get("total", 0) - sum(tokens.get(k, 0) for k in ("output", "cache_read", "cache_write"))
+    return tokens | {"input": fresh} if tokens.get("total") and fresh >= 0 else tokens
 
 
 class HermesDriver:
@@ -169,5 +175,5 @@ class HermesDriver:
             turn.exit_code = turn.exit_code or run.returncode
         total, before = turn.tokens, self._spent.get(turn.session_id, {})
         self._spent[turn.session_id] = total or before
-        turn.tokens = {k: max(0, v - before.get(k, 0)) for k, v in total.items()}
+        turn.tokens = without_cached({k: max(0, v - before.get(k, 0)) for k, v in total.items()})
         return turn

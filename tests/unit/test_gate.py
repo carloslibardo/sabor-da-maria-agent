@@ -189,3 +189,48 @@ def test_unknown_dish_lists_the_known_ones(table):
 def test_accepted_recipe_cannot_be_rewritten(accepted):
     with pytest.raises(SaborError, match="já foi aceito"):
         accepted.escondidinho(portions=20)
+
+
+def test_registering_the_same_recipe_again_keeps_the_way_around_she_accepted(table):
+    """Seen with a real model: it fixed one ingredient and the way around was gone."""
+    table.escondidinho()
+    table.kitchen_is_ready(oven="no")
+    table.cream_costs()
+    table.says("sem forno eu monto na frigideira e tampo, fica bom")
+    way = {
+        "dish_id": "escondidinho-de-frango",
+        "fact": "forno",
+        "note": "na frigideira",
+        "quote": "monto na frigideira e tampo, fica bom",
+    }
+    table.agent.kitchen_confirm("s1", workaround=way)
+    assert table.agent.dish_check("s1", "escondidinho-de-frango")["pendencias"] == []
+    assert table.escondidinho(minutes=70)["pendencias"] == []
+    table.says("a receita é minha agora: 600 g de peito de frango, rende 6 porções, leva 60 minutos")
+    mine = {"ingredients": [{"name": "peito de frango", "quantity": 600, "unit": "g"}], "steps": "Leve ao forno."}
+    changed = table.agent.recipe_register(
+        "s1", name="Escondidinho de frango", portions=6, minutes=60, burners=2, own_recipe_quote="a receita é minha", **mine
+    )
+    assert [b["tipo"] for b in changed["pendencias"]] == ["ela_nao_tem"], "another recipe needs another answer"
+
+
+@pytest.mark.parametrize(
+    "words, works",
+    [
+        ("dá pra fazer sem forno sim, na frigideira", True),
+        ("faço sem o forno mesmo, fica bom", True),
+        ("sem forno não dá", False),
+        ("estou sem forno", False),
+        ("sem forno não fica bom", False),
+    ],
+)
+def test_without_the_oven_can_be_the_way_around_or_the_problem(table, words, works):
+    table.escondidinho()
+    table.kitchen_is_ready(oven="no")
+    table.says(words)
+    way = {"dish_id": "escondidinho-de-frango", "fact": "forno", "note": "na frigideira", "quote": words}
+    if works:
+        assert table.agent.kitchen_confirm("s1", workaround=way)["ok"]
+    else:
+        with pytest.raises(SaborError):
+            table.agent.kitchen_confirm("s1", workaround=way)

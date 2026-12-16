@@ -35,10 +35,15 @@ def spoken(text: str) -> str:
     return text
 
 
+def spaced(text: str) -> str:
+    """``norm`` with the number apart from its unit, since people and pages write both ``500g`` and ``500 g``."""
+    return re.sub(r"(?<=\d)(?=[a-z])|(?<=[a-z])(?=\d)", " ", norm(text))
+
+
 def contains(text: str, fragment: str) -> bool:
     """True when the words of ``fragment`` appear together in ``text``."""
-    wanted = norm(fragment)
-    return bool(wanted) and f" {wanted} " in f" {norm(text)} "
+    wanted = spaced(fragment)
+    return bool(wanted) and f" {wanted} " in f" {spaced(text)} "
 
 
 def parse_decimal(value: object) -> Decimal:

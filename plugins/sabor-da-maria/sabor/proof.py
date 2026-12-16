@@ -22,6 +22,7 @@ SHORT_ANSWERS = 2  # facts that one answer without a subject ("sim", "dá") may 
 _NEGATION = re.compile(
     r"\b(nao|naum|n|nunca|sem|nem|nada|jamais|nenhum\w*|falt\w+|acabou|num (tenho|tem|sei|da|cabe|funciona))\b"
 )
+_WITHOUT = re.compile(r"\bsem (?:(?:o|a|um|uma) )?\w+")  # "sem forno eu faço na panela" names the way around
 _HARMLESS = re.compile(
     r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhum )?(problemas?|medo|duvidas?|erro)"
     r"|(sem|nao|nunca) (cai|cair|caiu|falha|falhar|falhou|falta|faltar|faltou)|nao vejo a hora)\b"
@@ -123,7 +124,7 @@ def works_for_her(heard: Heard) -> Refusal | None:
     for first, last in _places(clauses, heard.quote):
         touched, sentence, _ = _around(clauses, first, last)
         text = " ".join(c.words for c in touched)
-        if _negative(text) or _broken(text):
+        if _negative(_WITHOUT.sub(" ", text)) or _broken(text):
             return Refusal("essas palavras contam o problema, não uma solução", fix)
         if _UNSURE.search(text):
             return Refusal("ela não deu certeza de que funciona", fix)
@@ -189,10 +190,9 @@ def said_quantity(heard: Heard, value: Decimal, unit: str) -> Refusal | None:
 
 def changes(heard: Heard, ingredient: str) -> Refusal | None:
     """She asked for this change in the recipe, or agreed when the agent proposed it."""
-    words = set(_key_words(ingredient))
-    if words & set(norm(heard.message).split()) or (
-        words & set(norm(heard.asked).split()) and _GO_AHEAD.search(norm(heard.quote))
-    ):
+    words = {_singular(w) for w in _key_words(ingredient)}
+    said, asked = ({_singular(w) for w in norm(text).split()} for text in (heard.message, heard.asked))
+    if words & said or (words & asked and _GO_AHEAD.search(norm(heard.quote))):
         return None
     return Refusal(f"essas palavras não falam de {ingredient}", "use o que está na página, ou pergunte se ela quer mudar")
 
@@ -347,6 +347,10 @@ def _governing(clauses: list[_Clause], first: int) -> list[str]:
 
 def _key_words(name: str) -> list[str]:
     return [w for w in norm(name).split() if len(w) > 2]
+
+
+def _singular(word: str) -> str:
+    return word.rstrip("s")
 
 
 def _written(value: Decimal) -> str:

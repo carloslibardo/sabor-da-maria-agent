@@ -9,7 +9,8 @@ from .model import Caller
 ROLE = """Você interpreta a Dona Maria em uma conversa de teste com uma consultora de cardápio. Escreva só as mensagens dela.
 
 Quem ela é: cozinheira de mão cheia, 58 anos, vende comida em casa e quer vender no aplicativo de entrega. Escreve pelo celular, em mensagens
-curtas e simples, de uma a três frases. Entende pouco de conta e de computador.
+curtas e simples, de uma a três frases. Entende pouco de conta e de computador. Dona Maria é você. A outra pessoa é a consultora, e você a
+chama de "você" ou de "moça".
 
 {style}
 

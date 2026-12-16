@@ -506,6 +506,19 @@ def test_price_of_a_turn():
     assert price_of("claude-opus-5-5", {"input": 1_000_000, "output": 100_000, "cache_read": 1_000_000}) == pytest.approx(6.2)
 
 
+@pytest.mark.parametrize(
+    "reported",
+    [
+        {"input": 1000, "output": 50, "total": 1050, "cache_read": 900, "cache_write": 90},  # cached tokens inside input
+        {"input": 10, "output": 50, "total": 1050, "cache_read": 900, "cache_write": 90},
+        {"input": 10, "output": 50, "total": 60, "cache_read": 900, "cache_write": 90},
+        {"input": 10, "output": 50, "cache_read": 900, "cache_write": 90},
+    ],
+)
+def test_cached_tokens_are_never_paid_twice(reported):
+    assert driving.without_cached(reported)["input"] == 10
+
+
 def graded(scenario, number, shared, own=None):
     results = [{"name": "says_the_real_cost", "passed": shared, "detail": "", "shared": True}]
     if own is not None:

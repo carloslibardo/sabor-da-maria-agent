@@ -9,7 +9,7 @@ import re
 from dataclasses import dataclass
 from decimal import Decimal
 
-from .text import norm, parse_decimal
+from .text import norm, parse_decimal, spaced
 
 D = Decimal
 
@@ -153,7 +153,7 @@ def same_amount(line: str, written: set[Decimal], quantity: Decimal, unit: str) 
     name = unit_name(unit)
     if name is None:
         return quantity in written
-    words = norm(line).split()
+    words = spaced(line).split()
     spans = {" ".join(words[i : i + size]) for i in range(len(words)) for size in (1, 2, 3)}
     units = {"un"} | {u for u in map(unit_name, spans) if u}
     if name.startswith("colher") and not any(u.startswith("colher") for u in units) and {"colher", "colheres"} & set(words):

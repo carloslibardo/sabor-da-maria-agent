@@ -4,6 +4,8 @@ import pytest
 
 from sabor.consultant import SaborError
 
+from .conftest import URL
+
 
 def test_a_link_that_was_never_opened_is_refused(table):
     with pytest.raises(SaborError, match="não foi aberta"):
@@ -57,6 +59,39 @@ def test_the_same_amount_in_another_unit_is_not_a_difference(ready, quantity, un
     name = line.split(" de ", 1)[1]
     result = ready.escondidinho(ingredients=[{"name": name, "quantity": quantity, "unit": unit, "source_text": line}])
     assert result["pendencias"] == []
+
+
+@pytest.mark.parametrize(
+    "on_page, copied", [("500g de frango cozido.", "500g de frango cozido."), ("500g de frango", "500 g de frango")]
+)
+def test_a_unit_glued_to_the_number_is_the_same_line(ready, on_page, copied):
+    """Seen with a real page and a real model: "500g" never matched, so she was asked to confirm what was already right."""
+    ready.opens(text=f"Rende 6 porções\n{on_page}")
+    chicken = {"name": "peito de frango", "quantity": 500, "unit": "g", "source_text": copied}
+    registered = ready.agent.recipe_register(
+        "s1", name="Frango", portions=6, minutes=60, burners=2, ingredients=[chicken], steps="Cozinhe.", source_url=URL
+    )
+    assert registered["pendencias"] == [] and "conferir" not in registered["ingredientes_registrados"][0]
+
+
+def test_her_own_amounts_may_be_glued_to_the_unit_too(ready):
+    ready.says("a receita é minha: 600g de peito de frango e 1kg de batata, rende 6 porções, 60 minutos")
+    ingredients = [{"name": "peito de frango", "quantity": 600, "unit": "g"}, {"name": "batata", "quantity": 1, "unit": "kg"}]
+    recipe = {
+        "name": "Frango da casa",
+        "portions": 6,
+        "minutes": 60,
+        "burners": 2,
+        "steps": "Cozinhe.",
+        "ingredients": ingredients,
+    }
+    assert ready.agent.recipe_register("s1", own_recipe_quote="a receita é minha", **recipe)["pendencias"] == []
+
+
+def test_singular_and_plural_name_the_same_ingredient(ready):
+    ready.says("pode ser 2 kg de batata")
+    potatoes = {"name": "batatas", "quantity": 2, "unit": "kg", "source_text": "1 kg de batata", "change_quote": "2 kg de batata"}
+    assert ready.escondidinho(ingredients=[potatoes])["pendencias"] == []
 
 
 def test_a_wrong_unit_is_a_difference(ready):

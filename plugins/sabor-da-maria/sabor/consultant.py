@@ -151,7 +151,8 @@ class Consultant:
             raise SaborError("a receita precisa de ingredientes e modo de preparo", "copie os dois da receita")
         key = _dish_key(dish_id or name)
         state = self.store.read()
-        status = state["dishes"].get(key, {}).get("status")
+        before = state["dishes"].get(key, {})
+        status = before.get("status")
         if status == "accepted":
             raise SaborError("este prato já foi aceito", "se ela quiser mudar a receita, use dish_decide com withdraw antes")
         if status == "rejected":
@@ -181,6 +182,7 @@ class Consultant:
             "status": "candidate",
             "at": now(),
         }
+        dish["workarounds"] = _still_valid(before, dish)
         with self.store.change("recipe_register", {"dish": key, "source": source}) as state:
             state["dishes"][key] = dish
         result = {**self.dish_check(session, key), "ingredientes_registrados": [views.registered(i) for i in dish["ingredients"]]}
@@ -637,6 +639,15 @@ class Consultant:
 
 
 # ------------------------------------------------------------------- functions
+
+
+def _still_valid(before: dict, dish: dict) -> dict:
+    """Ways around that she accepted for this same recipe. Another recipe, or one that asks for more, needs another answer."""
+    if not before or any(before["source"].get(k) != dish["source"].get(k) for k in ("type", "url")):
+        return {}
+    grew = {"bocas": dish["burners"] > before["burners"], "tempo_por_sessao": dish["minutes"] > before["minutes"]}
+    needed = {*dish["requirements"], *catalog.OPERATIONAL}
+    return {need: way for need, way in before["workarounds"].items() if need in needed and not grew.get(need)}
 
 
 def _dish_key(name: str) -> str:

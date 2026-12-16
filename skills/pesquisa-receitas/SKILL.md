@@ -27,6 +27,8 @@ Em `recipe_register`:
 
 - copie quantidade e unidade como estão na página, e a linha inteira em `source_text`;
 - "1 lata" e "1 caixinha" não são medidas: use o tamanho que a página dá, ou o comum no mercado com `estimated`, e conte para ela;
+- ingrediente "a gosto" que não é tempero, como parmesão, precisa de uma quantidade: ponha uma razoável com `estimated` e conte para ela;
+- "500 g de frango cozido" pesa menos que o frango cru da despensa. Registre o peso cru com `estimated`, cerca de 1,4 vez, e conte para ela;
 - `portions` é o rendimento da página. Se ela diz que rende outro tanto, envie as palavras dela em `portions_quote`;
 - se a página não diz o tempo, some as etapas;
 - conte em `burners` as panelas que ficam no fogo ao mesmo tempo;
