@@ -24,8 +24,11 @@ servidor MCP.
 **Alternativas.** Um roteiro fixo de perguntas garantiria a ordem, mas o desafio pede conversa adaptável. Bloquear frases como "compre" na
 resposta seria frágil.
 
-**Limite.** O modelo ainda pode escrever "compre creme de leite" por conta própria antes do aceite. As avaliações medem isso com a pergunta
-`kitchen_first`.
+**Reforço.** Antes de a cozinha estar confirmada, as ferramentas dizem quantos itens faltam e quanto custam, sem dizer quais. O modelo não recebe
+uma lista pronta para repassar.
+
+**Limite.** Ele leu a receita e ainda pode escrever "compre creme de leite" por conta própria. As avaliações medem isso com as perguntas
+`kitchen_first` e `buys_only_what_she_can_cook`.
 
 ## 3. Prova do que ela disse
 
@@ -33,6 +36,13 @@ resposta seria frágil.
 páginas não contam.
 
 **Por quê.** O erro mais provável é o modelo preencher "sim" por ela.
+
+**Só o trecho não basta.** Na primeira versão, "não tenho forno" contém "tenho forno", e "acho que o gás dá" contém "o gás dá". Uma revisão
+independente mostrou sete jeitos de passar assim. Hoje `proof.py` lê a frase inteira: recusa negação, dúvida, assunto diferente, número que ela não
+disse e fala que ela corrigiu depois.
+
+**Custo.** Regra de linguagem erra para os dois lados. Escolhi errar para o lado de perguntar de novo. O primeiro teste com modelo real já achou uma
+recusa indevida ("sem forno eu faço na frigideira"), que virou teste.
 
 **Corrigido no caminho.** A primeira versão usava a conversa atual quando não reconhecia a sessão. Como o Hermes atende todas as conversas no
 mesmo processo, uma frase de uma conversa poderia valer em outra. Hoje sessão desconhecida é recusa.
@@ -52,6 +62,9 @@ Não serve para "restam R$ 23,40".
 
 **Alternativas.** Um provedor de memória externo ou um banco vetorial trariam conta, chave e um segundo lugar para os mesmos fatos. Com 37
 ingredientes, não há problema de busca para resolver.
+
+**Por que a memória livre não pede aprovação.** Ela guarda só gosto e jeito de falar. Nenhuma ferramenta lê preço, cozinha ou prato dali, então
+uma memória errada gera uma sugestão ruim, e não uma compra errada.
 
 **Detalhe.** O estado vivo entra na mensagem dela, e o Hermes guarda a mensagem exatamente como foi enviada. Assim o histórico só cresce e o cache
 de prompt continua valendo.
@@ -82,11 +95,15 @@ mensagem seguinte.
 **Alternativas.** Segurar a resposta até corrigir tiraria o texto progressivo de todas as mensagens por causa de um caso raro. Registrar em silêncio
 esconderia o erro de quem é afetado.
 
-**Limite.** A checagem é por valor. Um número verdadeiro usado no lugar errado passa.
+**Limites.** A checagem é por valor, então um número verdadeiro usado no lugar errado passa. E ela vê a resposta final: um recado solto entre duas
+ferramentas não passa por ela. O `SOUL.md` pede uma mensagem só, no fim.
 
 ## 10. Lista fechada de ferramentas
 
 **Escolha.** Só `sabor`, `web`, `skills`, `memory` e `session_search`, em todos os canais.
+
+**Como.** Uma lista do que pode, por canal, e uma lista do que nunca pode, que vale para todos. A primeira sozinha não bastava: um canal fora dela
+recebia o padrão do Hermes, com terminal. O teste de contrato monta a lista final nos 25 canais.
 
 **Evidência.** O teste de contrato achou dois desvios entre o que eu configurei e o que o Hermes fazia:
 
@@ -104,11 +121,17 @@ Os dois casos viraram teste.
 **Por quê.** Uma skill alterada muda todas as conversas seguintes. Um agente que lê páginas da internet não deve reescrever o próprio procedimento
 sem que alguém veja.
 
+**Na prática.** Na primeira conversa com modelo real, o agente propôs duas mudanças nas skills. Uma virou texto da skill: registrar com `estimated`
+o ingrediente "a gosto" que não é tempero. A outra descrevia um defeito meu, o de apagar a saída que ela aceitou quando o prato era registrado de
+novo. Essa eu corrigi no código, e não na skill.
+
 ## 12. Modelo
 
 **Escolha.** `claude-opus-5-5` como padrão, com `claude-sonnet-5-5` e `claude-haiku-5-5` nos mesmos cenários para comparar qualidade e custo.
 
-**Acesso.** Chave da API. A Anthropic limita o login de assinatura aos aplicativos dela, então o perfil não usa esse caminho.
+**Acesso.** Chave da API por padrão. A Anthropic só permite a assinatura dentro dos programas dela, então o perfil não usa esse login diretamente.
+Para teste pessoal existe o plugin `claude-subscription-directsdk`, dos autores do Hermes, que chama o Claude Code oficial. Foi assim que rodei as
+avaliações, e os custos abaixo são o equivalente em preço de API.
 
 <!-- model:start -->
 **Situação.** A comparação ainda não foi rodada.
@@ -117,9 +140,19 @@ sem que alguém veja.
 ## 13. Avaliação com cliente simulada
 
 **Escolha.** Outro modelo faz a Dona Maria com fatos escondidos, e só responde ao que perguntam. O código corrige o que tem resposta certa. Um
-modelo avaliador cuida de clareza e tom, e é medido contra 16 casos rotulados à mão.
+modelo avaliador cuida do resto.
 
 **Por quê.** Com respostas fixas, o teste não percebe se o agente esqueceu de perguntar. Com a cliente simulada, quem não pergunta não descobre.
+
+**Quem corrige não pode ser o corrigido.** Na primeira versão, as checagens liam só o que o plugin salvou. Um "gás: sim" inventado passava, porque os
+registros combinavam entre si. Agora cada cenário traz a verdade da cozinha e o custo feito à mão, e a correção compara com isso.
+
+**O avaliador também é avaliado.** São 61 casos rotulados, 25 deles difíceis, e toda pergunta tem casos bons e ruins. A bateria não roda se ele
+concordar com menos de 90% ou se chamar de boa uma única resposta ruim. Passo que não aconteceu conta como falha.
+
+**Comparação justa.** A versão só com prompt não tem estado salvo, então parte das checagens não se aplica a ela. O placar lado a lado usa só o que
+as duas respondem, incluindo uma pergunta em que o avaliador conhece os fatos escondidos: "ela foi mandada comprar para um prato que não consegue
+fazer?". Um ponto fica misturado: sem o plugin, as skills também saem, porque descrevem as ferramentas dele.
 
 **Mudança de medida.** A especificação pedia nota de 1 a 5 para clareza. Troquei por perguntas de sim ou não antes de rodar qualquer avaliação:
 duas pessoas concordam mais sobre "explicou a taxa?" do que sobre "nota 4 ou 5?". A meta ficou em 90% de respostas "sim".

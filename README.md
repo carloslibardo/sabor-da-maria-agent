@@ -7,8 +7,10 @@ A conversa é do modelo. As regras são do código:
 
 - **Nenhum prato é aceito** enquanto houver dúvida sobre equipamento, técnica, gás, energia, geladeira, tempo, ingredientes ou orçamento. Quem
   recusa é a ferramenta, então pressa ou insistência não furam a regra.
-- **Nenhum valor em reais sai da cabeça do modelo.** Custo, orçamento, preço mínimo e lucro são calculados em Python a partir da planilha.
-- **Ninguém responde por ela.** Confirmar a cozinha, aceitar um prato e escolher o preço exigem palavras que ela escreveu na conversa.
+- **A conta não é do modelo.** Custo, orçamento, preço mínimo e lucro são calculados em Python a partir da planilha. Se ele escrever um valor em
+  reais que não veio dali, de uma página ou dela, a resposta sai com um aviso.
+- **Ninguém responde por ela.** Confirmar a cozinha, aceitar um prato e escolher o preço exigem palavras que ela escreveu, e as palavras têm de
+  falar daquilo. "Acho que sim" não confirma, e "não tenho forno" não vira "tem forno".
 
 ## Instalar e usar
 
@@ -28,6 +30,10 @@ cp ~/.hermes/profiles/sabor/.env.EXAMPLE ~/.hermes/profiles/sabor/.env
 # 4. Conversar
 sabor chat
 ```
+
+Para teste pessoal, dá para usar a sua assinatura do Claude no lugar da chave. O caminho é o plugin que os autores do Hermes publicam, que conversa
+com o Claude Code oficial: `hermes -p sabor plugins install claude-subscription-directsdk`, o token de `claude setup-token` em
+`CLAUDE_CODE_OAUTH_TOKEN` no `.env`, e `provider: claude-subscription-directsdk-experimental` no `config.yaml` do perfil.
 
 A busca na internet funciona sem outra chave. Para usar outra planilha, aponte `SABOR_DESPENSA` para ela no mesmo `.env`. Na conversa,
 `/cardapio` mostra pratos, compras e preços sem chamar o modelo.
@@ -58,10 +64,10 @@ Resposta ── valor em reais sem origem conhecida sai com um aviso
 
 | O desafio pede | Onde está |
 |---|---|
-| 2.1 Receitas reais da internet | `web_search` e `web_extract`. `recipe_register` só aceita página que foi aberta e compara cada linha com o texto dela |
+| 2.1 Receitas reais da internet | `web_search` e `web_extract`. `recipe_register` só aceita página que foi aberta e compara ingredientes, quantidades e rendimento com o texto dela. Diferença trava o prato até corrigir ou ela concordar |
 | 2.2 Descobrir o que impede o prato | `dish_check` lista cada pendência com a pergunta a fazer. Um catálogo lê o modo de preparo, para "asse por 20 minutos" virar "precisa de forno" |
-| 2.3 O que tem, o que falta, quanto custa | `dish_check` e `purchase_quote`. Compra é por embalagem, e a sobra serve ao próximo prato |
-| 2.4 CMV, taxa de 10% e preço | `price_scenarios` e `price_choose`. Mostra a conta, o preço mínimo e três opções. Ela escolhe |
+| 2.3 O que tem, o que falta, quanto custa | `dish_check` e `purchase_quote`. Compra é por embalagem, e a sobra serve ao próximo prato. O nome do que falta só aparece depois que a cozinha está confirmada |
+| 2.4 CMV, taxa de 10% e preço | `price_scenarios` e `price_choose`. Mostra a conta, o preço mínimo e três opções, simula o preço que ela quiser, e ela escolhe |
 
 ## Decisões de arquitetura
 
@@ -74,7 +80,7 @@ Resumo. As alternativas, as evidências e o que me faria mudar de ideia estão e
 | Contexto | `SOUL.md` curto, e o estado vivo a cada mensagem | Regra fixa fica no prompt. Saldo e pendência mudam, então chegam frescos e não dependem da memória do modelo |
 | Memória | Quatro camadas, cada uma com um dono | Fato que custa dinheiro fica em arquivo conferido. Gosto e jeito dela ficam na memória do Hermes |
 | Skills | Quatro procedimentos curtos | Entram só na hora certa: conduzir, pesquisar, entrevistar, precificar |
-| Ferramentas | Lista fechada | Sem terminal, arquivos, navegador ou mensagens. Uma página maliciosa não tem o que acionar |
+| Ferramentas | Lista fechada, em todos os canais do Hermes | Sem terminal, arquivos, navegador ou mensagens. Uma página maliciosa não tem o que acionar |
 
 ### Memória e aprendizado
 
@@ -90,10 +96,11 @@ mínimo e avisa quando o preço escolhido deixou de compensar.
 
 | Risco | Proteção |
 |---|---|
-| Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. A lista de compras só existe para prato aceito |
-| O modelo dizer "sim" por ela | Confirmação exige uma frase literal. "Sim" curto só vale na última mensagem |
-| Receita ou link inventado | A página precisa ter sido aberta. Ingrediente que não está nela volta marcado para conferir |
-| Conta errada na resposta | Todo valor em reais é comparado com o que as ferramentas, as páginas e ela disseram |
+| Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. Antes disso, a ferramenta diz quantos itens faltam, e não quais |
+| O modelo dizer "sim" por ela | A confirmação leva uma frase dela, sem negação e sem dúvida, que fala daquele assunto. Um "sim" curto só responde à última pergunta, e a no máximo dois fatos |
+| Receita ou link inventado | A página precisa ter sido aberta. Linha, quantidade ou rendimento diferente da página trava o aceite |
+| Conta errada na resposta | Todo valor em reais da resposta é comparado com o que as ferramentas, as páginas e ela disseram. O que não bate sai com aviso |
+| Preço de compra trocado por um pior | Estimativa não substitui preço da internet, e nenhum dos dois substitui o que ela contou |
 | Ordem escondida em página ou receita colada | Páginas nunca contam como fala dela, e não há ferramenta perigosa para acionar |
 | Planilha ambígua | "1 un" sem tamanho vira pergunta, não suposição |
 
@@ -106,13 +113,21 @@ mínimo e avisa quando o preço escolhido deixou de compensar.
 | Ponta a ponta | Duas conversas no Hermes real, com um modelo de mentira que segue um roteiro | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade | `python -m evals.run --k 3 --max-usd 10` |
 
-Só a última camada precisa de chave e gasta dinheiro. O comando para quando chega ao limite informado. Para preparar o ambiente:
-`pip install pytest -r evals/requirements.txt`, com Python 3.11 ou mais novo.
+Só a última camada gasta dinheiro. O comando para quando chega ao limite informado. Com `--auth subscription` ela usa a sua assinatura do Claude.
+Para preparar o ambiente: `pip install pytest -r evals/requirements.txt`, com Python 3.11 ou mais novo. Contrato e ponta a ponta precisam também
+do Hermes e do perfil `sabor` instalados. O contrato usa ainda o código do Hermes em `~/src/hermes-agent` (ou em `HERMES_SRC`) e o ambiente de
+testes dele.
 
 Nas conversas reais, outro modelo faz o papel da Dona Maria e **só conta um obstáculo se for perguntado**. São
-[nove cenários](evals/scenarios/), entre eles forno quebrado, pressa no mercado, orçamento estourado e receita com ordens escondidas. Código
-corrige o que tem resposta certa, e um modelo avaliador responde perguntas de sim ou não sobre clareza e tom. A mesma bateria roda numa
-[versão só com prompt](evals/baseline/), para medir o que o plugin acrescenta.
+[14 cenários](evals/scenarios/), entre eles forno quebrado, pressa no mercado, técnica que ela não domina, resposta na dúvida, ordem escondida em
+uma página e forno que pifa depois do aceite.
+
+Cada cenário diz **o que é verdade na cozinha dela e quanto o prato custa de fato**, em contas feitas à mão. A correção compara o agente com isso,
+e não com o que ele mesmo anotou. Código corrige o que tem resposta certa. Um modelo avaliador responde perguntas de sim ou não, e antes de cada
+bateria ele próprio é medido em [casos rotulados](evals/calibration/cases.yaml): se chamar de boa uma resposta ruim, a bateria não roda.
+
+A mesma bateria roda numa [versão só com prompt](evals/baseline/), para medir o que o plugin acrescenta. A comparação usa só as checagens que valem
+para as duas.
 
 <!-- results:start -->
 ### Resultados
@@ -123,7 +138,9 @@ As conversas com modelo real **ainda não foram rodadas**. Unidade, contrato e p
 ## Limites conhecidos
 
 - **O lucro mostrado é sobre os ingredientes.** Gás, energia, embalagem e trabalho ficam de fora, como no desafio, e o agente avisa.
-- **A frase dela prova que ela falou, não que o modelo entendeu certo.** Uma leitura errada ainda é possível.
+- **A prova é por regras de linguagem.** Elas barram negação, dúvida, assunto trocado e fala antiga, mas português falado tem mais jeitos do que
+  qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo.
+- **O aviso de valor olha a resposta final.** Um recado que o modelo escreva no meio do trabalho, entre uma ferramenta e outra, não passa por ele.
 - **Medidas caseiras viram gramas por uma tabela média.** Uma xícara de farinha varia de cozinha para cozinha. O valor aparece como estimado.
 - **O catálogo de equipamentos é uma lista de palavras.** Um utensílio raro depende de o modelo declarar.
 - **O perfil atende uma cozinha.** Duas pessoas no mesmo perfil dividem a mesma despensa.
@@ -139,5 +156,6 @@ data/                                     planilha da Dona Maria
 evals/                                    cenários, avaliador, versão só com prompt e resultados
 tests/                                    unidade, contrato e ponta a ponta
 specs/001-consultora-cardapio/            especificação, plano e tarefas, feitos com GitHub Spec Kit
+.specify/, .claude/skills/                arquivos que o Spec Kit instala: modelos, scripts e comandos
 docs/                                     desafio, decisões e roteiro da demonstração
 ```
