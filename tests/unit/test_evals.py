@@ -566,3 +566,13 @@ def test_interval_of_few_trials_is_wide():
 def test_both_lists_of_packages_agree():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["optional-dependencies"]["evals"]
     assert sorted(project) == sorted((ROOT / "evals" / "requirements.txt").read_text().split())
+
+
+def test_the_baseline_follows_the_same_style_rules_as_the_agent():
+    """Otherwise it would lose on tone, and the comparison is about the plugin."""
+
+    def style(soul: str) -> list[str]:
+        return [line for line in soul.split("# Como você fala")[1].split("\n# ")[0].splitlines() if line.startswith(("- ", "  "))]
+
+    agent, baseline = ((ROOT / f).read_text(encoding="utf-8") for f in ("SOUL.md", "evals/baseline/SOUL.md"))
+    assert style(agent) == style(baseline) != []
