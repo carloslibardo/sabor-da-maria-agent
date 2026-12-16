@@ -84,6 +84,13 @@ class Evidence:
         places = [i for i, m in enumerate(talk.messages) if contains(m, spoken(quote))] if talk else []
         return places[-1] if places else -1
 
+    def already_said(self, heard: Heard, mark: dict | None) -> bool:
+        """True when ``heard`` is not newer than the message in ``mark``. A shortened history makes the mark useless, not a trap."""
+        talk = self._talk(heard.session)
+        if not talk or not mark or mark["session"] != heard.session or mark["index"] >= len(talk.messages):
+            return False
+        return talk.messages[mark["index"]] == mark["message"] and heard.index <= mark["index"]
+
     def everything(self, session_id: str | None) -> str:
         talk = self._talk(session_id)
         return "\n".join(talk.messages) if talk else ""

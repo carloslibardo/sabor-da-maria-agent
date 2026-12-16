@@ -66,14 +66,14 @@ CATALOG = [
         "massa fresca",
         r"massa fresca|cilindro|abra a massa",
         "Você já fez massa fresca em casa?",
-        r"massas?|macarrao",
+        r"massas? (?:fresca|caseira|de (?:macarrao|lasanha|pastel))s?|macarrao (?:caseiro|fresco|em casa)|cilindro|abr\w+ (?:a )?massa",
     ),
     _technique(
         "massa_de_pao",
         "massa que cresce",
         r"sov(e|ar|ando)|fermento biologico|deixe crescer",
         "Você já fez massa que precisa sovar e crescer, como pão?",
-        r"sov\w+|fermento|pao|paes|massas?|pizzas?",
+        r"sov\w+|fermento|pao(?! (?:na chapa|de queijo|de forma|de alho|frances))|paes|massas? (?:de (?:pao|pizza)|que cresce\w*)",
     ),
     _technique(
         "molho_bechamel", "molho branco (bechamel)", r"bechamel|molho branco|roux", "Você já fez molho branco sem empelotar?"
@@ -83,7 +83,7 @@ CATALOG = [
         "ponto da carne",
         r"sel(e|ar) (a|as|os|o) (carnes?|bifes?|files?)|carne ao ponto|mal passad\w+|ponto da carne|sirva ao ponto",
         "Você se sente segura para acertar o ponto da carne?",
-        r"ponto|carnes?|bifes?",
+        r"ponto d[aeo] (?:carne|bife|file)\w*|ao ponto|mal passad\w+|(?:carne|bife|file)s? (?:\w+ ){0,3}ponto|sel\w+ (?:[ao]s? )?(?:carne|bife|file)\w*",
     ),
     _technique(
         "fritura_imersao",
@@ -127,14 +127,15 @@ OPERATIONAL = {
             "operational",
             "espaço na geladeira",
             "Sobra espaço na geladeira para guardar as porções?",
-            speech=r"espaco|cabe\w*|sobra\w*|vazi[oa]|lugar",
+            speech=r"espaco(?! n[oa] (?:forno|fogao|bancada|mesa|freezer))"
+            r"|(?:cabe\w*|sobra\w*|vazi[oa]|lugar)(?: \w+){0,4} geladeira|geladeira(?: \w+){0,4} (?:cabe\w*|sobra\w*|vazi[oa]|lugar)",
         ),
         Requirement(
             "tempo_por_sessao",
             "operational",
             "tempo por sessão",
             "Quantos minutos você tem para cozinhar de cada vez?",
-            speech=r"\d*(min|minutos?|h|horas?)|\d+h\d+|tempo|manha|tarde|noite|dia",
+            speech=r"\d*(min|minutos?|h|horas?)|\d+h\d+|tempo",
         ),
     ]
 }

@@ -8,12 +8,13 @@ from decimal import Decimal
 from .checks import SaborError, positive
 from .ledger import Need
 from .pantry import Pantry, clean_name, is_seasoning
-from .proof import numbers
+from .proof import figures, numbers
 from .text import contains, norm
-from .units import convert, same_amount, to_base
+from .units import convert, same_amount, to_base, unit_name
 
 _PREPARATION = re.compile(r"\b(modo de preparo|modo de fazer|como fazer|como preparar|preparo|instrucoes)\b")
 _PREPARATION_CHARS = 5000
+_METHOD = re.compile(r"\bmodo de (preparo|fazer)\b")  # "Modo de preparo e dicas" is the method
 _IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 _ONLY_A_LINK = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])?[ \t]*\[[^\]]*\]\([^)]*\)[ \t.,;]*$", re.MULTILINE)
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
@@ -24,6 +25,7 @@ _ANOTHER_SUBJECT = re.compile(
     r"|pode gostar|relacionad\w+|comentarios?|avali\w+|perguntas|duvidas|dicas?|variac\w+|acompanhamentos?"
     r"|(como|o que) (acompanhar|servir|armazenar|conservar|congelar))\b"
 )
+_HALF = re.compile(r"\bmei[oa]\b")
 _RANGE = r"(\d+)(?: (?:a|ou|e|ate))?(?: (\d+))?"
 _YIELD = re.compile(
     rf"\b{_RANGE} (?:porcoes|pessoas|marmitas|pratos)\b"
@@ -49,7 +51,7 @@ def ingredient(raw: dict, pantry: Pantry, source: str, her_own: bool, changed_by
     quantity = None if to_taste else positive(raw["quantity"], f"quantidade de {name}")
     line, unit = raw.get("source_text", ""), raw.get("unit", "")
     if her_own:
-        told = to_taste or same_amount(source, numbers(source), quantity, unit)
+        told = to_taste or _same(source, quantity, unit)
         note = "" if told else "ela não disse esta quantidade"
     else:
         note = _difference(line, quantity, unit, source)
@@ -78,18 +80,36 @@ def _difference(line: str, quantity: Decimal | None, unit: str, page_text: str) 
     if not line or not contains(page_text, line):
         return "não achei esta linha na página"
     written = numbers(line)
-    if quantity is not None and written and not same_amount(line, written, quantity, unit):
-        return f"a página diz “{line.strip()}”"
-    return ""
+    if quantity is None:
+        return ""
+    if not written and not _HALF.search(norm(line)):
+        return f"a página não diz a quantidade em “{line.strip()}”"
+    return "" if _same(line, quantity, unit) else f"a página diz “{line.strip()}”"
+
+
+def _same(text: str, quantity: Decimal, unit: str) -> bool:
+    """The amount is in the text. Without a unit, "1 kg de batata" is not one potato."""
+    if unit_name(unit) == "un":
+        measured = {f.value for f in figures(text) if _is_measure(f.unit)}
+        counted = {f.value for f in figures(text) if not _is_measure(f.unit)}
+        if quantity in measured - counted:
+            return False
+    return same_amount(text, numbers(text), quantity, unit)
+
+
+def _is_measure(word: str) -> bool:
+    return word.startswith("colher") or (bool(word) and unit_name(word) not in (None, "un"))
 
 
 def yield_difference(page_text: str, portions: int) -> str:
-    """Empty when the page agrees with the portions, or says nothing about them."""
+    """Empty when the page agrees with the portions. They divide every cost, so a page that does not tell them is a question."""
     found = []
     for match in _YIELD.finditer(norm(page_text)):
         ends = [int(g) for g in match.groups() if g]
         found.append((ends[0], ends[-1]) if ends[0] <= ends[-1] else (ends[-1], ends[-1]))
-    if not found or any(low <= portions <= high for low, high in found):
+    if not found:
+        return "a página não diz quantas porções rende"
+    if any(low <= portions <= high for low, high in found):
         return ""
     low, high = found[0]
     return f"a página diz {low if low == high else f'{low} a {high}'} porções, e aqui está {portions}"
@@ -123,7 +143,8 @@ def _own_words(page_text: str) -> str:
     lines, elsewhere = [], False
     for line in page_text.splitlines():
         if _TITLE.match(line):
-            elsewhere = bool(_ANOTHER_SUBJECT.search(norm(line)))
+            title = norm(line)
+            elsewhere = bool(_ANOTHER_SUBJECT.search(title)) and not _METHOD.search(title)
         if not elsewhere:
             lines.append(line)
     return "\n".join(lines)

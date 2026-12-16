@@ -119,8 +119,8 @@ def test_the_yield_comes_from_the_page_or_from_her(ready):
         ("Rende de 6 a 8 porções", 7, True),
         ("Serve 4 pessoas", 4, True),
         ("Porções: 10", 12, False),
-        ("Cada porção tem 300 kcal", 5, True),
-        ("Divida em porções de 200 g", 5, True),
+        ("Cada porção tem 300 kcal", 5, False),
+        ("Divida em porções de 200 g", 5, False),
     ],
 )
 def test_ways_a_page_writes_the_yield(ready, text, portions, fits):
@@ -193,6 +193,7 @@ def test_links_and_other_recipes_on_the_page_do_not_create_requirements(table, a
         "## Veja também\nBolo\n## Montagem\nLeve ao forno por 10 minutos.",
         "**Dica:** leve ao forno por 10 minutos para dourar.",
         "3. [Leve ao forno](https://a.com/forno.html) por 10 minutos.",
+        "## Modo de preparo e dicas\nLeve ao forno por 10 minutos.",
     ],
 )
 def test_the_rest_of_the_preparation_still_creates_requirements(table, after):
@@ -265,3 +266,36 @@ def test_water_is_free(table):
 def test_invalid_recipes_are_refused(table, changes):
     with pytest.raises(SaborError):
         table.escondidinho(**changes)
+
+
+# ------------------------------------------------ gaps from the second review
+
+
+@pytest.mark.parametrize(
+    "line, quantity, unit, detail",
+    [
+        ("1 kg de batata", 1, "", "a página diz “1 kg de batata”"),
+        ("1/2 kg de batata", 0.5, "un", "a página diz “1/2 kg de batata”"),
+        ("batata", 1, "kg", "a página não diz a quantidade em “batata”"),
+    ],
+)
+def test_an_amount_without_its_unit_or_its_number_blocks_the_dish(ready, line, quantity, unit, detail):
+    result = ready.escondidinho(ingredients=[{"name": "batata", "quantity": quantity, "unit": unit, "source_text": line}])
+    assert [(b["tipo"], b["detalhe"]) for b in result["pendencias"]] == [("fora_da_receita", f"batata: {detail}")]
+
+
+@pytest.mark.parametrize("line, quantity", [("3 batatas", 3), ("duas batatas e 1 kg de frango", 2), ("1 kg (cerca de 5 batatas)", 5)])
+def test_counted_pieces_still_need_no_unit(ready, line, quantity):
+    result = ready.escondidinho(ingredients=[{"name": "batata", "quantity": quantity, "unit": "", "source_text": line}])
+    assert result["pendencias"] == []
+
+
+def test_a_page_without_the_yield_is_a_question_for_her(ready):
+    url = "https://www.receitas.com.br/ovo"
+    ready.opens(url, "4 ovos\nModo de preparo: frite os ovos.")
+    eggs = [{"name": "ovo", "quantity": 4, "unit": "", "source_text": "4 ovos"}]
+    recipe = ("s1", "Ovo frito", 4, 10, 1, eggs, "Frite os ovos.")
+    pending = ready.agent.recipe_register(*recipe, source_url=url)["pendencias"]
+    assert [(b["tipo"], b["detalhe"]) for b in pending] == [("rendimento", "a página não diz quantas porções rende")]
+    ready.says("aqui rende 4 porções")
+    assert ready.agent.recipe_register(*recipe, source_url=url, portions_quote="rende 4 porções")["pendencias"] == []

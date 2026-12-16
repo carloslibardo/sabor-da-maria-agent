@@ -260,14 +260,24 @@ class Consultant:
             value = whole(value, fact["fact"])
         short = self._accept_proof(proof.confirms(heard, catalog.subject(key, label), status, value))
         before = state["kitchen"].get(key)
-        if before and before["status"] != status and self.evidence.position(session, before["quote"]) > heard.index:
+        changed = before and (before["status"], before.get("value")) != (status, value)
+        if changed and self.evidence.position(session, before["quote"]) > heard.index:
             raise SaborError(
                 f"a resposta “{before['quote']}” é mais recente que “{fact['quote']}”",
                 "vale a última palavra dela; pergunte de novo",
             )
         answer = f"{heard.session}:{heard.index}" if short else ""
         saved = {"label": label, "status": status, "value": value, "quote": fact["quote"], "answer": answer}
-        return key, {**saved, "sequence": state["sequence"], "at": now()}
+        return key, {**saved, "sequence": self._menu_she_knew(state, heard), "at": now()}
+
+    def _menu_she_knew(self, state: dict, heard: proof.Heard) -> int:
+        """Her words count for the dishes accepted before them, so an old "o gás dá conta" does not cover a bigger menu."""
+        newer = [
+            d["sequence"]
+            for d in state["dishes"].values()
+            if d["status"] == "accepted" and self.evidence.already_said(heard, d.get("accepted_in"))
+        ]
+        return min([state["sequence"], *(s - 1 for s in newer)])
 
     @staticmethod
     def _limit_short_answers(known: dict, saved: dict) -> None:
@@ -283,7 +293,7 @@ class Consultant:
         need, label = self._fact_key(state, raw["fact"])
         if need not in dish["requirements"] and need not in catalog.OPERATIONAL:
             raise SaborError(f"“{label}” não é exigência deste prato", "veja os requisitos em dish_check")
-        self._accept_proof(proof.works_for_her(heard))
+        self._accept_proof(proof.works_for_her(heard, catalog.subject(need, label), raw["note"]))
         return dish_key, need, {"note": raw["note"], "quote": raw["quote"], "at": now()}
 
     @staticmethod
@@ -366,7 +376,8 @@ class Consultant:
             raise SaborError(f"o prato está como “{views.STATUS[dish['status']]}”", "veja a situação em menu_summary")
         heard = self._require_quote(session, quote, latest=decision == "accept")
         if decision == "accept":
-            self._accept_proof(proof.accepts(heard, dish["name"]))
+            others = [d["name"] for k, d in state["dishes"].items() if k != key]
+            self._accept_proof(proof.accepts(heard, dish["name"], others))
             books = self.books(state)
             self._require_sound_accounts(books)
             blockers = self.blockers(books, key)
@@ -384,6 +395,7 @@ class Consultant:
             if decision == "accept":
                 state["sequence"] += 1
                 dish["sequence"] = state["sequence"]
+                dish["accepted_in"] = {"session": heard.session, "index": heard.index, "message": heard.message}
             if decision == "withdraw":
                 dish.pop("price", None)
                 dish.pop("cooked", None)
