@@ -151,6 +151,57 @@ def test_words_outside_the_preparation_do_not_create_requirements(table):
     assert "batedeira" not in {r["o_que"] for r in result["requisitos"]}
 
 
+REAL_PAGE = """## Ingredientes
+1 ovo
+## Como fazer ovo frito
+1\nAqueça a frigideira e junte a [manteiga](https://a.com/manteiga-no-micro-ondas-12.html).
+![Passo 2](https://a.com/forno.jpg)
+2\nFrite o ovo e sirva.
+{after}
+"""
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        "Sirva com [batata palha](https://a.com/receita-de-batata-palha-na-airfryer-9211.html).",
+        "## Valor nutricional\n[Abóbora assada no forno](https://a.com/abobora-7103.html)",
+        "7.\n[Abóbora cabotiá assada no forno](https://a.com/abobora-7103.html)\n8.\n[Legumes caramelizados](https://a.com/l.html)",
+        "- [Frango assado no forno](https://a.com/f.html)",
+        "## Receitas parecidas com vídeo\nPudim de forno com calda de açúcar",
+        "**Veja também**\nBolo de forno, batido na batedeira",
+        "## Dicas de Preparo:\nPara ganhar tempo, desfie o frango na batedeira.",
+        "## Variações da Receita:\nCom calda de açúcar também fica bom.",
+        "## Como Servir e Armazenar:\nEsquente no micro-ondas.",
+        "## Perguntas Frequentes:\n1. Posso assar? Sim, no forno.",
+    ],
+)
+def test_links_and_other_recipes_on_the_page_do_not_create_requirements(table, after):
+    """A real strogonoff page made her answer about oven, air fryer and caramel before she got the list."""
+    table.opens("https://a.com/x", REAL_PAGE.format(after=after))
+    egg = [{"name": "ovo", "quantity": 1, "unit": "un", "source_text": "1 ovo"}]
+    result = table.escondidinho(name="Ovo", source_url="https://a.com/x", steps="Frite o ovo", ingredients=egg, equipment=[])
+    asked = {r["o_que"] for r in result["requisitos"]}
+    assert not asked & {"forno", "air fryer", "micro-ondas", "caramelo", "batedeira"}
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        "## Finalização\nLeve ao forno por 10 minutos.",
+        "### Cobertura\nTermine no [forno](https://a.com/forno.html) para dourar.",
+        "## Veja também\nBolo\n## Montagem\nLeve ao forno por 10 minutos.",
+        "**Dica:** leve ao forno por 10 minutos para dourar.",
+        "3. [Leve ao forno](https://a.com/forno.html) por 10 minutos.",
+    ],
+)
+def test_the_rest_of_the_preparation_still_creates_requirements(table, after):
+    table.opens("https://a.com/x", REAL_PAGE.format(after=after))
+    egg = [{"name": "ovo", "quantity": 1, "unit": "un", "source_text": "1 ovo"}]
+    result = table.escondidinho(name="Ovo", source_url="https://a.com/x", steps="Frite o ovo", ingredients=egg, equipment=[])
+    assert "forno" in {r["o_que"] for r in result["requisitos"]}
+
+
 def test_her_own_recipe_needs_her_words(table):
     changes = {"source_url": "", "own_recipe_quote": "receita da minha mãe"}
     table.says("tenho uma receita da minha mãe de frango com batata")

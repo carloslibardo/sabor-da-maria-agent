@@ -107,6 +107,7 @@ def test_an_acceptance_cut_out_of_a_refusal_is_refused(ready):
         ("", "tenho forno elétrico pequeno, serve?", "forno", "tenho forno elétrico pequeno"),
         ("", "O forno? Tenho sim, funciona bem", "forno", "Tenho sim"),
         ("", "o forno funciona sem problema", "forno", "o forno funciona sem problema"),
+        ("", "o forno eu sempre uso, sem problema nenhum", "forno", "o forno eu sempre uso, sem problema nenhum"),
         ("", "a batedeira queimou, mas o forno tá bom", "forno", "o forno tá bom"),
         ("", "tenho forno, mas a batedeira queimou", "forno", "tenho forno"),
         ("", "tenho fogão, forno, liquidificador e panela de pressão", "forno", "forno"),

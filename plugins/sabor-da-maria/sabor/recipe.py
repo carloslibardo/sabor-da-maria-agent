@@ -14,6 +14,16 @@ from .units import convert, same_amount, to_base
 
 _PREPARATION = re.compile(r"\b(modo de preparo|modo de fazer|como fazer|como preparar|preparo|instrucoes)\b")
 _PREPARATION_CHARS = 5000
+_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_ONLY_A_LINK = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])?[ \t]*\[[^\]]*\]\([^)]*\)[ \t.,;]*$", re.MULTILINE)
+_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_ADDRESS = re.compile(r"https?://\S+")
+_TITLE = re.compile(r"\s*(?:#+ .*|\*\*[^*]+\*\*:?\s*)$")
+_ANOTHER_SUBJECT = re.compile(
+    r"\b(nutriciona\w+|receitas? (parecid|relacionad|semelhante)\w*|(mais|outras) receitas|(veja|leia|confira) (tambem|mais)"
+    r"|pode gostar|relacionad\w+|comentarios?|avali\w+|perguntas|duvidas|dicas?|variac\w+|acompanhamentos?"
+    r"|(como|o que) (acompanhar|servir|armazenar|conservar|congelar))\b"
+)
 _RANGE = r"(\d+)(?: (?:a|ou|e|ate))?(?: (\d+))?"
 _YIELD = re.compile(
     rf"\b{_RANGE} (?:porcoes|pessoas|marmitas|pratos)\b"
@@ -96,10 +106,27 @@ def longest_step(page_text: str) -> int:
 
 
 def preparation(page_text: str) -> str:
-    """Only the preparation part of a page. Menus and related recipes would raise false requirements."""
-    plain = norm(page_text)
+    """Only the preparation part of a page. Menus, links and other recipes would raise false requirements."""
+    plain = norm(_own_words(page_text))
     start = _PREPARATION.search(plain)
     return plain[start.start() : start.start() + _PREPARATION_CHARS] if start else ""
+
+
+def _own_words(page_text: str) -> str:
+    """The page without link addresses, lines that are only a link, and the sections that are not the method.
+
+    Tips, questions and other recipes name equipment this dish does not need. A section ends at the next title, so a "veja também"
+    in the middle of the page does not hide the steps after it.
+    """
+    for pattern, kept in ((_IMAGE, ""), (_ONLY_A_LINK, ""), (_LINK, r"\1"), (_ADDRESS, "")):
+        page_text = pattern.sub(kept, page_text)
+    lines, elsewhere = [], False
+    for line in page_text.splitlines():
+        if _TITLE.match(line):
+            elsewhere = bool(_ANOTHER_SUBJECT.search(norm(line)))
+        if not elsewhere:
+            lines.append(line)
+    return "\n".join(lines)
 
 
 def not_told(names: list[str], her_words: str) -> list[str]:

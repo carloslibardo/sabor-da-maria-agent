@@ -24,7 +24,7 @@ _NEGATION = re.compile(
 )
 _WITHOUT = re.compile(r"\bsem (?:(?:o|a|um|uma) )?\w+")  # "sem forno eu faço na panela" names the way around
 _HARMLESS = re.compile(
-    r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhum )?(problemas?|medo|duvidas?|erro)"
+    r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhum )?(problemas?|medo|duvidas?|erro|dificuldades?)( nenhum\w?| algum\w?)?"
     r"|(sem|nao|nunca) (cai|cair|caiu|falha|falhar|falhou|falta|faltar|faltou)|nao vejo a hora)\b"
 )
 _BROKEN = re.compile(

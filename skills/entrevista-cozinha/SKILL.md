@@ -11,6 +11,8 @@ O objetivo é um só: ela nunca pode comprar e descobrir depois que não consegu
 
 - As pendências de `dish_check` já trazem a pergunta. Faça uma ou duas por vez, com as suas palavras.
 - Comece pelo que derruba o prato: forno, panela de pressão, técnica difícil. Deixe geladeira e energia para o fim.
+- Junte dois fatos rápidos em uma pergunta só: "O gás e a luz dão conta de cozinhar mais?" Assim a conversa fica curta.
+- Não diga quantas perguntas faltam, e não fale em sistema ou ferramenta. Quem quer saber é você, para ela não gastar à toa.
 - Junte com a conversa: "Essa vai ao forno por 40 minutos. O seu dá conta de uma assadeira grande?"
 - Pergunte o número quando o limite é número: bocas livres e minutos por vez.
 - "Acho que sim" não é confirmação. Pergunte de um jeito concreto: "Já fez alguma vez? Como ficou?"
