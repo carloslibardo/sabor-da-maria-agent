@@ -154,14 +154,23 @@ _ALREADY_THE_REST = re.compile(
 )  # "só 3, uma queimou"
 _FAULT = re.compile(r"\bnao (funcion\w+|prest\w+|pegam?|acendem?|ta|esta|estao)\b")
 _POORLY = re.compile(  # it works, but not well enough to count on
-    r"\b(entupid[oa]s?|ruim|ruins|pessim[oa]s?|frac[oa]s?|falha(m|ndo)?|problemas?|apaga\w*|vaza\w*|deslig\w+|falh(ou|ava))\b"
+    r"\b(entupid[oa]s?|ruim|ruins|pessim[oa]s?|fra(c|qu)\w+|falha(m|ndo)?|problem\w+|precis\w+ (de )?(um )?(consert\w+|arrum\w+|ajeit\w+)|as vezes|de vez em quando|apaga\w*|vaza\w*|deslig\w+|falh(ou|ava))\b"
 )
 _ONE_OF_THEM = re.compile(  # "uma não dá chama": after the number of burners, one told apart has something wrong
-    r"^(?:mas |so que |porem |e |ai |tem )*(?:(?:uma?|duas|dois|tres|\d)\b|(?:a|as) outras?\b)(?! (?:botij|panela|grande|pequen|medi|maravilha|beleza|delicia))"
+    r"^(?:mas |so que |porem |e |ai |tem )*(?:(?:uma|duas|tres|\d)\b|(?:a|as) outras?\b)(?! (?:botij|panela|grande|pequen|medi|maravilha|beleza|delicia))"
 )
-_PLAIN_BUT = re.compile(
-    r"\b(pequen\w+|velh\w+|antig\w+|simples|modest\w+|nao vou usar|me (diz|fala|passa|manda|conta)|quanto|qual)\b"
-)  # "tenho, mas é pequeno" is still an oven
+_JOINED_FAULT = re.compile(  # "4 bocas e uma é fraquinha"
+    r"\b(?:bocas|queimadores) e ((?:uma|duas|tres|\d) (?:e|ta|tao|esta|estao|nao|so|com|sem|vive|sempre|solta|demora|falha|apaga)\b)"
+)
+# The whole "mas" must be made of these: "tenho, mas é pequeno" is still an oven, "mas é velho e queima tudo" is not.
+_PLAIN_BUT = set(
+    "mas so que porem embora apesar e ele ela eles elas esta ta bem muito meio um pouco pequeno pequena pequenininho velho velha velhinho antigo antiga"
+    " simples modesto novo nova bom boa otimo otima limpo limpa funciona funcionam funcionando da conta certo direito direitinho certinho normal"
+    " normalmente ainda sim aguenta aguentam tranquilo moca forno todas todos sempre uso".split()
+)
+_ANOTHER_MATTER = re.compile(
+    r"\b(nao vou usar|me (diz|fala|passa|manda|conta)|quanto|qual|preco|custa|mercado|lista|caixa|fila|pressa|comprar)\b"
+)
 _TOMORROW = re.compile(r"\b(amanha|outro dia|semana que vem|depois eu)\b")
 _BUT = ("mas ", "so que ", "porem ", "embora ", "apesar ")
 _SOMEBODY_ELSES = re.compile(
@@ -491,7 +500,11 @@ def _affirmed(
         ending = "guarde status no, proponha cozinhar tudo hoje, de uma vez, e guarde o sim dela em workaround"
         way = ending if subject.key == "gas" else "confirme se está funcionando hoje"
         return Refusal(f"ela contou um problema com {subject.label}", way)
-    if not subject.technique and subject.key != "espaco_geladeira" and any(_has_a_catch(c.words) for c in about if c in sentence):
+    if (
+        not subject.technique
+        and subject.key != "espaco_geladeira"
+        and any(_has_a_catch(c, subject) for c in about if c in sentence or _opens(c, after))
+    ):
         return Refusal(f"ela pôs um porém em {subject.label}", "pergunte se funciona bem hoje")
     if any(_UNSURE.search(c.words) for c in about if c in sentence):
         return Refusal("ela não deu certeza", "pergunte de um jeito concreto: já usou? já fez? como ficou?")
@@ -634,13 +647,16 @@ def _is_clock(figure: Figure, clause: _Clause) -> bool:
 
 def _out_of_order(sentence: list[_Clause], after: list[_Clause], subject: Subject) -> Decimal:
     """Burners to take from the number she gave: "4 bocas, mas uma não funciona". Not in "só 3, uma queimou", which is already the rest."""
+    if joined := next((m for c in sentence if (m := _JOINED_FAULT.search(c.words))), None):
+        return next((f.value for f in figures(joined[1])), Decimal(1))
     for c in [*sentence, *after]:
         told = [f for f in figures(c.raw) if not _is_time(f.unit)]
         working = _WORKING.search(c.words) and all(_is_bare(f) or f.unit.startswith("boca") for f in told)  # "mas só uso 3"
         fine = working or (not told and _YES.search(c.words) and not _negative(c.words))
-        but = c.words.startswith(_BUT) and not fine and not c.question and (c in sentence or told)
+        but = c.words.startswith(_BUT) and not c.question and (not fine if c in sentence or told else _has_a_catch(c, subject))
         faulty = _FAULT.search(c.words) or _broken(c.words) or _poorly(c.words)
-        apart = c != sentence[0] and _told_apart(c, sentence)
+        counted = working and told and not _negative(c.words)  # "3 funcionam" is already one of her numbers
+        apart = c != sentence[0] and not counted and _told_apart(c, sentence)
         others = catalog.mentioned(c.words) - {subject.key} - ({"gas"} if apart or "vaza" in c.words else set())
         if not (but or faulty or apart) or others:
             continue
@@ -773,9 +789,19 @@ def _negative(words: str) -> bool:
     return bool(_NEGATION.search(_HARMLESS.sub(" ", words)))
 
 
-def _has_a_catch(words: str) -> bool:
-    """A "mas" is a problem unless it clearly is not. No list of problems would be complete."""
-    return words.startswith(_BUT) and not (_YES.search(words) or _HARMLESS.search(words) or _PLAIN_BUT.search(words))
+def _opens(clause: _Clause, after: list[_Clause]) -> bool:
+    """The first clause of its sentence: a "mas" further on answers something she said in between."""
+    return clause == next(c for c in after if c.sentence == clause.sentence)
+
+
+def _has_a_catch(clause: _Clause, subject: Subject) -> bool:
+    """A "mas" is a problem unless all of it is harmless or about another matter. No list of problems would be complete."""
+    words = _HARMLESS.sub(" ", clause.words)
+    if not words.startswith(_BUT) or clause.question or _ANOTHER_MATTER.search(words) or catalog.mentioned(words) - {subject.key}:
+        return False
+    if subject.in_speech(words) and _YES.search(words):  # "a batedeira queimou, mas o forno tá bom"
+        return False
+    return any(w not in _PLAIN_BUT for w in words.split())
 
 
 def _poorly(words: str) -> bool:

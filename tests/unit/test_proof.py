@@ -1424,3 +1424,60 @@ def test_the_time_of_the_dish_that_fits_is_not_her_limit(table, rest):
     table.says(f"Consigo cozinhar 2 horas de cada vez, {rest}")
     confirm(table, "tempo_por_sessao", "Consigo cozinhar 2 horas de cada vez", value=120)
     refused(table, "tempo_por_sessao", "Consigo cozinhar 2 horas de cada vez", ".", value=180)
+
+
+# ---------------------------------------------------------------- the eighth review
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Tenho, mas só funciona de vez em quando",
+        "Tenho, mas tem um probleminha",
+        "Tenho, mas é velho e queima tudo",
+        "Tenho, precisa de conserto",
+        "Tenho sim. Mas queima tudo embaixo",
+    ],
+)
+def test_a_good_word_does_not_excuse_the_but(table, said):
+    table.asks("Você tem forno que funcione bem?")
+    table.says(said)
+    refused(table, "forno", said.split(".")[0], ".")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Tenho sim, mas já tô no mercado",
+        "Tenho sim, mas e o preço?",
+        "Tenho sim. Mas quanto vai dar tudo?",
+        "Tenho, é velho mas funciona direitinho",
+        "Tenho, mas é pequeno e antigo",
+    ],
+)
+def test_a_harmless_but_after_the_oven(table, said):
+    table.asks("Você tem forno que funcione bem?")
+    table.says(said)
+    confirm(table, "forno", re.split(r", mas|\. ", said)[0])
+
+
+@pytest.mark.parametrize(
+    "said", ["São 4 bocas. Mas a de trás é fraquinha", "São 4 bocas e uma é fraquinha", "São 4 bocas e duas não dão chama"]
+)
+def test_the_weak_burner_however_it_is_joined(table, said):
+    table.asks(BURNERS)
+    table.says(said)
+    refused(table, "bocas", "São 4 bocas", ".", value=4)
+
+
+@pytest.mark.parametrize(("said", "value"), [("São 4 bocas, um tempinho de manhã", 4), ("São 4 bocas, 3 funcionam", 3)])
+def test_two_more_ordinary_burner_answers(table, said, value):
+    table.asks(BURNERS)
+    table.says(said)
+    confirm(table, "bocas", said, value=value)
+
+
+def test_a_but_further_on_is_about_what_came_before_it(table):
+    table.asks("Você tem forno que funcione bem?")
+    table.says("Tenho forno sim, uso pra bolo. Topo tentar o molho branco, mas confesso que o meu sempre empelota")
+    confirm(table, "forno", "Tenho forno sim, uso pra bolo.")
