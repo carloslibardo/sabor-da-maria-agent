@@ -93,7 +93,7 @@ def ask_now(blockers: list[dict]) -> list[str]:
         return cannot[:1]
     usual = {key: item.label for key, item in OPERATIONAL.items()}
     if hard := [question for label, question in open_ones.items() if label not in usual.values()]:
-        return hard[:2]
+        return hard[:1]
     left = {
         key: open_ones[usual[key]]
         for key in ("bocas", "tempo_por_sessao", "gas", "energia", "espaco_geladeira")

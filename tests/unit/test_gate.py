@@ -258,3 +258,10 @@ def test_what_she_does_not_have_comes_before_any_other_question(table):
         "pergunte_agora"
     ].values()
     assert now == ["Sem forno, quer adaptar a receita ou prefere outro prato?"]
+
+
+def test_two_tools_are_asked_one_at_a_time(table):
+    """ "Tenho só um" to a message about two tools could be saved for both."""
+    dish = table.escondidinho(equipment=["forno", "liquidificador"])
+    assert len(dish["pergunte_agora"]) == 1
+    assert {"forno", "liquidificador"} <= {p["detalhe"] for p in dish["pendencias"]}

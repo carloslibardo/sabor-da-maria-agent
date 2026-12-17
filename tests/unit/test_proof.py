@@ -1534,3 +1534,27 @@ def test_she_cannot_count_on_one_of_them(table):
     table.asks(BURNERS)
     table.says("São 4 bocas, mas não dá pra contar com uma")
     refused(table, "bocas", "São 4 bocas", ".", value=4)
+
+
+# ---------------------------------------------------------------- the tenth review
+
+
+@pytest.mark.parametrize(
+    "said", ["Tenho, às vezes funciona", "Tenho, só às vezes", "Tenho, às vezes queima", "Tenho, de vez em quando liga"]
+)
+def test_sometimes_is_a_fault_unless_it_is_how_often_she_uses_it(table, said):
+    table.asks("Você tem forno que funcione bem?")
+    table.says(said)
+    refused(table, "forno", said, ".")
+
+
+def test_more_than_enough_gas_is_enough(table):
+    table.asks("O gás e a luz dão conta de cozinhar mais do que hoje?")
+    table.says("Dá de sobra")
+    confirm(table, "gas", "Dá de sobra")
+
+
+def test_she_cannot_count_on_one_of_them_in_full_words(table):
+    table.asks(BURNERS)
+    table.says("São 4 bocas, mas não dá para contar com uma")
+    refused(table, "bocas", "São 4 bocas", ".", value=4)
