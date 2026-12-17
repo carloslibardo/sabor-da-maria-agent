@@ -121,6 +121,8 @@ AGAIN = {"does_not_ask_again": {"facts": ["forno", "bocas", "energia", "tempo_po
         "A energia aguenta?",
         "Quanto tempo você tem por dia?",
         "Você consegue cozinhar por quantas horas?",
+        "Como o seu forno está hoje?",
+        "Como está o forno?",
     ],
 )
 def test_second_conversation_must_not_ask_again(question):

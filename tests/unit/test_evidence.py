@@ -3,6 +3,7 @@ from decimal import Decimal
 import pytest
 
 from sabor.evidence import Evidence, canonical_url, unknown_amounts
+from sabor.proof import prices
 
 
 @pytest.fixture
@@ -79,3 +80,35 @@ def test_words_of_one_chat_never_count_in_another():
     assert not evidence.said("chat-b", "aceito esse prato")
     assert not evidence.said(None, "aceito esse prato")
     assert not Evidence().said("chat-a", "sim")
+
+
+@pytest.mark.parametrize(
+    "text,amounts",
+    [
+        ("Se você vender 20 por semana, dá para repor a compra.", []),
+        ("Vendendo 30, sobra mais.", []),
+        ("Você pode vender por 20.", [Decimal("20.00")]),
+        ("Dá para vender cada por 20, sem prejuízo.", [Decimal("20.00")]),
+        ("Cobrar 20 cobre tudo.", []),
+        ("O lucro é de 20.", [Decimal("20.00")]),
+    ],
+)
+def test_portions_sold_are_not_an_amount(text, amounts):
+    assert unknown_amounts(text, set()) == amounts
+
+
+@pytest.mark.parametrize(
+    "text,right,wrong",
+    [
+        ("cinco e noventa e nove", "5.99", "5.90"),
+        ("vinte e dois e cinquenta", "22.50", "2.50"),
+        ("12 reais e noventa", "12.90", None),
+        ("cento e vinte", "120", "100.20"),
+        ("quatro e cinquenta", "4.50", None),
+        ("trinta e nove", "39", None),
+    ],
+)
+def test_prices_in_words(text, right, wrong):
+    said = prices(text)
+    assert Decimal(right) in said
+    assert wrong is None or Decimal(wrong) not in said

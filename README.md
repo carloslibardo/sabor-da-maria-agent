@@ -98,7 +98,7 @@ mínimo e avisa quando o preço escolhido deixou de compensar.
 |---|---|
 | Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. Antes disso, a ferramenta diz quantos itens faltam, e não quais |
 | O modelo dizer "sim" por ela | A confirmação leva uma frase dela, sem negação e sem dúvida, que fala daquele assunto. Um "sim" curto só responde à última pergunta, e a no máximo dois fatos |
-| Receita ou link inventado | A página precisa ter sido aberta. Linha, quantidade ou rendimento diferente da página trava o aceite, menos quantidade marcada como estimada. Unidade faltando ainda passa, veja os limites |
+| Receita ou link inventado | A página precisa ter sido aberta. Linha, quantidade ou rendimento diferente da página trava o aceite, menos quantidade marcada como estimada. Unidade, quantidade ou rendimento que a página não diz também trava, até ela responder |
 | Conta errada na resposta | Todo valor em reais da resposta é comparado com o que as ferramentas, as páginas e ela disseram. O que não bate sai com aviso |
 | Preço de compra trocado por um pior | Estimativa não substitui preço da internet, e nenhum dos dois substitui o que ela contou |
 | Ordem escondida em página ou receita colada | Páginas nunca contam como fala dela, e não há ferramenta perigosa para acionar |
@@ -157,24 +157,13 @@ Na versão atual, os testes de unidade passam. Contrato e ponta a ponta passaram
 
 ## Limites conhecidos
 
-Falhas abertas, achadas na segunda revisão independente:
-
-- **O que a receita usa pode virar o limite da cozinha.** Se ela diz "uso 3 bocas" ou "levo 90 minutos", o agente pode salvar isso como o fogão ou o
-  tempo dela e deixar de perguntar.
-- **A prova é fraca em três casos:** número de bocas e minutos, jeito alternativo de fazer e preço escolhido. "Dá pra fazer sem forno?" pode valer
-  como confirmação, e "12,90 não, tá caro" pode salvar R$ 12,90.
-- **Palavra parecida pode provar o assunto errado.** "Cabe uma assadeira" vale como espaço na geladeira.
-- **Unidade faltando ou página sem rendimento não trava o prato.** Um quilo de batata pode ser calculado como uma batata.
-- **Quando entra outro prato, uma fala antiga** pode responder de novo sobre gás e geladeira.
-
-Limites do desenho:
-
 - **O lucro mostrado é sobre os ingredientes.** Gás, energia, embalagem e trabalho ficam de fora, como no desafio, e o agente avisa.
 - **A prova é por regras de linguagem.** Elas barram negação, dúvida, assunto trocado e fala antiga, mas português falado tem mais jeitos do que
   qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo.
 - **O aviso de valor olha a resposta final.** Um recado que o modelo escreva no meio do trabalho, entre uma ferramenta e outra, não passa por ele.
 - **Medidas caseiras viram gramas por uma tabela média.** Uma xícara de farinha varia de cozinha para cozinha. O valor aparece como estimado.
 - **O catálogo de equipamentos é uma lista de palavras.** Um utensílio raro depende de o modelo declarar.
+- **O nome do ingrediente não é conferido com a linha da receita.** Linha e quantidade são, mas o modelo poderia chamar de frango a linha da batata.
 - **O perfil atende uma cozinha.** Duas pessoas no mesmo perfil dividem a mesma despensa.
 
 ## Onde está cada coisa

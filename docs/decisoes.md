@@ -41,8 +41,8 @@ páginas não contam.
 independente mostrou sete jeitos de passar assim. Hoje `proof.py` lê a frase inteira: recusa negação, dúvida, assunto diferente, número que ela não
 disse e fala que ela corrigiu depois.
 
-**Ainda aberto.** A segunda revisão mostrou que isso não vale por inteiro para bocas e minutos, jeito alternativo de fazer, preço escolhido e palavras
-que servem a dois assuntos. Os casos estão nos limites do README.
+**Segunda revisão.** Ela mostrou que a prova era fraca para bocas e minutos, jeito alternativo de fazer, preço escolhido e palavras que servem a dois
+assuntos. Hoje cada número precisa vir com a própria unidade e falar da cozinha, não da receita, e pergunta não vale como resposta. Cada caso virou teste.
 
 **Custo.** Regra de linguagem erra para os dois lados. Escolhi errar para o lado de perguntar de novo. O primeiro teste com modelo real já achou uma
 recusa indevida ("sem forno eu faço na frigideira"), que virou teste.

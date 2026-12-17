@@ -217,7 +217,11 @@ def chose_price(heard: Heard, price: Decimal) -> Refusal | None:
         return Refusal(f"ela não quis {brl(price)}", "mostre outras opções com price_scenarios")
     if price in prices(heard.message):
         return None
-    if _PICK.search(norm(heard.message)) and not _negative(norm(heard.quote)) and price in _picked(heard.asked, norm(heard.message)):
+    if (
+        _PICK.search(norm(heard.message))
+        and not _negative(norm(heard.quote))
+        and price in _picked(heard.asked, norm(heard.message))
+    ):
         return None
     return Refusal(f"ela não disse {brl(price)}", "confirme o valor com ela antes de guardar")
 
@@ -310,14 +314,31 @@ def numbers(text: str) -> set[Decimal]:
 
 
 def prices(text: str) -> set[Decimal]:
-    """Numbers of the text, read also as reais and cents: ``quatro e cinquenta`` is 4.50."""
+    """Numbers of the text, read also as reais and cents: ``cinco e noventa e nove`` is 5.99, and not 5.90."""
     found = numbers(text)
-    words = [w for w in norm(text).split() if w not in ("reais", "real")]
-    for (whole, joint), cents in zip(pairwise(words), words[2:], strict=False):
-        reais, part = _value(whole), _value(cents)
-        if joint == "e" and reais is not None and part is not None and 10 <= part < 100:
-            found.add(Decimal(reais) + Decimal(part) / 100)
+    words = _joined([w for w in norm(text).split() if w not in ("reais", "real")])
+    for (reais, joint), cents in zip(pairwise(words), words[2:], strict=False):
+        if joint == "e" and isinstance(reais, int) and isinstance(cents, int) and 10 <= cents < 100:
+            found.add(Decimal(reais) + Decimal(cents) / 100)
     return found
+
+
+def _joined(words: list[str]) -> list[str | int]:
+    """The words with each number as one item: ``vinte e dois e cinquenta`` is 22, "e", 50."""
+    items: list[str | int] = []
+    for word in words:
+        value = _value(word)
+        if value is None:
+            items.append(word)
+            continue
+        tens = items[-2] if not word.isdigit() and len(items) > 1 and items[-1] == "e" else None
+        if isinstance(tens, int) and (
+            value < 10 and tens >= 20 and tens % 10 == 0 or value < 100 and tens >= 100 and tens % 100 == 0
+        ):
+            items[-2:] = [tens + value]
+        else:
+            items.append(value)
+    return items
 
 
 # ------------------------------------------------------------------- the rules

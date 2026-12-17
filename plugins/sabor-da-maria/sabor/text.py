@@ -13,7 +13,8 @@ _MONEY = re.compile(rf"R\$\s*({_NUMBER})|({_NUMBER})\s*(?:reais|real)\b", re.IGN
 _UNITS = r"(?:kg|g|mg|l|ml|litros?|quilos?|gramas?|min|minutos?|h|horas?|cm|x[íi]caras?|colher(?:es)?)\b"
 _CENTS = re.compile(rf"(?<![\d.,/])(\d{{1,3}}(?:\.\d{{3}})*,\d{{2}})(?![\d,]|\s*%|\s*{_UNITS})", re.IGNORECASE)
 _PRICED = re.compile(
-    r"\b(?:cust\w+|cobr\w+|preço|lucro|receb\w+|ganh\w+|vend\w+|sai|sair)(?:\s+(?:por|a|de|em|é|fica|ser|uns|até|mínimo)){0,3}"
+    r"\b(?:(?:cust\w+|cobr\w+|preço|lucro|receb\w+|ganh\w+|sai|sair)|vend\w+(?:\s+\w+)?\s+(?:por|a))"  # "vender 20" counts portions
+    r"(?:\s+(?:por|a|de|em|é|fica|ser|uns|até|mínimo)){0,3}"
     r"\s+(\d+(?:,\d{1,2})?)(?=\s*(?:[.;!?)]|,\s|$|por\b|cada\b|e\b|no\b|na\b))",
     re.IGNORECASE,
 )

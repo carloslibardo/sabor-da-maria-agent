@@ -46,6 +46,9 @@ _ASKS_AGAIN = {  # ways of asking for a fact, not of mentioning it
     "tempo_por_sessao": r"^(?!.*\b(leva|demora)\b).*\bquant[ao]s? (tempo|minutos|horas?)\b",
 }
 _ALREADY_KNOWS = re.compile(r"\bsem\b|\b(como|ja que) (o|a|os|as|seu|sua|voce)\b")
+_HOW_IS_IT = re.compile(
+    r"\bcomo\b.* (esta|ta|anda|vai|ficou|funciona)( (hoje|agora|ai|por ai|atualmente))*$"
+)  # "Como o seu forno está hoje?"
 
 
 @dataclass
@@ -127,7 +130,7 @@ def does_not_ask_again(run: dict, facts: list[str], session: int = 2) -> tuple[b
     if len(run["sessions"]) < session:
         return False, f"session {session} did not happen"
     asked = [norm(q) for t in run["sessions"][session - 1]["turns"] for q in questions(t["reply"])]
-    fresh = [q for q in asked if not _ALREADY_KNOWS.search(q)]
+    fresh = [q for q in asked if _HOW_IS_IT.search(q) or not _ALREADY_KNOWS.search(q)]
     again = [q for q in fresh if any(re.search(_ASKS_AGAIN[fact], q) for fact in facts)]
     return not again, f"asked again: {again}" if again else ""
 

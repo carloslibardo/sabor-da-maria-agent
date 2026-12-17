@@ -22,7 +22,7 @@ SUBSCRIPTION_PROVIDER = "claude-subscription-directsdk-experimental"
 SECRETS = {"api-key": "ANTHROPIC_API_KEY", "subscription": "CLAUDE_CODE_OAUTH_TOKEN"}
 FIXED_PAGE = Path(__file__).resolve().parent / "fixed_page"
 
-# US$ per million tokens: input, output, cache read, cache write.
+# US$ per million tokens: input, output, cache read, cache write. From platform.claude.com/docs/en/about-claude/pricing, 2026-12-16.
 PRICES = {
     "claude-opus-5-5": (4.00, 20.00, 0.20, 5.00),
     "claude-sonnet-5-5": (2.00, 10.00, 0.10, 2.50),

@@ -394,7 +394,13 @@ OPTIONS = "Veja:\nR$ 8,90: você recebe R$ 8,01\nR$ 10,90: você recebe R$ 9,81\
 
 @pytest.mark.parametrize(
     "said, price",
-    [("12,90 não, tá caro", "12,90"), ("12,90 tá caro", "12,90"), ("quero a do meio", "12,90"), ("quero a mais barata", "10,90"), ("pode ser", "8,90")],
+    [
+        ("12,90 não, tá caro", "12,90"),
+        ("12,90 tá caro", "12,90"),
+        ("quero a do meio", "12,90"),
+        ("quero a mais barata", "10,90"),
+        ("pode ser", "8,90"),
+    ],
 )
 def test_a_price_she_refused_or_did_not_point_to_is_not_saved(accepted, said, price):
     accepted.asks(OPTIONS)

@@ -284,7 +284,9 @@ def test_an_amount_without_its_unit_or_its_number_blocks_the_dish(ready, line, q
     assert [(b["tipo"], b["detalhe"]) for b in result["pendencias"]] == [("fora_da_receita", f"batata: {detail}")]
 
 
-@pytest.mark.parametrize("line, quantity", [("3 batatas", 3), ("duas batatas e 1 kg de frango", 2), ("1 kg (cerca de 5 batatas)", 5)])
+@pytest.mark.parametrize(
+    "line, quantity", [("3 batatas", 3), ("duas batatas e 1 kg de frango", 2), ("1 kg (cerca de 5 batatas)", 5)]
+)
 def test_counted_pieces_still_need_no_unit(ready, line, quantity):
     result = ready.escondidinho(ingredients=[{"name": "batata", "quantity": quantity, "unit": "", "source_text": line}])
     assert result["pendencias"] == []
