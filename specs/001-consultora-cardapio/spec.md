@@ -40,7 +40,7 @@ The dish must never become accepted and no shopping list may appear for it.
 
 ### User Story 2 - Know what it costs and decide the price (Priority: P1)
 
-Once a dish is accepted, Dona Maria sees what one portion costs, why, what the platform keeps, and two or three prices
+Once a dish is accepted, or earlier if she asks and nothing about it is pending, Dona Maria sees what one portion costs, why, what the platform keeps, and two or three prices
 to choose from. She decides.
 
 **Why this priority**: this is the second half of the challenge and the result she takes away.
@@ -50,7 +50,7 @@ spreadsheet.
 
 **Acceptance Scenarios**:
 
-1. **Given** an accepted dish, **When** prices are requested, **Then** she sees the cost of each ingredient as quantity × unit cost,
+1. **Given** an accepted dish, or one with nothing pending, **When** prices are requested, **Then** she sees the cost of each ingredient as quantity × unit cost,
    the total, the cost per portion, the minimum price (cost ÷ 0.90) and 2 to 3 price scenarios with the profit of each.
 2. **Given** a scenario price P, **Then** the platform fee shown is 10% of P and the profit shown is 0.90 × P − cost.
 3. **Given** she proposes a price below the minimum, **Then** the agent shows the loss per portion and only records the price if she

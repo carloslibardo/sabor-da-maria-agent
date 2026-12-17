@@ -1581,3 +1581,49 @@ def test_a_little_place_in_the_fridge_says_nothing_about_gas_or_power(table, sai
     table.says(said)
     for fact in ("gas", "energia"):
         refused(table, fact, said, "espaço")
+
+
+# ---------------------------------------------------------------- the thirteenth review
+
+
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "Quer ver os preços do escondidinho antes de decidir?",
+        "Quer ver os preços antes de colocar o escondidinho no cardápio?",
+        "Antes de fechar o prato, quer saber quanto você ganha em cada porção?",
+        "O escondidinho custa R$ 3,34. Quer que eu mostre quanto sobra para você?",
+        "Quer fazer as contas do preço do escondidinho comigo?",
+        "Qual desses preços combina mais com o escondidinho?",
+    ],
+)
+@pytest.mark.parametrize("said", ["Quero sim", "Sim", "Pode ser"])
+def test_a_yes_to_seeing_prices_does_not_take_the_dish(ready, asked, said):
+    ready.asks(asked)
+    ready.says(said)
+    with pytest.raises(SaborError, match="sobre o preço"):
+        ready.agent.dish_decide("s1", DISH, "accept", said)
+
+
+@pytest.mark.parametrize(
+    "asked, said",
+    [
+        ("Posso colocar o escondidinho no cardápio para a gente ver os preços?", "Pode sim"),
+        ("Quer colocar o escondidinho no cardápio a esse preço?", "Quero sim"),
+        ("Com esse preço, quer colocar o escondidinho no cardápio?", "Quero sim"),
+        ("Você viu os preços. Quer fazer o escondidinho?", "Sim"),
+        ("Quer ver os preços do escondidinho antes de decidir?", "Pode colocar o escondidinho no cardápio"),
+        ("Você quer colocar o escondidinho no cardápio?\n\nQual desses preços combina mais com você?", "Sim, 10,90"),
+    ],
+)
+def test_taking_the_dish_with_prices_around_still_counts(ready, asked, said):
+    ready.asks(asked)
+    ready.says(said)
+    assert ready.agent.dish_decide("s1", DISH, "accept", said)["situacao"] == "aceito"
+
+
+def test_one_yes_takes_the_dish_and_its_price(ready):
+    ready.asks("Quer colocar o escondidinho no cardápio a R$ 10,90?")
+    ready.says("Quero sim")
+    ready.agent.dish_decide("s1", DISH, "accept", "Quero sim")
+    assert ready.agent.price_choose("s1", DISH, "10,90", "Quero sim")["preco_escolhido"]["preco"] == "R$ 10,90"

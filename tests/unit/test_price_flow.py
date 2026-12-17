@@ -139,3 +139,12 @@ def test_the_minimum_and_the_limits_of_the_profit_are_always_said(accepted):
         assert minimum == "Abaixo de R$ 3,72 você paga para trabalhar."
         assert "gás, embalagem" in profit
     assert "prato_em_conversa" not in result
+
+
+def test_an_incomplete_cost_says_the_part_already_known(table):
+    """Without it the model adds the lines up by itself, and the amount has no source."""
+    table.escondidinho()
+    table.kitchen_is_ready()
+    check = table.agent.dish_check("s1", DISH)  # chicken 8.40 + potato 6.00 + butter 1.14; the cream has no price yet
+    assert check["custo_ingredientes"] == "incompleto: falta resolver 1 ingrediente. O que já tem preço soma R$ 15,54"
+    assert check["custo_por_porcao"] == "incompleto: falta resolver 1 ingrediente"

@@ -18,7 +18,8 @@ Se ela quiser saber o preço antes de aceitar, mostre na hora, com a cozinha e a
 5. **O que falta**: o lucro ainda não paga gás, embalagem nem o trabalho dela. Diga sempre.
 
 Termine com uma pergunta só, que é a escolha: "Qual desses preços combina mais com você?" Se ela mostrar dúvida, explique de novo com outras
-palavras e só depois volte à escolha. Não termine em "fez sentido?": ela responde que sim e o preço fica sem definir.
+palavras e só depois volte à escolha. Se ela ainda não aceitou o prato, termine em "Quer colocar o <prato> no cardápio a R$ X?", e o "sim" dela
+guarda o prato e o preço. Não termine em "fez sentido?": ela responde que sim e o preço fica sem definir.
 
 ## Ajudar a escolher sem escolher por ela
 

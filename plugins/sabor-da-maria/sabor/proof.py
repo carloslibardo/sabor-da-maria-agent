@@ -65,6 +65,9 @@ _DOES_IT = re.compile(
     r"\b(sem|fac\w+|fazemos|fiz\w*|funciona\w*|da (certo|pra|para|conta)|consigo|uso|costumo|pode|sim|topo|aceito)\b"
 )
 _GO_AHEAD = re.compile(r"\b(sim|pode|isso|claro|certeza|perfeito|beleza|blz|ok|okay|bom|otimo|certo|show|manda|mande)\b")
+_PRICE_TALK = re.compile(r"\b(precos?|valor(es)?|contas?|lucr\w+|ganh\w+|quanto( \w+){0,3} (sobra\w*|receb\w+|cobr\w+))\b")
+_TO_SEE = re.compile(r"\b(ver|mostr\w+|saber|calcul\w+|explic\w+|qual|quais|fazer (a|as|uma|umas) contas?)\b")
+_TO_TAKE = re.compile(r"\b(cardapio|fazer(?! (a|as|uma|umas) contas?\b)|faco|coloc\w+|aceit\w+)\b")
 _OFFER = re.compile(r"\b(prato|receita|fazer|fazemos|cardapio|lista|compras?)\b")
 _PICK = re.compile(
     r"\b(quero|prefiro|vou|fico|escolho|meio|primeir[oa]|segund[oa]|terceir[oa]|ultim[oa]|mais (barat|car|baix|alt)[oa]|ess[ea]|sim|isso|pode)\b"
@@ -299,11 +302,16 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
     asked = norm(heard.asked)
     other_dishes = set().union(*(_stems(name) for name in others or [])) - _stems(dish)
     offered = "?" in heard.asked and bool(_OFFER.search(asked) or set(_key_words(dish)) & set(asked.split()))
+    about_price = _asks_about_price(heard.asked)
     for first, last in _places(clauses, heard.quote):
         touched, sentence, _ = _around(clauses, first, last)
         text = " ".join(c.words for c in touched)
         if _negative(text):
             return Refusal("nessa frase ela disse que não", fix)
+        if about_price and not _TO_TAKE.search(text):
+            return Refusal(
+                "ela respondeu sobre o preço, e isso não é um aceite", "pergunte se ela quer colocar este prato no cardápio"
+            )
         if _UNSURE.search(text) or _HYPOTHESIS.search(text):
             return Refusal("ela ainda está em dúvida, e isso não é um aceite", fix)
         whole = " ".join(c.words for c in sentence)
@@ -323,6 +331,13 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         if not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
             return Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix)
     return None
+
+
+def _asks_about_price(asked: str) -> bool:
+    """Prices are in question and the dish is not. "Quer ver os preços antes de colocar no cardápio?" does not offer the dish."""
+    questions = [norm(q) for q in re.findall(r"[^.!?\n]+(?=\?)", asked)]
+    offers = [q for q in questions if (take := _TO_TAKE.search(q)) and not _TO_SEE.search(q[: take.start()])]
+    return not offers and any(_PRICE_TALK.search(q) for q in questions)
 
 
 def _wants_something_else(words: str, dish: str) -> bool:

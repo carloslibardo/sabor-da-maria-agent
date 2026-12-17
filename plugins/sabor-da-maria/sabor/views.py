@@ -165,6 +165,7 @@ def check(key: str, dish: dict, plan: Plan, books: Books, blockers: list[dict], 
     if hidden:
         lines = [{k: v for k, v in item.items() if k not in ("falta", "comprar")} for item in lines]
     incomplete = f"incompleto: falta resolver {missing} ingrediente{'s' if missing > 1 else ''}" if missing else ""
+    known_so_far = f". O que já tem preço soma {brl(plan.cost)}" if missing and plan.cost else ""
     free = books.free + (plan.purchase_total if accepted else 0)
     result = {
         "ok": True,
@@ -174,7 +175,7 @@ def check(key: str, dish: dict, plan: Plan, books: Books, blockers: list[dict], 
         "fonte": dish["source"].get("url") or "receita dela",
         "rende": f"{servings} porções" + (f" em {dish['batches']} levas" if dish["batches"] > 1 else ""),
         "ingredientes": lines,
-        "custo_ingredientes": incomplete or brl(plan.cost),
+        "custo_ingredientes": incomplete + known_so_far or brl(plan.cost),
         "custo_por_porcao": incomplete or brl(portion_cost(plan.cost, servings)),
         "a_comprar": _to_buy(plan) + (" A lista aparece depois que a cozinha estiver confirmada." if hidden else ""),
         "compras_deste_prato": brl(plan.purchase_total),
@@ -249,7 +250,10 @@ def _always_said(dish: dict, lowest: Decimal) -> dict:
     """What every message with prices must carry, and a reminder when she is only looking."""
     said = {"diga_sempre": [f"Abaixo de {brl(lowest)} você paga para trabalhar.", PROFIT_NOTE]}
     if dish["status"] == "candidate":
-        said["prato_em_conversa"] = "ela ainda não aceitou o prato: mostre os preços e pergunte se ela quer colocar no cardápio"
+        said["prato_em_conversa"] = (
+            "ela ainda não aceitou o prato: mostre os preços e pergunte se ela quer colocar no cardápio por um deles. "
+            "Se ela aceitar outro prato antes, chame de novo: o custo pode mudar"
+        )
     return said
 
 

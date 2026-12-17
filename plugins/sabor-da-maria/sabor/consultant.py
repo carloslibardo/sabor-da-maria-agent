@@ -631,6 +631,8 @@ class Consultant:
                 "resolva as pendências com ela; depois disso, pode mostrar os preços se ela quiser ver antes de decidir",
                 pendencias=views.pending(blockers),
             )
+        if self._plan(books, key).cost <= 0:
+            raise SaborError("o custo deu zero", "confira os ingredientes e as quantidades do prato")
         return key, dish
 
     def _accepted(self, books: Books, dish_id: str) -> tuple[str, dict]:
