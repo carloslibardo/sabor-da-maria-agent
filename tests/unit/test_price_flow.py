@@ -95,3 +95,47 @@ def test_tools_answer_in_less_than_100_ms(accepted):
     for _ in range(10):
         accepted.agent.price_scenarios("s1", "escondidinho-de-frango")
     assert (perf_counter() - started) / 10 < 0.1
+
+
+def test_she_can_see_the_prices_before_deciding(ready):
+    """She will not put a dish on the menu without knowing what she earns. Nothing is accepted or saved by looking."""
+    before = ready.store.read()
+    result = ready.agent.price_scenarios("s1", DISH)
+    assert [o["preco"] for o in result["opcoes"]] == ["R$ 8,90", "R$ 10,90", "R$ 12,90"]
+    assert "ainda não aceitou" in result["prato_em_conversa"]
+    assert "ainda não aceitou" in ready.agent.price_scenarios("s1", DISH, prices=[10])["prato_em_conversa"]
+    assert ready.store.read() == before
+    ready.says("vou de 10,90")
+    with pytest.raises(SaborError, match="depois do aceite"):
+        ready.agent.price_choose("s1", DISH, "10,90", "vou de 10,90")
+
+
+def test_looking_at_prices_does_not_skip_the_kitchen_or_the_shopping(table):
+    table.escondidinho()
+    table.cream_costs()
+    with pytest.raises(SaborError, match="depois do aceite") as kitchen_open:
+        table.agent.price_scenarios("s1", DISH)
+    assert "forno" in str(kitchen_open.value.payload["pendencias"])
+
+
+def test_no_prices_without_the_cost_of_what_is_missing(table):
+    table.escondidinho()
+    table.kitchen_is_ready()
+    with pytest.raises(SaborError, match="depois do aceite") as cost_open:
+        table.agent.price_scenarios("s1", DISH)
+    assert "creme de leite" in str(cost_open.value.payload["pendencias"])
+
+
+def test_a_refused_dish_has_no_prices(ready):
+    ready.says("não quero esse prato")
+    ready.agent.dish_decide("s1", DISH, "reject", "não quero esse prato")
+    with pytest.raises(SaborError, match="depois do aceite"):
+        ready.agent.price_scenarios("s1", DISH)
+
+
+def test_the_minimum_and_the_limits_of_the_profit_are_always_said(accepted):
+    for result in (accepted.agent.price_scenarios("s1", DISH), accepted.agent.price_scenarios("s1", DISH, prices=[10])):
+        minimum, profit = result["diga_sempre"]
+        assert minimum == "Abaixo de R$ 3,72 você paga para trabalhar."
+        assert "gás, embalagem" in profit
+    assert "prato_em_conversa" not in result

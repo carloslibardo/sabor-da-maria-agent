@@ -209,9 +209,10 @@ TOOLS = [
     {
         "name": "price_scenarios",
         "description": (
-            "Price options for an accepted dish: cost per portion, minimum price, and 2 or 3 prices with the 10% platform fee, "
+            "Price options for a dish: cost per portion, minimum price, and 2 or 3 prices with the 10% platform fee, "
             "what she receives and her profit, with the worked arithmetic to explain. When she asks 'e se eu cobrar 20?', send "
-            "prices to simulate without saving. Never calculate prices yourself."
+            "prices to simulate without saving. Use it after she accepts, or before that when she wants to see the prices to decide: "
+            "then the dish must have nothing pending. Say every sentence in diga_sempre. Never calculate prices yourself."
         ),
         "parameters": _object(
             {

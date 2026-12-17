@@ -1,11 +1,13 @@
 ---
 name: precificacao-delivery
-description: Como explicar custo, taxa do aplicativo, preço mínimo e lucro para a Dona Maria escolher o preço. Use depois que ela aceitar um prato.
+description: Como explicar custo, taxa do aplicativo, preço mínimo e lucro para a Dona Maria escolher o preço. Use depois que ela aceitar um prato, ou antes, se ela quiser ver os preços para decidir.
 ---
 
 # Preço no delivery
 
-Chame `price_scenarios`. Todos os números saem dali.
+Chame `price_scenarios`. Todos os números saem dali. Diga sempre as frases de `diga_sempre`, mesmo em mensagem curta.
+
+Se ela quiser saber o preço antes de aceitar, mostre na hora, com a cozinha e as compras já acertadas. Não peça o aceite em troca dos números.
 
 ## Ordem da explicação
 

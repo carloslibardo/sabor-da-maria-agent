@@ -245,6 +245,14 @@ def breakdown_view(b: Breakdown) -> dict:
     return {"preco": brl(b.price), "taxa_do_app_10": brl(b.fee), "voce_recebe": brl(b.net), "lucro_por_porcao": brl(b.profit)}
 
 
+def _always_said(dish: dict, lowest: Decimal) -> dict:
+    """What every message with prices must carry, and a reminder when she is only looking."""
+    said = {"diga_sempre": [f"Abaixo de {brl(lowest)} você paga para trabalhar.", PROFIT_NOTE]}
+    if dish["status"] == "candidate":
+        said["prato_em_conversa"] = "ela ainda não aceitou o prato: mostre os preços e pergunte se ela quer colocar no cardápio"
+    return said
+
+
 def price_options(dish: dict, cost: Decimal, options: list[Breakdown], servings: int) -> dict:
     names = ["Preço de entrada", "Equilibrado", "Margem maior"] if len(options) == 3 else ["Mais em conta", "Margem maior"]
     lowest = min_price(cost)
@@ -269,6 +277,7 @@ def price_options(dish: dict, cost: Decimal, options: list[Breakdown], servings:
             "Lucro: o que ela recebe menos o custo dos ingredientes.",
         ],
         "aviso": PROFIT_NOTE,
+        **_always_said(dish, lowest),
     }
 
 
@@ -290,6 +299,7 @@ def price_simulation(dish: dict, cost: Decimal, options: list[Breakdown], servin
             for b in options
         ],
         "aviso": PROFIT_NOTE,
+        **_always_said(dish, lowest),
     }
 
 

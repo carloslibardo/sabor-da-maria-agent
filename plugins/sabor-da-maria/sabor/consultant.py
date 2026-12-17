@@ -447,7 +447,7 @@ class Consultant:
 
     def price_scenarios(self, session: str | None, dish_id: str, targets: list | None = None, prices: list | None = None) -> dict:
         books = self.books()
-        key, dish = self._accepted(books, dish_id)
+        key, dish = self._priceable(books, dish_id)
         cost = self._portion(books, key)
         if prices:
             if targets or len(prices) > 3:
@@ -618,6 +618,20 @@ class Consultant:
     def _next_questions(self, books: Books) -> dict[str, list[str]]:
         talking = [k for k, d in books.state["dishes"].items() if d["status"] == "candidate"]
         return {k: views.ask_now(self.blockers(books, k)) for k in talking}
+
+    def _priceable(self, books: Books, dish_id: str) -> tuple[str, dict]:
+        """She may look at prices before accepting, but only of a dish she can already cook and whose cost is known."""
+        key, dish = _find(books.state, dish_id)
+        if dish["status"] != "candidate":
+            return self._accepted(books, dish_id)
+        self._require_sound_accounts(books)
+        if blockers := self.blockers(books, key):
+            raise SaborError(
+                "o preço vem depois do aceite, e ainda falta acertar este prato",
+                "resolva as pendências com ela; depois disso, pode mostrar os preços se ela quiser ver antes de decidir",
+                pendencias=views.pending(blockers),
+            )
+        return key, dish
 
     def _accepted(self, books: Books, dish_id: str) -> tuple[str, dict]:
         key, dish = self._accepted_dish(books, dish_id, "o preço vem depois do aceite")

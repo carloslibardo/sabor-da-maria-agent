@@ -1570,3 +1570,14 @@ def test_a_place_in_the_fridge_says_nothing_about_gas_or_power(table, said):
     for fact in ("gas", "energia"):
         refused(table, fact, said, "espaço")
     confirm(table, "espaço na geladeira", said)
+
+
+# ---------------------------------------------------------------- the twelfth review
+
+
+@pytest.mark.parametrize("said", ["Tem um espacinho sim", "Tem um lugarzinho", "Tem sim, tá bem vazio"])
+def test_a_little_place_in_the_fridge_says_nothing_about_gas_or_power(table, said):
+    table.asks(GAS_AND_FRIDGE)
+    table.says(said)
+    for fact in ("gas", "energia"):
+        refused(table, fact, said, "espaço")

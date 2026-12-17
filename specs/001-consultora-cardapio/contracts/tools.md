@@ -32,7 +32,8 @@ corrected later. See [research R6](../research.md).
 ## Rules enforced here and nowhere else
 
 1. `dish_decide(accept)` fails while `dish_check` has any blocker.
-2. `price_scenarios` and `price_choose` fail for a dish that is not accepted.
+2. `price_choose` fails for a dish that is not accepted. `price_scenarios` fails too while a dish under discussion has any blocker, and for a
+   rejected dish. With no blocker, she can see prices before she decides, and nothing is saved.
 3. `price_choose` below the minimum fails unless `insists_below_minimum` is true, and then it records the loss per portion.
 4. `recipe_register` with `source_url` fails if the page was not opened.
 5. Any write with a quote that is not in her messages fails.
