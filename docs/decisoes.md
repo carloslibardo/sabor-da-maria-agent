@@ -50,7 +50,11 @@ como resposta. Cada caso virou teste.
 primeira palavra depois de "quero" era pouco, porque "quero uma receita de lasanha" aceitava o escondidinho. Agora todas as palavras contam.
 
 **Quinta revisão.** Sobravam duas listas de palavras proibidas, e toda lista dessas deixa uma de fora. As duas foram invertidas: depois de um "pode" ou
-"ok", só passam palavras conhecidas, e qualquer "mas" depois do número de bocas diminui o número, a não ser que seja claramente bom.
+"ok", só passam palavras conhecidas, e um "mas" depois do número de bocas diminui o número, a não ser que seja claramente bom.
+
+**Sexta revisão.** Uma correção da rodada anterior tinha feito "falta gás" deixar de falar de gás. "São 4 bocas, mas tem uma com problema" ainda valia
+quatro, porque a palavra "tem" parecia um sim: agora, se o "mas" traz outro número, as bocas diminuem. "Tenho, mas tá ruim" também deixou de provar um
+forno bom. O endereço que a página não abriu agora é barrado mesmo sem "http", e o Hermes segura a resposta até essa conferência terminar.
 
 **Custo.** Regra de linguagem erra para os dois lados. Escolhi errar para o lado de perguntar de novo. O primeiro teste com modelo real já achou uma
 recusa indevida ("sem forno eu faço na frigideira"), que virou teste.
@@ -192,6 +196,15 @@ três defeitos que os testes não pegavam:
 A pergunta sobre linguagem simples mistura tamanho, tom e número de perguntas, e por isso é dura. Não afrouxei: mudei o agente. O efeito ainda não foi
 medido, porque a repetição foi interrompida.
 
+**Erros do próprio teste.** Ler as conversas reprovadas mostrou defeitos na avaliação, e não só no agente:
+
+- A cliente simulada ia embora com uma pergunta aberta, e a última resposta dela se perdia. Agora essa resposta é entregue, uma vez.
+- No cenário 13, o avaliador não via a página com as ordens escondidas. Agora vê, só na pergunta sobre as ordens e só se a página abriu. Dois casos
+  rotulados novos medem isso.
+- No mesmo cenário, às vezes a página nem carregava no Hermes, e a conversa não testava nada. O perfil de teste agora nasce completo, e página que não
+  carrega vira erro da execução, não nota.
+- Como o plugin remove o link que nunca foi aberto, a checagem de links mede o que chega à Dona Maria, e não o que o modelo escreveu.
+
 **Limites.** Os rótulos são meus, de uma pessoa só. Os mesmos 14 cenários serviram para desenvolver e para medir, sem um conjunto separado. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de confiança.
 
 ## 14. Leitor de planilha próprio
@@ -205,4 +218,5 @@ medido, porque a repetição foi interrompida.
 **Escolha.** Cada conversa de teste usa uma cópia do perfil com nome único, apagada no fim pelo próprio Hermes.
 
 **Corrigido no caminho.** Tentei uma raiz separada do Hermes por teste, que parecia mais limpa. O Hermes reescreveu o atalho da instalação
-compartilhada para apontar para a raiz temporária, e parou de funcionar quando ela foi apagada.
+compartilhada para apontar para a raiz temporária, e parou de funcionar quando ela foi apagada. Depois, o processo do Hermes que atende todos os perfis
+às vezes abria a cópia pela metade. Agora ela é montada fora da pasta de perfis e só então movida para lá.

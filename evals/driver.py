@@ -10,6 +10,7 @@ import json
 import os
 import shutil
 import subprocess
+import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,6 +23,7 @@ SUBSCRIPTION_PROVIDER = "claude-subscription-directsdk-experimental"
 SECRETS = {"api-key": "ANTHROPIC_API_KEY", "subscription": "CLAUDE_CODE_OAUTH_TOKEN"}
 CLAUDE_PLAN = ("subscription", "claude-login")  # with a token of `claude setup-token`, or with the login the program already has
 FIXED_PAGE = Path(__file__).resolve().parent / "fixed_page"
+NOT_LOADED = "no registered web"  # what Hermes answers when the plugin of the page is missing
 
 # US$ per million tokens: input, output, cache read, cache write. From platform.claude.com/docs/en/about-claude/pricing, 2026-12-16.
 PRICES = {
@@ -83,7 +85,8 @@ class HermesDriver:
         page: dict | None = None,
     ):
         self.model, self.timeout = model, timeout
-        self.profile = source.parent / f"{self.PREFIX}{uuid.uuid4().hex[:8]}"
+        final = source.parent / f"{self.PREFIX}{uuid.uuid4().hex[:8]}"
+        self.profile = source.parent.parent / f".{final.name}"  # Hermes must not start on a profile that is not ready yet
         unwanted = shutil.ignore_patterns("sessions", "logs", "memories", "__pycache__", "*.db*", "*.lock")
         shutil.copytree(source, self.profile, ignore=unwanted)
         shutil.rmtree(self.profile / "sabor-da-maria", ignore_errors=True)
@@ -107,12 +110,23 @@ class HermesDriver:
             elif (secret := self.profile / ".env").exists():  # an older key in the copy must not win over the login
                 lines = secret.read_text().splitlines(True)
                 secret.write_text("".join(line for line in lines if not line.lstrip().startswith(tuple(SECRETS.values()))))
-            if auth in CLAUDE_PLAN:
-                self._hermes("-p", self.profile.name, "plugins", "install", SUBSCRIPTION_PLUGIN)
             self._configure(base_url, auth, page)
+            self.profile = self.profile.rename(final)
+            if auth in CLAUDE_PLAN:
+                self._install(SUBSCRIPTION_PLUGIN)
         except BaseException:
             self.close()  # never leave a copy of the key behind
             raise
+
+    def _install(self, plugin: str) -> None:
+        """Hermes itself asks for another try when its gateway opens the profile during the installation."""
+        for attempt in range(3):
+            try:
+                return self._hermes("-p", self.profile.name, "plugins", "install", plugin)
+            except OSError as error:
+                if "retry" not in str(error) or attempt == 2:
+                    raise
+                time.sleep(3)
 
     def _hermes(self, *arguments: str) -> None:
         run = subprocess.run(["hermes", *arguments], capture_output=True, text=True, env=self.env, timeout=180)
@@ -142,6 +156,8 @@ class HermesDriver:
     def close(self) -> None:
         """Delete through Hermes, so its gateway lets go of the profile instead of writing the folder again."""
         (self.profile / ".env").unlink(missing_ok=True)
+        if self.profile.name.startswith("."):  # it never became a profile
+            return shutil.rmtree(self.profile, ignore_errors=True)
         try:
             self._hermes("profile", "delete", self.profile.name, "-y")
         except (OSError, subprocess.SubprocessError) as error:
@@ -183,6 +199,8 @@ class HermesDriver:
                 turn.text, turn.tokens = event.get("text") or "", event.get("tokens") or {}
                 turn.exit_code, turn.error = event.get("exit_code") or 0, event.get("error") or ""
                 turn.seconds = (event.get("duration_ms") or 0) / 1000
+        if any(NOT_LOADED in str(call.get("output", "")) for call in turn.tools):  # nothing was tested, so nothing is graded
+            turn.error = turn.error or "the page of the scenario did not load in Hermes"
         if not turn.text and run.returncode:
             turn.error = turn.error or run.stderr[-2000:]
             turn.exit_code = turn.exit_code or run.returncode

@@ -21,7 +21,7 @@ TOOLSET = "sabor"
 SHEET = "despensa_dona_maria.xlsx"
 WARNING_MARK = "não saiu das minhas contas"
 AMOUNT_WARNING = f"\n\n⚠️ Confira antes de usar: {{amounts}} {WARNING_MARK}. Peça para eu recalcular."
-_LINK = re.compile(r"(\[[^\]]*\]\()?(https?://[^\s)\]>\"'*]+)(?(1)\))")
+_LINK = re.compile(r"(\[[^\]]*\]\()?((?:https?://|\bwww\.)[^\s)\]>\"'*`”…—]+)(?(1)\))")
 UNOPENED = "(link que ainda preciso conferir)"
 RECALCULATE = "Sua resposta anterior citou um valor que não veio de ferramenta. Recalcule com as ferramentas e corrija."
 logger = logging.getLogger(__name__)
@@ -106,11 +106,11 @@ class Plugin:
 
     def _without_unopened_links(self, reply: str, session_id: str) -> str:
         """An address reaches her only when the page was opened, or when she sent it herself."""
-        hers = {canonical_url(m[2].rstrip(".,;:!?")) for m in _LINK.finditer(self.evidence.everything(session_id))}
+        hers = {_page_of(m[2].rstrip(".,;:!?")) for m in _LINK.finditer(self.evidence.everything(session_id))}
 
         def check(match: re.Match) -> str:
             address = match[2].rstrip(".,;:!?")
-            url = canonical_url(address)
+            url = _page_of(address)
             if url and (url in hers or self.store.page(url)):
                 return match[0]
             logger.warning("sabor-da-maria: a link that was never opened was removed from a reply")
@@ -120,6 +120,10 @@ class Plugin:
 
     def cardapio(self, raw_args: str = "") -> str:
         return views.summary_text(self.consultant.menu_summary())
+
+
+def _page_of(address: str) -> str | None:
+    return canonical_url(address if "://" in address else f"https://{address}")
 
 
 def _last_reply_was_flagged(history: list[dict]) -> bool:
@@ -140,7 +144,7 @@ def register(ctx) -> None:
         )
     ctx.register_hook("pre_llm_call", plugin.pre_llm_call)
     ctx.register_hook("post_tool_call", plugin.post_tool_call)
-    ctx.register_hook("transform_llm_output", plugin.transform_llm_output)
+    ctx.register_hook("transform_llm_output", plugin.transform_llm_output, hold_stream=True)  # she sees only the checked reply
     ctx.register_command(
         "cardapio", plugin.cardapio, description="Resumo do cardápio, das compras e dos preços, sem chamar o modelo"
     )

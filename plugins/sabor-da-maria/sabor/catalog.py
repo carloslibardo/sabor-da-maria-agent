@@ -62,7 +62,7 @@ CATALOG = [
     _equipment(
         "freezer",
         "freezer ou congelador com espaço",
-        r"(?:lev\w+|coloc\w+|coloqu\w+|deix\w+|volt\w+|ponha)(?: \w+){0,4} (?:freezer|congelador)|congel(?:e|ar) por \d+ ?(?:h|horas?|min|minutos?)",
+        r"(?:lev\w+|coloc\w+|coloqu\w+|deix\w+|volt\w+|ponha|us[ea]r?)(?: \w+){0,4} (?:freezer|congelador)|congel(?:e|ar) por(?: \w+){0,4} (?:\d+ ?)?(?:h|horas?|min|minutos?)",
         speech=r"freezer|congelador",
     ),
     _equipment("churrasqueira", "churrasqueira ou grelha", r"churrasqueira|grelha"),
@@ -130,7 +130,7 @@ OPERATIONAL = {
             "operational",
             "gás",
             "O gás dá conta de cozinhar mais do que hoje?",
-            speech=r"(?<!a )(?<!fogao de )gas|botij\w+|encanado",
+            speech=r"(?<!\ba )(?<!fogao de )gas|botij\w+|encanado",
         ),
         Requirement(
             "energia",
@@ -169,7 +169,7 @@ _BASIC = re.compile(
 # What a person who sells home cooking does every day. A technique made only of these words is not a question.
 _EVERYDAY = re.compile(
     r"(?:refog|cozinh|cozid|desfi|dour|marin|temper|pic|cort|mistur|ferv|mont|amass|descasc|escorr|grelh|salte|junt|engross)\w*|pure|ensopado"
-    r"|molho|de|do|da|em|com|e|o|a|no|na|para|frango|carne|moida|batatas?|arroz|feijao|legumes?|cebola|alho|tomates?|panela|frigideira|fogo|baixo|creme|leite|sem|deixar|nao|talh\w+|acrescent\w+|final|fim|senao"
+    r"|molho|de|do|da|em|com|e|o|a|no|na|para|frango|carne|moida|batatas?|arroz|feijao|legumes?|cebola|alho|tomates?|panela|frigideira|fogo|baixo|creme|leite|sem|deixar|nao|talh\w+|acrescent\w+|final|fim|senao|finaliz\w*"
 )
 _BY_KEY = {r.key: r for r in CATALOG} | OPERATIONAL
 _BY_LABEL = {norm(r.label): r for r in _BY_KEY.values()}

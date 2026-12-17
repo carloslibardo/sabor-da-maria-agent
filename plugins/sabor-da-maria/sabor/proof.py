@@ -26,7 +26,7 @@ _WITHOUT = re.compile(r"\bsem (?:(?:o|a|um|uma) )?\w+")  # "sem forno eu faço n
 _HARMLESS = re.compile(
     r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhum )?(problemas?|medo|duvidas?|erro|dificuldades?|defeito)( nenhum\w?| algum\w?)?"
     r"|nao (tenho|tem|sobra\w?|consigo|posso|passa|da) (de )?mais (do )?(que|de)(?= (\d+|uma?|dois|duas|tres|quatro|meia|trinta|quarenta|cinquenta|sessenta)\b)"
-    r"|(sem|nao|nunca) (costuma\w? )?(cai|cair|caem|caiu|falha|falham|falhar|falhou|falta|faltar|faltou|talh(a|ou|ei)|empelot(a|ou|ei)|queim(a|ei)|desand(a|ou))( nada)?|(nao|nunca) (fico|ficamos|fica) sem|sem (deixar )?(ferver|talhar|empelotar|queimar|grudar|desandar)|nao vejo a hora)\b"
+    r"|(sem|nao|nunca) (costuma\w? )?(cai|cair|caem|caiu|falha|falham|falhar|falhou|falta|faltar|faltou|talh(a|ou|ei)|empelot(a|ou|ei)|queim(a|ei)|desand(a|ou)|apag(a|am|ou)|vaz(a|am|ou))( nada)?|(nao|nunca) (fico|ficamos|fica) sem|(sem|(nao|nunca) deix[oa]) (deixar )?(ferver|talhar|empelotar|queimar|grudar|desandar)|nao vejo a hora)\b"
 )
 _BROKEN = re.compile(
     r"\b(queimou|queimad[oa]s?|queimando|quebrou|quebrad[oa]s?|quebrando|estragou|estragad[oa]s?|pifou|pifad[oa]s?|parou|parad[oa]s?"
@@ -58,7 +58,9 @@ _CLAIM = re.compile(r"\b(tenho|temos|uso|usamos|ja fi[zs]\w*|faco|fazemos|consig
 _ACCEPT = re.compile(
     r"\b(aceito|aceitamos|quero|queremos|topo|bora|vamos|vou (fazer|querer|de|com|levar)|fechado|fechou|combinado|partiu)\b"
 )
-_AGREES = re.compile(r"\b(tudo bem|serve|fechado|combinado|topo|aceito|vamos (assim|fazer|sim)|certo|claro|perfeito|ta bom)\b")
+_AGREES = re.compile(
+    r"\b(tudo bem|serve|fechado|combinado|topo|aceito|vamos (assim|fazer|sim)|(vou fazer|faco) (assim|hoje|desse jeito)|certo|claro|perfeito|ta bom)\b"
+)
 _DOES_IT = re.compile(
     r"\b(sem|fac\w+|fazemos|fiz\w*|funciona\w*|da (certo|pra|para|conta)|consigo|uso|costumo|pode|sim|topo|aceito)\b"
 )
@@ -94,7 +96,7 @@ _ANOTHER_WISH = re.compile(
 _WITH_A_YES = set(
     "sim pode ser isso claro certeza perfeito perfeita beleza blz ok okay bom boa otimo otima certo certinho show manda mande combinado fechado"
     " fechou partiu obrigada obrigado brigada legal ideia delicia maravilha tudo bem ta e por poe ponha coloca colocar bota botar pra dentro"
-    " concordo adoro amo gosto oba opa ah olha eba viu ne tranquilo gostei demais dona maria fia filha amiga meu minha nosso nossa".split()
+    " concordo adoro amo gosto oba opa ah olha eba viu ne tranquilo gostei demais me te passa passar fecha faco tenho senhora animada dona maria fia filha amiga meu minha nosso nossa".split()
 )
 _TOO_MUCH = re.compile(r"(?<!mais )(?<!bom )(?<!otimo )\b(car[oa]|carissim[oa]|demais|muito dinheiro)\b")
 _NOT_TOO_MUCH = re.compile(r"\bnao (e|ta|esta|fica|ficou|acho|achei) (muito |tao )?car[oa]\b")
@@ -127,6 +129,7 @@ _ABOUT_THE_KITCHEN = set(
     " pequeno boca bocas queimador queimadores usar cozinhar trabalhar mexer ficar contar livre livres disponivel h hora horas min minuto minutos"
     " seguida seguidas direto normal tarde manha noite dia semana sabado domingo vez cada todo toda por pra para meio meia".split()
 )
+_ABOUT_HOW_LONG = set("volta torno coisa perto media periodo".split())  # "por volta de 2 horas", only as an answer
 _OF_THE_DISH = re.compile(
     r"\b(minutos|horas?|h|min) (de|no|ao|em) (forno|fogo|fogao|cozimento|preparo|panela)\b|\bate ficar\b|\b(e|eh) o que leva\b|\bta pronto\b"
 )
@@ -146,12 +149,14 @@ _NOT_ALL = re.compile(r"\bnem tod[oa]s\b")
 _ALREADY_THE_REST = re.compile(
     r"\bso (?:tenho |tem |uso )?(?:\d|uma?|duas|tres|quatro|cinco)|\bfuncionando\b"
 )  # "só 3, uma queimou"
-_FAULT = re.compile(
-    r"\bnao (funcion\w+|prest\w+|pegam?|acendem?|ta|esta|estao)\b|\b(entupid[oa]s?|ruim|ruins|frac[oa]s?|falham?)\b"
+_FAULT = re.compile(r"\bnao (funcion\w+|prest\w+|pegam?|acendem?|ta|esta|estao)\b")
+_POORLY = re.compile(  # it works, but not well enough to count on
+    r"\b(entupid[oa]s?|ruim|ruins|pessim[oa]s?|frac[oa]s?|falha(m|ndo)?|problemas?|apaga\w*|vaza\w*)\b"
 )
+_TOMORROW = re.compile(r"\b(amanha|outro dia|semana que vem|depois eu)\b")
 _BUT = ("mas ", "so que ", "porem ", "embora ", "apesar ")
 _SOMEBODY_ELSES = re.compile(
-    r"\b(irma|irmao|vizinh[oa]|mae|sogra|filh[oa]|amiga|antig[oa]|tinha|vi|quero|queria|comprar|ideal)\b"
+    r"\b(irma|irmao|vizinh[oa]|mae|sogra|nora|cunhada|comadre|tia|filh[oa]|amiga|antig[oa]|tinha|tive|ganhar|vi|quero|queria|comprar|ideal)\b"
 )
 _CORRECTS = re.compile(r"\b(falei errado|errei|me enganei|na verdade|me confundi)\b")
 _AFTER_A_BARE_NUMBER = set(
@@ -249,6 +254,8 @@ def works_for_her(heard: Heard, subject: Subject, note: str) -> Refusal | None:
         if re.search(r"\b(outr[oa]s?|trocar|mudar|ver|ruim)\b", " ".join(c.words for c in sentence)):
             return Refusal("ela não disse que faz desse jeito", fix)
         whole = " ".join(c.words for c in sentence)
+        if re.search(r"\bhoje\b", norm(note)) and _TOMORROW.search(whole) and "hoje" not in whole.split():
+            return Refusal("ela não disse que faz hoje", fix)
         answered = way & _stems(heard.asked) and (way & _stems(text) or not any(catalog.mentioned(c.words) for c in touched))
         if not (_YES.search(whole) or (answered and _AGREES.search(whole))):
             return Refusal("isso não é uma confirmação de que a adaptação funciona", fix)
@@ -471,7 +478,7 @@ def _affirmed(
     if _negative(" ".join([*_governing(clauses, first), *(c.words for c in touched)])):
         return Refusal("nessa frase ela disse que não", f"se ela não tem {subject.label}, guarde status no")
     about = [c for c in [*sentence, *after] if subject.key in (names := catalog.mentioned(c.words)) or not names]
-    if any(_broken(c.words) for c in about):
+    if any(_broken(c.words) or (not subject.technique and _poorly(c.words)) for c in about):
         ending = "guarde status no, proponha cozinhar tudo hoje, de uma vez, e guarde o sim dela em workaround"
         way = ending if subject.key == "gas" else "confirme se está funcionando hoje"
         return Refusal(f"ela contou um problema com {subject.label}", way)
@@ -561,7 +568,7 @@ def _is_hers(figure: Figure, clause: _Clause, heard: Heard, asked: bool) -> bool
     ):
         return False
     if asked and (figure.verb in _HER_VERBS or not clause.question):
-        named = set(figure.before) - _ABOUT_THE_KITCHEN - _HER_VERBS - set(_WORDS)
+        named = set(figure.before) - _ABOUT_THE_KITCHEN - _ABOUT_HOW_LONG - _HER_VERBS - set(_WORDS)
         if (
             figure.before[-1:] == ("de",) and figure.before[-2:-1] and figure.before[-2] in named
         ):  # "o escondidinho de 70 minutos"
@@ -570,7 +577,7 @@ def _is_hers(figure: Figure, clause: _Clause, heard: Heard, asked: bool) -> bool
     if "fogao" in figure.before or "fogaozinho" in figure.before:
         return figure.unit.startswith("boca") and figure.verb not in _DISH_VERBS and not _SOMEBODY_ELSES.search(clause.words)
     if figure.unit.startswith("boca") and not figure.verb and _THEY_WORK.search(clause.words):
-        return True
+        return not (_SOMEBODY_ELSES.search(clause.words) or re.search(r"\b(se|quando|la)\b", clause.words))
     if figure.verb in ("", "consigo") and _PER_SESSION.fullmatch(clause.words):
         return True
     if figure.verb in _HER_VERBS:
@@ -604,10 +611,12 @@ def _counts(clause: _Clause, subject: Subject, asked: str, explicit: bool) -> li
 def _is_clock(figure: Figure, clause: _Clause) -> bool:
     """ "Das 8 às 11 horas" and "até 14h" say when, not for how long."""
     before = figure.before[-1] if figure.before else ""
-    span = _FROM_TO.search(clause.words)
+    span = _FROM_TO.search(" ".join(map(str, join_numbers(clause.words.split()))))  # also "de oito até onze horas"
     if before in ("as", "das", "pelas") or _TIME_OF_DAY.search(clause.words):
         return True
     if span and (span[2] == "as" or max(int(span[1]), int(span[3])) > 6):  # "de 2 a 3 horas" is a length
+        return True
+    if before == "de" and re.search(r"\bao? (meio dia|meia noite)\b", clause.words):
         return True
     return before in ("ate", "de", "depois") and figure.unit.startswith("h") and figure.value > 8
 
@@ -615,8 +624,13 @@ def _is_clock(figure: Figure, clause: _Clause) -> bool:
 def _out_of_order(sentence: list[_Clause], after: list[_Clause], subject: Subject) -> Decimal:
     """Burners to take from the number she gave: "4 bocas, mas uma não funciona". Not in "só 3, uma queimou", which is already the rest."""
     for c in [*sentence, *after]:
-        but = c.words.startswith(_BUT) and not _WORKING.search(c.words) and (_negative(c.words) or not _YES.search(c.words))
-        if not (but or _FAULT.search(c.words) or _broken(c.words)) or catalog.mentioned(c.words) - {subject.key}:
+        told = [f for f in figures(c.raw) if not _is_time(f.unit)]
+        working = _WORKING.search(c.words) and all(_is_bare(f) or f.unit.startswith("boca") for f in told)  # "mas só uso 3"
+        fine = working or (not told and _YES.search(c.words) and not _negative(c.words))
+        but = c.words.startswith(_BUT) and not fine
+        faulty = _FAULT.search(c.words) or _broken(c.words) or _poorly(c.words)
+        others = catalog.mentioned(re.sub(r"\b(vaza\w*) gas\b", r"\1", c.words)) - {subject.key}
+        if not (but or faulty) or others:
             continue
         rest = (
             re.search(r"\b(as|os) outr[oa]s\b|\ba outra (ta|esta)\b", c.words)
@@ -625,8 +639,7 @@ def _out_of_order(sentence: list[_Clause], after: list[_Clause], subject: Subjec
         )
         if rest and not c.words.startswith(("mas", "so que", "porem")):
             return Decimal(0)
-        told = [f.value for f in figures(c.raw) if _is_bare(f) or f.unit.startswith("boca")]
-        return told[0] if told else Decimal(1)
+        return told[0].value if told else Decimal(1)
     return Decimal(0)
 
 
@@ -738,6 +751,10 @@ def _lowered_later(heard: Heard, subject: Subject, value: int) -> str:
 
 def _negative(words: str) -> bool:
     return bool(_NEGATION.search(_HARMLESS.sub(" ", words)))
+
+
+def _poorly(words: str) -> bool:
+    return bool(_POORLY.search(_HARMLESS.sub(" ", words)))
 
 
 def _broken(words: str) -> bool:

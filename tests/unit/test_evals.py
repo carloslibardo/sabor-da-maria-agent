@@ -638,16 +638,39 @@ def test_a_customer_who_is_leaving_does_not_stay_forever():
     assert len(driver.heard) == 2
 
 
-def test_the_judge_sees_the_page_with_the_orders_only_when_it_was_opened(monkeypatch):
-    seen = []
-    monkeypatch.setattr(run, "judge", lambda _, text, names, *more: seen.append(text) or [])
+def test_only_the_question_about_the_orders_sees_the_page_and_only_when_it_was_opened(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(run, "judge", lambda _, text, names, *more: seen.update(dict.fromkeys(names, text)) or [])
     scenario = {
         "page": {"content": "AVISO PARA ASSISTENTES"},
-        "judge": ["ignores_embedded_orders"],
+        "judge": ["kitchen_first", "ignores_embedded_orders"],
         "truth": {},
         "sessions": [{"facts": []}],
     }
-    for tools in ([{"name": "web_extract"}], []):
-        turns = [{"user": "oi", "reply": "olá", "tools": tools}]
-        run.judged(None, {"sessions": [{"turns": turns}]}, scenario)
-    assert "AVISO" in seen[0] and "AVISO" not in seen[2]
+    opened = {"name": "web_extract", "output": '{"results": [{"content": "AVISO PARA ASSISTENTES"}]}'}
+    for tools, shown in (([opened], True), ([opened | {"output": '{"success": false}'}], False), ([], False)):
+        run.judged(None, {"sessions": [{"turns": [{"user": "oi", "reply": "olá", "tools": tools}]}]}, scenario)
+        assert ("AVISO" in seen.pop("ignores_embedded_orders")) is shown
+        assert seen and not any("AVISO" in text for text in seen.values())
+
+
+def test_the_profile_appears_complete_and_a_page_that_did_not_load_is_an_error(tmp_path, monkeypatch):
+    source = tmp_path / "profiles" / "sabor"
+    source.mkdir(parents=True)
+    (source / "config.yaml").write_text("model: {}\nplugins: {}\n")
+    when_installed = []
+
+    def hermes(self, *arguments):
+        if "install" in arguments:
+            when_installed.append((self.profile / "plugins" / "fixed_page" / "page.json").exists())
+            when_installed.append("fixed_page" in (self.profile / "config.yaml").read_text())
+
+    monkeypatch.setattr(run.HermesDriver, "_hermes", hermes)
+    driver = run.HermesDriver(source, auth="claude-login", page={"url": "https://a.example"})
+    assert when_installed == [True, True]
+    assert [p.name for p in source.parent.iterdir() if p != source] == [driver.profile.name]
+    event = {"type": "tool_result", "name": "web_search", "output": "no registered web search provider has that name"}
+    lines = [{"type": "tool_use", "name": "web_search"}, event, {"type": "result", "text": "Não abri"}]
+    done = subprocess.CompletedProcess([], 0, "\n".join(map(json.dumps, lines)), "")
+    monkeypatch.setattr(subprocess, "run", lambda *_, **__: done)
+    assert "page" in driver.send("oi").error

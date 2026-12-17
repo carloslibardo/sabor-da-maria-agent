@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from sabor import catalog
+from sabor import catalog, proof
 from sabor.consultant import SaborError
 
 DISH = "escondidinho-de-frango"
@@ -1132,3 +1132,147 @@ def test_gas_that_ends_is_solved_by_cooking_today(table):
     table.says(said)
     note = "Fazer as 6 porções hoje, de uma vez, enquanto o gás dura"
     table.agent.kitchen_confirm("s1", workaround={"dish_id": DISH, "fact": "gás", "note": note, "quote": said})
+
+
+# ---------------------------------------------------------------- the sixth review and the conversations on cda2270
+
+
+@pytest.mark.parametrize("said", ["Aqui em casa falta gás", "Só que agora falta gás aqui"])
+def test_missing_gas_is_about_gas(table, said):
+    table.says(said)
+    confirm(table, "gas", said, status="no")
+
+
+def test_missing_gas_later_takes_back_the_yes(table):
+    table.asks("O gás dá conta de cozinhar mais?")
+    table.says("O gás dá conta sim")
+    table.says("Ih, agora falta gás")
+    refused(table, "gas", "O gás dá conta sim", "depois disso ela disse")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "São 4 bocas, mas tem uma com problema",
+        "São 4 bocas, mas tem uma que apaga",
+        "São 4 bocas, mas uma sempre apaga",
+        "São 4 bocas, uma apaga sozinha",
+        "São 4 bocas, uma tá com problema",
+        "São 4 bocas, uma vaza gás",
+        "São 4 bocas, mas sempre uso uma pro feijão",
+        "São 4 bocas, mas só cabem 2 panelas grandes",
+        "São 4 bocas, mas pode contar com 3",
+    ],
+)
+def test_a_burner_with_any_trouble_is_not_counted(table, said):
+    table.asks(BURNERS)
+    table.says(said)
+    refused(table, "bocas", said, ".", value=4)
+
+
+@pytest.mark.parametrize(
+    "said", ["São 4 bocas, sem problema nenhum", "São 4 bocas, mas funcionam bem", "São 4 bocas, mas só tenho 2 horas por dia"]
+)
+def test_all_burners_count_when_nothing_is_wrong_with_them(table, said):
+    table.asks(BURNERS)
+    table.says(said)
+    confirm(table, "bocas", said, value=4)
+
+
+@pytest.mark.parametrize(
+    "said", ["Tenho, mas tá ruim", "Tenho, só que tá fraco", "Tenho, mas falha às vezes", "Tenho, com problema"]
+)
+def test_an_oven_with_trouble_is_not_a_working_oven(table, said):
+    table.asks("Você tem forno que funcione bem?")
+    table.says(said)
+    refused(table, "forno", said, "contou um problema")
+
+
+@pytest.mark.parametrize("said", ["Tenho, sem problema", "Tenho sim, nunca falha", "Tenho, e é bom"])
+def test_an_oven_without_trouble_is(table, said):
+    table.asks("Você tem forno que funcione bem?")
+    table.says(said)
+    confirm(table, "forno", said)
+
+
+@pytest.mark.parametrize(
+    "said",
+    ["Sim, me passa a lista", "Sim, pode passar a lista", "Sim, me manda a lista", "Sim, eu faço", "Sim senhora", "Sim, fecha"],
+)
+def test_more_friendly_yeses(ready, said):
+    ready.asks("Posso fechar o escondidinho e te passar a lista de compras?")
+    ready.says(said)
+    ready.agent.dish_decide("s1", DISH, "accept", quote=said)
+
+
+@pytest.mark.parametrize("said", ["Por volta de 2 horas", "Em torno de 2 horas", "Coisa de 2 horas", "Tenho perto de 2 horas"])
+def test_about_two_hours(table, said):
+    table.asks("E quanto tempo você tem para cozinhar de cada vez?")
+    table.says(said)
+    confirm(table, "tempo_por_sessao", said, value=120)
+
+
+@pytest.mark.parametrize("said", ["Só amanhã consigo", "Topo, mas amanhã", "Sim, outro dia eu faço"])
+def test_tomorrow_is_not_cooking_everything_today(table, said):
+    table.escondidinho()
+    table.asks("Dá para fazer tudo hoje, de uma vez, enquanto o gás dura?")
+    table.says(said)
+    detour = {"dish_id": DISH, "fact": "gás", "note": "Fazer tudo hoje, enquanto o gás dura", "quote": said}
+    with pytest.raises(SaborError):
+        table.agent.kitchen_confirm("s1", workaround=detour)
+
+
+def test_she_will_cook_it_today(table):
+    table.escondidinho()
+    table.asks("Você vai fazer o escondidinho enquanto esse gás ainda dura, ou vai trocar o botijão antes?")
+    said = "Vou fazer hoje mesmo, moça. O gás dura mais um dia, então dá tempo."
+    table.says(said)
+    note = "Fazer o escondidinho hoje, com o gás que ainda dura"
+    table.agent.kitchen_confirm("s1", workaround={"dish_id": DISH, "fact": "gás", "note": note, "quote": said})
+
+
+def test_not_letting_it_boil_is_knowing_how():
+    cream = "juntar creme de leite fora do fogo"
+    subject = catalog.subject(catalog.resolve(cream, "technique").key, cream)
+    heard = proof.Heard("s1", 1, "Sei sim, faço em fogo baixo e não deixo ferver.", "", f"Você já fez {cream}?")
+    heard = proof.replace(heard, message=heard.quote)
+    assert not isinstance(proof.confirms(heard, subject, "yes"), proof.Refusal)
+
+
+def test_finishing_with_cream_is_everyday():
+    assert catalog.declared([], ["finalizar com creme de leite sem deixar ferver (para não talhar)"], "") == {}
+
+
+@pytest.mark.parametrize(
+    ("said", "value"),
+    [
+        ("Lá na igreja as 6 bocas funcionam", 6),
+        ("Se as 4 bocas funcionam eu faço", 4),
+        ("Minha nora tem fogão de 6 bocas", 6),
+        ("Minha comadre tem fogão de 6 bocas", 6),
+        ("Vou ganhar um fogão de 6 bocas", 6),
+        ("Eu tive um fogão de 6 bocas", 6),
+    ],
+)
+def test_burners_that_are_not_in_her_kitchen(table, said, value):
+    table.says(said)
+    refused(table, "bocas", said, ".", value=value)
+
+
+@pytest.mark.parametrize("said", ["De oito até onze horas", "de 8h ao meio-dia"])
+def test_clocks_in_words(table, said):
+    table.asks("E quanto tempo você tem para cozinhar de cada vez?")
+    table.says(said)
+    refused(table, "tempo_por_sessao", said, ".", value=480)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Congele por uma hora", "Congele por pelo menos 2 horas", "Congele por cerca de 2 horas", "Use o freezer por 2 horas"],
+)
+def test_freezing_for_hours_in_words_needs_a_freezer(text):
+    assert "freezer" in {r.key for r in catalog.detect(text)}
+
+
+def test_the_freezer_for_months_is_only_storage():
+    assert "freezer" not in {r.key for r in catalog.detect("Congele por até 3 meses")}

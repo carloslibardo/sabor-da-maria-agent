@@ -369,3 +369,13 @@ def test_a_good_idea_is_not_an_amount(ready):
         "change_quote": "Sim, uma boa ideia",
     }
     ready.escondidinho(ingredients=[mine | {"quantity": 400}])
+
+
+def test_news_in_the_middle_of_the_method_is_not_a_step():
+    news = (
+        "Notícias relacionadas\n[Pastel de forno de frango.\nFoto: X ###### Pastel de forno](https://a.example/1) "
+        "[Bolo assado\nFoto: Y](https://a.example/2) [Outra](https://a.example/3)\n"
+    )
+    text = recipe.preparation(f"**Modo de preparo**\nDoure o frango.\n{news}Junte o creme de leite.\n")
+    assert "forno" not in text and "assado" not in text and "creme" in text
+    assert "forno" in recipe.preparation("## Modo de preparo\nLeve ao [forno](https://a.example/f) por 20 minutos")

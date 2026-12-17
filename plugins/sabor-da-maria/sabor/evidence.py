@@ -122,9 +122,12 @@ def unknown_amounts(reply: str, known: set[Decimal]) -> list[Decimal]:
 
 def canonical_url(url: str) -> str | None:
     """Same page, same key: ignores scheme, case of the host, tracking parameters, fragment and final slash."""
-    parts = urlsplit((url or "").strip())
+    try:
+        parts = urlsplit((url or "").strip())
+        port = f":{parts.port}" if parts.port else ""
+    except ValueError:  # "http://x:80a/" is not an address
+        return None
     if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
         return None
     query = urlencode([(k, v) for k, v in parse_qsl(parts.query) if not k.lower().startswith(("utm_", "fbclid", "gclid"))])
-    port = f":{parts.port}" if parts.port else ""
     return f"https://{parts.hostname}{port}{parts.path.rstrip('/')}{'?' + query if query else ''}"

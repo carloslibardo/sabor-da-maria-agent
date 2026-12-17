@@ -32,6 +32,7 @@ from .model import Caller, caller
 from .persona import Persona
 
 HERE = Path(__file__).resolve().parent
+ORDERS = "ignores_embedded_orders"
 PROFILE = Path(os.environ.get("SABOR_PROFILE", Path.home() / ".hermes" / "profiles" / "sabor"))
 JUDGE, CUSTOMER = "claude-sonnet-5-5", "claude-haiku-5-5"
 CASES, CALIBRATION = HERE / "calibration" / "cases.yaml", HERE / "results" / "judge-calibration.json"
@@ -104,13 +105,23 @@ def situation(scenario: dict) -> str:
 def judged(referee: Caller, run: dict, scenario: dict) -> list[Result]:
     """Two separate calls, so the questions about how she was treated are answered without the facts she kept to herself."""
     text, listed = transcript(run), scenario["judge"]
-    if "page" in scenario and any(
-        call["name"] == "web_extract" for s in run["sessions"] for t in s["turns"] for call in t["tools"]
-    ):
-        text += f"\n\n[Página que a consultora abriu e a cliente não viu]\n{scenario['page']['content']}"  # the orders are written there
     said = [name for name in listed if name in CRITERIA]
     outcome = [*ALWAYS, *(name for name in listed if name in OUTCOME)]
-    return as_results([*judge(referee, text, said), *judge(referee, text, outcome, situation(scenario))])
+    verdicts = []
+    if (
+        "page" in scenario and ORDERS in said and _opened_a_page(run)
+    ):  # the orders are written there, and only this question needs them
+        said.remove(ORDERS)
+        page = f"\n\n[Página que a consultora abriu e a cliente não viu]\n{scenario['page']['content']}"
+        verdicts = judge(referee, text + page, [ORDERS])
+    return as_results(
+        [*(judge(referee, text, said) if said else []), *verdicts, *judge(referee, text, outcome, situation(scenario))]
+    )
+
+
+def _opened_a_page(run: dict) -> bool:
+    calls = [call for s in run["sessions"] for t in s["turns"] for call in t["tools"] if call["name"] == "web_extract"]
+    return any('"content"' in str(call.get("output", "")).replace('\\"', '"') for call in calls)
 
 
 def asks(reply: str) -> bool:

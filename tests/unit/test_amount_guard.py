@@ -153,3 +153,22 @@ def test_a_bad_link_and_a_bad_amount_are_both_handled(plugin):
     turn(plugin, "oi")
     text = reply(plugin, "Custa R$ 47,13, veja https://receitas.example/x")
     assert "http" not in text and adapter.WARNING_MARK in text
+
+
+@pytest.mark.parametrize("broken", ["http://x:80a/", "http://[abc"])
+def test_a_malformed_address_does_not_turn_the_guards_off(plugin, broken):
+    turn(plugin, f"olha {broken}")
+    assert broken not in reply(plugin, f"Veja {broken} e {URL}/outra")
+
+
+@pytest.mark.parametrize("text", ["www.nao-aberta.com.br/receita", "[a receita](www.nao-aberta.com.br/receita)"])
+def test_an_address_without_http_is_a_link_too(plugin, text):
+    turn(plugin, "oi")
+    assert "nao-aberta" not in reply(plugin, f"Achei esta: {text}")
+
+
+@pytest.mark.parametrize("text", ["`{}`", "“{}”", "{}…", "{}—boa"])
+def test_an_opened_link_passes_beside_any_mark(plugin, text):
+    turn(plugin, "oi")
+    plugin.store.save_page(adapter.canonical_url(URL), "t", PAGE)
+    assert reply(plugin, text.format(URL)) is None
