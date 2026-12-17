@@ -62,7 +62,7 @@ CATALOG = [
     _equipment(
         "freezer",
         "freezer ou congelador com espaço",
-        r"(?:lev\w+|coloc\w+|coloqu\w+|deix\w+|volt\w+|ponha|us[ea]r?)(?: \w+){0,4} (?:freezer|congelador)|congel(?:e|ar) por(?: \w+){0,4} (?:\d+ ?)?(?:h|horas?|min|minutos?)",
+        r"(?:lev\w+|coloc\w+|coloqu\w+|deix\w+|volt\w+|ponha|us[ea]r?)(?: \w+){0,4} (?:freezer|congelador)|congel(?:e|ar) por(?: (?!mes|dias?\b|semana)\w+){0,4} (?:\d+ ?)?(?:h|horas?|min|minutos?)",
         speech=r"freezer|congelador",
     ),
     _equipment("churrasqueira", "churrasqueira ou grelha", r"churrasqueira|grelha"),

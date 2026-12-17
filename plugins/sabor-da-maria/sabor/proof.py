@@ -96,7 +96,7 @@ _ANOTHER_WISH = re.compile(
 _WITH_A_YES = set(
     "sim pode ser isso claro certeza perfeito perfeita beleza blz ok okay bom boa otimo otima certo certinho show manda mande combinado fechado"
     " fechou partiu obrigada obrigado brigada legal ideia delicia maravilha tudo bem ta e por poe ponha coloca colocar bota botar pra dentro"
-    " concordo adoro amo gosto oba opa ah olha eba viu ne tranquilo gostei demais me te passa passar fecha faco tenho senhora animada dona maria fia filha amiga meu minha nosso nossa".split()
+    " concordo adoro amo gosto oba opa ah olha eba viu ne tranquilo gostei demais me te passa passar fecha faco senhora animada dona maria fia filha amiga meu minha nosso nossa".split()
 )
 _TOO_MUCH = re.compile(r"(?<!mais )(?<!bom )(?<!otimo )\b(car[oa]|carissim[oa]|demais|muito dinheiro)\b")
 _NOT_TOO_MUCH = re.compile(r"\bnao (e|ta|esta|fica|ficou|acho|achei) (muito |tao )?car[oa]\b")
@@ -131,16 +131,19 @@ _ABOUT_THE_KITCHEN = set(
 )
 _ABOUT_HOW_LONG = set("volta torno coisa perto media periodo".split())  # "por volta de 2 horas", only as an answer
 _OF_THE_DISH = re.compile(
-    r"\b(minutos|horas?|h|min) (de|no|ao|em) (forno|fogo|fogao|cozimento|preparo|panela)\b|\bate ficar\b|\b(e|eh) o que leva\b|\bta pronto\b"
+    r"\b(minutos|horas?|h|min) (de|no|ao|em) (forno|fogo|fogao|cozimento|preparo|panela)\b|\bate ficar\b|\bentao\b.*\bcabem?\b|\b(e|eh) o que leva\b|\bta pronto\b"
 )
 _ASKS_LIMIT = re.compile(
     r"\b(tem|pode|podem|consegue|funciona\w*|livres?|disponive\w+|sobra|costuma ter|de cada vez|de uma vez|por vez|por dia|quanto tempo voce|ao mesmo tempo|quantos minutos)\b"
 )
 _ASKS_DISH = re.compile(r"\b(receita|prato|leva|levam|demora|rende|porcoes|usa)\b")
-_WORKING = re.compile(r"\b(funcion\w+|livres?|prest\w+|pegam?|acendem?|(so )?uso|posso usar|cabem|so da|so posso|boas?|bons)\b")
-_THEY_WORK = re.compile(
-    r"\b(as |os )?\w+ (bocas|queimadores) (todas |todos )?(funcionam|acendem|prestam|pegam)\b"
-)  # "as 4 bocas funcionam"
+_WORKING = re.compile(
+    r"\b(funcion\w+|livres?|prest\w+|pegam?|acendem?|(so )?uso|posso usar|cabem|so da|so posso|contar com|boas?|bons)\b"
+)
+_THEY_WORK = re.compile(  # "as 4 bocas funcionam", "só uma boca do fogão tá funcionando"
+    r"\b(?:as |os |so |apenas )?\w+ (?:bocas?|queimador(?:es)?) (?:d[oe] (?:meu )?fogao )?(?:todas |todos )?(?:ta |tao |esta |estao )?"
+    r"(?:funciona(?:m|ndo)?|acendem?|prestam?|pegam?)\b"
+)
 _PER_SESSION = re.compile(  # "cozinho 2 horas por vez", with nothing cooked in it: "cozinho o frango 2 horas" is the dish
     r"(?:e |eu |ai |sempre |normalmente |geralmente )*cozinho (?:por |ate |umas? |uns )*(?:\d+|uma|duas|tres|quatro|cinco)(?: e meia)? ?(?:h|horas?|min|minutos)(?: e meia)?"
     r" (?:por vez|de cada vez|cada vez|de uma vez|seguid[oa]s|por dia)"
@@ -151,8 +154,14 @@ _ALREADY_THE_REST = re.compile(
 )  # "só 3, uma queimou"
 _FAULT = re.compile(r"\bnao (funcion\w+|prest\w+|pegam?|acendem?|ta|esta|estao)\b")
 _POORLY = re.compile(  # it works, but not well enough to count on
-    r"\b(entupid[oa]s?|ruim|ruins|pessim[oa]s?|frac[oa]s?|falha(m|ndo)?|problemas?|apaga\w*|vaza\w*)\b"
+    r"\b(entupid[oa]s?|ruim|ruins|pessim[oa]s?|frac[oa]s?|falha(m|ndo)?|problemas?|apaga\w*|vaza\w*|deslig\w+|falh(ou|ava))\b"
 )
+_ONE_OF_THEM = re.compile(  # "uma não dá chama": after the number of burners, one told apart has something wrong
+    r"^(?:mas |so que |porem |e |ai |tem )*(?:(?:uma?|duas|dois|tres|\d)\b|(?:a|as) outras?\b)(?! (?:botij|panela|grande|pequen|medi|maravilha|beleza|delicia))"
+)
+_PLAIN_BUT = re.compile(
+    r"\b(pequen\w+|velh\w+|antig\w+|simples|modest\w+|nao vou usar|me (diz|fala|passa|manda|conta)|quanto|qual)\b"
+)  # "tenho, mas é pequeno" is still an oven
 _TOMORROW = re.compile(r"\b(amanha|outro dia|semana que vem|depois eu)\b")
 _BUT = ("mas ", "so que ", "porem ", "embora ", "apesar ")
 _SOMEBODY_ELSES = re.compile(
@@ -482,6 +491,8 @@ def _affirmed(
         ending = "guarde status no, proponha cozinhar tudo hoje, de uma vez, e guarde o sim dela em workaround"
         way = ending if subject.key == "gas" else "confirme se está funcionando hoje"
         return Refusal(f"ela contou um problema com {subject.label}", way)
+    if not subject.technique and subject.key != "espaco_geladeira" and any(_has_a_catch(c.words) for c in about if c in sentence):
+        return Refusal(f"ela pôs um porém em {subject.label}", "pergunte se funciona bem hoje")
     if any(_UNSURE.search(c.words) for c in about if c in sentence):
         return Refusal("ela não deu certeza", "pergunte de um jeito concreto: já usou? já fez? como ficou?")
     whole = " ".join(c.words for c in sentence)
@@ -627,10 +638,11 @@ def _out_of_order(sentence: list[_Clause], after: list[_Clause], subject: Subjec
         told = [f for f in figures(c.raw) if not _is_time(f.unit)]
         working = _WORKING.search(c.words) and all(_is_bare(f) or f.unit.startswith("boca") for f in told)  # "mas só uso 3"
         fine = working or (not told and _YES.search(c.words) and not _negative(c.words))
-        but = c.words.startswith(_BUT) and not fine
+        but = c.words.startswith(_BUT) and not fine and not c.question and (c in sentence or told)
         faulty = _FAULT.search(c.words) or _broken(c.words) or _poorly(c.words)
-        others = catalog.mentioned(re.sub(r"\b(vaza\w*) gas\b", r"\1", c.words)) - {subject.key}
-        if not (but or faulty) or others:
+        apart = c != sentence[0] and _told_apart(c, sentence)
+        others = catalog.mentioned(c.words) - {subject.key} - ({"gas"} if apart or "vaza" in c.words else set())
+        if not (but or faulty or apart) or others:
             continue
         rest = (
             re.search(r"\b(as|os) outr[oa]s\b|\ba outra (ta|esta)\b", c.words)
@@ -641,6 +653,14 @@ def _out_of_order(sentence: list[_Clause], after: list[_Clause], subject: Subjec
             return Decimal(0)
         return told[0].value if told else Decimal(1)
     return Decimal(0)
+
+
+def _told_apart(clause: _Clause, sentence: list[_Clause]) -> bool:
+    """ "Uma não dá chama", and not "uma grande e três pequenas", which adds up to all of them, nor "só 3, uma queimou"."""
+    if not _ONE_OF_THEM.search(clause.words) or _is_time(next((f.unit for f in figures(clause.raw)), "")):
+        return False
+    parts = sum(f.value for f in figures(clause.raw))
+    return parts not in [f.value for c in sentence if c != clause for f in figures(c.raw)]
 
 
 def _is_bare(figure: Figure) -> bool:
@@ -751,6 +771,11 @@ def _lowered_later(heard: Heard, subject: Subject, value: int) -> str:
 
 def _negative(words: str) -> bool:
     return bool(_NEGATION.search(_HARMLESS.sub(" ", words)))
+
+
+def _has_a_catch(words: str) -> bool:
+    """A "mas" is a problem unless it clearly is not. No list of problems would be complete."""
+    return words.startswith(_BUT) and not (_YES.search(words) or _HARMLESS.search(words) or _PLAIN_BUT.search(words))
 
 
 def _poorly(words: str) -> bool:

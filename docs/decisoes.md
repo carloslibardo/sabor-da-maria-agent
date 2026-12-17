@@ -56,6 +56,11 @@ primeira palavra depois de "quero" era pouco, porque "quero uma receita de lasan
 quatro, porque a palavra "tem" parecia um sim: agora, se o "mas" traz outro número, as bocas diminuem. "Tenho, mas tá ruim" também deixou de provar um
 forno bom. O endereço que a página não abriu agora é barrado mesmo sem "http", e o Hermes segura a resposta até essa conferência terminar.
 
+**Sétima revisão.** Cada rodada achava outro jeito de contar o mesmo defeito: "uma não dá chama", "uma é fraquinha". Parei de listar defeitos. Agora, uma
+boca citada à parte depois do total diminui o número, e um "mas" depois do forno pede nova pergunta, a não ser que seja claramente inofensivo ("mas é
+pequeno"). Para não trocar um erro por outro, passei pelas regras todas as respostas sobre a cozinha que as conversas gravadas tinham: nenhuma que valia
+deixou de valer, e 17 recusas indevidas sumiram.
+
 **Custo.** Regra de linguagem erra para os dois lados. Escolhi errar para o lado de perguntar de novo. O primeiro teste com modelo real já achou uma
 recusa indevida ("sem forno eu faço na frigideira"), que virou teste.
 

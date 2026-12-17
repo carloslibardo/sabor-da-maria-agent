@@ -1276,3 +1276,151 @@ def test_freezing_for_hours_in_words_needs_a_freezer(text):
 
 def test_the_freezer_for_months_is_only_storage():
     assert "freezer" not in {r.key for r in catalog.detect("Congele por até 3 meses")}
+
+
+# ---------------------------------------------------------------- the seventh review and the conversations on d5be53d
+
+
+@pytest.mark.parametrize(
+    "rest",
+    [
+        "uma não dá chama",
+        "mas uma não tem gás",
+        "uma solta gás",
+        "uma é fraquinha",
+        "uma tá desregulada",
+        "uma demora pra acender",
+        "uma solta fumaça",
+        "uma com vazamento de gás",
+        "e uma tá esquisita",
+        "a outra faz barulho",
+    ],
+)
+def test_one_burner_told_apart_is_not_counted(table, rest):
+    table.asks(BURNERS)
+    table.says(f"São 4 bocas, {rest}")
+    refused(table, "bocas", f"São 4 bocas, {rest}", ".", value=4)
+    confirm(table, "bocas", f"São 4 bocas, {rest}", value=3)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "São 4 bocas, uma grande e três pequenas",
+        "São 4 bocas, duas na frente e duas atrás",
+        "São 4 bocas, e umas 2 horas de manhã",
+        "São 4 bocas, e tenho um botijão cheio",
+        "São 4 bocas, uma maravilha",
+        "São 4 bocas, uso todas",
+        "São 4 bocas, e faço 2 panelas grandes de feijão",
+    ],
+)
+def test_four_burners_described_are_still_four(table, said):
+    table.asks(BURNERS)
+    table.says(said)
+    confirm(table, "bocas", said, value=4)
+
+
+def test_she_can_count_on_three(table):
+    table.asks(BURNERS)
+    table.says("São 4 bocas, mas pode contar com 3")
+    refused(table, "bocas", "São 4 bocas, mas pode contar com 3", ".", value=4)
+    confirm(table, "bocas", "São 4 bocas, mas pode contar com 3", value=3)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Tenho, mas desliga sozinho",
+        "Tenho, mas falhou ontem",
+        "Tenho, mas esquenta pouco",
+        "Tenho, só que queima tudo embaixo",
+        "Tenho, desliga sozinho",
+    ],
+)
+def test_a_but_after_the_oven_is_asked_about(table, said):
+    table.asks("Você tem forno que funcione bem?")
+    table.says(said)
+    refused(table, "forno", said, ".")
+
+
+@pytest.mark.parametrize("said", ["Tenho, mas é pequeno", "Tenho, é velho mas funciona bem", "Tenho sim, mas é simples"])
+def test_a_small_oven_is_an_oven(table, said):
+    table.asks("Você tem forno que funcione bem?")
+    table.says(said)
+    confirm(table, "forno", said)
+
+
+@pytest.mark.parametrize(
+    "said", ["Só uma boca do fogão tá funcionando", "Só uma boca funciona aqui", "Só 1 boca está funcionando"]
+)
+def test_only_one_burner_works_is_heard_without_a_question(table, said):
+    table.asks("O seu fogão, o gás e a energia dão conta de cozinhar mais uma panela hoje?")
+    table.says(f"{said}. O gás tá no fim.")
+    refused(table, "bocas", said, ".", value=2)
+    confirm(table, "bocas", said, value=1)
+
+
+@pytest.mark.parametrize(
+    ("asked", "said"),
+    [
+        ("Sobra lugar na geladeira para as 6 porções do escondidinho?", "Tenho sim"),
+        ("Você já tem batata para o escondidinho?", "Tenho sim"),
+        ("Posso fechar o escondidinho e te passar a lista de compras?", "Ok, tenho que ver"),
+    ],
+)
+def test_having_something_is_not_accepting_the_dish(ready, asked, said):
+    ready.asks(asked)
+    ready.says(said)
+    with pytest.raises(SaborError):
+        ready.agent.dish_decide("s1", DISH, "accept", quote=said)
+
+
+def test_storage_advice_before_a_time_needs_no_freezer():
+    assert "freezer" not in {r.key for r in catalog.detect("Pode congelar por 3 meses. Asse 40 minutos")}
+
+
+@pytest.mark.parametrize(
+    ("fact", "asked", "said"),
+    [
+        ("forno", "Você tem forno funcionando?", "Tenho forno sim, moça, mas não vou usar pro escondidinho"),
+        (
+            "freezer",
+            "Você tem freezer com espaço?",
+            "Freezer também tenho e funciona. Mas me diz logo quanto custam as coisinhas",
+        ),
+        ("forno", "Você tem forno funcionando?", "Tenho sim, mas me passa a lista"),
+    ],
+)
+def test_a_but_about_something_else_is_not_a_catch(table, fact, asked, said):
+    table.asks(asked)
+    table.says(said)
+    confirm(table, fact, re.split(r", m|\. ", said)[0])
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "O fogão tem 4 bocas e todas funcionam, e o gás está cheio. Mas e no aplicativo, dá para entregar assim, sem a casquinha?",
+        "O fogão tem 4 bocas e todas funcionam. Mas ela não vai ficar dourada, né?",
+    ],
+)
+def test_a_doubt_about_the_dish_does_not_take_a_burner(table, said):
+    table.asks("Essa versão no fogão serve para você?")
+    table.says(said)
+    confirm(table, "bocas", "O fogão tem 4 bocas e todas funcionam", value=4)
+
+
+@pytest.mark.parametrize("rest", ["Mas uma não presta", "Uma não dá chama", "Mas duas tão ruins"])
+def test_the_bad_burner_may_come_in_the_next_sentence(table, rest):
+    table.asks(BURNERS)
+    table.says(f"São 4 bocas. {rest}")
+    refused(table, "bocas", "São 4 bocas", ".", value=4)
+
+
+@pytest.mark.parametrize("rest", ["então os 40 minutos cabem bem", "então 1h10 cabe tranquilo"])
+def test_the_time_of_the_dish_that_fits_is_not_her_limit(table, rest):
+    table.asks("E quanto tempo você costuma ter para cozinhar de uma vez?")
+    table.says(f"Consigo cozinhar 2 horas de cada vez, {rest}")
+    confirm(table, "tempo_por_sessao", "Consigo cozinhar 2 horas de cada vez", value=120)
+    refused(table, "tempo_por_sessao", "Consigo cozinhar 2 horas de cada vez", ".", value=180)

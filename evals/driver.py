@@ -88,7 +88,11 @@ class HermesDriver:
         final = source.parent / f"{self.PREFIX}{uuid.uuid4().hex[:8]}"
         self.profile = source.parent.parent / f".{final.name}"  # Hermes must not start on a profile that is not ready yet
         unwanted = shutil.ignore_patterns("sessions", "logs", "memories", "__pycache__", "*.db*", "*.lock")
-        shutil.copytree(source, self.profile, ignore=unwanted)
+        try:
+            shutil.copytree(source, self.profile, ignore=unwanted)
+        except BaseException:
+            shutil.rmtree(self.profile, ignore_errors=True)  # it may already hold the key
+            raise
         shutil.rmtree(self.profile / "sabor-da-maria", ignore_errors=True)
         if overlay:  # another persona and configuration on the same Hermes, without the plugin and its skills
             for folder in ("plugins", "skills"):
