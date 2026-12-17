@@ -86,6 +86,23 @@ def pending(blockers: list[dict]) -> list[dict]:
     return blockers
 
 
+def ask_now(blockers: list[dict]) -> list[str]:
+    """The questions of the next message, at most two: what can sink the dish alone, then stove and time, then the rest."""
+    open_ones = {b["detalhe"]: b["pergunta"] for b in blockers if b["tipo"] == "falta_perguntar"}
+    usual = {key: item.label for key, item in OPERATIONAL.items()}
+    if hard := [question for label, question in open_ones.items() if label not in usual.values()]:
+        return hard[:1]
+    left = {
+        key: open_ones[usual[key]]
+        for key in ("bocas", "tempo_por_sessao", "gas", "energia", "espaco_geladeira")
+        if usual[key] in open_ones
+    }
+    if left.get("gas") == OPERATIONAL["gas"].question and "energia" in left:  # one question, and she answers both
+        left["gas"] = "O gás e a luz dão conta de cozinhar mais do que hoje, sem faltar nem cair?"
+        del left["energia"]
+    return list(left.values())[:2]
+
+
 def recipe_blockers(dish: dict) -> list[dict]:
     found = [
         {
@@ -165,6 +182,7 @@ def check(key: str, dish: dict, plan: Plan, books: Books, blockers: list[dict], 
         "supondo_que_ela_tem": BASICS,
         "pode_aceitar": not blockers,
         "pendencias": pending(blockers),
+        "pergunte_agora": ask_now(blockers),
     }
     if not accepted:
         result["aviso"] = "Prato ainda não aceito: não apresente isto como lista de compras."

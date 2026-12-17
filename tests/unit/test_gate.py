@@ -234,3 +234,18 @@ def test_without_the_oven_can_be_the_way_around_or_the_problem(table, words, wor
     else:
         with pytest.raises(SaborError):
             table.agent.kitchen_confirm("s1", workaround=way)
+
+
+def test_the_tool_groups_the_questions_of_the_next_message(table):
+    GAS_AND_POWER = "O gás e a luz dão conta de cozinhar mais do que hoje, sem faltar nem cair?"
+    first = table.escondidinho()["pergunte_agora"]
+    assert first == ["Você tem forno que funcione bem?"]  # what can sink the dish comes alone
+    table.says("tenho forno sim, funciona bem")
+    asked = table.agent.kitchen_confirm("s1", [{"fact": "forno", "status": "yes", "quote": "tenho forno sim, funciona bem"}])
+    (now,) = asked["pergunte_agora"].values()
+    assert len(now) == 2 and "bocas" in now[0] and "minutos" in now[1]
+    said = "tenho 4 bocas e tenho 120 minutos"
+    table.says(said)
+    facts = [{"fact": f, "status": "yes", "value": v, "quote": said} for f, v in (("bocas", 4), ("tempo por sessão", 120))]
+    (now,) = table.agent.kitchen_confirm("s1", facts)["pergunte_agora"].values()
+    assert now[0] == GAS_AND_POWER and "geladeira" in now[1] and len(now) == 2

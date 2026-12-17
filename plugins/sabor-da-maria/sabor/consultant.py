@@ -252,6 +252,7 @@ class Consultant:
             "ok": True,
             "cozinha": views.kitchen(books.state),
             "falta_por_prato": self._open_questions(books),
+            "pergunte_agora": self._next_questions(books),
             "alertas": self.alerts(books),
         }
 
@@ -613,6 +614,10 @@ class Consultant:
         talking = [k for k, d in books.state["dishes"].items() if d["status"] == "candidate"]
         pending = {k: views.pending(self.blockers(books, k)) for k in talking}
         return {k: [b["pergunta"] for b in found] for k, found in pending.items()}
+
+    def _next_questions(self, books: Books) -> dict[str, list[str]]:
+        talking = [k for k, d in books.state["dishes"].items() if d["status"] == "candidate"]
+        return {k: views.ask_now(self.blockers(books, k)) for k in talking}
 
     def _accepted(self, books: Books, dish_id: str) -> tuple[str, dict]:
         key, dish = self._accepted_dish(books, dish_id, "o preço vem depois do aceite")
