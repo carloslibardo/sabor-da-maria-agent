@@ -63,6 +63,8 @@ def load_scenarios(only: list[str]) -> list[dict]:
 
 def read_key(profile: Path, auth: str) -> str:
     """From the environment or the ``.env`` of the installed profile. It is never printed."""
+    if auth == "claude-login":
+        return ""
     name = SECRETS[auth]
     if key := os.environ.get(name):
         return key
@@ -197,7 +199,9 @@ def main() -> None:
     parser.add_argument("--max-usd", type=float, default=10.0)
     parser.add_argument("--parallel", type=int, default=3)
     parser.add_argument("--calibrate", action="store_true", help="only measure the judge against the labelled cases")
-    parser.add_argument("--auth", choices=[*SECRETS], default="api-key", help="who pays: an API key, or your own Claude plan")
+    parser.add_argument(
+        "--auth", choices=[*SECRETS, "claude-login"], default="api-key", help="who pays: an API key, or your own Claude plan"
+    )
     parser.add_argument("--out", type=Path, default=None, help="folder for the report, default evals/results/<variant>-<model>")
     args = parser.parse_args()
     key = read_key(PROFILE, args.auth)

@@ -20,6 +20,7 @@ import yaml
 SUBSCRIPTION_PLUGIN = "claude-subscription-directsdk"
 SUBSCRIPTION_PROVIDER = "claude-subscription-directsdk-experimental"
 SECRETS = {"api-key": "ANTHROPIC_API_KEY", "subscription": "CLAUDE_CODE_OAUTH_TOKEN"}
+CLAUDE_PLAN = ("subscription", "claude-login")  # with a token of `claude setup-token`, or with the login the program already has
 FIXED_PAGE = Path(__file__).resolve().parent / "fixed_page"
 
 # US$ per million tokens: input, output, cache read, cache write. From platform.claude.com/docs/en/about-claude/pricing, 2026-12-16.
@@ -55,6 +56,11 @@ def without_cached(tokens: dict) -> dict:
     return tokens | {"input": fresh} if tokens.get("total") and fresh >= 0 else tokens
 
 
+def without_claude_session(env) -> dict[str, str]:
+    """When the evaluation starts inside Claude Code, the variables of that session must not reach the programs it calls."""
+    return {k: v for k, v in env.items() if not k.startswith(("CLAUDECODE", "CLAUDE_CODE_", "CLAUDE_PID", "CLAUDE_EFFORT"))}
+
+
 class HermesDriver:
     """Hermes on a throw-away copy of the profile, so a run never sees or changes the dishes and memories in real use.
 
@@ -87,14 +93,18 @@ class HermesDriver:
             shutil.copytree(overlay, self.profile, dirs_exist_ok=True)
         self._spent: dict[str, dict] = {}  # Hermes reports the tokens of the whole session; this gives those of one turn
         hidden = {"HERMES_HOME", *SECRETS.values()}
-        self.env = {k: v for k, v in os.environ.items() if k not in hidden} | {"NO_COLOR": "1"} | (process_env or {})
+        self.env = (
+            {k: v for k, v in without_claude_session(os.environ).items() if k not in hidden}
+            | {"NO_COLOR": "1"}
+            | (process_env or {})
+        )
         try:
             if api_key:
                 secret = self.profile / ".env"
                 secret.unlink(missing_ok=True)
                 secret.touch(mode=0o600)
                 secret.write_text(f"{SECRETS[auth]}={api_key}\n")
-            if auth == "subscription":
+            if auth in CLAUDE_PLAN:
                 self._hermes("-p", self.profile.name, "plugins", "install", SUBSCRIPTION_PLUGIN)
             self._configure(base_url, auth, page)
         except BaseException:
@@ -111,7 +121,7 @@ class HermesDriver:
         config = yaml.safe_load(file.read_text())
         if base_url:
             config["model"]["base_url"] = base_url
-        if auth == "subscription":
+        if auth in CLAUDE_PLAN:
             config["model"]["provider"] = SUBSCRIPTION_PROVIDER
         if page:  # this page is the whole internet of the scenario
             shutil.copytree(FIXED_PAGE, self.profile / "plugins" / FIXED_PAGE.name)

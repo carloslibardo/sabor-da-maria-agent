@@ -113,7 +113,8 @@ mínimo e avisa quando o preço escolhido deixou de compensar.
 | Ponta a ponta | Três conversas no Hermes real, com um modelo de mentira que segue um roteiro | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade | `python -m evals.run --k 3 --max-usd 10` |
 
-Só a última camada gasta dinheiro. O comando para quando chega ao limite informado. Com `--auth subscription` ela usa a sua assinatura do Claude.
+Só a última camada gasta dinheiro. O comando para quando chega ao limite informado. Com `--auth claude-login` ela usa a assinatura em que o Claude Code já está
+logado na máquina, e com `--auth subscription` o token de `claude setup-token`.
 Para preparar o ambiente: `pip install pytest -r evals/requirements.txt`, com Python 3.11 ou mais novo. Contrato e ponta a ponta precisam também
 do Hermes e do perfil `sabor` instalados. O contrato usa ainda o código do Hermes em `~/src/hermes-agent` (ou em `HERMES_SRC`) e o ambiente de
 testes dele.

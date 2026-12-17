@@ -578,3 +578,22 @@ def test_the_baseline_follows_the_same_style_rules_as_the_agent():
 
     agent, baseline = ((ROOT / f).read_text(encoding="utf-8") for f in ("SOUL.md", "evals/baseline/SOUL.md"))
     assert style(agent) == style(baseline) != []
+
+
+def test_the_login_of_the_claude_program_needs_no_credential(tmp_path, monkeypatch):
+    """Nothing is read, written or passed on: the official program finds the login that the person already has."""
+    seen = {}
+
+    def cli(command, **kwargs):
+        seen.update(kwargs)
+        return Done(
+            json.dumps({"is_error": False, "structured_output": {"message": "oi", "finished": False}, "total_cost_usd": 0})
+        )
+
+    for name in ("ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_SESSION_ID"):
+        monkeypatch.setenv(name, "valor-secreto")
+    monkeypatch.setattr(model.subprocess, "run", cli)
+    key = run.read_key(tmp_path, "claude-login")
+    assert key == ""
+    model.caller("claude-login", key, "claude-haiku-5-5").ask("s", [{"role": "user", "content": "oi"}], Line)
+    assert "valor-secreto" not in seen["env"].values()

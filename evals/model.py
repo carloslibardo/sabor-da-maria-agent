@@ -1,6 +1,6 @@
 """Small structured calls to Claude for the simulated customer and the judge, with the money they cost.
 
-There are two ways of paying. ``api-key`` uses the Anthropic SDK. ``subscription`` is for a person who runs the evaluation on their own
+There are two ways of paying. ``api-key`` uses the Anthropic SDK. ``subscription`` and ``claude-login`` are for a person who runs the evaluation on their own
 Claude plan: it asks the official Claude Code program, the only client a plan may be used with, and never touches the token itself.
 """
 
@@ -15,7 +15,7 @@ from typing import TypeVar
 import anthropic
 from pydantic import BaseModel, ValidationError
 
-from .driver import price_of
+from .driver import price_of, without_claude_session
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -62,7 +62,9 @@ class SubscriptionCaller:
 
     def __init__(self, token: str, model: str, effort: str = "low", timeout: int = 300):
         self.model, self.effort, self.timeout = model, effort, timeout
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith("ANTHROPIC_")} | {"CLAUDE_CODE_OAUTH_TOKEN": token}
+        self.env = {k: v for k, v in without_claude_session(os.environ).items() if not k.startswith("ANTHROPIC_")}
+        if token:  # without one, the program uses the login it already has
+            self.env["CLAUDE_CODE_OAUTH_TOKEN"] = token
         self.spent = 0.0
 
     def ask(self, system: str, messages: list[dict], shape: type[T]) -> T:
@@ -102,4 +104,4 @@ Caller = ApiCaller | SubscriptionCaller
 
 
 def caller(auth: str, secret: str, model: str, effort: str = "low") -> Caller:
-    return {"api-key": ApiCaller, "subscription": SubscriptionCaller}[auth](secret, model, effort)
+    return (ApiCaller if auth == "api-key" else SubscriptionCaller)(secret, model, effort)
