@@ -193,7 +193,12 @@ class Consultant:
     def _she_changed(self, session: str | None, raw: dict) -> bool:
         if not raw.get("change_quote"):
             return False
-        self._accept_proof(proof.changes(self._require_quote(session, raw["change_quote"]), raw["name"]))
+        heard = self._require_quote(session, raw["change_quote"])
+        self._accept_proof(proof.changes(heard, raw["name"]))
+        if not recipe.amount_told(raw, heard.message, heard.asked, raw.get("source_text", "")):
+            raise SaborError(
+                f"ela não disse esta quantidade de {raw['name']}", "use a quantidade que ela falou, ou pergunte de novo"
+            )
         return True
 
     def _yield_problem(self, session: str | None, portions: int, quote: str, page_text: str, her_own: bool) -> str:

@@ -2,6 +2,7 @@
 
 import pytest
 
+from sabor import recipe
 from sabor.consultant import SaborError
 
 from .conftest import URL
@@ -301,3 +302,26 @@ def test_a_page_without_the_yield_is_a_question_for_her(ready):
     assert [(b["tipo"], b["detalhe"]) for b in pending] == [("rendimento", "a página não diz quantas porções rende")]
     ready.says("aqui rende 4 porções")
     assert ready.agent.recipe_register(*recipe, source_url=url, portions_quote="rende 4 porções")["pendencias"] == []
+
+
+def test_a_changed_amount_is_the_one_she_said(ready):
+    ready.asks("Quanto de frango você quer usar?")
+    ready.says("Uns 400 gramas")
+    mine = {"name": "peito de frango", "unit": "g", "source_text": "600 g de peito de frango", "change_quote": "Uns 400 gramas"}
+    with pytest.raises(SaborError, match="não disse esta quantidade"):
+        ready.escondidinho(ingredients=[mine | {"quantity": 40}])
+    ready.escondidinho(ingredients=[mine | {"quantity": 400}])
+
+
+@pytest.mark.parametrize("title", ["Preparo e dicas", "Como fazer e dicas", "2. Modo de preparo"])
+def test_a_method_with_a_mixed_title_is_read(title):
+    assert "forno" in recipe.preparation(f"## {title}\nLeve ao forno")
+
+
+def test_questions_about_the_method_are_not_the_method():
+    assert recipe.preparation("## Dúvidas sobre o modo de preparo\nLeve ao forno") == ""
+
+
+def test_portions_written_in_words():
+    assert recipe.yield_difference("Rende seis porções", 6) == ""
+    assert "6 porções" in recipe.yield_difference("Rende seis porções", 8)

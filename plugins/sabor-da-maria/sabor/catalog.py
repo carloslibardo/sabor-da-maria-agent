@@ -27,6 +27,7 @@ class Subject:
     speech: str
     question: str
     has_number: bool = False
+    technique: bool = False
 
     def in_speech(self, words: str) -> bool:
         return bool(re.search(rf"\b(?:{self.speech})\b", words))
@@ -73,7 +74,7 @@ CATALOG = [
         "massa que cresce",
         r"sov(e|ar|ando)|fermento biologico|deixe crescer",
         "Você já fez massa que precisa sovar e crescer, como pão?",
-        r"sov\w+|fermento|pao(?! (?:na chapa|de queijo|de forma|de alho|frances))|paes|massas? (?:de (?:pao|pizza)|que cresce\w*)",
+        r"sov\w+|fermento biologico|pao(?! (?:na chapa|de queijo|de forma|de alho|frances))|paes|massas? (?:de (?:pao|pizza)|que cresce\w*)",
     ),
     _technique(
         "molho_bechamel", "molho branco (bechamel)", r"bechamel|molho branco|roux", "Você já fez molho branco sem empelotar?"
@@ -114,7 +115,9 @@ OPERATIONAL = {
             "Quantas bocas do fogão você pode usar ao mesmo tempo?",
             speech=r"bocas?|fogao|queimador(es)?",
         ),
-        Requirement("gas", "operational", "gás", "O gás dá conta de cozinhar mais do que hoje?", speech=r"gas|botij\w+|encanado"),
+        Requirement(
+            "gas", "operational", "gás", "O gás dá conta de cozinhar mais do que hoje?", speech=r"(?<!a )gas|botij\w+|encanado"
+        ),
         Requirement(
             "energia",
             "operational",
@@ -128,7 +131,8 @@ OPERATIONAL = {
             "espaço na geladeira",
             "Sobra espaço na geladeira para guardar as porções?",
             speech=r"espaco(?! n[oa] (?:forno|fogao|bancada|mesa|freezer))"
-            r"|(?:cabe\w*|sobra\w*|vazi[oa]|lugar)(?: \w+){0,4} geladeira|geladeira(?: \w+){0,4} (?:cabe\w*|sobra\w*|vazi[oa]|lugar)",
+            r"|(?:cabe\w*|sobra\w*|vazi[oa]|lugar)(?: \w+){0,4} geladeira"
+            r"|geladeira(?: \w+){0,4} (?:cabe\w*|sobra\w*|vazi[oa]|lugar|chei[oa]|lotad[oa]|encheu)",
         ),
         Requirement(
             "tempo_por_sessao",
@@ -205,7 +209,7 @@ def subject(key: str, label: str) -> Subject:
     speech = item.speech or item.pattern
     extra = [item.pattern] if item.pattern else []
     extra += ["geladeira"] if key == "espaco_geladeira" else []
-    return Subject(key, item.label, speech, "|".join([speech, *extra]), key in WITH_VALUE)
+    return Subject(key, item.label, speech, "|".join([speech, *extra]), key in WITH_VALUE, item.kind == "technique")
 
 
 def mentioned(words: str) -> set[str]:

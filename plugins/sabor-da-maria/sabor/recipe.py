@@ -8,13 +8,15 @@ from decimal import Decimal
 from .checks import SaborError, positive
 from .ledger import Need
 from .pantry import Pantry, clean_name, is_seasoning
-from .proof import figures, numbers
+from .proof import figures, number_word, numbers
 from .text import contains, norm
 from .units import convert, same_amount, to_base, unit_name
 
 _PREPARATION = re.compile(r"\b(modo de preparo|modo de fazer|como fazer|como preparar|preparo|instrucoes)\b")
 _PREPARATION_CHARS = 5000
-_METHOD = re.compile(r"\bmodo de (preparo|fazer)\b")  # "Modo de preparo e dicas" is the method
+_METHOD = re.compile(
+    r"(?:\d+ )?(?:o )?(modo de (preparo|fazer)|preparo|como (fazer|preparar))\b"
+)  # "Preparo e dicas" is the method
 _IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 _ONLY_A_LINK = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])?[ \t]*\[[^\]]*\]\([^)]*\)[ \t.,;]*$", re.MULTILINE)
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
@@ -104,7 +106,7 @@ def _is_measure(word: str) -> bool:
 def yield_difference(page_text: str, portions: int) -> str:
     """Empty when the page agrees with the portions. They divide every cost, so a page that does not tell them is a question."""
     found = []
-    for match in _YIELD.finditer(norm(page_text)):
+    for match in _YIELD.finditer(_in_digits(norm(page_text))):
         ends = [int(g) for g in match.groups() if g]
         found.append((ends[0], ends[-1]) if ends[0] <= ends[-1] else (ends[-1], ends[-1]))
     if not found:
@@ -113,6 +115,11 @@ def yield_difference(page_text: str, portions: int) -> str:
         return ""
     low, high = found[0]
     return f"a página diz {low if low == high else f'{low} a {high}'} porções, e aqui está {portions}"
+
+
+def _in_digits(words: str) -> str:
+    """ "Rende seis porções" as "rende 6 porções"."""
+    return " ".join(str(value) if (value := number_word(w)) else w for w in words.split())
 
 
 def longest_step(page_text: str) -> int:
@@ -144,10 +151,18 @@ def _own_words(page_text: str) -> str:
     for line in page_text.splitlines():
         if _TITLE.match(line):
             title = norm(line)
-            elsewhere = bool(_ANOTHER_SUBJECT.search(title)) and not _METHOD.search(title)
+            elsewhere = bool(_ANOTHER_SUBJECT.search(title)) and not _METHOD.match(title)
         if not elsewhere:
             lines.append(line)
     return "\n".join(lines)
+
+
+def amount_told(raw: dict, *texts: str) -> bool:
+    """The new amount of a change is in what she wrote, in what the agent proposed, or is the one of the page."""
+    if raw.get("quantity") is None:
+        return True
+    quantity = positive(raw["quantity"], f"quantidade de {raw['name']}")
+    return not numbers(texts[0]) or any(_same(text, quantity, raw.get("unit", "")) for text in texts)
 
 
 def not_told(names: list[str], her_words: str) -> list[str]:

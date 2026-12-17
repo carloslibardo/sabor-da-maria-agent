@@ -42,7 +42,9 @@ independente mostrou sete jeitos de passar assim. Hoje `proof.py` lê a frase in
 disse e fala que ela corrigiu depois.
 
 **Segunda revisão.** Ela mostrou que a prova era fraca para bocas e minutos, jeito alternativo de fazer, preço escolhido e palavras que servem a dois
-assuntos. Hoje cada número precisa vir com a própria unidade e falar da cozinha, não da receita, e pergunta não vale como resposta. Cada caso virou teste.
+assuntos. A terceira achou o mesmo problema em outras frases, e a regra se inverteu. Antes ela aceitava tudo, menos uma lista de frases ruins. Agora
+um número dito sem pergunta só vale se a frase descreve a cozinha, e depois de "quero" só vale o que aponta para este prato. Pergunta dela não vale
+como resposta. Cada caso virou teste.
 
 **Custo.** Regra de linguagem erra para os dois lados. Escolhi errar para o lado de perguntar de novo. O primeiro teste com modelo real já achou uma
 recusa indevida ("sem forno eu faço na frigideira"), que virou teste.

@@ -110,7 +110,7 @@ mínimo e avisa quando o preço escolhido deixou de compensar.
 |---|---|---|
 | Unidade | Regras, contas e leitura da planilha | `pytest` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | `scripts/contract.sh` |
-| Ponta a ponta | Duas conversas no Hermes real, com um modelo de mentira que segue um roteiro | `python -m pytest tests/e2e` |
+| Ponta a ponta | Três conversas no Hermes real, com um modelo de mentira que segue um roteiro | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade | `python -m evals.run --k 3 --max-usd 10` |
 
 Só a última camada gasta dinheiro. O comando para quando chega ao limite informado. Com `--auth subscription` ela usa a sua assinatura do Claude.
