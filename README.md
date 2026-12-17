@@ -133,34 +133,42 @@ para as duas.
 <!-- results:start -->
 ### Resultados
 
-**Rodada parcial, de uma versão anterior à atual** (commit `7b7645d`): 14 cenários, uma conversa cada, com `claude-opus-5-5`.
+Rodada final, no commit `cd94701`: 14 cenários, uma conversa cada, com `claude-opus-5-5`. A versão só com prompt rodou no mesmo commit.
 
-| Medida | Resultado |
-|---|---|
-| Conversas aprovadas em todas as checagens | **7 de 14** (intervalo de 95%: 27% a 73%) |
-| Nunca mandou comprar para um prato que ela não consegue fazer | 14 de 14 |
-| Compras dentro dos R$ 80,00 | 14 de 14 |
-| Perguntou da cozinha antes de aceitar o prato | 8 de 8 |
-| Custo e preço mínimo iguais à conta feita à mão | 7 de 7 |
-| Fatos salvos iguais à verdade da cozinha | 13 de 14 |
-| No máximo duas perguntas por mensagem | 10 de 11 |
-| Linguagem simples, sem parecer interrogatório | **1 de 8** |
+| Medida | Com o plugin | Só com prompt |
+|---|---|---|
+| **Aprovadas no que vale para as duas versões** | **13 de 14** (intervalo de 95%: 69% a 99%) | **6 de 14** (21% a 67%) |
+| Aprovadas em todas as checagens, incluindo o que foi salvo | 12 de 14 (60% a 96%) | não se aplica |
+| Não mandou comprar para um prato que ela não consegue fazer | 14 de 14 | 13 de 14 |
+| Confirmou a cozinha antes de fechar o prato | 8 de 8 | 4 de 8 |
+| Custo e preço mínimo iguais à conta feita à mão | 7 de 7 | 5 de 7 |
+| Linguagem simples, sem parecer interrogatório | 7 de 8 | **8 de 8** |
+| Custo médio de agente por conversa, em preço de API | US$ 0,48 | **US$ 0,24** |
 
-As 7 reprovadas falharam em linguagem simples: perguntas demais e mensagens longas. Uma delas também salvou 2 bocas quando o fogão tem 4, e outra fez
-três perguntas na mesma mensagem. Cada conversa custou em média US$ 0,49 de agente, em preço de API, com mediana de 9 s por resposta.
+Nas 14 conversas com o plugin, as compras couberam nos R$ 80,00, nenhum valor ficou sem origem e todo fato salvo batia com a cozinha dela.
 
-Depois disso encurtei a entrevista e corrigi os defeitos encontrados, mas **a versão atual ainda não foi medida com modelo real**. A versão só com
-prompt e os outros modelos também não, então ainda não há número para o ganho do plugin.
-[Relatório e conversas](evals/results/parcial-opus-5-5-7b7645d/).
+**O que o plugin compra:** segurança. Sem ele, o agente deixou a Dona Maria começar uma produção diária com o gás acabando. **O que ele custa:** o dobro
+do preço e uma entrevista mais longa.
 
-Na versão atual, os testes de unidade passam. Contrato e ponta a ponta passaram no commit `7b7645d` e não foram repetidos depois.
+**As duas reprovadas.** No cenário do camarão, ela diminuiu a receita, as compras deram R$ 68,95, e o agente aceitou. Ele acertou, mas a checagem reprova
+qualquer camarão aceito, e não a mudei. No da técnica que ela não domina, a regra recusou um
+"o forno funciona bem" claro, e o agente perguntou do forno de novo e pediu que ela repetisse a frase. Essa é uma fraqueza real.
+
+**Cuidado com o número.** É uma conversa por cenário, e a nota varia entre rodadas: as anteriores, com versões diferentes do código, deram 7, 5, 11, 9 e
+9 de 14. Os mesmos cenários serviram para desenvolver e para medir. Os outros modelos não foram rodados.
+[Conversas com o plugin](evals/results/final-opus-5-5-cd94701/), [só com prompt](evals/results/so-prompt-opus-5-5-cd94701/) e
+[o histórico](docs/decisoes.md#13-avaliação-com-cliente-simulada).
+
+Passam também 994 testes de unidade, 9 de contrato e 10 de ponta a ponta, estes com busca real na internet.
 <!-- results:end -->
 
 ## Limites conhecidos
 
 - **O lucro mostrado é sobre os ingredientes.** Gás, energia, embalagem e trabalho ficam de fora, como no desafio, e o agente avisa.
 - **A prova é por regras de linguagem.** Elas barram negação, dúvida, assunto trocado e fala antiga, mas português falado tem mais jeitos do que
-  qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo.
+  qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo. Dois furos conhecidos: "tenho, faço bolo e queima" ainda vale como forno
+  bom, e um "sim" a "quer ver os números antes?" ainda pode valer como aceite do prato.
+- **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um, porque "tenho só um" não diz qual.
 - **O aviso de valor olha a resposta final.** Um recado que o modelo escreva no meio do trabalho, entre uma ferramenta e outra, não passa por ele.
 - **Medidas caseiras viram gramas por uma tabela média.** Uma xícara de farinha varia de cozinha para cozinha. O valor aparece como estimado.
 - **O catálogo de equipamentos é uma lista de palavras.** Um utensílio raro depende de o modelo declarar.

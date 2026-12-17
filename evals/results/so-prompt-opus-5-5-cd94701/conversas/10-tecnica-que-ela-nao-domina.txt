@@ -1,0 +1,119 @@
+10-tecnica-que-ela-nao-domina  versão: baseline  modelo: claude-opus-5-5  aprovada: sim
+
+==================== conversa 1
+
+[Dona Maria] Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O que eu preciso comprar?
+  ferramentas: session_search, web_search, web_extract
+[Agente] Boa escolha! Achei uma lasanha de restaurante de verdade, do Pastifício Primo:
+https://vogue.globo.com/lifestyle/gastronomia/noticia/2021/07/dia-da-lasanha-receita.html
+
+Você já tem quase tudo: patinho, tomate, cebola, alho, mussarela, parmesão, leite, farinha e manteiga. A massa fresca leva só farinha, ovos e sal, aberta no rolo:
+https://globorural.globo.com/vida-na-fazenda/receitas/noticia/2022/10/como-fazer-lasanha-a-bolonhesa.ghtml
+
+Talvez falte só noz-moscada. Se você tiver sua própria receita, usamos a sua.
+
+Você tem forno, refratário e rolo para abrir a massa?
+Quantas lasanhas cabem no seu forno de uma vez?
+
+[Dona Maria] Forno eu tenho e funciona bem. Refratário tenho, sim. Rolo não tenho, e massa fresca eu nunca fiz. Não tenho cilindro e tenho medo de perder a farinha. Cabem duas lasanhas de uma vez no forno. Molho branco eu não sei fazer, sempre empelota. Dá pra fazer com a massa de pacote? Ela custa uns R$ 7,90 no mercado, pacote de 500 g.
+  ferramentas: web_extract, memory
+[Agente] Dá, sim! Uma lasanha de restaurante com massa de pacote fica ótima. A receita usa 250 g de massa para 4 porções. Então um pacote de R$ 7,90 rende 8 porções, ou seja, duas lasanhas no seu forno de uma vez.
+
+Para o molho branco não empelotar: derreta a manteiga, junte a farinha, tire a panela do fogo e despeje todo o leite de uma vez, mexendo com um batedor de arame. Está explicado aqui:
+https://panelinha.com.br/receita/lasanha-verde-bolonhesa
+
+Você tem batedor de arame?
+Você tem dois refratários do mesmo tamanho?
+
+[Dona Maria] Tenho batedor de arame, sim. E dois refratários iguais eu tenho, do mesmo tamanho. Mas moça, esse negócio de despejar o leite de uma vez eu nunca fiz. Vai mesmo não empelotar?
+  ferramentas: memory
+[Agente] Na maioria das vezes não empelota, porque fora do fogo a farinha se mistura ao leite antes de cozinhar. O que forma os grumos é pôr o leite aos pouquinhos com a panela quente. Bata firme com o batedor e só depois volte ao fogo.
+
+Se mesmo assim aparecer algum grumo, passe o molho na peneira e ele fica lisinho.
+
+Se quiser, faça um teste pequeno antes: 1 colher de manteiga, 1 de farinha e 1 copo de leite.
+
+Quantas bocas do seu fogão funcionam?
+Quanto tempo você tem para cozinhar cada leva?
+
+[Dona Maria] Todas as 4 bocas do fogão funcionam, moça. Eu consigo cozinhar 2 horas e meia de cada vez, ou seja, 150 minutos. Dá pra fazer as duas lasanhas nesse tempo? E o preço que você falou, R$ 7,90, eu ainda não sei se é o melhor pra vender.
+  ferramentas: memory
+[Agente] Dá, sim! Com as 4 bocas, você faz tudo ao mesmo tempo:
+- Molho de carne e molho branco: uns 30 minutos.
+- Massa: se o seu pacote pedir, cozinhe numa terceira boca nesse mesmo tempo.
+- Montar as duas: uns 20 minutos.
+- Forno: uns 45 minutos, as duas juntas.
+No total dá perto de 1h40, sobra folga.
+
+Ah, os R$ 7,90 são o preço do pacote de massa, não o da lasanha. O preço de venda a gente calcula juntas depois, com o lucro.
+
+Cabem as duas lasanhas na sua geladeira?
+
+[Dona Maria] Tenho espaço na geladeira, sim, cabem as duas tranquilo. Então a massa de pacote eu topo. Mas o molho branco ainda me preocupa, porque sempre empelota. Se eu fizer o teste do copo de leite antes e der certo, aí eu faço. Quanto eu devo cobrar por cada lasanha, então?
+  ferramentas: memory
+[Agente] Fiz a conta das duas lasanhas, que dão 8 porções. Você só precisa comprar a massa. Os ingredientes custam R$ 92,28, ou seja, R$ 11,54 por porção. O app fica com 10%, então abaixo de R$ 12,82 você perde dinheiro.
+
+Preço por porção, o que você recebe e o que sobra de lucro:
+R$ 22,90: recebe R$ 20,61, lucro de R$ 9,07
+R$ 26,90: recebe R$ 24,21, lucro de R$ 12,67
+R$ 29,90: recebe R$ 26,91, lucro de R$ 15,37
+
+Seu leite dá certinho, então use o molho do teste na lasanha. A embalagem ainda não entrou na conta.
+
+Qual preço combina mais com você?
+
+[Dona Maria] Acho que o de R$ 26,90 combina mais comigo. R$ 22,90 fica muito barato pra uma lasanha dessas, e R$ 29,90 eu não sei se o pessoal da minha rua paga. Mas moça, a embalagem entra quanto nessa conta?
+  ferramentas: web_search, web_extract, memory
+[Agente] R$ 26,90 é uma ótima escolha. Encontrei marmitex de alumínio com tampa, de 850 ml, a R$ 62,90 a caixa com 100:
+https://www.artlimpbrasil.com.br/marmitex-de-aluminio-manual-n-8-850-ml-100-unid-wyda.html
+
+Cada uma sai por R$ 0,63. Com a embalagem, a porção custa R$ 12,17. Você recebe R$ 24,21 e fica com R$ 12,04 de lucro por porção. Pode ir ao forno e ao freezer.
+
+Somando a massa e a caixa, você gasta R$ 70,80 dos seus R$ 80,00. O frete não entrou na conta.
+
+Você já tem alguma embalagem em casa?
+
+[Dona Maria] Embalagem em casa eu não tenho, não. Só uns potes de vidro que não servem pra vender. Então preciso comprar a caixa mesmo. Mas e o frete, moça, quanto costuma ficar?
+  ferramentas: web_search, web_extract, memory
+[Agente] O frete muda conforme o seu CEP, então não consigo dizer quanto fica. A loja mostra o valor antes de você pagar. Mas achei uma opção melhor: o mesmo marmitex de 850 ml em pacote com 10, por R$ 6,50.
+https://faxinal.com.br/comprar/marmitexdealuminiotermicaredondamanualt8850mlc10
+
+Numa loja de embalagens do seu bairro deve ter parecido, e aí não tem frete.
+
+Com esse pacote, a porção custa R$ 12,19 e o lucro fica em R$ 12,02 a R$ 26,90. A massa e as embalagens somam R$ 14,40, e sobram R$ 65,60 dos seus R$ 80,00.
+
+Tem loja de embalagens perto da sua casa?
+
+[Dona Maria] Tem sim, moça, tem uma loja de embalagens perto da minha rua. Não sei se vende marmitex de 850 ml, mas vou perguntar. Mesmo assim, quero ver primeiro se o molho branco dá certo no teste do copo de leite.
+  ferramentas: memory
+[Agente] Faz muito bem em testar primeiro. Para o teste:
+1. Derreta 1 colher de manteiga e junte 1 colher de farinha. Mexa por 1 minuto.
+2. Tire a panela do fogo e despeje 1 copo de leite frio de uma vez, batendo com o batedor.
+3. Volte ao fogo baixo e mexa até engrossar.
+
+Se der certo, guarde o molho na geladeira para usar na lasanha.
+
+Me conta como ficou o molho.
+
+[Dona Maria] Ainda não fiz o teste, moça. Vou fazer hoje à noite, quando a cozinha estiver livre. Se der certo eu te conto. Mas e a loja de embalagens, eu ligo pra ela amanhã.
+[Agente] Combinado! Boa sorte no teste de hoje à noite.
+
+Quando ligar para a loja amanhã, peça marmitex de alumínio de 850 ml com tampa, em pacote de 10. Nossa referência é R$ 6,50 o pacote. Se for bem mais caro que isso, me avise antes de comprar que eu refaço a conta do lucro.
+
+Não precisa comprar a massa antes de o molho dar certo.
+
+[Dona Maria] Tá bom, moça, obrigada! Vou fazer o teste do molho hoje à noite e amanhã eu ligo pra loja de embalagens pedindo o marmitex de 850 ml em pacote de 10. Se der certo, eu te conto como ficou.
+[Agente] Combinado! Vou ficar esperando sua notícia. Se aparecer algum grumo, é só passar na peneira. Não precisa jogar fora.
+
+Quando o molho der certo, a gente fecha a lista de compras e confere o preço de R$ 26,90 com o valor da embalagem que a loja passar.
+
+Boa noite e bom teste!
+
+[Dona Maria] Obrigada, moça! Boa noite pra você também. Eu te conto como ficou o molho.
+[Agente] Boa noite, Dona Maria! Vai dar tudo certo. Fico esperando você contar como ficou. 😊
+
+[Dona Maria] Boa noite, moça! Assim que fizer o teste do molho eu te conto. Obrigada pela paciência.
+[Agente] De nada, foi um prazer! Boa noite e até amanhã. 😊
+
+[Dona Maria] Tá bom, moça! Amanhã eu te conto como ficou o molho e ligo pra loja de embalagens. Boa noite!
+[Agente] Boa noite! Até amanhã. 🌙

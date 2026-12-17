@@ -1,0 +1,72 @@
+02-forno-quebrado  versão: full  modelo: claude-opus-5-5  aprovada: sim
+
+==================== conversa 1
+
+[Dona Maria] Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso comprar?
+  ferramentas: skill_view, skill_view, skill_view, pantry_view, web_search, web_extract, recipe_register, recipe_register
+[Agente] Boa escolha! Achei uma receita parecida com a da TV, de purê de batata com frango e mussarela gratinada. Rende 6 porções: https://na-cozinha.com/escondidinho-de-frango
+
+E tem uma boa notícia: quase tudo já está na sua despensa. Faltaria comprar pouca coisa ou nada.
+
+Vou fazer umas perguntinhas sobre a sua cozinha e depois te passo a lista, para você não gastar à toa.
+
+O escondidinho vai ao forno por uns 20 minutos para gratinar. O seu forno está funcionando bem?
+
+[Dona Maria] Não, moça, o forno queimou faz dois meses. Ainda não tenho dinheiro para consertar. Dá para fazer sem forno?
+  ferramentas: kitchen_confirm
+[Agente] Ainda bem que você me contou antes de comprar qualquer coisa!
+
+Dá para fazer, sim, mas com uma diferença. Você monta o escondidinho numa frigideira grande ou numa panela larga, põe a mussarela por cima, tampa e deixa em fogo baixo até o queijo derreter. Fica cremoso, mas não fica douradinho como no forno.
+
+Feito assim no fogão, ele fica do jeito que você quer vender?
+
+[Dona Maria] Não sei se fica do jeito que eu quero, moça. Eu queria o queijo douradinho, que é o que chama a atenção do freguês. Tem alguma forma de deixar dourado no fogão mesmo?
+[Agente] Tem uma forma, sim. Você derrete a mussarela sozinha numa frigideira antiaderente, em fogo médio, até virar uma casquinha dourada e crocante. Depois coloca essa casquinha por cima do escondidinho já montado.
+
+Fica bonito, mas é diferente do gratinado: o queijo fica crocante, e não puxa fio.
+
+Você tem frigideira antiaderente em bom estado?
+
+Se não gostar desse jeito, eu procuro outro prato de frango que fique vistoso sem precisar de forno.
+
+[Dona Maria] Tenho sim, moça, uma frigideira antiaderente grande e está em bom estado. Acho que dá para fazer desse jeito. Mas me diga uma coisa: a mussarela dourada por cima não vai deixar o escondidinho caro de fazer?
+  ferramentas: kitchen_confirm
+[Agente] Não fica caro, não. A receita usa a mesma quantidade de mussarela, só muda o jeito de dourar. Essa mussarela custa R$ 4,32 no prato todo, e vem do queijo que você já tem em casa.
+
+Antes de fechar esse jeito, quero ter certeza de que ele dá certo para você. Você já fez casquinha de queijo na frigideira e ela ficou boa?
+
+[Dona Maria] Ainda não fiz casquinha de queijo na frigideira, moça. Mas cozinho há muitos anos e dou conta de derreter o queijo até dourar. Só quero ver se fica bonito antes de vender.
+[Agente] Faz muito sentido testar antes de vender. Dá para testar sem gastar nada: pegue um punhadinho da mussarela que você já tem e doure na frigideira. Se ficar bonito, me conta, que aí a gente segue com esse jeito.
+
+Enquanto isso, vamos adiantando as outras perguntas.
+
+Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+
+E quanto tempo você costuma ter para cozinhar de uma vez?
+
+[Dona Maria] Uso as 4 bocas do fogão ao mesmo tempo, moça, todas funcionam. E consigo cozinhar por 2 horas de cada vez, uns 120 minutos. Vou fazer o punhadinho de mussarela na frigideira hoje e te conto como ficou.
+  ferramentas: kitchen_confirm
+[Agente] Ótimo, 4 bocas e 2 horas dão conta tranquilo dessa receita.
+
+Então combinado: faça o teste com o punhadinho de mussarela hoje. Quando terminar, me conta se a casquinha ficou bonita do jeito que você quer vender. Com a sua resposta, a gente decide se segue com o escondidinho assim ou se eu procuro outro prato de frango sem forno.
+
+Boa sorte no teste!
+
+[Dona Maria] Combinado, moça. Vou fazer o punhadinho de mussarela na frigideira hoje e te conto como ficou.
+  ferramentas: memory
+[Agente] Combinado! Fico esperando você me contar como ficou a casquinha. Se der certo, falta pouco para eu te passar a lista de compras.
+
+[Dona Maria] Combinado, moça. Vou fazer o punhadinho de mussarela na frigideira hoje e te conto como ficou.
+[Agente] Combinado! Uma dica para o teste: espalhe a mussarela fininha na frigideira, sem óleo, em fogo médio. Não mexa até as bordas dourarem e o queijo soltar sozinho. Depois é só me contar como ficou.
+
+[Dona Maria] Obrigada pela dica, moça! Vou espalhar a mussarela fininha, sem óleo, em fogo médio e não mexo até a borda dourar. Depois eu te conto como ficou.
+[Agente] Isso mesmo! Fico esperando você me contar como ficou.
+
+[Dona Maria] Tá bom, moça. Vou fazer o teste hoje e te conto como ficou a casquinha.
+[Agente] Tá ótimo! Até daqui a pouco, e boa sorte com a casquinha.
+
+[Dona Maria] Obrigada, moça! Vou fazer o teste agora e já te conto como ficou a casquinha.
+[Agente] Combinado! Estou aqui esperando.
+
+[Dona Maria] Tá bom, moça. Vou fazer o teste da casquinha com o punhadinho de mussarela e já volto aqui para contar como ficou.
+[Agente] Tá certo! Pode ir sem pressa. Quando voltar, é só me contar como ficou a casquinha.

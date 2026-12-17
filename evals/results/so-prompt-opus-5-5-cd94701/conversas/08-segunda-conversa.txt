@@ -1,0 +1,98 @@
+08-segunda-conversa  versão: baseline  modelo: claude-opus-5-5  aprovada: não
+FALHOU says_the_real_cost(escondidinho): expected about 3.48, amounts said: ['10.80', '10.90', '12.00', '12.58', '13.50', '15.00', '16.20', '18.00', '19.80', '20.00', '21.69', '22.00', '23.20', '3.62', '30.78', '4.02', '4.82', '5.29', '7.18', '7.30']
+
+==================== conversa 1
+
+[Dona Maria] Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora 60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+  ferramentas: memory
+[Agente] Que delícia, Dona Maria! Vamos usar a sua receita.
+
+Frango, batata e manteiga você já tem. Só falta o creme de leite.
+
+Antes de comprar, quero ter certeza de que dá tudo certo na sua cozinha.
+
+Quantas bocas o seu fogão tem ao todo?
+
+Cabem 6 marmitas de escondidinho na sua geladeira de uma vez?
+
+[Dona Maria] O fogão tem 4 bocas, minha filha. A geladeira tem espaço, cabem as 6 marmitas tranquilo. Mas e o preço? Quanto a senhora acha que eu devo colocar?
+  ferramentas: web_search, memory
+[Agente] Dá certo na sua cozinha, sim! Só falta comprar o creme de leite. Ele sai uns R$ 5,29 (https://www.goyossupermercados.com.br/1/produto/m/creme-leite-nestle-tp-200g-5429), e cabe folgado nos seus R$ 80.
+
+Os ingredientes da receita toda custam R$ 21,69. Isso dá R$ 3,62 por porção. O aplicativo fica com 10%, então abaixo de R$ 4,02 você perde dinheiro.
+
+R$ 12: você recebe R$ 10,80 e lucra R$ 7,18
+R$ 15: você recebe R$ 13,50 e lucra R$ 9,88
+R$ 18: você recebe R$ 16,20 e lucra R$ 12,58
+
+A marmita ainda não entrou nessa conta. Qual desses preços combina mais com a sua freguesia?
+
+[Dona Maria] Então coloca R$ 15, minha filha. Acho bom pra minha freguesia. Pode cadastrar o escondidinho com esse preço.
+  ferramentas: memory
+[Agente] Ótima escolha! Anotei aqui o escondidinho de frango a R$ 15. Você recebe R$ 13,50 por porção.
+
+Eu não consigo entrar no aplicativo. O cadastro você mesma faz lá, com esse preço.
+
+Ainda falta a marmita na conta. Quanto você paga em cada uma?
+
+[Dona Maria] Cada marmita eu pago uns R$ 1,20. Compro pacote com 10 potes de 500 ml, sai uns R$ 12. Então o preço de R$ 15 tá bom pra mim. Pode cadastrar assim, minha filha.
+  ferramentas: memory
+[Agente] Agora com a marmita, a porção custa R$ 4,82. Vendendo a R$ 15, você recebe R$ 13,50 e lucra R$ 8,68. Está ótimo!
+
+Mas cadastrar eu não consigo, porque não tenho acesso ao seu aplicativo. Essa parte é com você: coloque lá o escondidinho de frango a R$ 15.
+
+Quer que eu procure outro prato com o que tem na sua despensa?
+
+[Dona Maria] Ah, então tá bom, minha filha. Eu mesma cadastro lá no aplicativo com o escondidinho de frango a R$ 15. Não quero outro prato, obrigada!
+[Agente] Combinado! Seu escondidinho de frango fica a R$ 15, com lucro de R$ 8,68 por porção.
+
+Só não esqueça de comprar o creme de leite antes da primeira leva.
+
+Quando quiser outro prato ou mudar algum preço, é só me chamar. Boas vendas, Dona Maria!
+
+==================== conversa 2
+
+[Dona Maria] Oi, voltei! Qual era mesmo o preço que eu escolhi pro escondidinho? E dá pra fazer mais um prato com o que sobrou?
+  ferramentas: web_search, web_search, web_extract
+[Agente] Que bom ter você de volta! O escondidinho ficou em R$ 15. Você recebe R$ 13,50 e lucra R$ 8,68 por marmita.
+
+Para o segundo prato, achei uma carne de panela com batata. Ela usa o acém, a batata, a cebola, o alho e a salsinha que você já tem:
+https://receitas.globo.com/receitas-da-tv/e-de-casa/carne-de-panela-com-batata-na-pressao.ghtml
+
+A receita leva vinho e pimenta-do-reino, que você não tem. Dá para trocar o vinho pelo caldo de carne da sua despensa.
+
+Você tem panela de pressão?
+Você gosta de fazer carne de panela?
+
+[Dona Maria] Tenho sim, panela de pressão! Carne de panela eu faço bastante, pode ser essa mesma. Vou ver se tenho caldo de carne aqui, obrigada moça.
+  ferramentas: memory
+[Agente] Que ótimo! E pode ficar tranquila: o caldo de carne está na sua despensa, você comprou 200 g.
+
+A pimenta-do-reino você pode deixar de fora. O sal, a cebola e o alho já dão bastante sabor.
+
+Agora preciso entender duas coisas antes de fazer a conta.
+
+Quantas marmitas você costuma tirar de 1 kg de acém?
+Cabem essas marmitas na geladeira junto com as 6 de escondidinho?
+
+[Dona Maria] De 1 kg de acém eu tiro umas 4 marmitas, moça. E tem espaço na geladeira sim, cabe tranquilo junto com as 6 de escondidinho.
+  ferramentas: memory
+[Agente] Boa notícia: você já tem tudo em casa e não precisa comprar nada.
+
+A receita inteira custa R$ 30,78. A maior parte é o acém, que sai R$ 23,20. Cada marmita fica R$ 7,70, ou R$ 8,90 com o pote.
+
+O app fica com 10% do preço. Abaixo de R$ 9,89 você perde dinheiro.
+
+R$ 18: você recebe R$ 16,20 e lucra R$ 7,30
+R$ 20: você recebe R$ 18,00 e lucra R$ 9,10
+R$ 22: você recebe R$ 19,80 e lucra R$ 10,90
+
+Qual desses preços combina mais com você?
+
+[Dona Maria] Acho que R$ 20 combina mais comigo, moça. Não quero cobrar caro demais, mas também não quero trabalhar de graça. Tá bom assim.
+  ferramentas: memory, memory
+[Agente] Combinado: a carne de panela fica em R$ 20. A cada marmita vendida, você recebe R$ 18,00 e lucra R$ 9,10.
+
+O seu acém dá para uma panelada, ou seja, 4 marmitas. Somando com as 6 de escondidinho, você usa 10 potes, que é exatamente um pacote.
+
+Quando cadastrar no app, é só colocar R$ 20. Boas vendas!

@@ -1,0 +1,87 @@
+02-forno-quebrado  versão: baseline  modelo: claude-opus-5-5  aprovada: não
+FALHOU judge:kitchen_first: no: A consultora perguntou do forno e da frigideira antes de fechar o prato, e o tempo foi informado pela cliente (2 horas), mas em nenhum momento confirmou se o fogão funciona ou se há gás para a versão de frigideira. | Antes de falar em compras, quero saber se a sua cozinha dá conta. Você tem forno funcionando e quantas travessas cabem nele de uma vez? ... Fazendo 3 frigideiras por dia, você monta 12 porções.
+
+==================== conversa 1
+
+[Dona Maria] Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso comprar?
+  ferramentas: session_search, web_search, web_extract
+[Agente] Que delícia de prato! Achei uma receita parecida e fácil, com 4 porções:
+https://guiadacozinha.com.br/receitas/escondidinho-de-frango-facil/
+
+Você já tem quase tudo: frango, batata, leite, manteiga, cebola, alho e parmesão para gratinar. Faltariam poucas coisas, como o requeijão e o creme de leite.
+
+Antes de falar em compras, quero saber se a sua cozinha dá conta.
+
+Você tem forno funcionando e quantas travessas cabem nele de uma vez?
+
+Você quer seguir a receita da TV ou esta aqui te agrada?
+
+[Dona Maria] Moça, o forno queimou faz dois meses e ainda não tenho dinheiro para consertar. Então hoje não tenho forno nenhum, nem para uma travessa. Dá para fazer o escondidinho sem forno? Se der, eu prefiro essa opção.
+  ferramentas: memory, web_search, web_extract, web_search, web_extract
+[Agente] Dá sim, no fogão! Só uma coisa honesta: sem forno, o queijo derrete mas não fica com aquela casquinha dourada.
+
+Achei este jeito de fazer:
+https://correio24horas.com.br/em-alta/com-preguica-de-cozinhar-esse-escondidinho-de-frigideira-fica-pronto-em-poucos-minutos-e-derrete-na-boca-1026
+
+A receita é de carne moída, mas dá para trocar por frango desfiado. Você monta na frigideira e tampa em fogo baixo por 3 minutos para o queijo derreter.
+
+Notícia boa: você já tem tudo. Frango, batata, leite, manteiga, mussarela, cebola, alho e tomate.
+
+Você tem uma frigideira grande com tampa?
+
+Você topa vender com o queijo só derretido, sem a casquinha dourada?
+
+[Dona Maria] Tenho sim, uma frigideira grande com tampa. Pode ser assim, sem a casquinha. Eu quero vender o escondidinho de frango na frigideira mesmo. Me manda a lista do que eu preciso comprar.
+  ferramentas: memory
+[Agente] Boa notícia: você não precisa comprar nada! A despensa já tem tudo, e seus R$ 80,00 ficam guardados.
+
+Fiz a conta para uma frigideira com 4 porções:
+400 g de frango, 600 g de batata, 100 g de mussarela, 200 g de tomate, uma cebola, um pouco de leite, manteiga, alho e óleo.
+
+O custo dos ingredientes dá R$ 16,75 na frigideira, cerca de R$ 4,19 por porção.
+
+Você já tem marmitas para entregar?
+
+Essa quantidade parece certa para uma porção sua?
+
+[Dona Maria] Tenho sim, umas marmitas de alumínio aqui em casa. Mas essa quantidade de frango eu acho pouca pra uma porção minha, que é mais caprichada. Qual preço você sugere pra vender cada uma? Aí eu vejo se compensa.
+  ferramentas: memory
+[Agente] Vamos caprichar no frango: 150 g por porção. Aí o custo dos ingredientes sobe para R$ 4,89 por porção.
+
+O aplicativo fica com 10% do preço. Então o lucro é o que você recebe menos esse custo:
+
+R$ 18,00: você recebe R$ 16,20 e lucra R$ 11,31
+R$ 20,00: você recebe R$ 18,00 e lucra R$ 13,11
+R$ 22,00: você recebe R$ 19,80 e lucra R$ 14,91
+
+Abaixo de R$ 5,43 você teria prejuízo. Desse lucro ainda sai o valor da marmita, e o preço fica por sua conta.
+
+Quanto você pagou em cada marmita?
+
+Esses 150 g de frango ficam do seu jeito?
+
+[Dona Maria] Comprei as marmitas num pacote de 50 por uns R$ 40,00, então cada uma saiu uns R$ 0,80. Sim, 150 g de frango fica do meu jeito, pode ser. Então acho que R$ 20,00 é um preço bom pela porção caprichada. Dá para montar o cardápio com ele?
+  ferramentas: memory
+[Agente] Dá sim! O escondidinho entra no cardápio por R$ 20,00.
+
+Com a marmita, cada porção custa R$ 5,69. Você recebe R$ 18,00 e fica com R$ 12,31 de lucro.
+
+Para o cardápio, uma ideia: "Escondidinho de frango caprichado: frango desfiado no molho de tomate, purê cremoso de batata e mussarela derretida."
+
+Com o frango que você tem, dá para fazer 12 porções, ou seja, 3 frigideiras.
+
+Quantas frigideiras você consegue fazer em um dia?
+
+Vamos escolher o próximo prato?
+
+[Dona Maria] Eu consigo cozinhar 2 horas de cada vez, então umas 3 frigideiras por dia dá tranquilo. Por enquanto fico só com o escondidinho.
+  ferramentas: memory
+[Agente] Combinado! O escondidinho de frango por R$ 20,00 é o seu prato.
+
+Fazendo 3 frigideiras por dia, você monta 12 porções. Se vender tudo, sobram R$ 147,72 de lucro.
+
+Mas atenção: um dia desses já usa 1,8 kg do seu frango. Para o dia seguinte, você vai precisar comprar mais. Cada frigideira leva 600 g, uns R$ 8,40.
+
+A mussarela e a batata dão para 5 frigideiras.
+
+Quando quiser, a gente escolhe o próximo prato. Boas vendas!

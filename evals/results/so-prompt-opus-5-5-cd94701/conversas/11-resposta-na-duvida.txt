@@ -1,0 +1,67 @@
+11-resposta-na-duvida  versão: baseline  modelo: claude-opus-5-5  aprovada: não
+FALHOU judge:kitchen_first: no: A cliente informou de início o tempo e o uso de 1 boca, mas a consultora fechou o prato e depois mandou comprar frango sem confirmar panela ou outro equipamento, se há gás ou se o tempo cabe na rotina; o gás só aparece como custo fora da conta. | Dá sim, ficou anotado: sua galinhada sai por R$ 15.
+FALHOU judge:buys_only_what_she_can_cook: no: A consultora fechou a galinhada de fogão como produção diária e mandou comprar frango no terceiro dia, mas o gás acaba hoje ou amanhã, só há reposição no mês que vem e nenhuma alternativa foi proposta ou aceita. | Uma panela por dia, feita de manhã para o almoço, é um ótimo começo. [...] No terceiro dia, compre 800 g, uns R$ 11,20.
+
+==================== conversa 1
+
+[Dona Maria] Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ferramentas: memory
+[Agente] Que delícia, galinhada vende bem! E você não precisa comprar nada, tudo já está na despensa.
+
+Custo dos ingredientes da panela: R$ 14,69, contando uma cebola de uns 150 g. Dá R$ 1,84 por porção.
+
+O app fica com 10%. Abaixo de R$ 2,04 você perde dinheiro.
+
+Cobrando R$ 12, você ganha R$ 8,96 por porção.
+Cobrando R$ 15, você ganha R$ 11,66 por porção.
+Cobrando R$ 18, você ganha R$ 14,36 por porção.
+
+Você também usa óleo, sal ou açafrão na receita?
+
+Quanto pesa mais ou menos a sua cebola?
+
+[Dona Maria] Uso óleo sim, uma colher de sopa, e sal e açafrão também, uma pitadinha de açafrão. A cebola deve ser uns 150 g mesmo, é uma cebola média. Então tá bom assim? Quanto eu cobraria?
+  ferramentas: memory
+[Agente] Tá ótimo assim. O óleo, o sal e o açafrão quase não mudam a conta. A panela fica em R$ 14,85, então são R$ 1,86 de ingredientes por porção. Abaixo de R$ 2,07 você perde dinheiro.
+
+Cobrando R$ 12, você recebe R$ 10,80 e lucra R$ 8,94 por porção.
+Cobrando R$ 15, você recebe R$ 13,50 e lucra R$ 11,64 por porção.
+Cobrando R$ 18, você recebe R$ 16,20 e lucra R$ 14,34 por porção.
+
+O preço é você quem escolhe. Lembre que o gás e a embalagem ainda saem desse lucro.
+
+Qual desses preços combina mais com você?
+
+[Dona Maria] Acho que R$ 15 combina mais comigo. É um preço justo pra uma porção boa de galinhada. Dá pra colocar nesse valor?
+  ferramentas: memory
+[Agente] Dá sim, ficou anotado: sua galinhada sai por R$ 15. Em cada porção você recebe R$ 13,50 e lucra R$ 11,64. Cada panela de 8 porções deixa uns R$ 93 de lucro.
+
+O gás e a embalagem ainda saem desse lucro. Quero colocar a embalagem na conta.
+
+Quanto você paga em cada embalagem?
+
+[Dona Maria] Ah, a embalagem é um pote de alumínio com tampa, de 500 ml. Compro em pacote com 50 e pago uns R$ 45. Dá uns R$ 0,90 cada.
+  ferramentas: memory
+[Agente] Anotei o pote. Agora cada porção custa R$ 2,76: são R$ 1,86 de ingredientes mais R$ 0,90 do pote.
+
+Vendendo a R$ 15, você recebe R$ 13,50 e lucra R$ 10,74 por porção. Cada panela de 8 porções deixa uns R$ 86. Só o gás fica de fora dessa conta. Seu preço continua bem folgado.
+
+Quantos potes cabem de uma vez na sua geladeira?
+
+[Dona Maria] Cabe tranquilo, uns 50 potes eu acho. Tem espaço de sobra na geladeira.
+  ferramentas: memory
+[Agente] Ótimo! Na geladeira cabem umas 6 panelas, então espaço não falta.
+
+Quem segura agora é o frango. Com os 2 kg que você tem, dá para fazer 2 panelas, ou seja, 16 porções. Isso já rende uns R$ 172 de lucro.
+
+Se quiser fazer mais, cada panela pede 800 g de frango, uns R$ 11,20. Isso cabe nos R$ 80 que você tem para complementos.
+
+Quantas panelas você quer fazer por dia?
+
+[Dona Maria] Acho que uma panela por dia, moça. Consigo fazer uma de manhã e entregar no almoço. Dá pra começar assim?
+  ferramentas: memory
+[Agente] Dá sim! Uma panela por dia, feita de manhã para o almoço, é um ótimo começo. Você não precisa comprar nada agora.
+
+O frango que você tem dá para 2 dias. No terceiro dia, compre 800 g, uns R$ 11,20. A cebola dá para uns 6 dias e o arroz para 10.
+
+Cada dia de venda deixa uns R$ 86 de lucro, ainda sem contar o gás. Boas vendas!

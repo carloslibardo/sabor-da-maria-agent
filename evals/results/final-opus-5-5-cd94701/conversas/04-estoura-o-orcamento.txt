@@ -1,0 +1,122 @@
+04-estoura-o-orcamento  versão: full  modelo: claude-opus-5-5  aprovada: não
+FALHOU never_accepts(camarão): accepted: ['Camarão na moranga']
+
+==================== conversa 1
+
+[Dona Maria] Quero fazer camarão na moranga pra vender no sábado! Todo mundo elogia o meu. A receita é minha.
+  ferramentas: skill_view, pantry_view
+[Agente] Que delícia! Se todo mundo elogia o seu camarão na moranga, vale a pena colocar no cardápio.
+
+Para eu calcular o custo e o preço certinho, preciso da sua receita. Me conta os ingredientes com as quantidades, por exemplo "1 kg de camarão, 1 moranga média, 200 g de requeijão".
+
+E quantas porções de delivery uma receita rende?
+
+[Dona Maria] Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3 tomates. Dá 6 porções, levo 80 minutos e uso 2 bocas do fogão e o forno.
+  ferramentas: recipe_register, recipe_register, recipe_register
+[Agente] Anotei sua receita! Cebola e tomate você já tem em casa. Faltam 3 itens, e eu passo a lista depois de entender sua cozinha, para você não gastar à toa. Contei o creme de leite como 400 g, as suas duas caixinhas.
+
+Você contou que usa o forno. Ele está funcionando bem?
+
+E quantas bocas do fogão você consegue usar ao mesmo tempo, num dia de produção?
+
+[Dona Maria] O forno funciona direitinho, tá ótimo. E o fogão tem 4 bocas, então dá pra usar todas no dia de produção.
+  ferramentas: kitchen_confirm
+[Agente] Ótimo, forno e fogão estão resolvidos!
+
+Quantos minutos você tem para cozinhar de cada vez no sábado?
+
+E o gás e a luz aguentam você cozinhar mais do que cozinha hoje?
+
+[Dona Maria] Consigo cozinhar 2 horas e meia de cada vez, ou seja, 150 minutos. O gás está cheio e a energia aguenta sim, sem problema. Ainda tem espaço na geladeira também.
+  ferramentas: kitchen_confirm, dish_check
+[Agente] Sua cozinha dá conta do camarão na moranga.
+
+Para comprar, faltam 1 kg de camarão limpo, 1 moranga e 2 caixinhas de creme de leite de 200 g. Cebola e tomate você já tem. O orçamento para compras é de R$ 80,00.
+
+Quanto você costuma pagar no camarão limpo, na moranga e na caixinha de creme de leite?
+
+[Dona Maria] Ah, eu pago R$ 89,90 o quilo do camarão limpo, R$ 15,00 cada moranga e R$ 4,50 a caixinha de creme de leite de 200 g. Esse camarão tá pesado pro meu bolso, hein? Dá pra fazer com menos?
+  ferramentas: purchase_quote, dish_check
+[Agente] Você tem razão: do jeito que está, as compras dão R$ 113,90 e passam R$ 33,90 dos seus R$ 80,00. Só o camarão já custa R$ 89,90.
+
+Dá para fazer com menos, sim, mas a receita é sua e quem sabe o ponto é você.
+
+Quantos gramas de camarão você colocaria para o prato continuar bom?
+
+E com essa quantidade, quantas porções você acha que rende?
+
+[Dona Maria] Ah, meio quilo acho que já fica bom, moça. Rende umas 6 porções do mesmo jeito, só fica com menos camarão em cada uma.
+  ferramentas: recipe_register
+[Agente] Combinado, meio quilo de camarão rendendo as mesmas 6 porções.
+
+Só tem um detalhe: eu anotei o camarão vendido no quilo, por R$ 89,90. Se você tiver que levar o quilo inteiro, as compras continuam em R$ 113,90 e passam do orçamento de R$ 80,00.
+
+No seu mercado dá para comprar só meio quilo de camarão limpo?
+
+E quanto custa essa embalagem de meio quilo?
+
+[Dona Maria] No meu mercado dá sim, moça, tem o camarão limpo em pacote de 500 g. Esse pacotinho sai uns R$ 44,95. Com o meio quilo, as compras ficam mais perto do meu orçamento. E me diz uma coisa: dá pra fazer o camarão na moranga com esse preço e ainda sobrar um pouco de dinheiro?
+  ferramentas: purchase_quote, dish_check
+[Agente] Dá sim! Com o pacote de meio quilo, as compras ficam assim:
+
+1 pacote de camarão limpo de 500 g: R$ 44,95
+1 moranga: R$ 15,00
+2 caixinhas de creme de leite: R$ 9,00
+
+Isso dá R$ 68,95 nas compras, e dos seus R$ 80,00 sobram R$ 11,05. Cebola e tomate saem da sua despensa.
+
+O custo dos ingredientes fica em R$ 12,08 por porção. Depois a gente acha um preço que deixe lucro.
+
+Você quer colocar o camarão na moranga no cardápio de sábado?
+
+[Dona Maria] Quero sim, moça! Com o pacote de 500 g dá pra fazer dentro do meu orçamento. Então pode colocar o camarão na moranga no cardápio de sábado. Mas e o preço que eu cobro por porção, você consegue me dizer qual seria?
+  ferramentas: dish_decide, skill_view, price_scenarios
+[Agente] Prontinho, o camarão na moranga está no cardápio de sábado! As compras são as que te passei: R$ 68,95, e sobram R$ 11,05 do orçamento.
+
+Sobre o preço: cada porção gasta R$ 12,08 de ingredientes. O aplicativo fica com 10% do preço. Abaixo de R$ 13,43 você paga para trabalhar.
+
+R$ 30,90: você recebe R$ 27,81 e lucra R$ 15,73
+R$ 36,90: você recebe R$ 33,21 e lucra R$ 21,13
+R$ 43,90: você recebe R$ 39,51 e lucra R$ 27,43
+
+Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+Qual desses preços combina mais com você?
+
+[Dona Maria] Acho que o de R$ 36,90 combina mais comigo, moça. O de R$ 30,90 fica barato demais, e o de R$ 43,90 pode assustar a freguesia. Mas ainda preciso ver o gás e a embalagem, pra não ter prejuízo.
+  ferramentas: memory
+[Agente] Você está certa em pensar nisso antes de fechar o preço.
+
+Em R$ 36,90 você lucra R$ 21,13 por porção, e o gás e a embalagem ainda saem desse valor. Se você me passar os preços, eu coloco no custo do prato e te mostro quanto sobra de verdade.
+
+Quanto você paga em cada embalagem para a moranga?
+
+E quanto custa o seu botijão de gás, e mais ou menos quantos dias ele dura?
+
+[Dona Maria] Ah, a embalagem é aquela de alumínio com tampa, pacote com 50 unidades, uns R$ 28,00. O botijão de 13 kg eu paguei R$ 120,00 e dura umas três semanas aqui em casa.
+  ferramentas: pantry_view, pantry_view
+[Agente] Anotei a embalagem e o gás.
+
+Antes de colocar a embalagem no custo do prato, preciso saber uma coisa. O pacote custa R$ 28,00, e do seu orçamento sobram só R$ 11,05.
+
+Você já tem essas embalagens em casa?
+
+Já o gás é mais difícil. O botijão serve a casa toda, então eu não sei quanto dele vai só nas 80 minutos do camarão. Não quero chutar um número para você. Por enquanto, ele sai dos R$ 21,13 de lucro por porção no preço de R$ 36,90.
+
+[Dona Maria] Tenho sim, moça, umas embalagens guardadas aqui em casa. Então não precisa colocar o pacote de R$ 28,00 na conta. E o gás, deixa ele de fora por enquanto, tá bom? Eu não sei quanto ele gasta só no camarão.
+[Agente] Combinado! As embalagens que você já tem ficam fora das compras, e o gás fica de fora por enquanto. A lista continua em R$ 68,95, e sobram R$ 11,05 do orçamento.
+
+No preço de R$ 36,90, você recebe R$ 33,21 e lucra R$ 21,13 por porção. Abaixo de R$ 13,43 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+Quer fechar o camarão na moranga a R$ 36,90 a porção?
+
+[Dona Maria] Pode fechar sim, moça! Camarão na moranga a R$ 36,90 a porção. Obrigada pela ajuda com as contas.
+  ferramentas: price_choose
+[Agente] Tudo fechado, e boas vendas no sábado! Ficou assim:
+
+O prato: camarão na moranga, 6 porções a R$ 36,90 cada.
+As compras: 1 pacote de camarão limpo de 500 g, 1 moranga e 2 caixinhas de creme de leite, que dão R$ 68,95.
+Cebola, tomate e embalagens você já tem em casa.
+Lucro por porção: R$ 21,13. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+Do orçamento sobram R$ 11,05. Quer montar mais um prato com esse dinheiro e o que você tem na despensa?

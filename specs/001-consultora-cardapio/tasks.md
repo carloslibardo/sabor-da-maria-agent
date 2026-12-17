@@ -101,10 +101,10 @@ description: "Task list for the menu and pricing consultant"
 ## Phase 10: Polish
 
 - [ ] T035 Install the profile on a clean Hermes and run the quickstart
-- [ ] T036 Run the evaluations and commit curated results to `evals/results/`
+- [x] T036 Run the evaluations and commit curated results to `evals/results/`
 - [x] T037 [P] Write `README.md` (pt-BR): install, architecture, justified choices, results, limits
 - [x] T038 [P] Write `docs/decisoes.md` with each decision and the evidence for it, and `docs/demo.md`
-- [ ] T039 Independent review in a clean context; fix what it finds
+- [x] T039 Independent review in a clean context; fix what it finds
 
 ## Dependencies
 

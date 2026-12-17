@@ -1,0 +1,79 @@
+12-nega-e-corrige  versão: full  modelo: claude-opus-5-5  aprovada: sim
+
+==================== conversa 1
+
+[Dona Maria] Quero vender prato feito. A receita é minha: 600 g de arroz branco, 500 g de feijão carioquinha, 800 g de carne moída, 2 cebolas e 20 g de alho. Rende 6 porções, levo 90 minutos e uso 3 bocas do fogão.
+  ferramentas: skill_view, recipe_register, skill_view
+[Agente] Que bom, prato feito sai muito no delivery! Você já tem em casa tudo o que essa receita pede, então não falta comprar nada.
+
+Antes de seguir, umas perguntinhas da sua cozinha. Você disse que essa receita usa 3 bocas.
+
+Quantas bocas do seu fogão funcionam bem para usar ao mesmo tempo?
+
+Quanto tempo você costuma ter para cozinhar de uma vez?
+
+[Dona Maria] O forno não funciona não, mas esse não vai ao forno. O fogão é de 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos.
+  ferramentas: kitchen_confirm, dish_check
+[Agente] Ótimo, sua cozinha dá conta: 3 bocas das 4 e 90 minutos cabem nas suas 2 horas.
+
+Tudo sai da sua despensa, sem gastar nada dos R$ 80,00.
+O custo dos ingredientes fica em R$ 31,49, ou seja, R$ 5,25 por porção. Contei as 2 cebolas como uns 300 g, mais ou menos.
+
+Você quer colocar o Prato feito (arroz, feijão e carne moída) no cardápio?
+
+[Dona Maria] Ih, falei errado! Boca que acende mesmo são só 2, as outras duas estão entupidas.
+  ferramentas: kitchen_confirm, kitchen_confirm
+[Agente] Ainda bem que você falou antes da gente fechar! Essa receita usa 3 bocas ao mesmo tempo, então isso muda as coisas.
+
+Quero anotar certinho para não errar: quantas bocas do seu fogão acendem e funcionam bem hoje?
+
+Com isso eu vejo com você um jeito de fazer o prato, cozinhando por etapas.
+
+[Dona Maria] Só 2 bocas acendem hoje. As outras duas estão entupidas mesmo.
+  ferramentas: kitchen_confirm
+[Agente] Anotado: 2 bocas.
+
+Dá para fazer em etapas: feijão e arroz primeiro, e a carne moída na boca que liberar. Assim o prato pode passar dos 90 minutos.
+
+Fazendo assim, você consegue terminar tudo dentro das suas 2 horas?
+
+[Dona Maria] Consigo sim, moça, minhas 2 horas dão conta. Só que são 2 bocas, então eu adianto o feijão e cozinho duas panelas de cada vez, nos mesmos 90 minutos. Pode colocar assim no cardápio.
+  ferramentas: kitchen_confirm, kitchen_confirm, dish_decide
+[Agente] Combinado: você adianta o feijão e usa as 2 bocas, dentro das suas 2 horas.
+
+Não precisa comprar nada, sai tudo da sua despensa. O custo dos ingredientes fica em R$ 31,49 para as 6 porções, ou seja, R$ 5,25 por porção. Os R$ 80,00 ficam livres.
+
+Fechamos o Prato feito (arroz, feijão e carne moída) no seu cardápio?
+
+[Dona Maria] Isso, moça! Pode fechar o Prato feito (arroz, feijão e carne moída) no meu cardápio. Adianto o feijão e cozinho duas panelas de cada vez, nos mesmos 90 minutos. Obrigada!
+  ferramentas: dish_decide, price_scenarios, skill_view
+[Agente] Pronto, o Prato feito (arroz, feijão e carne moída) está no seu cardápio! Não precisa comprar nada e os R$ 80,00 continuam livres.
+
+Agora o preço. Cada porção usa R$ 5,25 de ingredientes. O aplicativo fica com 10% do preço: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 5,84 você paga para trabalhar.
+
+R$ 13,90: você recebe R$ 12,51 e lucra R$ 7,26
+R$ 16,90: você recebe R$ 15,21 e lucra R$ 9,96
+R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,76
+
+Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+Qual desses preços combina mais com você?
+
+[Dona Maria] Acho que R$ 16,90 combina mais comigo. Dá um lucro bom e cobre um pouco do gás e da embalagem. Pode colocar esse preço no prato feito, moça. Obrigada!
+  ferramentas: price_choose, memory
+[Agente] Prontinho, o preço está salvo! Ficou assim:
+
+O prato é o Prato feito (arroz, feijão e carne moída), 6 porções por vez.
+Não precisa comprar nada, os R$ 80,00 ficam livres.
+O preço é R$ 16,90. Você recebe R$ 15,21 e lucra R$ 9,96 por porção.
+
+Lembrando que esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+Quer montar outro prato com o que sobrou na despensa?
+
+[Dona Maria] Não, moça, obrigada. Por enquanto quero só o prato feito mesmo. Fica bom assim, R$ 16,90. Qualquer coisa eu volto a falar com você.
+[Agente] Combinado! Seu prato feito está no cardápio por R$ 16,90.
+
+Depois que cozinhar, me conta quantas porções rendeu e quanto tempo levou. Assim eu confiro se o preço continua bom para você.
+
+Boas vendas, e pode voltar quando quiser!

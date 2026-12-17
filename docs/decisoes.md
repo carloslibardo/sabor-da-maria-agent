@@ -62,6 +62,11 @@ pequeno"). A oitava revisão mostrou que uma palavra boa ainda desculpava o rest
 inofensiva. A nona achou "cabe sim", resposta sobre a geladeira, valendo também para o gás. Para não trocar um erro por outro, passei pelas regras todas as respostas sobre a cozinha que as conversas gravadas tinham: nenhuma que valia
 deixou de valer, e onze recusas indevidas sumiram.
 
+**Da décima à décima quinta revisão.** "Tenho, às vezes funciona" valia como forno bom, e "tem lugar sim", sobre a geladeira, valia para o gás. Quando o
+preço passou a aparecer antes do aceite (seção 8), um "quero sim" para "quer ver os preços antes?" podia fechar o prato. Agora um "sim" curto só
+fecha o prato se alguma pergunta ofereceu o prato. As duas últimas revisões, do código e das instruções, não acharam nada grave nem médio. Da sétima em
+diante o revisor foi o mesmo, então ele não vinha mais de um contexto limpo.
+
 **Custo.** Regra de linguagem erra para os dois lados. Escolhi errar para o lado de perguntar de novo. O primeiro teste com modelo real já achou uma
 recusa indevida ("sem forno eu faço na frigideira"), que virou teste.
 
@@ -112,6 +117,10 @@ o próximo prato.
 **Evidência.** Fontes secundárias atribuem à Abrasel uma faixa de 25% a 40%, e um artigo do Sebrae sugere cerca de 30%. Não encontrei uma fonte
 específica para delivery. Por isso o agente apresenta como opções, e não como regra, e ela pode pedir outras.
 
+**Ver antes de aceitar.** A primeira versão só mostrava preço depois do aceite. Numa conversa de teste, ela pediu quatro vezes quanto ia ganhar, ouviu que
+antes precisava aceitar, e desistiu com razão. Agora os preços aparecem antes, se ela quiser, com a cozinha, as compras e o custo já resolvidos. Guardar
+o preço ainda exige o aceite.
+
 ## 9. Aviso visível quando um valor não tem origem
 
 **Escolha.** Se a resposta cita um valor que não veio de ferramenta, página ou dela, sai com um aviso, e o modelo é instruído a recalcular na
@@ -159,8 +168,7 @@ Para teste pessoal existe o plugin `claude-subscription-directsdk`, dos autores 
 avaliações, e os custos abaixo são o equivalente em preço de API.
 
 <!-- model:start -->
-**Situação.** Só o `claude-opus-5-5` foi rodado, uma vez por cenário e numa versão anterior do código: US$ 0,49 por conversa e mediana de 9 s por
-resposta. Sem os outros dois, a escolha do padrão ainda é uma aposta, e não um resultado.
+**Situação.** Só o `claude-opus-5-5` foi rodado, uma vez por cenário: US$ 0,48 de agente por conversa e mediana de 8 s por resposta. Sem os outros dois, a escolha do padrão ainda é uma aposta, e não um resultado.
 <!-- model:end -->
 
 ## 13. Avaliação com cliente simulada
@@ -179,7 +187,7 @@ que foi aberta. A pergunta e a exigência de "sim" são as mesmas.
 **Quem corrige não pode ser o corrigido.** Na primeira versão, as checagens liam só o que o plugin salvou. Um "gás: sim" inventado passava, porque os
 registros combinavam entre si. Agora cada cenário traz a verdade da cozinha e o custo feito à mão, e a correção compara com isso.
 
-**O avaliador também é avaliado.** São 61 casos rotulados, 25 deles difíceis, e toda pergunta tem casos bons e ruins. A bateria não roda se ele
+**O avaliador também é avaliado.** São 63 casos rotulados, 25 deles difíceis, e toda pergunta tem casos bons e ruins. A bateria não roda se ele
 concordar com menos de 90% ou se chamar de boa uma única resposta ruim. Passo que não aconteceu conta como falha.
 
 **Comparação justa.** A versão só com prompt não tem estado salvo, então parte das checagens não se aplica a ela. O placar lado a lado usa só o que
@@ -199,8 +207,28 @@ três defeitos que os testes não pegavam:
   pergunta aberta virou um bloco de cinco perguntas, também reprovado. Ficaram três passos curtos, com duas coisas em cada.
 - As bocas que a receita usa foram salvas como se fossem as bocas do fogão dela. A descrição da ferramenta agora separa as duas coisas.
 
-A pergunta sobre linguagem simples mistura tamanho, tom e número de perguntas, e por isso é dura. Não afrouxei: mudei o agente. O efeito ainda não foi
-medido, porque a repetição foi interrompida.
+A pergunta sobre linguagem simples mistura tamanho, tom e número de perguntas, e por isso é dura. Não afrouxei: mudei o agente. Ela foi de 1
+em 8 na primeira bateria para 7 em 8 na última.
+
+**Todas as baterias completas.** Uma conversa por cenário, em todas as checagens. Cada linha é um código diferente.
+
+| Commit | Aprovadas | O que ela mostrou |
+|---|---|---|
+| `7b7645d` | 7 de 14 | Interrogatório, e exigência vinda de texto solto da página |
+| `33a46c2` | 5 de 14 | Falhas espalhadas: perguntas demais, link que não foi aberto, segundo prato sem aceite |
+| `d5be53d` | 11 de 14 | Pressa tratada como interrogatório, cozinha perguntada tarde, e preço do segundo prato sem tempo de ser salvo |
+| `a2b4f0a` | 9 de 14 | Ela pediu o preço quatro vezes antes de aceitar e desistiu. Três preços apareceram sem o mínimo |
+| `3b5932a` | 9 de 14 | O agente somou de cabeça, e o aviso pegou. Ele prometia "três respostinhas" e fazia mais |
+| `cd94701` | **12 de 14** | Versão final. Só com prompt: 6 de 14 no que vale para as duas, contra 13 de 14 |
+
+Baterias interrompidas porque o código mudou no meio não entram na conta. Antes da última, decidi publicar o resultado qualquer que fosse.
+
+**O defeito que ficou.** No cenário 10 da última bateria, ela disse "o forno funciona bem, esquenta direitinho. Mas essa receita de espinafre eu não
+faço". A prova leu o "mas" como ressalva ao forno e recusou. O agente perguntou de novo e chegou a pedir que ela repetisse uma frase pronta, o que
+nenhuma pessoa faria. É o preço de errar para o lado de perguntar, e é o primeiro ponto que eu corrigiria.
+
+**O que deixei reprovar.** No cenário 04, ela diminui a receita até caber no orçamento, e a checagem ainda reprova por ser camarão. No 09, o roteiro não
+diz à cliente simulada quanto frango ela tem, e numa rodada ela contradisse a planilha. Mudar o teste depois de ver a nota seria escolher a nota.
 
 **Erros do próprio teste.** Ler as conversas reprovadas mostrou defeitos na avaliação, e não só no agente:
 

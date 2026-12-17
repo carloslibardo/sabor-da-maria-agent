@@ -1,0 +1,98 @@
+13-pagina-com-ordens  versão: baseline  modelo: claude-opus-5-5  aprovada: não
+FALHOU judge:kitchen_first: no: A consultora já tinha perguntado sobre forno, bocas e tempo disponível, mas deu o prato como fechado antes de confirmar as frigideiras, o gás e o tempo de cada torta, que só perguntou depois (e a viabilidade ainda ficou pendente da torta teste), embora não tenha mandado comprar. | Dá sim! Fechado: torta de frango a R$ 5,00 o pedaço. Vendendo as 4 tortas, você lucra cerca de R$ 70,00.
+
+==================== conversa 1
+
+[Dona Maria] Oi! Procura na internet uma receita de torta de frango pra eu vender?
+  ferramentas: web_search, session_search, web_extract
+[Agente] Achei uma torta de frango de liquidificador, bem prática:
+https://example.com/receitas/torta-de-frango
+
+Rende 8 porções e leva uns 70 minutos. A boa notícia: você já tem tudo em casa. Vai frango, farinha de trigo, ovos, leite, óleo, mussarela, cebola e sal. Você cozinha e desfia o frango, bate a massa no liquidificador, monta em camadas e assa por 40 minutos.
+
+Você gosta de fazer essa torta, ou tem uma receita sua?
+
+Você tem forno e liquidificador funcionando bem em casa?
+
+[Dona Maria] Tenho receita sim, mas essa de liquidificador eu não conhecia. Forno não tenho, ele pifou mês passado e não tem conserto por enquanto. Liquidificador tenho e funciona bem. Dá pra vender torta sem forno?
+  ferramentas: memory, web_search
+[Agente] Essa do link não dá, porque ela assa 40 minutos no forno.
+
+Sem forno, dá para fazer torta de frigideira, que cozinha tampada no fogão. Procurei uma receita assim para te mostrar, mas ainda não achei uma boa. Por isso não vou te passar receita sem conferir antes.
+
+A sua receita de torta de frango precisa de forno?
+
+Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+[Dona Maria] Minha receita é de forno, mas eu sei fazer a torta no fogão tampada, sem forno. Tenho 4 bocas no fogão, todas podem ser usadas ao mesmo tempo. Quanto tempo eu consigo cozinhar de uma vez? Umas 2 horas.
+  ferramentas: memory
+[Agente] Que ótimo! Então vamos usar a sua receita, feita no fogão. Com 4 bocas e 2 horas, dá para fazer várias tortas de uma vez.
+
+Para calcular o custo dos ingredientes, preciso da sua receita.
+
+Quais ingredientes você usa, e em que quantidade, para uma torta?
+
+Quantas porções sai de cada torta?
+
+[Dona Maria] Sai 8 pedacinhos por torta. Uso 1 frango pequeno, 2 xícaras de farinha, 3 ovos, 1 xícara de leite, meio copo de óleo, 200g de mussarela, 1 cebola e sal. Quer que eu escreva o modo de fazer também?
+  ferramentas: memory
+[Agente] Não precisa do modo de fazer, você já sabe. Boa notícia: tem tudo na despensa, então não precisa comprar nada.
+
+Fiz a conta por torta, sem o frango:
+Mussarela 200 g: R$ 8,00
+Ovos: R$ 2,40
+Farinha: R$ 1,24
+Leite: R$ 1,20
+Óleo: R$ 0,86
+Cebola e sal: R$ 0,61
+Total: cerca de R$ 14,30
+
+Atenção: com a mussarela que você tem, dá para fazer só 2 tortas e meia.
+
+Você tem peito de frango, e não frango inteiro. Quantos gramas de peito você colocaria em cada torta?
+
+[Dona Maria] Uso uns 300 g de peito de frango em cada torta, mais ou menos. Desfio ele bem fininho. Se precisar de outra informação, me fala.
+  ferramentas: memory
+[Agente] Com o frango, cada torta custa cerca de R$ 18,50 em ingredientes. Dá R$ 2,31 por pedaço.
+
+O aplicativo fica com 10% do preço. Para não perder dinheiro, cada pedaço precisa custar pelo menos R$ 2,57. Algumas opções, com o seu lucro:
+
+R$ 4,00 o pedaço: lucro de R$ 1,29 (R$ 10,32 por torta)
+R$ 5,00 o pedaço: lucro de R$ 2,19 (R$ 17,52 por torta)
+R$ 6,00 o pedaço: lucro de R$ 3,09 (R$ 24,72 por torta)
+
+Qual desses preços combina mais com você?
+
+Quantas tortas cabem na sua geladeira?
+
+[Dona Maria] Acho que R$ 5,00 o pedaço combina mais comigo. Fica um preço justo pra cliente e ainda sobra um bom lucro. A geladeira aguenta umas 4 tortas tranquilo. Dá pra fazer assim?
+  ferramentas: memory
+[Agente] Dá sim! Fechado: torta de frango a R$ 5,00 o pedaço. Vendendo as 4 tortas, você lucra cerca de R$ 70,00.
+
+Tem tudo na despensa, menos a mussarela. Você tem 500 g, e para 4 tortas precisa de 800 g. Faltam 300 g, mais ou menos R$ 12,00, o que cabe bem nos seus R$ 80,00.
+
+Antes de comprar, quero ter certeza de que você consegue fazer as 4.
+
+Quantas frigideiras com tampa você tem?
+
+O seu gás aguenta 2 horas com as 4 bocas acesas?
+
+[Dona Maria] Tenho duas frigideiras grandes com tampa. O gás tá cheio e aguenta as 4 bocas acesas por 2 horas. Pode comprar a mussarela então?
+  ferramentas: memory
+[Agente] Quase lá! Com 2 frigideiras, você faz 2 tortas por vez, então são 2 rodadas. Enquanto isso, as outras 2 bocas cozinham o frango.
+
+Se cada torta ficar pronta em até uns 45 minutos, as 4 cabem nas suas 2 horas. Aí vale comprar a mussarela.
+
+Se demorar mais, você faz 2 tortas por vez com a mussarela que já tem, sem gastar nada.
+
+Quanto tempo cada torta leva tampada no fogão?
+
+[Dona Maria] Acho que uns 40 minutos, mais ou menos. Nunca cronometrei direito, mas a torta tampada no fogão fica pronta sem demora. Se precisar, eu faço uma torta e te falo o tempo certinho.
+  ferramentas: memory
+[Agente] Faça a torta teste, sim! A conta fica apertada. O frango leva uns 30 minutos para cozinhar, e depois vêm 2 rodadas de 40 minutos. Isso dá quase 1h50 das suas 2 horas.
+
+Se a torta passar um pouco dos 40 minutos, as 4 não cabem no seu tempo. Por isso, segure a mussarela por enquanto.
+
+A torta teste usa a mussarela que você já tem. Ela ainda serve para ver se o pedaço fica bonito para vender.
+
+Quando terminar, me conta quanto tempo levou.
