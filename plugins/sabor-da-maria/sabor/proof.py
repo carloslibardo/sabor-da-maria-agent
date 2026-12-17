@@ -244,7 +244,9 @@ def confirms(heard: Heard, subject: Subject, status: str, value: int | None = No
                     f"essas palavras não falam de {subject.label}, e a sua última mensagem não perguntou isso",
                     f"pergunte a ela sobre {subject.label} e guarde a resposta",
                 )
-            if subject.key in ("gas", "energia") and any(re.search(r"\b((?<!de )sobra\w*|cabe\w*)\b", c.words) for c in touched):
+            if subject.key in ("gas", "energia") and any(
+                re.search(r"\b((?<!de )sobra\w*|cabe\w*|lugar|espaco|vazia)\b", c.words) for c in touched
+            ):
                 return Refusal(f"isso fala de espaço, e não de {subject.label}", f"pergunte de novo só sobre {subject.label}")
             short = True
         if status == "no":

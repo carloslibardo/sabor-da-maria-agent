@@ -1558,3 +1558,15 @@ def test_she_cannot_count_on_one_of_them_in_full_words(table):
     table.asks(BURNERS)
     table.says("São 4 bocas, mas não dá para contar com uma")
     refused(table, "bocas", "São 4 bocas", ".", value=4)
+
+
+# ---------------------------------------------------------------- the eleventh review
+
+
+@pytest.mark.parametrize("said", ["Tem lugar de sobra", "Tem lugar sim", "Tem bastante lugar", "Tem sim, tá vazia"])
+def test_a_place_in_the_fridge_says_nothing_about_gas_or_power(table, said):
+    table.asks(GAS_AND_FRIDGE)
+    table.says(said)
+    for fact in ("gas", "energia"):
+        refused(table, fact, said, "espaço")
+    confirm(table, "espaço na geladeira", said)
