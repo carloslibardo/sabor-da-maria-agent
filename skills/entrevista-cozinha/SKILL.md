@@ -36,6 +36,11 @@ Cada mensagem da entrevista tem uma reação curta ao que ela disse e a pergunta
 - Guarde também o que ela contar sem você perguntar.
 - Se ela se corrigir, guarde de novo. Vale a última.
 
+## Quando o gás está no fim
+
+Guarde status `no` e, na mesma mensagem, proponha: "Dá para fazer tudo hoje, de uma vez, enquanto o gás dura?" Com o sim dela, guarde em
+`workaround`. Assim ela não responde duas vezes sobre o gás.
+
 ## Quando a resposta é não
 
 1. Diga que ainda bem que perguntaram antes de comprar.

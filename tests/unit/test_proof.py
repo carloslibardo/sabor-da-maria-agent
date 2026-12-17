@@ -871,3 +871,30 @@ def test_changing_the_dish_is_not_agreeing_with_the_workaround(table, said):
     table.says(said)
     with pytest.raises(SaborError):
         table.agent.kitchen_confirm("s1", workaround={"dish_id": DISH, "fact": "forno", "note": "na frigideira", "quote": said})
+
+
+# --------------------------------------------- found by the live conversations
+
+
+@pytest.mark.parametrize(
+    "said", ["E sei fazer o molho branco sem deixar ferver", "Já fiz molho branco sem talhar", "Faço molho branco sem empelotar"]
+)
+def test_doing_it_without_spoiling_it_is_not_a_denial(table, said):
+    table.asks("Você já fez molho branco sem empelotar?")
+    table.says(said)
+    confirm(table, "molho_bechamel", said)
+
+
+@pytest.mark.parametrize("said", ["Não sei fazer molho branco sem empelotar", "Nunca fiz molho branco sem talhar"])
+def test_not_managing_without_spoiling_it_is_a_denial(table, said):
+    table.asks("Você já fez molho branco sem empelotar?")
+    table.says(said)
+    refused(table, "molho_bechamel", said, "disse que não")
+
+
+def test_gas_that_is_ending_tells_the_agent_the_way_forward(table):
+    table.asks("O gás está garantido?")
+    table.says("O gás tá no fim, deve durar mais um dia")
+    with pytest.raises(SaborError) as refusal:
+        confirm(table, "gas", "O gás tá no fim")
+    assert "hoje, de uma vez" in refusal.value.payload["como_resolver"]

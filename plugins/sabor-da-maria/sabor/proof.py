@@ -26,7 +26,7 @@ _WITHOUT = re.compile(r"\bsem (?:(?:o|a|um|uma) )?\w+")  # "sem forno eu faço n
 _HARMLESS = re.compile(
     r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhum )?(problemas?|medo|duvidas?|erro|dificuldades?|defeito)( nenhum\w?| algum\w?)?"
     r"|nao (tenho|tem|sobra\w?|consigo|posso|passa|da) (de )?mais (do )?(que|de)(?= (\d+|uma?|dois|duas|tres|quatro|meia|trinta|quarenta|cinquenta|sessenta)\b)"
-    r"|(sem|nao|nunca) (cai|cair|caiu|falha|falhar|falhou|falta|faltar|faltou)|nao vejo a hora)\b"
+    r"|(sem|nao|nunca) (cai|cair|caiu|falha|falhar|falhou|falta|faltar|faltou)|sem (deixar )?(ferver|talhar|empelotar|queimar|grudar|desandar)|nao vejo a hora)\b"
 )
 _BROKEN = re.compile(
     r"\b(queimou|queimad[oa]s?|queimando|quebrou|quebrad[oa]s?|quebrando|estragou|estragad[oa]s?|pifou|pifad[oa]s?|parou|parad[oa]s?"
@@ -441,7 +441,9 @@ def _affirmed(
         return Refusal("nessa frase ela disse que não", f"se ela não tem {subject.label}, guarde status no")
     about = [c for c in [*sentence, *after] if subject.key in (names := catalog.mentioned(c.words)) or not names]
     if any(_broken(c.words) for c in about):
-        return Refusal(f"ela contou um problema com {subject.label}", "confirme se está funcionando hoje")
+        ending = "guarde status no, proponha cozinhar tudo hoje, de uma vez, e guarde o sim dela em workaround"
+        way = ending if subject.key == "gas" else "confirme se está funcionando hoje"
+        return Refusal(f"ela contou um problema com {subject.label}", way)
     if any(_UNSURE.search(c.words) for c in about if c in sentence):
         return Refusal("ela não deu certeza", "pergunte de um jeito concreto: já usou? já fez? como ficou?")
     whole = " ".join(c.words for c in sentence)
