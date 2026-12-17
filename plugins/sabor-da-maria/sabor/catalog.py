@@ -62,7 +62,7 @@ CATALOG = [
     _equipment(
         "freezer",
         "freezer ou congelador com espaço",
-        r"(?:lev\w+|coloc\w+|coloqu\w+|deix\w+|volt\w+|ponha)(?: \w+){0,4} (?:freezer|congelador)",
+        r"(?:lev\w+|coloc\w+|coloqu\w+|deix\w+|volt\w+|ponha)(?: \w+){0,4} (?:freezer|congelador)|congel(?:e|ar) por \d+ ?(?:h|horas?|min|minutos?)",
         speech=r"freezer|congelador",
     ),
     _equipment("churrasqueira", "churrasqueira ou grelha", r"churrasqueira|grelha"),
@@ -130,7 +130,7 @@ OPERATIONAL = {
             "operational",
             "gás",
             "O gás dá conta de cozinhar mais do que hoje?",
-            speech=r"(?<!fogao a )(?<!fogao de )gas|botij\w+|encanado",
+            speech=r"(?<!a )(?<!fogao de )gas|botij\w+|encanado",
         ),
         Requirement(
             "energia",
@@ -194,10 +194,17 @@ def _required(item: Requirement, plain: str) -> bool:
     """At least one mention that is part of the dish, and not a way to reheat it or a tool with an alternative beside it."""
     for match in re.finditer(rf"\b(?:{item.pattern})\b", plain):
         before, after = plain[: match.start()], plain[match.end() :]
-        replaceable = item.key in _REPLACEABLE and (_OR_BEFORE.search(before) or after.startswith(" ou "))
+        replaceable = item.key in _REPLACEABLE and (_OR_BEFORE.search(before) or _another_way(after))
         if not replaceable and not _REHEATING.search(before):
             return True
     return False
+
+
+def _another_way(after: str) -> bool:
+    """ "ou bata à mão" replaces the tool. In "processador ou mixer" the first one stays, so the question is still asked."""
+    other = re.match(r" ou (?:(?:o|a|no|na|um|uma|com|em|de|do|da|use) ){0,2}", after)
+    tools = "|".join(item.pattern for item in CATALOG if item.key in _REPLACEABLE)
+    return bool(other) and not re.match(rf"(?:{tools})\b", after[other.end() :])
 
 
 def resolve(name: str, kind: str = "equipment") -> Requirement:

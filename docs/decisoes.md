@@ -43,11 +43,14 @@ disse e fala que ela corrigiu depois.
 
 **Segunda revisão.** Ela mostrou que a prova era fraca para bocas e minutos, jeito alternativo de fazer, preço escolhido e palavras que servem a dois
 assuntos. A terceira achou o mesmo problema em outras frases, e a regra se inverteu. Antes ela aceitava tudo, menos uma lista de frases ruins. Agora
-um número dito sem pergunta só vale se a frase descreve a cozinha, e depois de "quero" só vale o que aponta para este prato. Pergunta dela não vale
+um número dito sem pergunta só vale se a frase descreve a cozinha dela, e depois de "quero" só vale o que aponta para este prato. Pergunta dela não vale
 como resposta. Cada caso virou teste.
 
 **Quarta revisão.** A correção anterior tinha aberto um buraco: "são 4 bocas, só que duas não funcionam" valia quatro. Ela também mostrou que olhar só a
 primeira palavra depois de "quero" era pouco, porque "quero uma receita de lasanha" aceitava o escondidinho. Agora todas as palavras contam.
+
+**Quinta revisão.** Sobravam duas listas de palavras proibidas, e toda lista dessas deixa uma de fora. As duas foram invertidas: depois de um "pode" ou
+"ok", só passam palavras conhecidas, e qualquer "mas" depois do número de bocas diminui o número, a não ser que seja claramente bom.
 
 **Custo.** Regra de linguagem erra para os dois lados. Escolhi errar para o lado de perguntar de novo. O primeiro teste com modelo real já achou uma
 recusa indevida ("sem forno eu faço na frigideira"), que virou teste.

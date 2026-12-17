@@ -1,7 +1,11 @@
 """What counts as her confirmation. The first seven cases come from the independent review of the gate."""
 
+import re
+from pathlib import Path
+
 import pytest
 
+from sabor import catalog
 from sabor.consultant import SaborError
 
 DISH = "escondidinho-de-frango"
@@ -898,3 +902,145 @@ def test_gas_that_is_ending_tells_the_agent_the_way_forward(table):
     with pytest.raises(SaborError) as refusal:
         confirm(table, "gas", "O gás tá no fim")
     assert "hoje, de uma vez" in refusal.value.payload["como_resolver"]
+
+
+# ------------------------------------------------- gaps from the fifth review
+
+SKILL = (Path(__file__).parents[2] / "skills/entrevista-cozinha/SKILL.md").read_text()
+
+
+@pytest.mark.parametrize("question", [q for q in re.findall(r"“?\"?([A-Z][^\"?]*\?)", SKILL) if "tempo" in q or "bocas" in q])
+def test_the_questions_of_the_interview_accept_a_bare_number(table, question):
+    fact, said, value = ("tempo_por_sessao", "Umas 2 horas", 120) if "tempo" in question else ("bocas", "As 4", 4)
+    table.asks(" ".join(question.split()))
+    table.says(said)
+    confirm(table, fact, said, value=value)
+
+
+@pytest.mark.parametrize(
+    "said", ["Tenho forno a gás", "Tenho fogão de 4 bocas a gás", "Meu fogão é a gás, funciona direitinho", "tenho fogão de gás"]
+)
+def test_the_kind_of_stove_is_not_enough_gas(table, said):
+    table.says(said)
+    refused(table, "gas", said, ".")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Pode trocar",
+        "Manda mais opções",
+        "Ok, amanhã te falo",
+        "Pode deixar pra lá",
+        "Sim, deixa pra depois",
+        "Pode parar",
+        "Pode mudar",
+        "Pode tentar um prato mais simples",
+        "Bom, é pesado no bolso",
+        "Combinado, depois eu te respondo",
+    ],
+)
+def test_a_short_yes_counts_only_when_nothing_else_is_said(ready, said):
+    ready.asks(OFFER)
+    ready.says(said)
+    with pytest.raises(SaborError):
+        ready.agent.dish_decide("s1", DISH, "accept", said)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Pode sim, obrigada",
+        "Claro, pode colocar",
+        "Sim, bora",
+        "Ok, tudo bem",
+        "Isso mesmo, gostei",
+        "Pode pôr no cardápio sim, moça",
+        "Sim, com certeza!",
+    ],
+)
+def test_a_friendly_short_yes_is_a_yes(ready, said):
+    ready.asks(OFFER)
+    ready.says(said)
+    assert ready.agent.dish_decide("s1", DISH, "accept", said)["situacao"] == "aceito"
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "São 4 bocas, só que uma tá entupida",
+        "São 4 bocas, mas uma tá ruim",
+        "São 4 bocas, só que uma tá fraca",
+        "São 4 bocas, só que às vezes uma falha",
+        "São 4 bocas, mas uma fica com o feijão",
+        "São 4 bocas. Uma tá entupida",
+    ],
+)
+def test_any_but_after_the_burners_lowers_the_number(table, said):
+    table.asks(BURNERS)
+    table.says(said)
+    refused(table, "bocas", said, ".", value=4)
+    confirm(table, "bocas", said, value=3)
+
+
+@pytest.mark.parametrize(
+    "said", ["O fogão da minha irmã tem 6 bocas", "Quero comprar um fogão de 6 bocas", "Meu fogão antigo tinha 6 bocas"]
+)
+def test_another_stove_is_not_hers(table, said):
+    table.says(said)
+    refused(table, "bocas", said, ".", value=6)
+
+
+@pytest.mark.parametrize(
+    "said, value",
+    [
+        ("O escondidinho precisa de 90 minutos", 90),
+        ("8h às 11h", 480),
+        ("de 8h até 11h", 480),
+        ("14h às 17h", 840),
+        ("até 5h da tarde", 300),
+    ],
+)
+def test_more_clocks_and_dish_times(table, said, value):
+    table.asks(MINUTES)
+    table.says(said)
+    refused(table, "tempo_por_sessao", said, ".", value=value)
+
+
+@pytest.mark.parametrize("said", ["de 2 a 3 horas", "entre 2 e 3 horas", "Tenho de 2 a 3 horas", "tenho 2 horas de fogão"])
+def test_a_range_of_hours_is_a_length(table, said):
+    table.asks(MINUTES)
+    table.says(said)
+    confirm(table, "tempo_por_sessao", said, value=120)
+
+
+def test_eating_fried_food_is_not_frying(table):
+    table.says("Como ovo frito todo dia")
+    refused(table, "fritura_imersao", "Como ovo frito todo dia", ".")
+
+
+def test_very_good_is_not_too_expensive(accepted):
+    accepted.asks(OPTIONS)
+    accepted.says("12,90 tá bom demais")
+    assert accepted.agent.price_choose("s1", DISH, "12,90", "12,90 tá bom demais")["ok"]
+
+
+@pytest.mark.parametrize("said", ["Em vez de cobrar 12,90 quero 9,90", "Pode ser 12,90 ou é muito?"])
+def test_two_more_prices_she_did_not_choose(accepted, said):
+    accepted.asks(OPTIONS)
+    accepted.says(said)
+    with pytest.raises(SaborError):
+        accepted.agent.price_choose("s1", DISH, "12,90", said)
+
+
+@pytest.mark.parametrize(
+    "text, key",
+    [
+        ("Bata o creme no processador ou no mixer e monte", "processador"),
+        ("Bata a massa na batedeira ou no mixer", "batedeira"),
+        ("Congele por 6 horas", "freezer"),
+        ("Leve para congelar por 4 horas", "freezer"),
+    ],
+)
+def test_one_of_two_tools_is_still_needed(text, key):
+    assert [r.key for r in catalog.detect(text)] == [key]

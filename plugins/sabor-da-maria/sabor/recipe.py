@@ -14,10 +14,9 @@ from .units import convert, same_amount, to_base, unit_name
 
 _PREPARATION = re.compile(r"\b(modo de preparo|modo de fazer|como fazer|como preparar|preparo|instrucoes)\b")
 _PREPARATION_CHARS = 5000
-_METHOD = re.compile(
-    r"(?:\d+ )?(?:o )?(preparo|como (fazer|preparar))\b|.*\bmodo de (preparo|fazer)\b"
-)  # "Preparo e dicas" is the method
+_METHOD = re.compile(r"(?:\d+ )?(?:o )?(preparo|como (fazer|preparar))\b")  # "Preparo e dicas" is the method
 _NEVER_METHOD = re.compile(r"\b(perguntas|duvidas|comentarios?|acompanhamentos?)\b")
+_STEPS = re.compile(r"\bmodo de (preparo|fazer)\b")
 _IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 _ONLY_A_LINK = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])?[ \t]*\[[^\]]*\]\([^)]*\)[ \t.,;]*$", re.MULTILINE)
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
@@ -141,6 +140,14 @@ def preparation(page_text: str) -> str:
     return plain[start.start() : start.start() + _PREPARATION_CHARS] if start else ""
 
 
+def _is_elsewhere(title: str) -> bool:
+    """ "Modo de preparo e dicas" is the method. "Veja também: modo de preparo do pudim" is not."""
+    other = _ANOTHER_SUBJECT.search(title)
+    if steps := _STEPS.search(title):
+        return bool(other) and other.start() < steps.start()
+    return bool(_NEVER_METHOD.search(title)) or (bool(other) and not _METHOD.match(title))
+
+
 def _own_words(page_text: str) -> str:
     """The page without link addresses, lines that are only a link, and the sections that are not the method.
 
@@ -153,7 +160,7 @@ def _own_words(page_text: str) -> str:
     for line in page_text.splitlines():
         if _TITLE.match(line):
             title = norm(line)
-            elsewhere = bool(_NEVER_METHOD.search(title)) or (bool(_ANOTHER_SUBJECT.search(title)) and not _METHOD.match(title))
+            elsewhere = _is_elsewhere(title)
         if not elsewhere:
             lines.append(line)
     return "\n".join(lines)
@@ -165,6 +172,7 @@ def amount_told(raw: dict, *texts: str) -> bool:
         return True
     quantity = positive(raw["quantity"], f"quantidade de {raw['name']}")
     her_words, proposed, page = texts
+    her_words = re.sub(r"\buma?(?= (?:boa|[oó]tima|ideia|coisa)\b)", " ", her_words)  # "uma boa ideia" is not 1
     told = next((text for text in (her_words, proposed) if figures(text)), "")  # a plain "sim" accepts the amount of the question
     return not told or any(_same(text, quantity, raw.get("unit", "")) for text in (told, page))
 

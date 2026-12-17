@@ -88,10 +88,16 @@ _BECAUSE = re.compile(r"\b(porque|pois)\b.*")
 _ANOTHER_WISH = re.compile(
     r"\b(outr[oa]s?|cancel\w+|tirar|pensar|explic\w+|esper\w+|car[oa]|decidir|antes|ruim|mas|porem|so que)\b|\bver\b.*\bprimeiro\b"
 )
-_TOO_MUCH = re.compile(r"(?<!mais )\b(car[oa]|carissim[oa]|demais|muito dinheiro)\b")
+# With a short "pode", "ok" or "sim", every other word must be one of these or point to the dish.
+_WITH_A_YES = set(
+    "sim pode ser isso claro certeza perfeito perfeita beleza blz ok okay bom boa otimo otima certo certinho show manda mande combinado fechado"
+    " fechou partiu obrigada obrigado brigada legal ideia delicia maravilha tudo bem ta e por poe ponha coloca colocar bota botar pra dentro"
+    " concordo adoro amo gosto oba opa ah olha eba viu ne tranquilo gostei demais dona maria fia filha amiga meu minha nosso nossa".split()
+)
+_TOO_MUCH = re.compile(r"(?<!mais )(?<!bom )(?<!otimo )\b(car[oa]|carissim[oa]|demais|muito dinheiro)\b")
 _NOT_TOO_MUCH = re.compile(r"\bnao (e|ta|esta|fica|ficou|acho|achei) (muito |tao )?car[oa]\b")
 _SET_ASIDE = re.compile(
-    r"(em vez d\w+|ao inv[ée]s d\w+|no lugar d\w+|\bdo que|\bmenos (que|de)|(?<=\d) a)\s+(os |as |o |a )?(R\$\s*)?\d+([.,]\d+)?",
+    r"(em vez d\w+( \w+)?|ao inv[ée]s d\w+( \w+)?|no lugar d\w+|\bdo que|\bmenos (que|de)|(?<=\d) a)\s+(os |as |o |a )?(R\$\s*)?\d+([.,]\d+)?",
     re.IGNORECASE,
 )
 _HYPOTHESIS = re.compile(r"\b(e se|se eu|quanto|sera que|talvez|nao sei)\b")
@@ -99,7 +105,8 @@ _HYPOTHESIS = re.compile(r"\b(e se|se eu|quanto|sera que|talvez|nao sei)\b")
 _JOINTS = re.compile(r",(?!\d)|(?<!\d),|[:()—]| - |(?=\b(?:mas|por[ée]m|s[óo] que|embora|apesar)\b)", re.IGNORECASE)
 _SENTENCES = re.compile(r"(.+?)([!?;\n…]+|\.(?!\d)|$)", re.DOTALL)
 _LEADING_PRICE = re.compile(r"^\W*(?:op[cç][aã]o \w+\W*|\d+[.)]\s*)?(?=R\$)", re.IGNORECASE)
-_FROM_TO = re.compile(r"\b(de|das|entre) \d+ ?(h|horas)? ?(as|a|e) \d+ ?(h|horas)\b")
+_FROM_TO = re.compile(r"\b(\d+) ?(?:h|horas)? (as|ate|a|e) (\d+) ?(?:h|horas)\b")
+_TIME_OF_DAY = re.compile(r"\b\d+ ?(h|horas) da (manha|tarde|noite)\b")
 _HOURS = re.compile(r"\b\d*\s*(h|hora|horas)\b|\d+h\d*", re.IGNORECASE)
 
 # A number in "uso 3 bocas" or "leva 90 minutos" describes the dish. In "tenho 4 bocas" it describes her kitchen.
@@ -122,7 +129,7 @@ _OF_THE_DISH = re.compile(
     r"\b(minutos|horas?|h|min) (de|no|ao|em) (forno|fogo|fogao|cozimento|preparo|panela)\b|\bate ficar\b|\b(e|eh) o que leva\b|\bta pronto\b"
 )
 _ASKS_LIMIT = re.compile(
-    r"\b(tem|pode|podem|consegue|funciona\w*|livres?|disponive\w+|sobra|de cada vez|por vez|por dia|ao mesmo tempo|quantos minutos)\b"
+    r"\b(tem|pode|podem|consegue|funciona\w*|livres?|disponive\w+|sobra|costuma ter|de cada vez|de uma vez|por vez|por dia|quanto tempo voce|ao mesmo tempo|quantos minutos)\b"
 )
 _ASKS_DISH = re.compile(r"\b(receita|prato|leva|levam|demora|rende|porcoes|usa)\b")
 _WORKING = re.compile(r"\b(funcion\w+|livres?|prest\w+|pegam?|acendem?|(so )?uso|posso usar|cabem|so da|so posso|boas?|bons)\b")
@@ -130,7 +137,13 @@ _NOT_ALL = re.compile(r"\bnem tod[oa]s\b")
 _ALREADY_THE_REST = re.compile(
     r"\bso (?:tenho |tem |uso )?(?:\d|uma?|duas|tres|quatro|cinco)|\bfuncionando\b"
 )  # "só 3, uma queimou"
-_FAULT = re.compile(r"\bnao (funcion\w+|prest\w+|pegam?|acendem?|ta|esta|estao)\b")
+_FAULT = re.compile(
+    r"\bnao (funcion\w+|prest\w+|pegam?|acendem?|ta|esta|estao)\b|\b(entupid[oa]s?|ruim|ruins|frac[oa]s?|falham?)\b"
+)
+_BUT = ("mas ", "so que ", "porem ", "embora ", "apesar ")
+_SOMEBODY_ELSES = re.compile(
+    r"\b(irma|irmao|vizinh[oa]|mae|sogra|filh[oa]|amiga|antig[oa]|tinha|vi|quero|queria|comprar|ideal)\b"
+)
 _CORRECTS = re.compile(r"\b(falei errado|errei|me enganei|na verdade|me confundi)\b")
 _AFTER_A_BARE_NUMBER = set(
     "a ao as boas bons cada da das de delas e em esta estao funciona funcionam funcionando livre livres mais mesmo na nao no o ou para por"
@@ -265,14 +278,21 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
             return Refusal("ela falou de outra coisa", "pergunte se ela quer este prato, ou registre o prato que ela pediu")
         if not _ACCEPT.search(whole) and not (offered and _GO_AHEAD.search(whole)):
             return Refusal("isso não é um aceite deste prato", fix)
+        if not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
+            return Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix)
     return None
 
 
 def _wants_something_else(words: str, dish: str) -> bool:
     """A word after "quero" that does not point to this dish: "quero cancelar", "quero uma receita de lasanha"."""
     wish = _WISH.search(_BECAUSE.sub("", words))
-    known = _WISH_FILLER | _WISH_FOR_IT | set(_WORDS) | set(norm(dish).split())
-    said = [w for w in wish[1].split() if w not in known and not w.isdigit()] if wish else []
+    return bool(wish) and _unknown(wish[1].split(), dish)
+
+
+def _unknown(words: list[str], dish: str, more: set[str] = frozenset()) -> bool:
+    """One of the words neither points to this dish nor is small talk. Refusing what is unknown leaves no list of refusals to complete."""
+    known = _WISH_FILLER | _WISH_FOR_IT | more | set(_WORDS) | set(norm(dish).split())
+    said = [w for w in words if w not in known and not w.isdigit()]
     return any(not _stems(w) or not _stems(w) <= _stems(dish) for w in said)
 
 
@@ -284,6 +304,8 @@ def chose_price(heard: Heard, price: Decimal) -> Refusal | None:
             return Refusal("ela está simulando, ainda não escolheu", "mostre a conta com price_scenarios e o campo prices")
         if touched[0].question and not _DECIDES.search(" ".join(c.words for c in touched)):
             return Refusal("isso é uma pergunta dela, ainda não escolheu", "responda e espere ela escolher")
+        if touched[0].question and re.search(r"\bou (e|eh|fica|ta|seria)\b", " ".join(c.words for c in touched)):
+            return Refusal("ela ainda está em dúvida sobre o preço", "responda e espere ela escolher")
     holding = [c for c in clauses if price in prices(c.raw)]
     if holding and all(_sets_aside(c, price) for c in holding):
         return Refusal(f"ela não quis {brl(price)}", "mostre outras opções com price_scenarios")
@@ -473,7 +495,10 @@ def _does(subject: Subject, words: str) -> bool:
         _KNOWS_HOW.pattern,
     )
     speech = rf"\b(?:{subject.speech})\b"
-    itself = any(_KNOWS_HOW.search(m[0]) for m in re.finditer(speech, words))  # "empano", "frito pastel"
+    # "empano", "eu frito pastel", and not "como ovo frito"
+    itself = any(
+        _KNOWS_HOW.search(m[0]) and (m[0] != "frito" or words[: m.start()] in ("", "eu ")) for m in re.finditer(speech, words)
+    )
     return itself or bool(re.search(f"{know}{near}{speech}|{speech}{near}{know}", words))
 
 
@@ -520,13 +545,17 @@ def _is_hers(figure: Figure, clause: _Clause, heard: Heard, asked: bool) -> bool
 
     After a question about the limit her number is the answer. Without one, only a sentence that clearly describes the kitchen counts.
     """
-    if figure.verb in _THE_RECIPE or {"receita", "prato"} & set(figure.before) or _OF_THE_DISH.search(clause.words):
+    if (
+        figure.verb in _THE_RECIPE
+        or {"receita", "prato"} & set(figure.before)
+        or (_OF_THE_DISH.search(clause.words) and not (asked and figure.verb == "tenho"))
+    ):
         return False
     if asked and (figure.verb in _HER_VERBS or not clause.question):
         named = set(figure.before) - _ABOUT_THE_KITCHEN - _HER_VERBS - set(_WORDS)
-        return not (figure.verb in ("usa", "usam", "faco") and named - {figure.verb})
+        return not (figure.verb in ("usa", "usam", "faco", "precisa", "fica", "ficam", "vai") and named - {figure.verb})
     if "fogao" in figure.before or "fogaozinho" in figure.before:
-        return figure.unit.startswith("boca") and figure.verb not in _DISH_VERBS
+        return figure.unit.startswith("boca") and figure.verb not in _DISH_VERBS and not _SOMEBODY_ELSES.search(clause.words)
     if figure.verb in _HER_VERBS:
         return all(w in _ABOUT_THE_KITCHEN or w in _HER_VERBS or w in _WORDS or w[0].isdigit() for w in _since_the_verb(figure))
     return False
@@ -558,7 +587,10 @@ def _counts(clause: _Clause, subject: Subject, asked: str, explicit: bool) -> li
 def _is_clock(figure: Figure, clause: _Clause) -> bool:
     """ "Das 8 às 11 horas" and "até 14h" say when, not for how long."""
     before = figure.before[-1] if figure.before else ""
-    if before in ("as", "das", "pelas") or _FROM_TO.search(clause.words):
+    span = _FROM_TO.search(clause.words)
+    if before in ("as", "das", "pelas") or _TIME_OF_DAY.search(clause.words):
+        return True
+    if span and (span[2] == "as" or max(int(span[1]), int(span[3])) > 6):  # "de 2 a 3 horas" is a length
         return True
     return before in ("ate", "de", "depois") and figure.unit.startswith("h") and figure.value > 8
 
@@ -566,7 +598,8 @@ def _is_clock(figure: Figure, clause: _Clause) -> bool:
 def _out_of_order(sentence: list[_Clause], after: list[_Clause], subject: Subject) -> Decimal:
     """Burners to take from the number she gave: "4 bocas, mas uma não funciona". Not in "só 3, uma queimou", which is already the rest."""
     for c in [*sentence, *after]:
-        if not (_FAULT.search(c.words) or _broken(c.words)) or catalog.mentioned(c.words) - {subject.key}:
+        but = c.words.startswith(_BUT) and not _WORKING.search(c.words) and (_negative(c.words) or not _YES.search(c.words))
+        if not (but or _FAULT.search(c.words) or _broken(c.words)) or catalog.mentioned(c.words) - {subject.key}:
             continue
         rest = (
             re.search(r"\b(as|os) outr[oa]s\b|\ba outra (ta|esta)\b", c.words)

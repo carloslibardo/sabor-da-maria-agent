@@ -349,3 +349,23 @@ def test_a_title_about_something_else_is_not_the_method(title):
 def test_compound_portions_in_words():
     assert recipe.yield_difference("Rende vinte e cinco porções", 25) == ""
     assert recipe.yield_difference("Rende uma travessa grande", 6) == "a página não diz quantas porções rende"
+
+
+def test_a_method_title_that_mentions_side_dishes_is_the_method():
+    assert "asse" in recipe.preparation("## Modo de preparo e acompanhamentos\nAsse por 30 minutos")
+
+
+def test_the_method_of_another_recipe_is_not_this_one():
+    assert "asse" not in recipe.preparation("## Modo de preparo\nMisture\n## Veja também: modo de preparo do pudim\nAsse o pudim")
+
+
+def test_a_good_idea_is_not_an_amount(ready):
+    ready.asks("Posso usar 400 g de peito de frango?")
+    ready.says("Sim, uma boa ideia")
+    mine = {
+        "name": "peito de frango",
+        "unit": "g",
+        "source_text": "600 g de peito de frango",
+        "change_quote": "Sim, uma boa ideia",
+    }
+    ready.escondidinho(ingredients=[mine | {"quantity": 400}])
