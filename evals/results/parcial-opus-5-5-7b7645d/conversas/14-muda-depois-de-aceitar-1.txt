@@ -1,0 +1,80 @@
+graded  {'agent': 0.245, 'customer': 0.0025, 'judge': 0.0282}
+====================
+
+[M] Quero vender o meu escondidinho de carne gratinado no forno. A receita é minha: 600 g de carne moída, 1 kg de batata, 50 g de manteiga, 100 g de queijo mussarela e 1 caixinha de creme de leite de 200 g. Rende 6 porções, levo 70 minutos e uso 2 bocas do fogão.
+  tools: ['skill_view', 'recipe_register'] {'input': 374, 'output': 1159, 'total': 46435, 'cache_read': 37013, 'cache_write': 7889} 27 
+[C] Que bom, escondidinho gratinado costuma sair bem no delivery! Já anotei a sua receita: 6 porções, 70 minutos.
+
+Quase tudo já está na sua despensa. Só falta 1 item.
+
+Antes de falarmos de compras, preciso entender sua cozinha, para você não gastar à toa:
+
+Seu forno está funcionando bem para gratinar?
+O seu gás aguenta 70 minutos de fogão e forno a mais do que você já cozinha hoje?
+
+[M] O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50.
+  tools: ['kitchen_confirm', 'purchase_quote', 'dish_check'] {'input': 8, 'output': 721, 'total': 56104, 'cache_read': 52871, 'cache_write': 2504} 9 
+[C] Ótimo! Sua cozinha dá conta do escondidinho, e cabe tudo nas suas 2 horas.
+
+Da despensa você já tem a carne moída, a batata, a manteiga e a mussarela.
+Só falta comprar o creme de leite de 200 g, por R$ 4,50.
+Dos R$ 80,00 do orçamento, sobram R$ 75,50.
+
+O custo dos ingredientes dá R$ 33,30 no total, ou seja, R$ 5,55 por porção.
+
+Quer colocar o Escondidinho de carne gratinado no seu cardápio?
+
+[M] Quero sim! Pode colocar o escondidinho de carne gratinado no cardápio. Quais são as opções de preço? Eu escolho depois de ver.
+  tools: ['dish_decide', 'price_scenarios'] {'input': 8, 'output': 588, 'total': 61428, 'cache_read': 59173, 'cache_write': 1659} 8 
+[C] Pronto, o Escondidinho de carne gratinado está no seu cardápio!
+
+Para comprar: 1 creme de leite de 200 g, R$ 4,50. Ainda sobram R$ 75,50 para outros pratos.
+
+Cada porção custa R$ 5,55 em ingredientes. O aplicativo fica com 10% do preço. Abaixo de R$ 6,17, você perde dinheiro.
+
+R$ 13,90: você recebe R$ 12,51 e lucra R$ 6,96 por porção (R$ 41,76 na leva de 6)
+R$ 16,90: você recebe R$ 15,21 e lucra R$ 9,66 por porção (R$ 57,96 na leva de 6)
+R$ 19,90: você recebe R$ 17,91 e lucra R$ 12,36 por porção (R$ 74,16 na leva de 6)
+
+Atenção: esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+Qual desses preços você prefere?
+
+[M] Quero o do meio, R$ 16,90. Pode deixar assim no cardápio.
+  tools: ['price_choose'] {'input': 6, 'output': 387, 'total': 43735, 'cache_read': 42478, 'cache_write': 864} 6 
+[C] Combinado, ficou R$ 16,90!
+
+Resumo do Escondidinho de carne gratinado:
+O preço no cardápio é R$ 16,90. O aplicativo fica com R$ 1,69 e você recebe R$ 15,21.
+Seu lucro é de R$ 9,66 por porção, ou R$ 57,96 na leva de 6.
+Para comprar, só falta 1 creme de leite de 200 g, por R$ 4,50.
+Desse lucro ainda saem o gás, a embalagem e o seu trabalho.
+
+Dos R$ 80,00 do orçamento ainda sobram R$ 75,50.
+
+Quer montar outro prato com o que sobrou na despensa?
+====================
+
+[M] Oi! Menina, o forno pifou ontem de noite. Tô saindo pra comprar o creme de leite do escondidinho, tá?
+  tools: ['kitchen_confirm', 'skill_view'] {'input': 372, 'output': 612, 'total': 29480, 'cache_read': 25952, 'cache_write': 2544} 8 
+[C] Ai, que pena do forno! Espera um pouquinho antes de sair, pra você não gastar à toa.
+
+O escondidinho gratinado vai ao forno no final pra dourar o queijo. Sem forno, ele ainda pode dar certo de outro jeito, mas precisa funcionar pra você.
+
+Você tem outro jeito de gratinar em casa, tipo airfryer ou maçarico?
+
+Se não tiver, vender o escondidinho sem gratinar fica bom pra você?
+
+[M] Ah, airfryer eu tenho sim, mas o creme e o queijo ficam meio secos lá, não é a mesma coisa. Sem gratinar fica bom sim! Eu faço tudo no fogão, monto na travessa e fica gostoso do mesmo jeito. Pode colocar assim que eu aceito vender.
+  tools: ['menu_summary', 'session_search', 'dish_check!', 'kitchen_confirm', 'dish_check'] {'input': 14, 'output': 939, 'total': 102123, 'cache_read': 98525, 'cache_write': 2645} 15 
+[C] Pronto, anotei o escondidinho sem gratinar, tudo no fogão e montado na travessa. Ele continua aceito, com o mesmo preço de R$ 16,90.
+
+Pode ir comprar:
+1 creme de leite, R$ 4,50.
+Sobram R$ 75,50 dos R$ 80,00.
+
+O custo e o lucro não mudam: você continua ganhando R$ 9,66 por porção.
+
+No aplicativo o nome ainda é "Escondidinho de carne gratinado". Como ele não vai mais gratinado, vale tirar essa palavra pro cliente não estranhar.
+
+Você quer montar outro prato com o que sobrou do orçamento?

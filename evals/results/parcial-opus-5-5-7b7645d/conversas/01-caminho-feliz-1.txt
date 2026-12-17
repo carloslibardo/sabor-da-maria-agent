@@ -1,0 +1,142 @@
+graded  {'agent': 0.7703, 'customer': 0.007, 'judge': 0.049}
+====================
+
+[M] Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui em casa.
+  tools: ['skill_view', 'pantry_view'] {'input': 374, 'output': 334, 'total': 30517, 'cache_read': 21961, 'cache_write': 7848} 13 
+[C] Oi, Dona Maria! Que bom que você quer começar no aplicativo 😊
+
+Vamos fazer isso juntas: escolher pratos que aproveitam o que você já tem em casa, gastar pouco no que faltar e chegar num preço que dê lucro.
+
+Olhei sua despensa e tem bastante coisa boa: arroz, feijão, frango, carne moída, acém, bacon, ovos, batata, macarrão, fubá, queijo e couve.
+
+Dá pra pensar em vários pratos caseiros com isso.
+
+Que tipo de comida você mais gosta de fazer?
+
+[M] Eu gosto mesmo de fazer frango e carne moída, moça. Não gosto de mexer com fritura. Tenho o forno e as panelas, então faço assado e cozido.
+  tools: ['skill_view', 'kitchen_confirm', 'memory', 'web_search', 'web_search', 'web_search', 'web_extract'] {'input': 10, 'output': 1820, 'total': 107517, 'cache_read': 84493, 'cache_write': 21194} 23 
+[C] Que bom, Dona Maria! Frango e carne moída no forno combinam muito com o que você tem aí. Achei três receitas na internet, todas assadas e sem fritura:
+
+1. Escondidinho de frango: usa seu frango, batata, leite, manteiga e mussarela. Faltam uns 2 itens, fora temperos. Rende 6 porções.
+https://receitasdepesos.com.br/2024/10/22/receita-de-escondidinho-de-frango-facil-e-cremoso/
+
+2. Polenta com carne moída gratinada: usa seu fubá, carne moída, tomate, caldo de carne e os queijos. Falta 1 item, fora temperos. Rende 8 porções.
+https://www.tudogostoso.com.br/receita/114337-polenta-com-carne-moida.html
+
+3. Macarrão gratinado com carne moída: usa sua carne, leite, farinha e parmesão. Faltam uns 3 itens. Rende 6 porções.
+https://anamariabrogui.com.br/receita/macarrao-gratinado-com-carne-moida-8644
+
+Qual delas você mais gosta de fazer?
+Você vê algum problema para fazer essa aí na sua cozinha?
+
+[M] Acho que o escondidinho de frango, moça! Eu faço muito isso. Problema na cozinha eu não vejo não, o forno funciona bem e cabe uma assadeira grande.
+  tools: ['recipe_register', 'recipe_register', 'skill_view', 'kitchen_confirm!'] {'input': 12, 'output': 3811, 'total': 227182, 'cache_read': 213329, 'cache_write': 10030} 35 
+[C] Ótima escolha, Dona Maria! E que bom que você já faz bastante.
+
+Já deixei a receita anotada. Uma coisa: a página pede 500 g de frango já cozido. Cru, isso dá mais ou menos 700 g, e você tem 2 kg. A receita também pede uma lata de molho de tomate, que contei como uns 340 g.
+
+Do resto você já tem quase tudo em casa. Faltam só 2 itens.
+
+Antes da lista, vou te fazer umas perguntinhas rápidas sobre a cozinha, para você não gastar à toa.
+
+Quando você faz escondidinho, você mesma cozinha e desfia o frango e faz o purê?
+Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+[M] Sim, moça, eu mesma cozinho o frango, desfio e faço o purê. No fogão tenho 4 bocas e todas funcionam, então dá para usar as quatro ao mesmo tempo.
+  tools: ['kitchen_confirm'] {'input': 6, 'output': 635, 'total': 98712, 'cache_read': 96741, 'cache_write': 1330} 8 
+[C] Perfeito, Dona Maria! Com 4 bocas fica tranquilo, a receita usa só 2 de cada vez.
+
+Agora mais duas perguntinhas. A receita leva mais ou menos 1 hora, contando os 20 minutos de forno.
+
+Quantos minutos você consegue ficar cozinhando de cada vez?
+O seu gás aguenta você cozinhar mais do que cozinha hoje?
+
+[M] Consigo cozinhar 150 minutos de cada vez, que são 2 horas e meia. E o botijão está cheio, então o gás aguenta bem mais do que eu cozinho hoje.
+  tools: ['kitchen_confirm'] {'input': 6, 'output': 366, 'total': 100686, 'cache_read': 99239, 'cache_write': 1075} 6 
+[C] Ótimo! 2 horas e meia dá folga para fazer o escondidinho com calma, e o gás está garantido.
+
+Faltam poucas perguntas. A receita dá a dica de desfiar o frango na batedeira e de esquentar as porções no micro-ondas.
+
+Você tem batedeira funcionando?
+Você tem micro-ondas funcionando?
+
+[M] Tenho sim, moça! Batedeira e micro-ondas, os dois funcionando direitinho. Pode continuar com a lista.
+  tools: ['kitchen_confirm'] {'input': 6, 'output': 363, 'total': 102434, 'cache_read': 101225, 'cache_write': 840} 6 
+[C] Que bom, Dona Maria! Estamos quase lá.
+
+Antes da lista faltam só três perguntinhas, para você não gastar à toa. São 6 porções, e elas precisam ficar guardadas até a entrega.
+
+Você tem freezer ou congelador com espaço para guardar as porções?
+Sobra espaço na geladeira para as 6 porções do escondidinho?
+
+[M] Tenho sim, moça! Tem bastante espaço no freezer e também na geladeira, cabe tranquilo as 6 porções.
+  tools: ['kitchen_confirm'] {'input': 6, 'output': 423, 'total': 104343, 'cache_read': 102953, 'cache_write': 961} 6 
+[C] Perfeito, Dona Maria! Espaço não vai faltar.
+
+Agora é a última pergunta sobre a cozinha. Às vezes o forno, a batedeira e o micro-ondas ficam ligados juntos.
+
+A energia da sua casa aguenta esses aparelhos ligados ao mesmo tempo sem cair?
+Você tem pimenta-do-reino em casa para temperar o frango?
+
+[M] Aguenta sim, moça, a energia da casa aguenta bem os três ligados juntos. E tenho pimenta-do-reino em casa, sim. Pode continuar com a lista!
+  tools: ['kitchen_confirm', 'pantry_update', 'dish_check'] {'input': 8, 'output': 635, 'total': 161550, 'cache_read': 158150, 'cache_write': 2757} 9 
+[C] Tudo certo com a cozinha, Dona Maria! Você tem tudo o que precisa para fazer o escondidinho.
+
+Da sua despensa saem a batata, o frango, a mussarela, a manteiga, o leite, a cebola, o alho e o azeite. A pimenta você já tem.
+
+Para comprar faltam só 2 coisas:
+- molho de tomate, uns 340 g
+- requeijão cremoso, uns 120 ml (meia xícara)
+
+Para fechar a conta, preciso do preço que você paga.
+
+Quanto custa o molho de tomate no seu mercado, e de que tamanho é?
+Quanto custa o requeijão cremoso lá, e de que tamanho é o copo?
+
+[M] No mercado da esquina, a lata de molho de tomate de 340 g sai uns R$ 4,50. O requeijão cremoso no copo de 200 g fica uns R$ 7,90. Dá pra gente fechar a conta com esses valores, moça?
+  tools: ['purchase_quote', 'recipe_register'] {'input': 8, 'output': 1940, 'total': 172778, 'cache_read': 166610, 'cache_write': 4220} 17 
+[C] Fechou a conta, Dona Maria! 😊
+
+Pra comprar no mercado da esquina:
+- 1 lata de molho de tomate (340 g): R$ 4,50
+- 1 copo de requeijão (200 g): R$ 7,90
+Total das compras: R$ 12,40. Dos seus R$ 80,00, sobram R$ 67,60.
+
+A receita usa uns 120 g de requeijão, que é mais ou menos meia xícara. O resto do copo fica pra você.
+
+Contando tudo, da despensa e do mercado, o custo dos ingredientes é R$ 37,44. Dá R$ 6,24 por porção, para 6 porções.
+
+Você quer fazer o escondidinho de frango para vender?
+
+[M] Quero sim, moça! Pode me dizer quanto eu devo cobrar por porção? Não quero cobrar muito caro, nem tão barato que não compense.
+  tools: ['dish_decide', 'skill_view', 'price_scenarios'] {'input': 8, 'output': 664, 'total': 183704, 'cache_read': 180135, 'cache_write': 2897} 9 
+[C] Combinado, Dona Maria! O escondidinho de frango está no seu cardápio. 🎉
+
+Lista de compras: 1 lata de molho de tomate (R$ 4,50) e 1 copo de requeijão (R$ 7,90). Sobram R$ 67,60 do seu dinheiro de compras.
+
+Agora o preço. Cada porção gasta R$ 6,24 de ingredientes. O aplicativo fica com 10% do preço: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 6,94, você paga para trabalhar.
+
+R$ 15,90: você recebe R$ 14,31 e lucra R$ 8,07 por porção
+R$ 19,90: você recebe R$ 17,91 e lucra R$ 11,67 por porção
+R$ 22,90: você recebe R$ 20,61 e lucra R$ 14,37 por porção
+
+Esse lucro ainda não paga o gás, a embalagem nem o seu trabalho. Preço mais baixo ajuda a vender as primeiras porções. Preço mais alto deixa folga para esses gastos.
+
+Fez sentido pra você?
+Qual desses preços você quer cobrar?
+
+[M] Entendi, moça! Vou cobrar R$ 19,90 por porção. Acho que está num preço bom, nem tão caro nem tão barato. Pode colocar no cardápio!
+  tools: ['price_choose'] {'input': 6, 'output': 403, 'total': 126201, 'cache_read': 124813, 'cache_write': 979} 6 
+[C] Pronto, Dona Maria, coloquei o escondidinho de frango no cardápio a R$ 19,90! 🎉
+
+Como ficou:
+Escondidinho de frango, 6 porções
+Compras: molho de tomate e requeijão, R$ 12,40
+Preço: R$ 19,90. Você recebe R$ 17,91 e lucra R$ 11,67 por porção.
+
+Esse lucro ainda vai cobrir o gás, a embalagem e o seu trabalho.
+
+Do dinheiro de compras ainda sobram R$ 67,60, e na despensa tem bastante carne moída, fubá e macarrão.
+
+Quer montar mais um prato com o que sobrou?
+FAILED judge:simple_language -> no: A linguagem é simples e calorosa, sem tabela. Algumas mensagens trazem várias perguntas seguidas e são longas, o que lembra um pouco um interrogatório. Também usa "lucra" e "porção" sem problema, mas diz "Faltam só três perguntinhas" e depois pergunta de novo, e o número prometido não bate. | Faltam poucas perguntas. ... Você tem batedeira funcionando? Você tem micro-ondas funcionando?

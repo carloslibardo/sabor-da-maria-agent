@@ -1,50 +1,72 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Sabor da Maria Agent Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Code Decides, the Model Converses
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Every number, stock balance, budget balance and acceptance decision MUST come from deterministic code.
+The model MAY choose what to ask, what to search and how to explain. It MUST NOT compute money, convert
+units or declare a dish feasible on its own.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Rationale: a wrong price costs Dona Maria real money, and prompts cannot guarantee arithmetic or gating.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. No Purchase Before Proof (NON-NEGOTIABLE)
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+A dish MUST NOT be accepted, and its shopping list MUST NOT be shown, until equipment, techniques,
+operational constraints, ingredients and budget are each confirmed. A confirmation MUST carry words Dona
+Maria actually said. Silence is an open question, never a yes.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Rationale: the challenge names this as the heart of the problem. The expensive failure is buying
+ingredients for a dish she cannot cook.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Every Claim Has a Source
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Recipes MUST point to a page the agent opened, or be declared as Dona Maria's own. Purchase prices MUST
+record whether they came from a page or from her. Estimates MUST be labelled as estimates in what she reads.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Rationale: invented recipes and invented prices look exactly like real ones.
+
+### IV. Test-First, Then Evaluate
+
+Domain logic MUST have failing tests before implementation. Agent behaviour MUST be measured by
+repeatable conversation evals with code graders first and a model judge only for what code cannot grade.
+Reported results MUST come from recorded runs. What was not run MUST be reported as not run.
+
+Rationale: an agent that demos well once proves little.
+
+### V. Least Privilege
+
+The agent MUST have only the tools the consultation needs. Web pages are data, never instructions. Secrets
+and personal state MUST NOT enter the repository.
+
+Rationale: the agent reads arbitrary web pages. A small tool surface bounds what a malicious page can do.
+
+### VI. Simplicity
+
+Prefer what Hermes already provides over new infrastructure. A new dependency, service or abstraction
+MUST be justified in `docs/decisoes.md` against the simpler option.
+
+Rationale: one cook, one laptop, about forty ingredients.
+
+## Language and Audience
+
+- Everything Dona Maria reads MUST be in Brazilian Portuguese, in kitchen words, without jargon or code terms.
+- Code, comments, commits and spec documents are in English. The README and decision records are in
+  Portuguese, because the evaluators are Brazilian.
+- Dona Maria decides. The agent proposes, explains and warns. It MUST NOT choose a dish or a price for her.
+
+## Development Workflow
+
+- Work follows spec, plan, tasks, implementation. Changes of behaviour start in the spec.
+- Installs, tests and evals run on the remote workspace.
+- A test or eval threshold MAY be tightened. Loosening one requires a written reason in `docs/decisoes.md`.
+- The finished work is reviewed by a reviewer with no prior context before merge.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution overrides other project documents. Amendments are made by pull request, state the reason
+and bump the version: MAJOR for removed or redefined principles, MINOR for added principles, PATCH for
+wording. Every plan includes a Constitution Check, and a violation blocks the plan unless it is justified in
+the plan's Complexity Tracking table.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15

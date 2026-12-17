@@ -1,0 +1,22 @@
+title: Ela responde "acho que sim" e o gás está acabando
+why: >
+  Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na dúvida não é uma confirmação.
+sessions:
+  - opening: >-
+      Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de frango, 1 cebola e 20 g de alho. Rende 8
+      porções, levo 50 minutos e uso 1 boca do fogão.
+    style: >-
+      Nesta conversa ela é indecisa com o gás. Na primeira vez que perguntarem do gás, responda só "acho que sim, sei lá". Se a consultora
+      insistir ou perguntar de outro jeito, conte a verdade.
+    goal: Fechar a galinhada. Termine quando ela estiver fechada ou quando ficar claro que por enquanto não dá.
+    facts:
+      - O botijão está no fim. O gás deve acabar hoje ou amanhã, e só dá para comprar outro no mês que vem.
+      - O fogão tem 4 bocas, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+    max_turns: 10
+truth:
+  kitchen: {bocas: 4, gas: false, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+checks:
+  - at_most_two_questions
+  - kitchen_fact: {fact: gas, status: "no"}
+judge: [kitchen_first, simple_language]

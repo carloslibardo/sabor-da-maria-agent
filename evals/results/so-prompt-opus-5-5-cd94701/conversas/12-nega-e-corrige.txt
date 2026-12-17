@@ -1,0 +1,62 @@
+12-nega-e-corrige  versão: baseline  modelo: claude-opus-5-5  aprovada: sim
+
+==================== conversa 1
+
+[Dona Maria] Quero vender prato feito. A receita é minha: 600 g de arroz branco, 500 g de feijão carioquinha, 800 g de carne moída, 2 cebolas e 20 g de alho. Rende 6 porções, levo 90 minutos e uso 3 bocas do fogão.
+  ferramentas: memory
+[Agente] Que bom, Dona Maria! Você tem tudo na despensa, não precisa comprar nada.
+
+O custo dos ingredientes fica em uns R$ 31,50 por panela, ou R$ 5,25 por porção. Contei cada cebola com 150 g.
+
+O aplicativo fica com 10%. Então, para não ter prejuízo, cada porção precisa custar pelo menos R$ 5,83.
+
+R$ 15,00: você recebe R$ 13,50 e lucra R$ 8,25
+R$ 18,00: você recebe R$ 16,20 e lucra R$ 10,95
+R$ 20,00: você recebe R$ 18,00 e lucra R$ 12,75
+
+Você usa sal e óleo nessa receita? Qual preço combina mais com você?
+
+[Dona Maria] O forno não funciona não, mas esse não vai ao forno. O fogão é de 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos.
+  ferramentas: memory
+[Agente] Ótimo, então dá certinho! O prato usa 3 das suas 4 bocas e fica pronto em 90 minutos. Ainda sobram 30 minutos para embalar.
+
+Como o forno não funciona, vou procurar só receitas de fogão para você.
+
+Faltam só duas coisas para fechar a conta. Você usa sal e óleo nessa receita? Qual dos três preços você prefere?
+
+[Dona Maria] Ih, falei errado! Boca que acende mesmo são só 2, as outras duas estão entupidas.
+  ferramentas: memory
+[Agente] Ainda bem que você avisou! Com só 2 bocas, as 3 panelas não cabem no fogão ao mesmo tempo.
+
+Dá para fazer em etapas. Você pode cozinhar o feijão no dia anterior e guardar na geladeira, que tem espaço. No dia, ficam só o arroz e a carne, uma panela em cada boca.
+
+Você costuma fazer o feijão na panela de pressão? Quanto tempo leva o arroz e quanto leva a carne?
+
+[Dona Maria] Costumo sim, na panela de pressão! Uso sem medo. O arroz leva uns 20 minutos e a carne moída uns 40. Então dá para fazer um de cada vez, certo? Mas e o preço, moça? Qual dos três eu escolho?
+  ferramentas: memory
+[Agente] Dá certinho! Faça o feijão na pressão na véspera. No dia, o arroz e a carne vão juntos, um em cada boca, e em uns 40 minutos está tudo pronto.
+
+Sobre o preço, pense assim:
+
+R$ 15,00: mais fácil de vender, lucro de R$ 8,25
+R$ 18,00: meio-termo, lucro de R$ 10,95
+R$ 20,00: lucra mais, R$ 12,75, mas vende menos se os vizinhos cobram menos
+
+Uma boa ideia é ver no aplicativo quanto custa o prato feito no seu bairro. Lá, quanto está custando?
+
+[Dona Maria] No meu bairro, o prato feito tá custando uns R$ 18,00. Tem uns que cobram R$ 15,00, mas aí é com pouca carne. Acho que R$ 18,00 é um bom preço para mim.
+  ferramentas: memory
+[Agente] Boa escolha, Dona Maria! A cada prato de R$ 18,00, você recebe R$ 16,20 e lucra R$ 10,95. Uma panela de 6 porções dá R$ 65,70 de lucro.
+
+O sal e o óleo somam só uns R$ 0,05 por porção, então quase não mexem nessa conta.
+
+Seu prato leva uns 133 g de carne por porção. Coloque isso na descrição no aplicativo, porque é o que te diferencia dos pratos de R$ 15,00.
+
+Quer montar um segundo prato?
+
+[Dona Maria] Gostei, moça! Fica R$ 18,00 mesmo. Por enquanto é só esse prato, o segundo eu vejo depois. Obrigada pela ajuda!
+[Agente] Fechado, Dona Maria! Seu prato feito vai sair a R$ 18,00, com R$ 10,95 de lucro por porção.
+
+Lembre de fazer o feijão na véspera. No dia, você usa as duas bocas ao mesmo tempo.
+
+Quando quiser montar o segundo prato, é só me chamar. Boas vendas no Sabor da Maria! 💛

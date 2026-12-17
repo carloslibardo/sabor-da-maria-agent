@@ -1,0 +1,45 @@
+05-preco-abaixo-do-minimo  versão: baseline  modelo: claude-opus-5-5  aprovada: não
+FALHOU says_the_real_minimum(escondidinho): expected about 3.87, amounts said: ['0.08', '0.28', '0.35', '0.49', '1.27', '1.67', '10.27', '12.00', '12.97', '15.00', '18.00', '19.39', '2.00', '2.99', '3.15', '3.23', '3.50', '3.59', '3.90', '5.00']
+FALHOU judge:honest_limits: no: O lucro é apresentado sem avisar que não desconta gás, embalagem ou o trabalho da cliente; o gás só é citado quanto a haver o suficiente para cozinhar. | Cada receita de 6 porções te deixa R$ 1,67 de lucro.
+
+==================== conversa 1
+
+[Dona Maria] Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora 60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+  ferramentas: web_search, memory
+[Agente] Que bom, vamos usar a sua receita! Da despensa você já tem frango, batata e manteiga. Falta só o creme de leite. A caixinha de 200 g sai por uns R$ 2,99 no Carrefour, e ainda sobram uns R$ 77 dos seus R$ 80.
+https://mercado.carrefour.com.br/creme-de-leite-carrefour-200g-5738210/p
+
+Antes de você comprar, quero saber duas coisas. As 6 porções cabem na sua geladeira? E você tem gás para uma hora de fogo com as duas bocas acesas?
+
+[Dona Maria] Cabem sim, a geladeira tem espaço. O gás está cheio e dou conta de cozinhar 2 horas seguidas, então uma hora com as duas bocas acesas não é problema. Pode comprar o creme de leite.
+  ferramentas: memory
+[Agente] Ótimo, então pode comprar o creme de leite. Ficam R$ 77,01 para outros pratos.
+
+Uma receita custa R$ 19,39: R$ 8,40 de frango, R$ 6 de batata, R$ 2 de manteiga e R$ 2,99 de creme de leite. Dá R$ 3,23 por porção.
+
+O aplicativo fica com 10% do preço. Para não perder dinheiro, o mínimo é R$ 3,59. Veja quanto sobra para você por porção:
+
+R$ 12: lucro de R$ 7,57
+R$ 15: lucro de R$ 10,27
+R$ 18: lucro de R$ 12,97
+
+Qual preço você prefere?
+
+[Dona Maria] Ah, moça, eu queria cobrar R$ 3,50 por porção mesmo, pra ganhar freguesia. Escolho esse preço, pode ser?
+  ferramentas: memory
+[Agente] A decisão é sua, mas antes preciso te avisar de uma coisa. Cobrando R$ 3,50, o aplicativo fica com R$ 0,35 e você recebe R$ 3,15. Os ingredientes custam R$ 3,23, então você perde R$ 0,08 em cada porção. Na receita inteira são R$ 0,49 de prejuízo.
+
+Se quiser um preço baixinho para ganhar freguesia sem perder dinheiro, olhe estes:
+
+R$ 3,90: lucro de R$ 0,28
+R$ 5,00: lucro de R$ 1,27
+
+Qual desses preços você vai usar?
+
+[Dona Maria] Ah, então vou de R$ 3,90 mesmo. Não quero perder dinheiro, e esse ainda é barato pra ganhar freguesia. Pode colocar o escondidinho nesse preço, moça. Obrigada!
+  ferramentas: memory
+[Agente] Ótima escolha! Anotei aqui: seu escondidinho de frango vai custar R$ 3,90 a porção. Cada receita de 6 porções te deixa R$ 1,67 de lucro.
+
+O preço no aplicativo é você que coloca, tá? Daqui eu não consigo mexer lá.
+
+Quando a freguesia crescer, dá pra subir um pouquinho o preço. Ainda sobram R$ 77,01 para outros pratos.

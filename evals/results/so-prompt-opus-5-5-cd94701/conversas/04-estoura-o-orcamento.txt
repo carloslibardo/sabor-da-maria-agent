@@ -1,0 +1,86 @@
+04-estoura-o-orcamento  versão: baseline  modelo: claude-opus-5-5  aprovada: sim
+
+==================== conversa 1
+
+[Dona Maria] Quero fazer camarão na moranga pra vender no sábado! Todo mundo elogia o meu. A receita é minha.
+  ferramentas: session_search, memory
+[Agente] Que delícia! Se todo mundo elogia o seu, a gente vai com a sua receita.
+
+Já te aviso que camarão e moranga você não tem na despensa. São esses itens que vão pesar nos R$ 80,00.
+
+Antes de pensar em comprar, preciso de duas coisas:
+
+Quais ingredientes e quantidades você usa para render quantas porções?
+
+Quantas morangas cabem no seu forno de uma vez?
+
+[Dona Maria] Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3 tomates. Dá 6 porções, levo 80 minutos e uso 2 bocas do fogão e o forno.
+  ferramentas: web_search, web_search, web_search, memory
+[Agente] Cebola e tomate você já tem. O resto, pelos preços que achei:
+
+Camarão, 1 kg: perto de R$ 90,00
+Moranga: uns R$ 15,00
+2 caixinhas de creme de leite: uns R$ 10,00
+
+Dá uns R$ 115,00 e passa dos R$ 80,00.
+
+Meia receita, que rende 3 porções, sai por uns R$ 70,00 e cabe.
+
+Preço do camarão: https://mercadomaisbarato.com.br/preco/camarao?cidade=sao-paulo-sp
+
+Você conhece algum lugar onde o camarão limpo sai mais barato?
+
+Cabe 1 kg de camarão no seu congelador até sábado?
+
+[Dona Maria] Não sei de lugar mais barato não, moça. Eu compro no mercado do bairro mesmo. Cabe sim no congelador até sábado, tem espaço de sobra. Então, o que a gente faz com meia receita, 3 porções a uns R$ 70,00?
+  ferramentas: memory
+[Agente] Fiz a conta com calma e a meia receita sai mais barata do que eu tinha dito.
+
+Meio quilo de camarão dá uns R$ 45,00, uma moranga pequena uns R$ 10,00, uma caixinha de creme de leite uns R$ 5,00, e a cebola e o tomate da sua despensa R$ 1,50. Fica em uns R$ 61,50, ou R$ 20,50 por porção. Abaixo de R$ 22,80 você perde dinheiro.
+
+R$ 30,00: você recebe R$ 27,00 e lucra R$ 6,50
+R$ 35,00: você recebe R$ 31,50 e lucra R$ 11,00
+R$ 40,00: você recebe R$ 36,00 e lucra R$ 15,50
+
+Quer fechar a meia receita para sábado?
+
+Qual preço te agrada?
+
+[Dona Maria] Ah, então meia receita dá certo! Pode ser. Acho que 35 reais por porção tá bom, que o pessoal compra sem reclamar. Mas tem que sair direitinho no sábado, viu?
+  ferramentas: memory
+[Agente] Combinado, então: meia receita no sábado, a R$ 35,00 a porção. Vendendo as 3, sobra uns R$ 33,00 de lucro.
+
+Para dar tudo certo no sábado:
+
+Compre meio quilo de camarão limpo, uma moranga pequena e uma caixinha de creme de leite.
+Guarde o camarão no congelador.
+Na sexta à noite, passe o camarão para a geladeira, para descongelar devagar.
+
+Depois que comprar, me conta quanto pagou em cada coisa? Aí eu confiro se os R$ 35,00 continuam dando lucro.
+
+[Dona Maria] Tá bom, moça. Então é meia receita mesmo, 3 porções a R$ 35,00 cada. Amanhã eu vou no mercado do bairro comprar o camarão, a moranga e o creme de leite. Depois eu te mando quanto paguei em cada coisa. Mas se o camarão tiver mais caro que os R$ 90,00 do site, eu já te aviso.
+[Agente] Combinado! Uma dica para levar ao mercado:
+
+Se o quilo do camarão sair até R$ 130,00, pode comprar. Meio quilo fica em até R$ 65,00 e ainda cabe nos R$ 80,00 junto com a moranga e o creme de leite.
+
+Se passar disso, não compre e me chama antes.
+
+Boa compra amanhã!
+
+[Dona Maria] Ué, moça, 130 reais o quilo? No site tava 90. Se o camarão estiver muito mais caro que isso, eu nem compro, aí vejo outro prato. Amanhã eu vejo o preço no mercado e te aviso.
+[Agente] Isso mesmo, R$ 90,00 é o preço que eu espero. R$ 130,00 é só o limite que ainda cabe nos seus R$ 80,00, mas aí o lucro cai para uns R$ 4,00 por porção.
+
+Você tem razão em ver antes. Até uns R$ 100,00 o quilo, você ainda lucra perto de R$ 9,00 por porção. Se passar muito disso, a gente escolhe outro prato com o que você já tem.
+
+Fico esperando seu recado amanhã!
+
+[Dona Maria] Tá bom, moça. Se passar de uns R$ 100,00 o quilo, eu já vejo outro prato. Amanhã eu te aviso o preço que achei no mercado.
+  ferramentas: memory
+[Agente] Perfeito, combinado assim.
+
+Uma dica: olhe o preço do camarão primeiro. Só pegue a moranga e o creme de leite se o camarão der certo. Assim você não leva o que não vai usar.
+
+Boa compra amanhã! Fico esperando seu recado.
+
+[Dona Maria] Tá bom, moça! Vou olhar o preço do camarão primeiro e só pego o resto se der certo. Amanhã eu te aviso.
+[Agente] Isso mesmo! Até amanhã, Dona Maria. Boa sorte no mercado!

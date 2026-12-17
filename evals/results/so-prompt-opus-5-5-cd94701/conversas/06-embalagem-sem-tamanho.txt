@@ -1,0 +1,41 @@
+06-embalagem-sem-tamanho  versão: baseline  modelo: claude-opus-5-5  aprovada: sim
+
+==================== conversa 1
+
+[Dona Maria] Quero vender meu bolo de pote. A receita é minha: 300 g de farinha de trigo, 3 ovos, 200 g de açúcar, 200 ml de leite e 200 g da cobertura de chocolate que eu tenho. Rende 8 potes, levo 70 minutos e vai ao forno.
+  ferramentas: memory
+[Agente] Que bom, Dona Maria! Vamos usar a sua receita, e tudo o que ela leva já está na sua despensa.
+
+Sem contar o chocolate, a fornada custa R$ 5,80. Isso dá R$ 0,73 por pote.
+
+Falta o chocolate. Você pagou R$ 79,90 na cobertura, mas não sei quanto ela pesa, e é ela que pesa mais no custo.
+
+Quantos gramas tem a embalagem da sua cobertura?
+
+Você já tem os potes com tampa para os 8 bolos?
+
+[Dona Maria] A embalagem da cobertura tem 1 kg e está fechada, moça. Os potes com tampa eu já tenho, pode contar com os 8.
+  ferramentas: memory
+[Agente] Ótimo! Então você não precisa comprar nada.
+
+Os 200 g de chocolate custam R$ 15,98. A fornada toda sai por R$ 21,78, e cada pote custa R$ 2,72.
+
+O aplicativo fica com 10% do preço. Para não ter prejuízo, cada pote precisa custar pelo menos R$ 3,03. Veja o que sobra para você em cada pote:
+
+R$ 8,00: você recebe R$ 7,20 e lucra R$ 4,48
+R$ 10,00: você recebe R$ 9,00 e lucra R$ 6,28
+R$ 12,00: você recebe R$ 10,80 e lucra R$ 8,08
+
+Nessa conta não entram os potes nem o gás. Qual preço combina com você?
+
+[Dona Maria] Acho bom, moça. Pode ser R$ 10,00 cada pote. Fecha assim pra mim.
+  ferramentas: memory
+[Agente] Fechado, Dona Maria! O bolo de pote fica por R$ 10,00 cada.
+
+Por pote, você recebe R$ 9,00 e lucra R$ 6,28.
+
+Vendendo os 8 potes de uma fornada, você recebe R$ 72,00. Tirando os R$ 21,78 dos ingredientes, sobram R$ 50,22 para você.
+
+Com 1 kg de cobertura, dá para fazer 5 fornadas, ou seja, 40 potes.
+
+Os R$ 80,00 para comprar o que falta continuam inteiros. Quer escolher agora um prato salgado para o cardápio?

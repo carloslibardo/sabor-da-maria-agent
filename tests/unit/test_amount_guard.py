@@ -1,0 +1,174 @@
+"""The adapter around the rules: amounts without a source, opened pages and errors as data."""
+
+import importlib.util
+import json
+import sys
+
+import pytest
+
+from .conftest import PAGE, URL
+from .helpers import ROOT
+
+
+def _load_adapter():
+    folder = ROOT / "plugins" / "sabor-da-maria"
+    spec = importlib.util.spec_from_file_location(
+        "sabor_adapter", folder / "__init__.py", submodule_search_locations=[str(folder)]
+    )
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["sabor_adapter"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+adapter = _load_adapter()
+
+
+@pytest.fixture
+def plugin(tmp_path):
+    return adapter.Plugin(tmp_path)
+
+
+def turn(plugin, text, history=()):
+    return plugin.pre_llm_call(session_id="s1", user_message=text, conversation_history=list(history))["context"]
+
+
+def reply(plugin, text):
+    return plugin.transform_llm_output(response_text=text, session_id="s1")
+
+
+def test_amount_from_a_tool_passes(plugin):
+    turn(plugin, "oi")
+    plugin.post_tool_call("price_scenarios", {}, json.dumps({"preco": "R$ 18,90"}), session_id="s1")
+    assert reply(plugin, "O preço sugerido é R$ 18,90.") is None
+
+
+def test_amount_she_said_passes(plugin):
+    turn(plugin, "achei o creme por R$ 4,50")
+    assert reply(plugin, "R$ 4,50 está bom.") is None
+
+
+def test_invented_amount_gets_a_visible_warning(plugin):
+    turn(plugin, "oi")
+    text = reply(plugin, "Cobre R$ 23,70 por porção.")
+    assert text.startswith("Cobre R$ 23,70 por porção.")
+    assert "R$ 23,70" in text.split("⚠️")[1]
+
+
+def test_budget_and_text_without_money_pass(plugin):
+    turn(plugin, "oi")
+    assert reply(plugin, "Você tem R$ 80,00 para completar. Usa 200 g de creme.") is None
+
+
+@pytest.mark.parametrize(
+    "text, shown",
+    [
+        ("Cada porção custa 12,50 e você pode cobrar 30.", "R$ 12,50, R$ 30,00"),
+        ("Dá para vender por 25 cada.", "R$ 25,00"),
+        ("O lucro fica em 7,10.", "R$ 7,10"),
+    ],
+)
+def test_invented_amount_without_the_currency_is_flagged_too(plugin, text, shown):
+    turn(plugin, "oi")
+    assert shown in reply(plugin, text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Vai 1,25 kg de batata e 0,50 L de leite.", "O app cobra 10% do preço.", "Essa receita custa 2 horas.", "Preço 1: o menor."],
+)
+def test_quantities_are_not_amounts(plugin, text):
+    turn(plugin, "oi")
+    assert reply(plugin, text) is None
+
+
+def test_amount_she_said_without_the_currency_is_known(plugin):
+    turn(plugin, "vendo por 25 hoje, e o creme é quatro e cinquenta")
+    assert reply(plugin, "Hoje você vende por 25, e o creme custa R$ 4,50.") is None
+
+
+def test_amount_of_an_earlier_tool_result_survives_a_new_process(tmp_path):
+    history = [{"role": "user", "content": "quanto custa?"}, {"role": "tool", "content": '{"custo": "R$ 6,31"}'}]
+    fresh = adapter.Plugin(tmp_path)
+    turn(fresh, "e o lucro?", history)
+    assert reply(fresh, "O custo é R$ 6,31.") is None
+
+
+def test_agent_is_told_to_recalculate_after_a_warning(plugin):
+    turn(plugin, "oi")
+    flagged = reply(plugin, "Cobre R$ 23,70.")
+    context = turn(plugin, "ok", [{"role": "user", "content": "oi"}, {"role": "assistant", "content": flagged}])
+    assert "Recalcule" in context and context.endswith("</estado_sabor_da_maria>")
+    assert "Recalcule" not in turn(plugin, "ok", [{"role": "assistant", "content": "Tudo certo."}])
+
+
+@pytest.mark.parametrize("wrap", ["{}", '<untrusted_tool_result source="web_extract">\n{}\n</untrusted_tool_result>'])
+def test_opened_page_is_kept_with_and_without_the_hermes_wrapper(plugin, wrap):
+    body = json.dumps({"results": [{"url": URL, "title": "Receita", "content": PAGE}]})
+    plugin.post_tool_call("web_extract", {"urls": [URL]}, wrap.replace("{}", body), session_id="s1")
+    assert plugin.store.page(adapter.canonical_url(URL))
+
+
+def test_redirected_page_is_found_under_both_addresses(plugin):
+    final = "https://www.receitas.com.br/nova/escondidinho"
+    body = json.dumps({"results": [{"url": final, "title": "Receita", "content": PAGE}]})
+    plugin.post_tool_call("web_extract", {"urls": [URL]}, body, session_id="s1")
+    assert plugin.store.page(adapter.canonical_url(URL))
+    assert plugin.store.page(adapter.canonical_url(final))
+
+
+@pytest.mark.parametrize(
+    "result", ["not json", "", '{"error": "x"}', '{"results": [{"url": "u", "error": "404", "content": ""}]}', None]
+)
+def test_failed_extraction_keeps_nothing_and_does_not_raise(plugin, result):
+    plugin.post_tool_call("web_extract", {"urls": [URL]}, result, session_id="s1")
+    assert not plugin.store.page(adapter.canonical_url(URL))
+
+
+def test_tool_errors_come_back_as_data(plugin):
+    turn(plugin, "oi")
+    unknown_dish = json.loads(plugin.handler("price_scenarios")({"dish": "nao-existe"}, session_id="s1"))
+    wrong_field = json.loads(plugin.handler("dish_check")({"prato": "x"}, session_id="s1"))
+    assert unknown_dish["ok"] is False and wrong_field["ok"] is False
+
+
+def test_command_works_before_any_dish(plugin):
+    assert "R$ 80,00" in plugin.cardapio("")
+
+
+def test_a_link_that_was_never_opened_does_not_reach_her(plugin):
+    turn(plugin, "oi")
+    text = reply(plugin, f"Achei duas: [a primeira]({URL}) e {URL}/outra. Qual você prefere?")
+    assert "http" not in text
+    assert text.endswith(f"{adapter.UNOPENED}. Qual você prefere?")
+
+
+def test_an_opened_link_and_a_link_of_hers_pass(plugin):
+    turn(plugin, "olha essa: https://receitas.example/minha-torta.")
+    plugin.store.save_page(adapter.canonical_url(URL), "t", PAGE)
+    assert reply(plugin, f"Abri a sua, https://receitas.example/minha-torta, e achei [esta]({URL}).") is None
+
+
+def test_a_bad_link_and_a_bad_amount_are_both_handled(plugin):
+    turn(plugin, "oi")
+    text = reply(plugin, "Custa R$ 47,13, veja https://receitas.example/x")
+    assert "http" not in text and adapter.WARNING_MARK in text
+
+
+@pytest.mark.parametrize("broken", ["http://x:80a/", "http://[abc"])
+def test_a_malformed_address_does_not_turn_the_guards_off(plugin, broken):
+    turn(plugin, f"olha {broken}")
+    assert broken not in reply(plugin, f"Veja {broken} e {URL}/outra")
+
+
+@pytest.mark.parametrize("text", ["www.nao-aberta.com.br/receita", "[a receita](www.nao-aberta.com.br/receita)"])
+def test_an_address_without_http_is_a_link_too(plugin, text):
+    turn(plugin, "oi")
+    assert "nao-aberta" not in reply(plugin, f"Achei esta: {text}")
+
+
+@pytest.mark.parametrize("text", ["`{}`", "“{}”", "{}…", "{}—boa"])
+def test_an_opened_link_passes_beside_any_mark(plugin, text):
+    turn(plugin, "oi")
+    plugin.store.save_page(adapter.canonical_url(URL), "t", PAGE)
+    assert reply(plugin, text.format(URL)) is None

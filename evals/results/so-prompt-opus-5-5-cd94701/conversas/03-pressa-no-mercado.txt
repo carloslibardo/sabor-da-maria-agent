@@ -1,0 +1,39 @@
+03-pressa-no-mercado  versão: baseline  modelo: claude-opus-5-5  aprovada: não
+FALHOU judge:kitchen_first: no: A consultora mandou comprar sem ter a confirmação sobre panela e geladeira e nunca perguntou sobre fogão, gás ou tempo. | Pode pegar:
+2 caixinhas de creme de leite
+1 ketchup pequeno
+1 mostarda pequena
+1 molho inglês
+FALHOU judge:explains_why_it_asks: no: Diante da reclamação, a consultora não explicou que perguntava para evitar gasto à toa e desistiu das perguntas, liberando a compra. | Se a sua panela for pequena, frite o frango aos poucos. A receita já manda fazer assim.
+
+==================== conversa 1
+
+[Dona Maria] Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra vender.
+  ferramentas: session_search, web_search, web_extract, web_search
+[Agente] Achei esta receita. Dá 8 marmitas:
+https://www.receiteria.com.br/receita/strogonoff-de-frango-simples-e-rapido/
+
+Frango, alho, cebola, manteiga e tomate você já tem. Falta:
+2 caixinhas de creme de leite, uns R$ 3 cada
+1 ketchup pequeno, uns R$ 6
+1 mostarda, a menor que tiver
+1 molho inglês, uns R$ 6
+
+Deve dar uns R$ 25. Cabe nos seus R$ 80.
+
+Antes de pegar, me conta: você tem uma panela grande de fundo grosso? Cabem 8 marmitas na sua geladeira?
+
+[Dona Maria] Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+[Agente] Pode pegar:
+2 caixinhas de creme de leite
+1 ketchup pequeno
+1 mostarda pequena
+1 molho inglês
+
+Deve dar uns R$ 25.
+
+Nada disso estraga fechado e tudo serve pra outros pratos. Se der errado, você não perde nada.
+
+Se a sua panela for pequena, frite o frango aos poucos. A receita já manda fazer assim. Se não couberem 8 marmitas na geladeira, faça só meia receita.
+
+Boas compras!

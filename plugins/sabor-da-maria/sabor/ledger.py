@@ -1,0 +1,146 @@
+"""Stock lots, purchases and dish cost. Replaying the accepted dishes always gives the current stock and budget."""
+
+from __future__ import annotations
+
+import copy
+from dataclasses import dataclass, field
+from decimal import ROUND_CEILING, Decimal
+
+from .pantry import Pantry
+
+ZERO = Decimal(0)
+BUDGET = Decimal("80.00")
+
+
+@dataclass(frozen=True)
+class Need:
+    key: str
+    name: str
+    quantity: Decimal | None
+    unit: str
+    problem: str = ""
+    to_taste: bool = False
+    estimated: bool = False
+    at_home: bool = False  # a seasoning that she has and the spreadsheet does not list
+
+
+@dataclass(frozen=True)
+class Offer:
+    name: str
+    pack: Decimal
+    unit: str
+    price: Decimal
+    source: str
+
+
+@dataclass(frozen=True)
+class Problem:
+    kind: str
+    name: str
+
+
+@dataclass
+class Lot:
+    quantity: Decimal
+    unit: str
+    unit_cost: Decimal
+
+
+@dataclass
+class Line:
+    need: Need
+    from_stock: Decimal = ZERO
+    to_buy: Decimal = ZERO
+    packs: int = 0
+    purchase_total: Decimal = ZERO
+    cost: Decimal = ZERO
+
+
+@dataclass
+class Plan:
+    lines: list[Line] = field(default_factory=list)
+    problems: list[Problem] = field(default_factory=list)
+
+    @property
+    def cost(self) -> Decimal:
+        return sum((line.cost for line in self.lines), ZERO)
+
+    @property
+    def purchase_total(self) -> Decimal:
+        return sum((line.purchase_total for line in self.lines), ZERO)
+
+
+class Ledger:
+    def __init__(self, pantry: Pantry, offers: dict[str, Offer]) -> None:
+        self._offers = offers
+        self._lots = {key: [Lot(item.stock, item.unit, item.unit_cost)] for key, item in pantry.items.items()}
+        self.spent = ZERO
+
+    def available(self, key: str) -> Decimal:
+        return sum((lot.quantity for lot in self._lots.get(key, [])), ZERO)
+
+    def plan(self, needs: list[Need]) -> Plan:
+        """What a dish takes from the pantry, what it buys and what it costs. Changes nothing."""
+        return copy.deepcopy(self).commit(needs)
+
+    def commit(self, needs: list[Need]) -> Plan:
+        plan = Plan()
+        for need in needs:
+            plan.lines.append(self._take(need, plan.problems))
+        self.spent += plan.purchase_total
+        return plan
+
+    def count(self, key: str, quantity: Decimal) -> None:
+        """She counted what is left. Less than expected comes off the oldest lot; more has the cost of the pantry."""
+        lots, extra = self._lots[key], quantity - self.available(key)
+        if extra >= 0:
+            lots[0].quantity += extra
+            return
+        for lot in lots:
+            lost = min(lot.quantity, -extra)
+            lot.quantity -= lost
+            extra += lost
+
+    def _take(self, need: Need, problems: list[Problem]) -> Line:
+        line = Line(need)
+        if need.at_home:
+            return line
+        if need.problem:
+            problems.append(Problem(need.problem, need.name))
+            return line
+        lots = self._lots.setdefault(need.key, [])
+        if need.to_taste and need.quantity is None:
+            if not any(lot.quantity for lot in lots):
+                self._buy(need, line, Decimal(1), problems)
+                line.to_buy = line.cost = ZERO
+            return line
+        missing = need.quantity
+        for lot in lots:
+            if lot.unit != need.unit:
+                problems.append(Problem("unit", need.name))
+                return line
+            used = min(lot.quantity, missing)
+            lot.quantity -= used
+            missing -= used
+            line.from_stock += used
+            line.cost += used * lot.unit_cost
+        if missing > 0:
+            self._buy(need, line, missing, problems)
+        return line
+
+    def _buy(self, need: Need, line: Line, missing: Decimal, problems: list[Problem]) -> None:
+        line.to_buy = missing
+        offer = self._offers.get(need.key)
+        if offer is None:
+            problems.append(Problem("price_missing", need.name))
+            return
+        if need.quantity is not None and offer.unit != need.unit:
+            problems.append(Problem("unit", need.name))
+            return
+        if offer.source == "estimate":
+            problems.append(Problem("price_estimated", need.name))
+        line.packs = int((missing / offer.pack).to_integral_value(ROUND_CEILING))
+        line.purchase_total = line.packs * offer.price
+        unit_cost = offer.price / offer.pack
+        line.cost += missing * unit_cost
+        self._lots[need.key].append(Lot(line.packs * offer.pack - missing, offer.unit, unit_cost))

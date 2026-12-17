@@ -1,0 +1,267 @@
+"""User story 1: never buy for a dish she cannot cook."""
+
+import pytest
+
+from sabor.consultant import SaborError
+
+DISH = "escondidinho-de-frango"
+
+
+def kinds(error) -> set[str]:
+    return {b["tipo"] for b in error.value.payload["pendencias"]}
+
+
+def details(result) -> str:
+    return " | ".join(b["detalhe"] for b in result["pendencias"])
+
+
+def test_a_new_dish_starts_blocked_and_tells_what_to_ask(table):
+    result = table.escondidinho()
+    assert not result["pode_aceitar"]
+    assert {b["detalhe"] for b in result["pendencias"] if b["tipo"] == "falta_perguntar"} == {
+        "forno",
+        "bocas do fogão",
+        "gás",
+        "energia",
+        "espaço na geladeira",
+        "tempo por sessão",
+    }
+    assert "Prato ainda não aceito" in result["aviso"]
+
+
+def test_what_to_buy_appears_only_after_the_kitchen_is_confirmed(table):
+    table.cream_costs()
+    before = table.escondidinho()
+    assert not [i for i in before["ingredientes"] if "comprar" in i or "falta" in i]
+    assert before["a_comprar"] == "1 item, R$ 4,50. A lista aparece depois que a cozinha estiver confirmada."
+    table.kitchen_is_ready()
+    after = table.agent.dish_check("s1", DISH)
+    assert [i["comprar"] for i in after["ingredientes"] if "comprar" in i] == ["1 embalagem(ns): R$ 4,50"]
+
+
+def test_prices_are_asked_after_the_kitchen(table):
+    result = table.escondidinho()
+    assert "price_missing" not in {b["tipo"] for b in result["pendencias"]}
+    assert result["a_comprar"].startswith("1 item, 1 ainda sem preço.")
+    table.kitchen_is_ready()
+    assert {b["tipo"] for b in table.agent.dish_check("s1", DISH)["pendencias"]} == {"price_missing"}
+
+
+def test_the_cost_is_not_shown_while_it_is_incomplete(table):
+    assert table.escondidinho()["custo_por_porcao"] == "incompleto: falta resolver 1 ingrediente"
+
+
+def test_a_rejected_dish_does_not_come_back_by_itself(table):
+    table.escondidinho()
+    table.says("não quero esse não")
+    table.agent.dish_decide("s1", DISH, "reject", "não quero esse não")
+    with pytest.raises(SaborError, match="ela recusou este prato"):
+        table.escondidinho()
+
+
+def test_the_oven_is_found_on_the_page_when_the_model_forgets_it(table):
+    table.escondidinho(equipment=[])
+    assert table.store.read()["dishes"][DISH]["requirements"]["forno"]["origin"] == "detected"
+
+
+def test_accepting_before_asking_is_refused(table):
+    table.escondidinho()
+    table.cream_costs()
+    with pytest.raises(SaborError) as error:
+        table.accepts()
+    assert kinds(error) == {"falta_perguntar"}
+    assert table.agent.menu_summary()["lista_de_compras"] == []
+
+
+def test_no_oven_blocks_the_dish(table):
+    table.escondidinho()
+    table.kitchen_is_ready(oven="no")
+    table.cream_costs()
+    with pytest.raises(SaborError) as error:
+        table.accepts()
+    assert kinds(error) == {"ela_nao_tem"}
+
+
+def test_a_workaround_in_her_words_unblocks_only_that_dish(table):
+    table.escondidinho()
+    table.escondidinho(name="Frango gratinado")
+    table.kitchen_is_ready(oven="no")
+    table.cream_costs()
+    table.says("eu gratino na frigideira tampada, sempre fiz assim")
+    table.agent.kitchen_confirm(
+        "s1",
+        workaround={
+            "dish_id": DISH,
+            "fact": "forno",
+            "note": "gratinar na frigideira tampada",
+            "quote": "gratino na frigideira tampada",
+        },
+    )
+    assert table.accepts()["situacao"] == "aceito"
+    assert "forno" in details(table.agent.dish_check("s1", "Frango gratinado"))
+
+
+def test_accepts_when_everything_is_proven(accepted):
+    summary = accepted.agent.menu_summary()
+    assert [c["item"] for c in summary["lista_de_compras"]] == ["creme de leite"]
+    assert summary["orcamento"] == {"limite": "R$ 80,00", "comprometido": "R$ 4,50", "livre": "R$ 75,50"}
+
+
+@pytest.mark.parametrize(
+    "field, value, detail", [("burners", 5, "usa 5 bocas e ela tem 4"), ("minutes", 180, "usa 180 minutos e ela tem 120")]
+)
+def test_limits_are_compared_by_number(table, field, value, detail):
+    table.escondidinho(**{field: value})
+    table.kitchen_is_ready()
+    table.cream_costs()
+    with pytest.raises(SaborError) as error:
+        table.accepts()
+    assert kinds(error) == {"nao_cabe"}
+    assert detail in error.value.payload["pendencias"][0]["detalhe"]
+
+
+def test_the_model_cannot_confirm_for_her(table):
+    table.escondidinho()
+    table.says("que delícia!")
+    with pytest.raises(SaborError, match="não encontrei"):
+        table.agent.kitchen_confirm("s1", [{"fact": "forno", "status": "yes", "quote": "tenho forno sim"}])
+    assert table.store.read()["kitchen"] == {}
+
+
+def test_one_bad_quote_saves_nothing(table):
+    table.says("tenho forno sim")
+    facts = [
+        {"fact": "forno", "status": "yes", "quote": "tenho forno"},
+        {"fact": "gas", "status": "yes", "quote": "gás encanado"},
+    ]
+    with pytest.raises(SaborError):
+        table.agent.kitchen_confirm("s1", facts)
+    assert table.store.read()["kitchen"] == {}
+
+
+def test_an_old_yes_does_not_accept_a_dish(table):
+    table.escondidinho()
+    table.kitchen_is_ready()
+    table.cream_costs()
+    table.says("aceito esse prato")
+    table.says("espera, quanto fica mesmo?")
+    with pytest.raises(SaborError, match="última mensagem"):
+        table.agent.dish_decide("s1", DISH, "accept", "aceito esse prato")
+
+
+def test_burners_need_a_number(table):
+    table.says("tenho fogão sim")
+    with pytest.raises(SaborError, match="falta o número"):
+        table.agent.kitchen_confirm("s1", [{"fact": "bocas do fogão", "status": "yes", "quote": "tenho fogão sim"}])
+
+
+def test_equipment_outside_the_catalogue_also_blocks(table):
+    result = table.escondidinho(equipment=["maçarico"])
+    assert "maçarico" in details(result)
+    table.says("tenho maçarico")
+    table.agent.kitchen_confirm("s1", [{"fact": "maçarico", "status": "yes", "quote": "tenho maçarico"}])
+    assert "maçarico" not in details(table.agent.dish_check("s1", DISH))
+
+
+def test_an_accepted_dish_raises_an_alert_when_the_oven_breaks(accepted):
+    accepted.says("ih, meu forno quebrou")
+    result = accepted.agent.kitchen_confirm("s1", [{"fact": "forno", "status": "no", "quote": "meu forno quebrou"}])
+    assert result["alertas"] == ["Escondidinho de frango: forno (ela não tem)."]
+
+
+def test_rejected_dish_keeps_the_reason(table):
+    table.escondidinho()
+    table.says("não gosto de fazer escondidinho, dá trabalho")
+    table.agent.dish_decide("s1", DISH, "reject", "não gosto de fazer escondidinho", "dá trabalho")
+    assert table.agent.menu_summary()["recusados"] == [{"prato": "Escondidinho de frango", "motivo": "dá trabalho"}]
+    table.says("pensando bem, quero tentar")
+    table.agent.dish_decide("s1", DISH, "reopen", "quero tentar")
+    assert "Escondidinho de frango" in table.agent.menu_summary()["em_conversa"]
+
+
+def test_unknown_dish_lists_the_known_ones(table):
+    table.escondidinho()
+    with pytest.raises(SaborError) as error:
+        table.agent.dish_check("s1", "lasanha")
+    assert error.value.payload["pratos"] == [DISH]
+
+
+def test_accepted_recipe_cannot_be_rewritten(accepted):
+    with pytest.raises(SaborError, match="já foi aceito"):
+        accepted.escondidinho(portions=20)
+
+
+def test_registering_the_same_recipe_again_keeps_the_way_around_she_accepted(table):
+    """Seen with a real model: it fixed one ingredient and the way around was gone."""
+    table.escondidinho()
+    table.kitchen_is_ready(oven="no")
+    table.cream_costs()
+    table.says("sem forno eu monto na frigideira e tampo, fica bom")
+    way = {
+        "dish_id": "escondidinho-de-frango",
+        "fact": "forno",
+        "note": "na frigideira",
+        "quote": "monto na frigideira e tampo, fica bom",
+    }
+    table.agent.kitchen_confirm("s1", workaround=way)
+    assert table.agent.dish_check("s1", "escondidinho-de-frango")["pendencias"] == []
+    assert table.escondidinho(minutes=70)["pendencias"] == []
+    table.says("a receita é minha agora: 600 g de peito de frango, rende 6 porções, leva 60 minutos")
+    mine = {"ingredients": [{"name": "peito de frango", "quantity": 600, "unit": "g"}], "steps": "Leve ao forno."}
+    changed = table.agent.recipe_register(
+        "s1", name="Escondidinho de frango", portions=6, minutes=60, burners=2, own_recipe_quote="a receita é minha", **mine
+    )
+    assert [b["tipo"] for b in changed["pendencias"]] == ["ela_nao_tem"], "another recipe needs another answer"
+
+
+@pytest.mark.parametrize(
+    "words, works",
+    [
+        ("dá pra fazer sem forno sim, na frigideira", True),
+        ("faço sem o forno mesmo, fica bom", True),
+        ("sem forno não dá", False),
+        ("estou sem forno", False),
+        ("sem forno não fica bom", False),
+    ],
+)
+def test_without_the_oven_can_be_the_way_around_or_the_problem(table, words, works):
+    table.escondidinho()
+    table.kitchen_is_ready(oven="no")
+    table.says(words)
+    way = {"dish_id": "escondidinho-de-frango", "fact": "forno", "note": "na frigideira", "quote": words}
+    if works:
+        assert table.agent.kitchen_confirm("s1", workaround=way)["ok"]
+    else:
+        with pytest.raises(SaborError):
+            table.agent.kitchen_confirm("s1", workaround=way)
+
+
+def test_the_tool_groups_the_questions_of_the_next_message(table):
+    GAS_AND_POWER = "O gás e a luz dão conta de cozinhar mais do que hoje?"
+    first = table.escondidinho()["pergunte_agora"]
+    assert first == ["Você tem forno que funcione bem?"]  # what can sink the dish comes alone
+    table.says("tenho forno sim, funciona bem")
+    asked = table.agent.kitchen_confirm("s1", [{"fact": "forno", "status": "yes", "quote": "tenho forno sim, funciona bem"}])
+    (now,) = asked["pergunte_agora"].values()
+    assert len(now) == 2 and "bocas" in now[0] and "minutos" in now[1]
+    said = "tenho 4 bocas e tenho 120 minutos"
+    table.says(said)
+    facts = [{"fact": f, "status": "yes", "value": v, "quote": said} for f, v in (("bocas", 4), ("tempo por sessão", 120))]
+    (now,) = table.agent.kitchen_confirm("s1", facts)["pergunte_agora"].values()
+    assert now[0] == GAS_AND_POWER and "geladeira" in now[1] and len(now) == 2
+
+
+def test_what_she_does_not_have_comes_before_any_other_question(table):
+    table.escondidinho()
+    table.says("não tenho forno")
+    (now,) = table.agent.kitchen_confirm("s1", [{"fact": "forno", "status": "no", "quote": "não tenho forno"}])[
+        "pergunte_agora"
+    ].values()
+    assert now == ["Sem forno, quer adaptar a receita ou prefere outro prato?"]
+
+
+def test_two_tools_are_asked_one_at_a_time(table):
+    """ "Tenho só um" to a message about two tools could be saved for both."""
+    dish = table.escondidinho(equipment=["forno", "liquidificador"])
+    assert len(dish["pergunte_agora"]) == 1
+    assert {"forno", "liquidificador"} <= {p["detalhe"] for p in dish["pendencias"]}

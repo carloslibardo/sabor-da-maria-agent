@@ -1,0 +1,25 @@
+[project]
+name = "sabor-da-maria-agent"
+version = "1.0.0"
+description = "Hermes Agent profile: a menu and pricing consultant for a home cook who sells on delivery apps"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+evals = ["anthropic>=2.21", "pyyaml>=6.0", "pydantic>=2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+src = ["plugins/sabor-da-maria", "."]
+extend-exclude = [".specify", ".claude"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]  # the formatter sets code width; long lines left are Portuguese text

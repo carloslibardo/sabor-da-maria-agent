@@ -1,0 +1,39 @@
+# Settings of the sabor-da-maria profile. The reasons are in docs/decisoes.md.
+
+_config_version: 59
+
+model:
+  provider: anthropic
+  default: claude-opus-5-5
+
+agent:
+  reasoning_effort: medium
+  max_turns: 40
+  # Hermes takes these away last, on every channel, including the ones that are not listed below.
+  disabled_toolsets: [terminal, file, code_execution, browser, computer_use, delegation, cronjob, connections, clarify, todo, kanban,
+    image_gen, video_gen, vision, video, tts, x_search, discord, discord_admin]
+
+# What she needs, and nothing else: no terminal, files, browser, code or messages to other people.
+platform_toolsets:
+  cli: [sabor, web, skills, memory, session_search]
+  telegram: [sabor, web, skills, memory, session_search]
+  whatsapp: [sabor, web, skills, memory, session_search]
+
+plugins:
+  enabled: [sabor-da-maria]
+  # Hermes ships the mobile connector on by default: it would add 16 phone tools (contacts, location, alarms).
+  disabled: [hermes-mobile-app-connector]
+
+# The consultant tools are used in almost every turn, so none of them hides behind tool search. An empty `defer` list is
+# not enough: Hermes still defers the tools of plugins. tests/e2e checks the real request.
+tools:
+  tool_search:
+    enabled: off
+
+memory:
+  memory_enabled: true
+  user_profile_enabled: true
+
+# The agent may propose changes to its own procedures. A person approves them with /skills pending.
+skills:
+  write_approval: true

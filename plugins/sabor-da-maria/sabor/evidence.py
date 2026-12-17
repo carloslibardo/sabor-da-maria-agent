@@ -1,0 +1,133 @@
+"""Evidence of the conversation: what she really said, and which amounts have a known origin."""
+
+from __future__ import annotations
+
+import re
+import threading
+from dataclasses import dataclass, field
+from decimal import Decimal
+from urllib.parse import parse_qsl, urlencode, urlsplit
+
+from .proof import Heard, prices
+from .text import CENT, contains, loose_amounts, money_in, norm, spoken
+
+STATE_TAG = "estado_sabor_da_maria"
+SHORT_QUOTE = 8
+_BLOCKS = re.compile(r"<([a-z][a-z0-9_-]*)>.*?</\1>", re.DOTALL | re.IGNORECASE)
+_ALWAYS_KNOWN = {Decimal("0.00"), Decimal("80.00")}
+
+
+@dataclass
+class Conversation:
+    messages: list[str] = field(default_factory=list)
+    asked: list[str] = field(default_factory=list)  # what the agent wrote just before each message
+    amounts: set[Decimal] = field(default_factory=set)
+
+
+class Evidence:
+    def __init__(self) -> None:
+        self._conversations: dict[str, Conversation] = {}
+        self._lock = threading.RLock()
+
+    def start_turn(self, session_id: str, user_message: object, history: list[dict]) -> None:
+        """Rebuild the conversation from the history that Hermes hands over at each turn."""
+        talk, reply = Conversation(), ""
+        for message in history:
+            text = _plain(message.get("content"))
+            if message.get("role") == "assistant":
+                reply = text or reply
+            if message.get("role") == "user":
+                talk.messages.append(_hers(text))
+                talk.asked.append(reply)
+                talk.amounts |= _amounts_she_said(text)
+                reply = ""
+            if message.get("role") in ("user", "tool"):
+                talk.amounts |= money_in(text)
+        latest = _plain(user_message)
+        talk.amounts |= money_in(latest) | _amounts_she_said(latest)
+        latest = _hers(latest)
+        if reply or not talk.messages or norm(talk.messages[-1]) != norm(latest):
+            talk.messages.append(latest)
+            talk.asked.append(reply)
+        with self._lock:
+            self._conversations[session_id] = talk
+
+    def add_amounts(self, session_id: str | None, text: str) -> None:
+        talk = self._talk(session_id)
+        if talk:
+            with self._lock:
+                talk.amounts |= money_in(text)
+
+    def amounts(self, session_id: str | None) -> set[Decimal]:
+        talk = self._talk(session_id)
+        return _ALWAYS_KNOWN | (talk.amounts if talk else set())
+
+    def said(self, session_id: str | None, quote: str, latest: bool = False) -> bool:
+        return self.find(session_id, quote, latest) is not None
+
+    def find(self, session_id: str | None, quote: str, latest: bool = False) -> Heard | None:
+        """Her newest message with these words. Short answers such as "sim" count only in her latest message."""
+        talk, quote = self._talk(session_id), spoken(quote or "")
+        if not talk or not talk.messages:
+            return None
+        newest = len(talk.messages) - 1
+        oldest = newest if latest or len(norm(quote)) < SHORT_QUOTE else 0
+        for index in range(newest, oldest - 1, -1):
+            if contains(talk.messages[index], quote):
+                later = tuple(talk.messages[index + 1 :])
+                return Heard(session_id or "", index, quote, talk.messages[index], talk.asked[index], later)
+        return None
+
+    def position(self, session_id: str | None, quote: str) -> int:
+        """Index of her newest message with these words, however short. -1 when they are from another conversation."""
+        talk = self._talk(session_id)
+        places = [i for i, m in enumerate(talk.messages) if contains(m, spoken(quote))] if talk else []
+        return places[-1] if places else -1
+
+    def already_said(self, heard: Heard, mark: dict | None) -> bool:
+        """True when ``heard`` is not newer than the message in ``mark``. A shortened history makes the mark useless, not a trap."""
+        talk = self._talk(heard.session)
+        if not talk or not mark or mark["session"] != heard.session or mark["index"] >= len(talk.messages):
+            return False
+        return talk.messages[mark["index"]] == mark["message"] and heard.index <= mark["index"]
+
+    def everything(self, session_id: str | None) -> str:
+        talk = self._talk(session_id)
+        return "\n".join(talk.messages) if talk else ""
+
+    def _talk(self, session_id: str | None) -> Conversation | None:
+        with self._lock:
+            return self._conversations.get(session_id or "")
+
+
+def _hers(text: str) -> str:
+    """Only what she typed: blocks added by Hermes or by this plugin are not her words."""
+    return spoken(_BLOCKS.sub(" ", text))
+
+
+def _plain(content: object) -> str:
+    if isinstance(content, list):
+        return "\n".join(str(part.get("text", "")) for part in content if isinstance(part, dict))
+    return content if isinstance(content, str) else ""
+
+
+def _amounts_she_said(text: str) -> set[Decimal]:
+    """On the phone she writes "vendo por 25": any number of hers may be an amount."""
+    return {number.quantize(CENT) for number in prices(_hers(text))}
+
+
+def unknown_amounts(reply: str, known: set[Decimal]) -> list[Decimal]:
+    return sorted((money_in(reply) | loose_amounts(reply)) - known)
+
+
+def canonical_url(url: str) -> str | None:
+    """Same page, same key: ignores scheme, case of the host, tracking parameters, fragment and final slash."""
+    try:
+        parts = urlsplit((url or "").strip())
+        port = f":{parts.port}" if parts.port else ""
+    except ValueError:  # "http://x:80a/" is not an address
+        return None
+    if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
+        return None
+    query = urlencode([(k, v) for k, v in parse_qsl(parts.query) if not k.lower().startswith(("utm_", "fbclid", "gclid"))])
+    return f"https://{parts.hostname}{port}{parts.path.rstrip('/')}{'?' + query if query else ''}"

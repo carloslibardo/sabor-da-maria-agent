@@ -1,0 +1,120 @@
+01-caminho-feliz  versão: baseline  modelo: claude-opus-5-5  aprovada: não
+FALHOU recipe_links_were_opened: not opened: ['https://clickembalagens.com.br/pote-descartavel-redondo-doce-c-sobretampa-750ml-24-unidades', 'https://institucional.ifood.com.br/restaurantes/5-passos-para-escolher-a-embalagem-perfeira-para-o-delivery', 'https://www.4foodprint.com.br/lacre-fecha-sacola/lacre-adesivo-fecha-sacola-o-brigado-pela-preferencia-caixa-com-18-rolos-de-100-lacres-cada']
+
+==================== conversa 1
+
+[Dona Maria] Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui em casa.
+  ferramentas: session_search, web_search, web_search, web_extract
+[Agente] Oi! Que bom que você vai começar! Separei dois pratos que usam quase só o que você já tem:
+
+1. Carne de panela com batata, feita com o seu acém:
+https://clicreceitas.com.br/carne-de-panela
+
+2. Frango com batata e açafrão, feito com o seu peito de frango:
+https://www.receiteria.com.br/receita/frango-com-batata/
+
+Os dois combinam com o arroz e o feijão que você tem aí.
+
+Você gosta de fazer algum desses?
+Tem algum prato seu que já faz sucesso em casa?
+
+[Dona Maria] Oi, moça! Gosto de fazer frango e carne moída. Dos dois que você mandou, eu faço o frango com batata. Aqui em casa, o que mais pedem é o frango ao molho com batata. Tem como fazer isso para vender?
+  ferramentas: memory
+[Agente] Tem sim! Prato que a família pede sempre é ótimo para vender. E você tem frango, batata, tomate e cebola de sobra.
+
+Vamos usar a sua receita, do jeito que você faz.
+
+Que ingredientes você usa e em que quantidade?
+Uma panela dessas dá quantos pratos?
+
+[Dona Maria] Uso frango, batata, cebola, tomate, alho, sal e um pouco de açafrão. Pra quantidade eu nunca medi certinho, moça. Faço numa panela grande e dá uns 6 pratos, mais ou menos. Como faço para vender, preciso calcular isso direitinho?
+  ferramentas: memory
+[Agente] Precisa sim, só um pouquinho. É assim que você sabe quanto gasta em cada prato e não vende no prejuízo.
+
+Pelo que você contou, uma panela para 6 pratos deve levar mais ou menos isto:
+1 kg de frango
+1 kg de batata
+3 tomates
+1 cebola
+4 dentes de alho
+1 colher de chá de açafrão
+
+A sua panela fica parecida com isso?
+Quantas bocas tem o seu fogão?
+
+[Dona Maria] Mais ou menos isso, moça. Eu acho que uso um pouco mais de frango, uns 1,2 kg. O fogão tem 4 bocas e todas funcionam.
+  ferramentas: memory
+[Agente] Ótimo, então ficamos com 1,2 kg de frango. Quatro bocas dão conta do frango, do arroz e do feijão ao mesmo tempo.
+
+Com os 2 kg de frango que você tem, já sai uma panela de 6 pratos.
+
+Agora preciso saber se a sua cozinha aguenta o movimento.
+
+Quanto espaço livre você tem na geladeira para guardar os pratos prontos?
+Quanto tempo por dia você consegue cozinhar para vender?
+
+[Dona Maria] Tenho bastante espaço na geladeira e no freezer, moça. Dá pra guardar os pratos prontos sem problema. Cozinho por 2 horas e meia de cada vez, então dá pra fazer a panela toda de uma vez.
+  ferramentas: memory
+[Agente] Que maravilha! Com 2 horas e meia dá tempo de fazer a panela toda com calma.
+
+E tem uma boa notícia: tudo o que vai na sua receita você já tem em casa. Não precisa comprar nada.
+
+O gás que você tem hoje dá para mais essa panela?
+O prato vai com arroz e feijão ou só o frango com batata?
+
+[Dona Maria] O gás tá cheio, moça, dá sim pra mais essa panela. E o prato vai só com o frango com batata mesmo, o arroz e o feijão eu faço à parte e já vendo separado. Você acha que o preço fica bom em torno de quanto por prato?
+  ferramentas: memory
+[Agente] Fiz a conta com o que você paga pelos ingredientes. A panela gasta uns R$ 27,45, e cada prato sai por R$ 4,58. O frango é a parte mais cara: R$ 16,80.
+
+O aplicativo fica com 10% do preço. Então, abaixo de R$ 5,08, você perde dinheiro.
+
+R$ 15,00: você recebe R$ 13,50 e lucra R$ 8,92
+R$ 18,00: você recebe R$ 16,20 e lucra R$ 11,62
+R$ 20,00: você recebe R$ 18,00 e lucra R$ 13,42
+
+A embalagem ainda não está nessa conta.
+
+Qual desses preços combina mais com você?
+Você já tem embalagem para mandar os pratos?
+
+[Dona Maria] Acho que R$ 18,00 combina mais comigo, moça. Não é muito caro para a freguesia e ainda sobra um bom lucro. Quanto à embalagem, eu tenho uns potes de plástico em casa, mas talvez precise comprar mais. Você sabe me dizer se o aplicativo exige algum tipo de embalagem especial?
+  ferramentas: web_search, memory, memory
+[Agente] Ótima escolha! Então fica R$ 18,00 o prato.
+
+O aplicativo não exige um modelo de embalagem certo. Mas ela precisa:
+- ser própria para comida
+- fechar bem, sem vazar molho
+- ter lacre, para ninguém mexer na comida no caminho
+- não levar marca de outro aplicativo
+
+Aqui tem as dicas do próprio iFood:
+https://institucional.ifood.com.br/restaurantes/5-passos-para-escolher-a-embalagem-perfeira-para-o-delivery/
+
+Lembre que o pote vai embora com o cliente e não volta.
+
+Os seus potes são descartáveis ou são potes de casa?
+Quantos pratos você quer vender na primeira semana?
+
+[Dona Maria] São potes de casa, de plástico, mas são poucos. Acho que vou precisar comprar mais. Na primeira semana, quero começar devagar, uns 12 pratos. Se der certo, aumento depois.
+  ferramentas: web_search, web_search, memory
+[Agente] Começar devagar é o jeito certo! Para 12 pratos você faz 2 panelas. Só falta comprar isto:
+
+24 potes de 750 ml com tampa, que vão ao freezer: R$ 31,79
+https://clickembalagens.com.br/pote-descartavel-redondo-doce-c-sobretampa-750ml-24-unidades
+100 lacres: R$ 15,58
+https://www.4foodprint.com.br/lacre-fecha-sacola/lacre-adesivo-fecha-sacola-o-brigado-pela-preferencia-caixa-com-18-rolos-de-100-lacres-cada
+400 g de frango: uns R$ 5,60
+
+Dá R$ 52,97, sem o frete. Ainda sobram R$ 27,03 dos seus R$ 80.
+
+Com pote e lacre, cada prato custa R$ 6,06. A R$ 18,00, você lucra R$ 10,14 por prato.
+
+Essas compras estão boas para você?
+
+[Dona Maria] Acho que estão boas, moça! Os potes de 750 ml com tampa servem para o freezer, e eu preciso deles mesmo. Vou comprar os potes e os lacres. Só não sei quanto costuma ser o frete. Quando eu souber, eu decido.
+  ferramentas: memory
+[Agente] Combinado! O frete muda conforme o seu endereço. Dá para ver na página de cada loja: é só colocar o seu CEP antes de fechar a compra.
+
+Para caber nos R$ 80, a soma dos dois fretes tem que ficar em até R$ 27,03. Se passar disso, procure numa loja de embalagens perto de casa. Lá você leva na hora e não paga frete.
+
+Quando souber os valores, me conta que eu coloco o frete na conta do prato.

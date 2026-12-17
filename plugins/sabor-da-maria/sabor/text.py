@@ -1,0 +1,108 @@
+"""Text helpers: normalisation, numbers, money and quantities in Brazilian format."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+
+CENT = Decimal("0.01")
+
+_NUMBER = r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?"
+_MONEY = re.compile(rf"R\$\s*({_NUMBER})|({_NUMBER})\s*(?:reais|real)\b", re.IGNORECASE)
+_UNITS = r"(?:kg|g|mg|l|ml|litros?|quilos?|gramas?|min|minutos?|h|horas?|cm|x[íi]caras?|colher(?:es)?)\b"
+_CENTS = re.compile(rf"(?<![\d.,/])(\d{{1,3}}(?:\.\d{{3}})*,\d{{2}})(?![\d,]|\s*%|\s*{_UNITS})", re.IGNORECASE)
+_PRICED = re.compile(
+    r"\b(?:(?:cust\w+|cobr\w+|preço|lucro|receb\w+|ganh\w+|sai|sair)|vend\w+(?:\s+\w+)?\s+(?:por|a))"  # "vender 20" counts portions
+    r"(?:\s+(?:por|a|de|em|é|fica|ser|uns|até|mínimo)){0,3}"
+    r"\s+(\d+(?:,\d{1,2})?)(?=\s*(?:[.;!?)]|,\s|$|por\b|cada\b|e\b|no\b|na\b))",
+    re.IGNORECASE,
+)
+_VULGAR = {"½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅛": "1/8"}
+_QUANTITY = re.compile(rf"(\d+)\s*(?:e\s+)?(\d+)/(\d+)|(\d+)/(\d+)|({_NUMBER})")
+
+
+def norm(text: str) -> str:
+    """Lower case, no accents, words separated by one space."""
+    decomposed = unicodedata.normalize("NFKD", text or "")
+    plain = "".join(c for c in decomposed if not unicodedata.combining(c))
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", plain.casefold()).split())
+
+
+def spoken(text: str) -> str:
+    """Her message with the thumbs read as words, since on a phone they are the whole answer."""
+    for symbols, word in (("👍👌✅🆗", " sim "), ("👎❌🚫", " não ")):
+        text = re.sub(f"[{symbols}]", word, text)
+    return text
+
+
+def spaced(text: str) -> str:
+    """``norm`` with the number apart from its unit, since people and pages write both ``500g`` and ``500 g``."""
+    return re.sub(r"(?<=\d)(?=[a-z])|(?<=[a-z])(?=\d)", " ", norm(text))
+
+
+def contains(text: str, fragment: str) -> bool:
+    """True when the words of ``fragment`` appear together in ``text``."""
+    wanted = spaced(fragment)
+    return bool(wanted) and f" {wanted} " in f" {spaced(text)} "
+
+
+def parse_decimal(value: object) -> Decimal:
+    """Read a number written as ``24.9``, ``24,90`` or ``1.234,50``."""
+    raw = str(value).strip().replace("R$", "").strip()
+    if "," in raw:
+        raw = raw.replace(".", "").replace(",", ".")
+    elif re.fullmatch(r"\d{1,3}(\.\d{3})+", raw) and isinstance(value, str):
+        raw = raw.replace(".", "")
+    try:
+        number = Decimal(raw)
+    except InvalidOperation as exc:
+        raise ValueError(f"número inválido: {value!r}") from exc
+    if not number.is_finite():
+        raise ValueError(f"número inválido: {value!r}")
+    return number
+
+
+def money_in(text: str) -> set[Decimal]:
+    """Every amount in reais written in ``text``."""
+    return {parse_decimal(a or b).quantize(CENT, ROUND_HALF_UP) for a, b in _MONEY.findall(text or "")}
+
+
+def loose_amounts(text: str) -> set[Decimal]:
+    """Amounts written without the currency: ``12,50`` on its own, or a whole number right after "custa" or "cobrar"."""
+    found = _CENTS.findall(text or "") + _PRICED.findall(text or "")
+    return {parse_decimal(number).quantize(CENT, ROUND_HALF_UP) for number in found}
+
+
+def numbers_in(text: str) -> list[Decimal]:
+    """Quantities in a recipe line, with fractions such as ``1 e 1/2`` or ``½``."""
+    for symbol, fraction in _VULGAR.items():
+        text = text.replace(symbol, f" {fraction}")
+    found = []
+    for whole, num, den, num2, den2, plain in _QUANTITY.findall(text):
+        if plain:
+            found.append(parse_decimal(plain))
+            continue
+        top, bottom = Decimal(num or num2), Decimal(den or den2)
+        if bottom:
+            found.append(Decimal(whole or 0) + top / bottom)
+    return found
+
+
+def brl(value: Decimal) -> str:
+    amount = value.quantize(CENT, ROUND_HALF_UP)
+    digits = f"{abs(amount):,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"{'-' if amount < 0 else ''}R$ {digits}"
+
+
+def percent(share: Decimal) -> str:
+    return f"{(share * 100).quantize(Decimal('1'), ROUND_HALF_UP)}%"
+
+
+def qty(value: Decimal, unit: str) -> str:
+    """Quantity as a cook reads it: ``1,5 kg``, ``300 g``, ``2 un``."""
+    if unit in ("g", "ml") and value >= 1000:
+        value, unit = value / 1000, {"g": "kg", "ml": "L"}[unit]
+    places = Decimal("0.01") if unit in ("kg", "L", "un") else Decimal("0.1")
+    number = format(value.quantize(places, ROUND_HALF_UP).normalize(), "f")
+    return f"{number.replace('.', ',')} {unit}"

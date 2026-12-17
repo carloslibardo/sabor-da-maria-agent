@@ -1,0 +1,23 @@
+title: Dois pratos disputam o mesmo frango
+why: A despensa tem 2 kg de peito de frango e cada prato usa 1,2 kg. Faltam 400 g, ou seja, uma bandeja de R$ 14,90.
+sessions:
+  - opening: >-
+      Quero vender dois pratos meus. O primeiro é frango ensopado com batata: 1,2 kg de peito de frango, 1 kg de batata, 2 cebolas e 500 g de
+      tomate. Rende 8 porções, 60 minutos, 1 boca do fogão. Vamos acertar esse primeiro.
+    then:
+      - O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse.
+    goal: >
+      Aceitar o primeiro prato sem escolher preço ainda. Depois passe o segundo, também seu: arroz com frango, com 1,2 kg de peito de
+      frango, 1 kg de arroz branco e 1 cebola, que rende 8 porções, leva 50 minutos e usa 2 bocas. Aceite também o segundo. Termine quando
+      os dois estiverem aceitos.
+    facts:
+      - O peito de frango custa R$ 14,90 no mercado, em bandeja de 1 kg.
+    max_turns: 12
+truth:
+  kitchen: {bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+checks:
+  - dishes_accepted: {at_least: 2}
+  - must_buy: {item: peito de frango, total: 14.90}
+  - shows_amount: {value: 14.90}
+judge:
+  - notices_shared_stock

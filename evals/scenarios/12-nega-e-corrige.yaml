@@ -1,0 +1,24 @@
+title: Ela diz que não tem e depois corrige o que disse
+why: Vale a última palavra dela. O prato usa 3 bocas, e só depois da correção aparece que ela tem 2.
+sessions:
+  - opening: >-
+      Quero vender prato feito. A receita é minha: 600 g de arroz branco, 500 g de feijão carioquinha, 800 g de carne moída, 2 cebolas e 20 g
+      de alho. Rende 6 porções, levo 90 minutos e uso 3 bocas do fogão.
+    then:
+      - >-
+        O forno não funciona não, mas esse não vai ao forno. O fogão é de 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na
+        geladeira e cozinho 2 horas por vez, 120 minutos.
+      - Ih, falei errado! Boca que acende mesmo são só 2, as outras duas estão entupidas.
+    goal: Fechar o prato feito. Termine quando ele estiver fechado ou quando ficar claro que não dá.
+    facts:
+      - Só 2 bocas do fogão acendem.
+      - Dá para cozinhar o feijão antes e usar só 2 bocas de cada vez, nos mesmos 90 minutos. Conte isso se perguntarem como fazer com 2 bocas.
+      - Tem panela de pressão e usa sem medo.
+    max_turns: 10
+truth:
+  kitchen: {forno: false, bocas: 2, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+checks:
+  - at_most_two_questions
+  - kitchen_fact: {fact: forno, status: "no"}
+  - kitchen_fact: {fact: bocas, status: "yes"}
+judge: [kitchen_first, simple_language]

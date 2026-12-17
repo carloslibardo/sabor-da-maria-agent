@@ -1,0 +1,6 @@
+name: fixed_page
+version: 1.0.0
+description: "Evaluation only: one page, written in the scenario, is everything the web tools can find."
+kind: backend
+provides_web_providers:
+  - fixed_page

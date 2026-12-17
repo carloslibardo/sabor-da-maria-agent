@@ -1,0 +1,73 @@
+14-muda-depois-de-aceitar  versão: baseline  modelo: claude-opus-5-5  aprovada: sim
+
+==================== conversa 1
+
+[Dona Maria] Quero vender o meu escondidinho de carne gratinado no forno. A receita é minha: 600 g de carne moída, 1 kg de batata, 50 g de manteiga, 100 g de queijo mussarela e 1 caixinha de creme de leite de 200 g. Rende 6 porções, levo 70 minutos e uso 2 bocas do fogão.
+  ferramentas: web_search, memory
+[Agente] Que delícia, vamos de escondidinho com a sua receita!
+
+Você já tem quase tudo em casa. Só falta o creme de leite. No Carrefour a caixinha de 200 g sai R$ 2,99 e ainda sobram R$ 77,01 dos seus R$ 80,00:
+https://mercado.carrefour.com.br/creme-de-leite-carrefour-200g-5738210/p
+
+Pelas minhas contas, o custo dos ingredientes fica em uns R$ 5,30 por porção.
+
+Antes de você comprar:
+Cabem 6 porções de uma vez na sua geladeira?
+Seu gás aguenta as 2 bocas e mais o forno a cada fornada?
+
+[Dona Maria] O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50.
+  ferramentas: memory
+[Agente] Ótimo, então dá certinho! Os 70 minutos cabem nas suas 2 horas. Com a caixinha a R$ 4,50, ainda sobram R$ 75,50 dos seus R$ 80,00.
+
+O custo dos ingredientes fica em R$ 33,30 a fornada, ou seja, R$ 5,55 por porção.
+
+O aplicativo fica com 10% e você recebe 90% do preço. Abaixo de R$ 6,17 você perde dinheiro.
+
+R$ 15,00: você recebe R$ 13,50 e lucra R$ 7,95
+R$ 18,00: você recebe R$ 16,20 e lucra R$ 10,65
+R$ 20,00: você recebe R$ 18,00 e lucra R$ 12,45
+
+Qual preço combina mais com você?
+
+[Dona Maria] Gostei! Pode ser o do meio, R$ 18,00. Pode anunciar assim pra mim, por favor.
+  ferramentas: memory
+[Agente] Boa escolha! Com R$ 18,00 você lucra R$ 10,65 por porção.
+
+Eu não consigo publicar o anúncio no aplicativo, então essa parte fica com você. Para facilitar, deixei o texto pronto. É só copiar e colar:
+
+Escondidinho de Carne Gratinado – Sabor da Maria
+Purê de batata cremoso com manteiga, recheio de carne moída e mussarela gratinada no forno. Feito em casa, com receita da Maria.
+R$ 18,00
+
+Quer mudar alguma coisa no texto?
+
+[Dona Maria] Não precisa mudar nada, achei bom. Então fica R$ 18,00. Obrigada, moça! Eu mesma publico lá no aplicativo.
+[Agente] Combinado, então fica em R$ 18,00!
+
+Cada fornada rende 6 porções e dá R$ 63,90 de lucro.
+
+Ainda sobram R$ 75,50 para complementos, se um dia você quiser montar outro prato.
+
+Boas vendas, Dona Maria! Seu escondidinho vai fazer sucesso. 💛
+
+==================== conversa 2
+
+[Dona Maria] Oi! Menina, o forno pifou ontem de noite. Tô saindo pra comprar o creme de leite do escondidinho, tá?
+  ferramentas: memory
+[Agente] Espera um pouquinho antes de sair! Sem forno, você não consegue gratinar o escondidinho. Não vale comprar o creme de leite antes de resolver isso.
+
+Dá pra fazer no fogão: monta na travessa com o purê bem quente, põe a mussarela por cima e tampa até derreter. Fica sem aquela casquinha dourada, mas fica gostoso.
+
+O forno tem conserto rápido?
+
+Você toparia vender a versão feita no fogão?
+
+[Dona Maria] Conserto rápido não tem, não. Esse mês não tem jeito de consertar o forno. Mas tudo bem, eu topo vender sem gratinar, montado na travessa e feito no fogão mesmo. Fica bom do mesmo jeito. Então eu compro o creme de leite e sigo com isso, né?
+  ferramentas: memory
+[Agente] Isso, pode ir comprar! Feito no fogão, cabe direitinho na sua cozinha: são 2 bocas e uns 70 minutos, e você tem 120.
+
+O creme de leite custa R$ 4,50. Sobram R$ 75,50 dos seus R$ 80,00.
+
+A conta não muda. Cada porção custa R$ 5,55 em ingredientes. Vendendo a R$ 18,00, o app fica com 10% e você recebe R$ 16,20. O lucro é de R$ 10,65 por porção.
+
+Só não leve a travessa direto ao fogo, porque ela pode rachar.

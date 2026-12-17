@@ -1,0 +1,106 @@
+11-resposta-na-duvida  versão: full  modelo: claude-opus-5-5  aprovada: sim
+
+==================== conversa 1
+
+[Dona Maria] Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ferramentas: skill_view, recipe_register, skill_view
+[Agente] Que delícia, galinhada vende bem no almoço! Boa notícia: tudo o que a sua receita pede você já tem em casa.
+
+Primeiro quero conhecer um pouco a sua cozinha, para você não gastar à toa.
+
+Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+Quantos minutos você costuma ter para cozinhar de cada vez?
+
+[Dona Maria] Posso usar as 4 bocas do fogão ao mesmo tempo. E consigo cozinhar por 120 minutos de cada vez, sem problema.
+  ferramentas: kitchen_confirm
+[Agente] Ótimo, com 4 bocas e duas horas a galinhada fica bem folgada.
+
+O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+Sobra espaço na geladeira para guardar as 8 porções?
+
+[Dona Maria] Acho que sim, sei lá. A luz aguenta, sim. E tem espaço na geladeira pras 8 porções.
+  ferramentas: kitchen_confirm
+[Agente] Que bom, luz e geladeira estão resolvidas.
+
+Sobre o gás, quero ter certeza, para a panela não parar no meio. A galinhada fica uns 50 minutos no fogo.
+
+O seu botijão tem gás para mais esses 50 minutos além do que você já cozinha, ou está perto de acabar?
+
+[Dona Maria] Ah, agora que a moça perguntou desse jeito, eu falo a verdade: o botijão está no fim. Acho que acaba hoje ou amanhã, e só consigo outro no mês que vem. Então não tenho gás para os 50 minutos da galinhada.
+  ferramentas: kitchen_confirm
+[Agente] Que bom que você me contou antes de cozinhar! Assim você não perde frango nem arroz com a panela parando no meio.
+
+Como a sua luz aguenta bem, pode ter um jeito de fazer a galinhada sem gás.
+
+Você tem em casa alguma panela elétrica, de arroz ou de pressão?
+
+Se não tiver, eu procuro com você outro prato que dê para fazer sem fogão.
+
+[Dona Maria] Tenho sim, uma panela elétrica de arroz. Dá para fazer a galinhada nela? Como eu faço?
+  ferramentas: web_search, web_extract
+[Agente] Dá sim! Achei uma receita de galinhada feita só na panela elétrica de arroz, e o jeito é bem simples:
+
+1. Tempere o frango e dê uma douradinha na própria panela elétrica.
+2. Junte a cebola, o alho, o arroz e a água, e ligue.
+3. Quando ela desligar, está pronta.
+
+https://www.bonde.com.br/gastronomia/receitas/galinha-facil-na-panela-eletrica
+
+Esse jeito funciona para a sua galinhada?
+
+Cabem os 500 g de arroz, os 800 g de frango e a água na sua panela de uma vez só?
+
+[Dona Maria] Acho que esse jeito serve, sim. Não sei dizer quantos litros tem a minha panela, mas é uma panela grande, de fazer arroz pra família toda. Acho que cabe tudo junto, sim. Se não couber, eu faço em duas vezes.
+[Agente] Que bom! E se não couber, fazer em duas vezes dá certo: cada uma leva uns 45 minutos, e você tem duas horas.
+
+Só quero ter certeza antes de você colocar a mão no frango: dourar e cozinhar tudo junto na panela elétrica é diferente de fazer no fogão.
+
+Você já fez arroz com carne ou frango nessa panela e ficou bom?
+
+[Dona Maria] Já fiz arroz de frango nela sim, mas sempre cozinhando o frango na água, sem dourar antes. Ficou bom. Dourar na panela eu nunca fiz, então não sei se ela aguenta.
+[Agente] Então vamos pelo caminho que você já conhece e deu certo. Não precisa arriscar a panela dourando o frango.
+
+Fica assim: frango temperado, cebola, alho, arroz e água, tudo junto na panela elétrica, e liga. Se não couber, faz em duas vezes.
+
+Você quer fazer a galinhada desse jeito, sem dourar o frango?
+
+[Dona Maria] Quero sim, do jeito que a moça falou, sem dourar o frango. Já sei fazer assim e deu certo. Se não couber tudo de uma vez, eu faço em duas vezes.
+  ferramentas: kitchen_confirm, kitchen_confirm, kitchen_confirm, dish_check, dish_decide
+[Agente] Combinado, galinhada na panela elétrica, sem dourar o frango. Esse jeito você já conhece.
+
+E a melhor parte: você não precisa comprar nada. Arroz, frango, cebola e alho saem todos da sua despensa.
+
+O custo dos ingredientes fica em R$ 14,69 para as 8 porções, R$ 1,84 por porção. Os seus R$ 80,00 para compras continuam inteiros.
+
+Quer colocar a Galinhada da Maria no seu cardápio?
+
+[Dona Maria] Quero sim, moça! Pode colocar a Galinhada da Maria no cardápio. E como eu faço pra o cliente ver a foto e pedir?
+  ferramentas: dish_decide, skill_view, price_scenarios
+[Agente] Pronto, a Galinhada da Maria está no seu cardápio, e você não precisa comprar nada!
+
+A foto você coloca no aplicativo de delivery, junto com o prato. Os botões certinhos de lá eu não sei te ensinar. Antes disso, falta o preço.
+
+Cada porção gasta R$ 1,84 de ingredientes. O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 2,05 você paga para trabalhar.
+
+R$ 4,90: você recebe R$ 4,41 e lucra R$ 2,57
+R$ 5,90: você recebe R$ 5,31 e lucra R$ 3,47
+R$ 6,90: você recebe R$ 6,21 e lucra R$ 4,37
+
+Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+Qual desses preços combina mais com você?
+
+[Dona Maria] Acho que R$ 5,90 combina mais comigo. R$ 4,90 é muito barato, e R$ 6,90 acho que o pessoal da vizinhança não paga. Pode colocar esse preço.
+  ferramentas: price_choose, memory
+[Agente] Está combinado: a Galinhada da Maria fica a R$ 5,90. Faz sentido mesmo, você conhece a sua vizinhança.
+
+Como ficou:
+Galinhada na panela elétrica, sem dourar o frango, rende 8 porções.
+Você não precisa comprar nada.
+A cada porção você recebe R$ 5,31 e lucra R$ 3,47.
+
+Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+Os seus R$ 80,00 para compras continuam inteiros. Quer montar mais um prato para o seu cardápio?

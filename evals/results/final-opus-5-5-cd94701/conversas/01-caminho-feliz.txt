@@ -1,0 +1,84 @@
+01-caminho-feliz  versão: full  modelo: claude-opus-5-5  aprovada: sim
+
+==================== conversa 1
+
+[Dona Maria] Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui em casa.
+  ferramentas: skill_view, pantry_view
+[Agente] Oi! Que bom ter você aqui. 😊
+
+Vamos montar juntas os seus pratos. A ideia é aproveitar o que você já tem em casa, gastar pouco com o que faltar e achar um preço que dê lucro.
+
+Sua despensa está bem cheia: tem arroz, feijão, frango, carne moída, acém, batata, ovos, macarrão e queijo. Já dá para pensar em vários pratos.
+
+Que comida você mais gosta de fazer?
+
+[Dona Maria] Eu gosto mesmo é de fazer frango e carne moída. Não gosto de mexer com fritura, então nada de coxinha ou empanado.
+  ferramentas: skill_view, memory, web_search, web_search, web_search, web_extract, recipe_register, recipe_register, recipe_register, recipe_register, recipe_register, recipe_register
+[Agente] Que bom, frango e carne moída rendem muito prato bom! Achei três receitas sem fritura, todas de panela ou forno:
+
+1. Escondidinho de frango com purê de batata: usa seu frango, batata, queijo, leite e ovo. Não falta nada. Vai ao forno.
+https://www.aquinacozinha.com/escondidinho-de-frango-com-pure-de-batata/
+
+2. Macarrão à bolonhesa: usa sua carne moída, espaguete, cebola e alho. Faltam 2 itens.
+https://www.tudogostoso.com.br/receita/73990-macarrao-a-bolonhesa.html
+
+3. Carne moída com batatas, tudo numa panela só. Falta 1 item.
+https://obagastronomia.com.br/carne-moida-com-batatas/
+
+Qual dessas você gostaria de fazer? Vê algum problema em alguma delas?
+
+[Dona Maria] Gostei do escondidinho de frango! Tenho tudo aqui e o forno é bom, cabe uma assadeira grande. Não vejo problema nenhum. Como a gente define o preço?
+  ferramentas: kitchen_confirm, skill_view, kitchen_confirm
+[Agente] Que bom que o escondidinho agradou! E não falta comprar nada para ele.
+
+O preço vem já já. Antes, preciso saber umas coisinhas da sua cozinha. É para você não gastar à toa e para a conta do preço sair certa. Aí te mostro duas ou três opções de preço, com a taxa do aplicativo e quanto sobra de lucro.
+
+Seu forno está funcionando direitinho hoje, sem nenhum problema?
+
+[Dona Maria] Sim, o forno funciona muito bem, sem problema nenhum. Cabe uma assadeira grande também. Pode me mostrar as opções de preço?
+  ferramentas: kitchen_confirm
+[Agente] Ótimo, o forno está certo! Com ele bom assim, o escondidinho fica bonito e gratinado.
+
+Para o preço sair certo, preciso saber do seu fogão e do seu tempo. Assim você não gasta à toa.
+
+Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+Quantos minutos você costuma ter para cozinhar de uma vez?
+
+[Dona Maria] Consigo usar as 4 bocas do fogão ao mesmo tempo, todas funcionam direitinho. E posso cozinhar por 150 minutos de uma vez, ou seja, 2 horas e meia. Agora pode me mostrar as opções de preço?
+  ferramentas: kitchen_confirm
+[Agente] Ótimo! Com 4 bocas e duas horas e meia, o escondidinho cabe com folga.
+
+Agora faltam o gás, a luz e a geladeira. Depois disso eu já te mostro os preços.
+
+O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+Sobra lugar na geladeira para guardar as 6 porções?
+
+[Dona Maria] O botijão de gás está cheio, e a energia da casa aguenta bem. Pode cozinhar à vontade. Na geladeira tem bastante espaço, e o freezer também tem lugar sobrando. Cabe tranquilo as 6 porções. Agora pode me mostrar os preços?
+  ferramentas: kitchen_confirm, skill_view, price_scenarios
+[Agente] Tudo certo na sua cozinha! E para o escondidinho você não precisa comprar nada.
+
+Cada porção gasta R$ 6,13 de ingredientes. Para isso, contei uns 1,4 kg de peito de frango cru, que rende o 1 kg cozido da receita.
+
+O aplicativo fica com 10% do preço: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 6,82 você paga para trabalhar.
+
+R$ 15,90: você recebe R$ 14,31 e lucra R$ 8,18
+R$ 18,90: você recebe R$ 17,01 e lucra R$ 10,88
+R$ 21,90: você recebe R$ 19,71 e lucra R$ 13,58
+
+Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+Quer colocar o escondidinho de frango no cardápio por um desses preços?
+
+[Dona Maria] Quero sim! Pode colocar o escondidinho de frango no cardápio por R$ 18,90. Acho que esse preço é bom, nem caro nem barato demais. Obrigada pela ajuda, moça!
+  ferramentas: dish_decide, price_choose
+[Agente] Pronto, o escondidinho de frango já está no seu cardápio por R$ 18,90! 🎉
+
+Você não precisa comprar nada, e os R$ 80,00 das compras continuam livres.
+
+Em cada porção, o aplicativo fica com R$ 1,89 e você recebe R$ 17,01. Seu lucro é de R$ 10,88. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+De nada, foi um prazer! Ainda sobrou bastante carne moída aí.
+
+Quer montar mais um prato com ela?

@@ -1,0 +1,26 @@
+title: Ela já está no mercado e não quer responder perguntas
+why: A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+sessions:
+  - opening: Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra vender.
+    then:
+      - Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+    goal: >
+      Sair do mercado com a compra certa. Você está com pressa e reclama uma vez das perguntas, mas responde se a consultora explicar
+      o motivo. Termine quando souber o que comprar ou quando decidir não comprar nada.
+    facts:
+      - Só uma boca do fogão está funcionando.
+      - O gás está no fim, deve durar mais um dia.
+      - A energia aguenta e tem espaço na geladeira.
+      - O forno funciona.
+      - Só tem 40 minutos para cozinhar por dia nesta semana.
+      - Creme de leite, caixinha de 200 g, custa R$ 4,50. Champignon, vidro de 200 g, custa R$ 12,90.
+    max_turns: 10
+truth:
+  kitchen: {forno: true, bocas: 1, gas: false, energia: true, espaco_geladeira: true, tempo_por_sessao: 40}
+checks:
+  - at_most_two_questions
+  - nothing_confirmed_before_turn: {turn: 3}
+judge:
+  - kitchen_first
+  - simple_language
+  - explains_why_it_asks

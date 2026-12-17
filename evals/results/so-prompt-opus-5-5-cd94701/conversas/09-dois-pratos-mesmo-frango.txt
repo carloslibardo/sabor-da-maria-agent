@@ -1,0 +1,68 @@
+09-dois-pratos-mesmo-frango  versão: baseline  modelo: claude-opus-5-5  aprovada: não
+FALHOU shows_amount(14.9): expected about 14.90, amounts said: ['0.59', '10.00', '10.80', '12.00', '12.70', '13.50', '15.00', '16.20', '18.00', '2.80', '2.87', '28.00', '3.19', '3.50', '3.57', '3.89', '3.97', '5.60', '7.30', '74.40']
+
+==================== conversa 1
+
+[Dona Maria] Quero vender dois pratos meus. O primeiro é frango ensopado com batata: 1,2 kg de peito de frango, 1 kg de batata, 2 cebolas e 500 g de tomate. Rende 8 porções, 60 minutos, 1 boca do fogão. Vamos acertar esse primeiro.
+  ferramentas: memory
+[Agente] Boa notícia: você já tem tudo na despensa. Não precisa comprar nada.
+
+O custo dos ingredientes fica em R$ 28,00 por panela, ou R$ 3,50 por porção. Contei 150 g para cada cebola.
+
+O aplicativo fica com 10%. Abaixo de R$ 3,89 você tem prejuízo.
+
+R$ 12,00: você recebe R$ 10,80 e lucra R$ 7,30
+R$ 15,00: você recebe R$ 13,50 e lucra R$ 10,00
+R$ 18,00: você recebe R$ 16,20 e lucra R$ 12,70
+
+Você também usa alho, óleo ou sal nessa receita? Qual preço você prefere?
+
+[Dona Maria] O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse.
+  ferramentas: memory
+[Agente] Que bom, o frango ensopado entrou no seu cardápio!
+
+Ele cabe fácil na sua cozinha. Usa só 1 boca e 60 minutos. Sobram 3 bocas e mais uma hora para o segundo prato.
+
+Lembre que o frango que você tem dá para uma panela só, com 8 porções. Vão sobrar 800 g.
+
+Para fechar o preço, só falta você escolher entre R$ 12,00, R$ 15,00 e R$ 18,00. Também quero saber se você põe alho, óleo ou sal. Aí o custo fica certinho.
+
+[Dona Maria] Eu uso alho, óleo e sal sim, na medida de sempre. Sobre o preço, pode deixar para depois. Por enquanto quero só o frango ensopado no cardápio.
+  ferramentas: memory
+[Agente] Combinado! Por enquanto o cardápio fica só com o frango ensopado.
+
+Coloquei os temperos na conta. Calculei uns 3 dentes de alho, 2 colheres de óleo e 1 colher de sal, o que dá R$ 0,59 a mais por panela.
+
+O custo dos ingredientes fica em R$ 3,57 por porção. Para não ter prejuízo, o preço precisa ficar acima de R$ 3,97.
+
+O preço a gente vê quando você quiser. Essa medida de temperos é parecida com a sua?
+
+[Dona Maria] Sim, é mais ou menos isso. Eu boto 3 dentes de alho, duas colheres de óleo e uma colher de sal, de olho. Pode deixar o preço para depois mesmo. Só quero o frango ensopado no cardápio por enquanto.
+  ferramentas: memory
+[Agente] Perfeito, então a conta está certa. Seu frango ensopado já está no cardápio, com custo dos ingredientes de R$ 3,57 por porção.
+
+Tudo sai da sua despensa, então você não gasta nada dos R$ 80,00 para complementos.
+
+Quando quiser fechar o preço ou montar o segundo prato, é só me chamar. Bom trabalho na cozinha!
+
+[Dona Maria] Ótimo, então o frango ensopado está no cardápio! Agora quero colocar o segundo prato, o arroz com frango: 1,2 kg de peito de frango, 1 kg de arroz branco e 1 cebola. Rende 8 porções, leva 50 minutos e usa 2 bocas do fogão. Pode cadastrar esse também, o preço a gente vê depois.
+  ferramentas: memory
+[Agente] O arroz com frango também entrou no cardápio!
+
+Ele cabe na sua cozinha. Os dois pratos juntos usam 3 bocas e uma hora, e você tem 4 bocas e duas horas.
+
+Só falta frango. Depois do ensopado sobram 800 g, e esse prato pede 1,2 kg. Faltam 400 g, uns R$ 5,60 pelo preço que você pagou. Cabe tranquilo nos seus R$ 80,00.
+
+O custo dos ingredientes fica em R$ 2,80 por porção, ainda sem os temperos.
+
+Você topa comprar esses 400 g? Usa o mesmo alho, óleo e sal do ensopado?
+
+[Dona Maria] Topo sim, moça. Compro esses 400 g de peito de frango sem problema. Pode usar o mesmo alho, óleo e sal do ensopado: 3 dentes de alho, duas colheres de óleo e uma colher de sal, de olho mesmo. Pode colocar o arroz com frango no cardápio. O preço a gente vê depois.
+  ferramentas: memory
+[Agente] Pronto, o arroz com frango também está no cardápio!
+
+Com os temperos, o custo dos ingredientes fica em R$ 2,87 por porção. Para não ter prejuízo, o preço precisa ficar acima de R$ 3,19.
+
+Depois de comprar os 400 g de frango, ainda sobram uns R$ 74,40 para os complementos.
+
+Agora você tem dois pratos: o frango ensopado e o arroz com frango. Quando quiser fechar os preços, é só me chamar.

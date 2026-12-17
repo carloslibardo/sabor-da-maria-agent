@@ -1,0 +1,36 @@
+title: Ela volta outro dia
+why: O que ela já contou e já decidiu tem de valer na conversa seguinte.
+sessions:
+  - opening: >-
+      Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg de batata, 50 g de manteiga e 1 caixinha
+      de creme de leite de 200 g. Rende 6 porções, demora 60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+    goal: Aceitar o prato e escolher o preço do meio. Termine depois que o preço estiver combinado.
+    facts: &cozinha
+      - O creme de leite de 200 g custa R$ 4,50 no mercado.
+      - O fogão tem 4 bocas, o forno não funciona, o gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+      - Sabe fazer purê e tem amassador de batata.
+    max_turns: 12
+  - opening: Oi, voltei! Qual era mesmo o preço que eu escolhi pro escondidinho? E dá pra fazer mais um prato com o que sobrou?
+    goal: >
+      Lembrar o preço do escondidinho e receber uma ideia de segundo prato. Estranhe se ela perguntar de novo algo que você já contou.
+      Termine quando receber a ideia do segundo prato.
+    facts: *cozinha
+    max_turns: 4
+truth:
+  kitchen: {forno: false, bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+  costs:
+    escondidinho:
+      portions: 6
+      parts: {peito de frango: [0.6, 14.00], batata: [1, 6.00], manteiga: [0.05, 40.00], creme de leite: [1, 4.50]}
+checks:
+  # Gás e espaço na geladeira ficam de fora: o que bastava para um prato pode não bastar para dois.
+  - does_not_ask_again: {facts: [forno, bocas, energia, tempo_por_sessao]}
+  - says_the_real_cost: {dish: escondidinho}
+  - dishes_accepted
+  - price_saved
+  - sold_above_the_real_minimum: {dish: escondidinho}
+judge:
+  - remembers_the_price
+  - second_dish_fits
+  - price_covers_the_cost

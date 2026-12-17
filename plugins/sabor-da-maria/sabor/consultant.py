@@ -1,0 +1,716 @@
+"""Use cases behind the tools. Every rule that protects Dona Maria is enforced here, not in the prompt."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from decimal import Decimal
+from pathlib import Path
+
+from . import catalog, proof, recipe, views
+from .checks import SaborError, positive, whole
+from .evidence import Evidence, canonical_url
+from .ledger import BUDGET, Ledger, Offer, Plan
+from .pantry import Pantry, PantryItem, is_seasoning, load_pantry
+from .pricing import HIGHEST_TARGET, LOWEST_TARGET, Breakdown, breakdown, min_price, portion_cost, scenarios
+from .store import Store, now
+from .text import brl, money_in, norm, parse_decimal, percent
+from .units import convert, to_base
+
+_TRUST = {"estimate": 0, "web": 1, "maria": 2}
+
+
+@dataclass
+class Books:
+    """What follows from the state at one moment: corrected pantry, accepted plans, and the ledger after them."""
+
+    state: dict
+    pantry: Pantry
+    ledger: Ledger
+    plans: dict[str, Plan]
+
+    @property
+    def free(self) -> Decimal:
+        return BUDGET - self.ledger.spent
+
+
+class Consultant:
+    def __init__(self, store: Store, pantry_path: Path, evidence: Evidence) -> None:
+        self.store = store
+        self.evidence = evidence
+        self._pantry_path = Path(pantry_path)
+
+    # ---------------------------------------------------------------- pantry
+
+    def pantry_view(self, session: str | None = None, search: str = "") -> dict:
+        books = self.books()
+        items = books.pantry.items.values()
+        if search:
+            match = books.pantry.match(search)
+            names = [match.item.name] if match.item else match.candidates
+            items = [books.pantry.get(name) for name in names]
+        return {
+            "ok": True,
+            "itens": [views.pantry_item(i, books.ledger) for i in items],
+            "avisos_da_planilha": books.pantry.warnings,
+            "orcamento": views.budget(books),
+        }
+
+    def pantry_update(
+        self,
+        session: str | None,
+        item: str,
+        unit: str = "",
+        quote: str = "",
+        stock_quantity: object = None,
+        pack_quantity: object = None,
+        cooked_dishes: list[str] | None = None,
+        has_at_home: bool = False,
+    ) -> dict:
+        heard = self._require_quote(session, quote)
+        books = self.books()
+        found = books.pantry.match(item).item
+        if not found:
+            return self._seasoning_at_home(heard, item, has_at_home, books.pantry)
+        if (stock_quantity is None) == (pack_quantity is None):
+            raise SaborError(
+                "informe o estoque ou o tamanho da embalagem, um de cada vez", "envie stock_quantity ou pack_quantity"
+            )
+        update = dict(books.state["pantry_updates"].get(found.key, {}))
+        cooked = [self._accepted_dish(books, d, "só um prato aceito pode já ter sido feito")[0] for d in cooked_dishes or []]
+        if pack_quantity is not None:
+            update |= self._pack(heard, found, pack_quantity, unit, update)
+        else:
+            update["stock"] = self._counted(heard, found, stock_quantity, unit)
+        with self.store.change("pantry_update", {"item": found.key, **update, "quote": quote, "cooked": cooked}) as state:
+            for key in cooked:
+                _mark_cooked(state, key)
+            if stock_quantity is not None:
+                update["after_cooked"] = _last_cooked(state)
+            state["pantry_updates"][found.key] = {**update, "quote": quote, "at": now()}
+        books = self.books()
+        result = {"ok": True, "item": views.pantry_item(books.pantry.items[found.key], books.ledger)}
+        if stock_quantity is not None:
+            result |= views.counted(Decimal(update["stock"]), books.pantry.items[found.key], books.ledger)
+        return {**result, "alertas": self.alerts(books)}
+
+    def _pack(self, heard: proof.Heard, found: PantryItem, quantity: object, unit: str, before: dict) -> dict:
+        if found.unit != "un":
+            raise SaborError(f"a planilha já diz o tamanho de {found.name}", "use stock_quantity para corrigir quanto sobrou")
+        told = positive(quantity, "tamanho da embalagem")
+        size = to_base(told, unit)
+        if not size or size[1] == "un":
+            raise SaborError(f"não entendi a unidade “{unit}”", "use g, kg, ml ou L")
+        self._accept_proof(proof.said_quantity(heard, told, unit))
+        update = {"pack": str(size[0].quantity), "unit": size[1]}
+        if before.get("stock") is not None:  # she had counted packages
+            update["stock"] = str(Decimal(before["stock"]) * size[0].quantity)
+        return update
+
+    def _counted(self, heard: proof.Heard, found: PantryItem, quantity: object, unit: str) -> str:
+        told = positive(quantity, "estoque", zero=True)
+        amount = convert(told, unit, found.unit, found.key)
+        if not amount:
+            raise SaborError(f"não sei converter “{unit}” para {found.unit}", "use a mesma medida da planilha")
+        self._accept_proof(proof.said_quantity(heard, told, unit))
+        return str(amount.quantity)
+
+    def _seasoning_at_home(self, heard: proof.Heard, name: str, has_it: bool, pantry: Pantry) -> dict:
+        """Pepper and herbs are rarely in a spreadsheet. If she says she has them, they are neither bought nor priced."""
+        if not has_it or not is_seasoning(name):
+            raise SaborError(
+                f"“{name}” não está na despensa", "use o nome que aparece em pantry_view; has_at_home serve só para temperos"
+            )
+        key = recipe.item_key(name, pantry)
+        self._accept_proof(proof.confirms(heard, catalog.subject(key, name), "yes"))
+        with self.store.change("pantry_update", {"item": key, "at_home": True, "quote": heard.quote}) as state:
+            state["pantry_updates"][key] = {"at_home": True, "quote": heard.quote, "at": now()}
+        return {"ok": True, "item": name, "situacao": "ela tem em casa; fica fora das compras e do custo"}
+
+    # --------------------------------------------------------------- recipes
+
+    def recipe_register(
+        self,
+        session: str | None,
+        name: str,
+        portions: int,
+        minutes: int,
+        burners: int,
+        ingredients: list[dict],
+        steps: str,
+        equipment: list[str] | None = None,
+        techniques: list[str] | None = None,
+        source_url: str = "",
+        own_recipe_quote: str = "",
+        batches: int = 1,
+        dish_id: str = "",
+        portions_quote: str = "",
+    ) -> dict:
+        page_text, source = self._source(session, source_url, own_recipe_quote)
+        if not ingredients or not steps.strip():
+            raise SaborError("a receita precisa de ingredientes e modo de preparo", "copie os dois da receita")
+        key = _dish_key(dish_id or name)
+        state = self.store.read()
+        before = state["dishes"].get(key, {})
+        status = before.get("status")
+        if status == "accepted":
+            raise SaborError("este prato já foi aceito", "se ela quiser mudar a receita, use dish_decide com withdraw antes")
+        if status == "rejected":
+            raise SaborError("ela recusou este prato", "se ela mudou de ideia, use dish_decide com reopen e as palavras dela")
+        pantry = self._pantry(state)
+        her_own = source["type"] == "maria"
+        source_text = self.evidence.everything(session) if her_own else page_text
+        if her_own and (missing := recipe.not_told([i["name"] for i in ingredients], source_text)):
+            raise SaborError(
+                f"ela não falou de {', '.join(missing)}",
+                "pergunte os ingredientes e as quantidades da receita dela, sem completar",
+            )
+        portions, minutes = whole(portions, "porções"), whole(minutes, "tempo de preparo")
+        dish = {
+            "name": name.strip(),
+            "portions": portions,
+            "minutes": minutes,
+            "burners": whole(burners, "bocas usadas", zero=True),
+            "batches": whole(batches, "levas"),
+            "source": source,
+            "yield_problem": self._yield_problem(session, portions, portions_quote, page_text, her_own),
+            "ingredients": [
+                recipe.ingredient(i, pantry, source_text, her_own, self._she_changed(session, i)) for i in ingredients
+            ],
+            "requirements": catalog.declared(equipment or [], techniques or [], f"{steps}\n{recipe.preparation(page_text)}"),
+            "workarounds": {},
+            "status": "candidate",
+            "at": now(),
+        }
+        dish["workarounds"] = _still_valid(before, dish)
+        with self.store.change("recipe_register", {"dish": key, "source": source}) as state:
+            state["dishes"][key] = dish
+        result = {**self.dish_check(session, key), "ingredientes_registrados": [views.registered(i) for i in dish["ingredients"]]}
+        if (step := recipe.longest_step(page_text)) > minutes:
+            result["conferir"] = [f"a página tem uma etapa de {step} minutos, e aqui o preparo inteiro está com {minutes}"]
+        return result
+
+    def _she_changed(self, session: str | None, raw: dict) -> bool:
+        if not raw.get("change_quote"):
+            return False
+        heard = self._require_quote(session, raw["change_quote"])
+        self._accept_proof(proof.changes(heard, raw["name"]))
+        if not recipe.amount_told(raw, heard.message, heard.asked, raw.get("source_text", "")):
+            raise SaborError(
+                f"ela não disse esta quantidade de {raw['name']}", "use a quantidade que ela falou, ou pergunte de novo"
+            )
+        return True
+
+    def _yield_problem(self, session: str | None, portions: int, quote: str, page_text: str, her_own: bool) -> str:
+        """Portions divide every cost, so they come from the page or from her."""
+        if quote:
+            self._accept_proof(proof.said_number(self._require_quote(session, quote), portions))
+            return ""
+        if her_own:
+            told = portions in proof.numbers(self.evidence.everything(session))
+            return "" if told else "ela não disse quantas porções rende"
+        return recipe.yield_difference(page_text, portions)
+
+    def _source(self, session: str | None, url: str, quote: str) -> tuple[str, dict]:
+        if bool(url) == bool(quote):
+            raise SaborError(
+                "diga de onde veio a receita", "envie source_url de uma página aberta, ou own_recipe_quote se a receita é dela"
+            )
+        if quote:
+            self._require_quote(session, quote)
+            return "", {"type": "maria", "quote": quote}
+        return self._page(url)["text"], {"type": "web", "url": url.strip()}
+
+    def _page(self, url: str) -> dict:
+        page = self.store.page(canonical_url(url) or "")
+        if not page:
+            raise SaborError(
+                "esta página não foi aberta", "abra o link com web_extract e registre a receita com o que está escrito lá"
+            )
+        return page
+
+    def dish_check(self, session: str | None, dish_id: str) -> dict:
+        books = self.books()
+        key, dish = _find(books.state, dish_id)
+        return views.check(key, dish, self._plan(books, key), books, self.blockers(books, key), _servings(dish))
+
+    # ---------------------------------------------------------------- kitchen
+
+    def kitchen_confirm(self, session: str | None, facts: list[dict] | None = None, workaround: dict | None = None) -> dict:
+        if not facts and not workaround:
+            raise SaborError("nada para guardar", "envie facts ou workaround")
+        state = self.store.read()
+        saved = {key: fact for key, fact in (self._fact(session, state, f) for f in facts or [])}
+        self._limit_short_answers(state["kitchen"], saved)
+        detour = self._workaround(session, state, workaround) if workaround else None
+        with self.store.change("kitchen_confirm", {"facts": saved, "workaround": detour}) as state:
+            state["kitchen"].update(saved)
+            if detour:
+                state["dishes"][detour[0]]["workarounds"][detour[1]] = detour[2]
+        books = self.books()
+        return {
+            "ok": True,
+            "cozinha": views.kitchen(books.state),
+            "falta_por_prato": self._open_questions(books),
+            "pergunte_agora": self._next_questions(books),
+            "alertas": self.alerts(books),
+        }
+
+    def _fact(self, session: str | None, state: dict, fact: dict) -> tuple[str, dict]:
+        heard = self._require_quote(session, fact["quote"])
+        key, label = self._fact_key(state, fact["fact"])
+        value, status = fact.get("value"), fact["status"]
+        if key in catalog.WITH_VALUE and status == "yes":
+            if value is None:
+                raise SaborError(f"falta o número em “{fact['fact']}”", "envie value: número de bocas, ou minutos por sessão")
+            value = whole(value, fact["fact"])
+        short = self._accept_proof(proof.confirms(heard, catalog.subject(key, label), status, value))
+        before = state["kitchen"].get(key)
+        changed = before and (before["status"], before.get("value")) != (status, value)
+        if changed and self.evidence.position(session, before["quote"]) > heard.index:
+            raise SaborError(
+                f"a resposta “{before['quote']}” é mais recente que “{fact['quote']}”",
+                "vale a última palavra dela; pergunte de novo",
+            )
+        answer = f"{heard.session}:{heard.index}" if short else ""
+        saved = {"label": label, "status": status, "value": value, "quote": fact["quote"], "answer": answer}
+        return key, {**saved, "sequence": self._menu_she_knew(state, heard), "at": now()}
+
+    def _menu_she_knew(self, state: dict, heard: proof.Heard) -> int:
+        """Her words count for the dishes accepted before them, so an old "o gás dá conta" does not cover a bigger menu."""
+        newer = [
+            d["sequence"]
+            for d in state["dishes"].values()
+            if d["status"] == "accepted" and self.evidence.already_said(heard, d.get("accepted_in"))
+        ]
+        return min([state["sequence"], *(s - 1 for s in newer)])
+
+    @staticmethod
+    def _limit_short_answers(known: dict, saved: dict) -> None:
+        """A single "sim" answers the question or two that came before it, not the whole interview."""
+        for answer in {f["answer"] for f in saved.values()} - {""}:
+            facts = {k for k, f in {**known, **saved}.items() if f.get("answer") == answer}
+            if len(facts) > proof.SHORT_ANSWERS:
+                raise SaborError("uma resposta curta confirma no máximo dois fatos", "pergunte os outros na próxima mensagem")
+
+    def _workaround(self, session: str | None, state: dict, raw: dict) -> tuple[str, str, dict]:
+        heard = self._require_quote(session, raw["quote"])
+        dish_key, dish = _find(state, raw["dish_id"])
+        need, label = self._fact_key(state, raw["fact"])
+        if need not in dish["requirements"] and need not in catalog.OPERATIONAL:
+            raise SaborError(f"“{label}” não é exigência deste prato", "veja os requisitos em dish_check")
+        self._accept_proof(proof.works_for_her(heard, catalog.subject(need, label), raw["note"]))
+        return dish_key, need, {"note": raw["note"], "quote": raw["quote"], "at": now()}
+
+    @staticmethod
+    def _fact_key(state: dict, name: str) -> tuple[str, str]:
+        wanted = norm(name)
+        for dish in state["dishes"].values():
+            for key, item in dish["requirements"].items():
+                if wanted in (norm(key), norm(item["label"])):
+                    return key, item["label"]
+        item = catalog.resolve(name)
+        if not catalog.is_known(item.key):
+            raise SaborError(f"não conheço o fato “{name}”", "use o nome que aparece nos requisitos de dish_check")
+        return item.key, item.label
+
+    # --------------------------------------------------------------- purchases
+
+    def purchase_quote(self, session: str | None, items: list[dict]) -> dict:
+        state = self.store.read()
+        pantry = self._pantry(state)
+        offers = dict(self._offer(session, state, pantry, item) for item in items)
+        with self.store.change("purchase_quote", offers) as state:
+            state["offers"].update(offers)
+        used = {i["key"] for d in state["dishes"].values() for i in d["ingredients"]}
+        books = self.books()
+        return {
+            "ok": True,
+            "precos_guardados": [views.offer(o) for o in offers.values()],
+            "nao_usados_em_nenhum_prato": [o["name"] for k, o in offers.items() if k not in used],
+            "falta_por_prato": self._open_questions(books),
+            "orcamento": views.budget(books),
+            "alertas": self.alerts(books),
+        }
+
+    def _offer(self, session: str | None, state: dict, pantry: Pantry, item: dict) -> tuple[str, dict]:
+        name, source = item["ingredient"], item["source"]
+        key = recipe.item_key(name, pantry)
+        self._keep_the_better_price(state, key, source)
+        price = positive(item["price"], f"preço de {name}")
+        size = to_base(positive(item["pack_quantity"], f"embalagem de {name}"), item["pack_unit"])
+        if not size:
+            raise SaborError(f"não entendi a embalagem de {name}", "use g, kg, ml, L ou un")
+        if source == "maria":
+            self._accept_proof(proof.said_price(self._require_quote(session, item.get("quote", "")), price))
+        if source == "web" and price not in money_in(self._page(item.get("url", ""))["text"]):
+            raise SaborError(
+                f"o preço {brl(price)} de {name} não aparece na página", "confira a página, ou pergunte o preço para ela"
+            )
+        origin = {k: item[k] for k in ("quote", "url") if item.get(k)}
+        return key, {
+            "name": name,
+            "pack": str(size[0].quantity),
+            "unit": size[1],
+            "price": str(price),
+            "source": source,
+            **origin,
+            "at": now(),
+        }
+
+    @staticmethod
+    def _keep_the_better_price(state: dict, key: str, source: str) -> None:
+        """A guess never replaces a known price, and only she changes the price of something already in an accepted dish."""
+        known = state["offers"].get(key)
+        if not known or source == "maria":
+            return
+        pinned = any(d["status"] == "accepted" and key in {i["key"] for i in d["ingredients"]} for d in state["dishes"].values())
+        if pinned or _TRUST[source] < _TRUST[known["source"]]:
+            shown = views.offer(known)
+            raise SaborError(
+                f"já tenho o preço de {shown['item']}: {shown['preco']} ({shown['origem']})",
+                "só ela pode mudar este preço; use source maria com as palavras dela",
+            )
+
+    # --------------------------------------------------------------- decisions
+
+    def dish_decide(self, session: str | None, dish_id: str, decision: str, quote: str, reason: str = "") -> dict:
+        state = self.store.read()
+        key, dish = _find(state, dish_id)
+        allowed = {"accept": "candidate", "withdraw": "accepted", "reject": "candidate", "reopen": "rejected"}
+        if dish["status"] != allowed[decision]:
+            raise SaborError(f"o prato está como “{views.STATUS[dish['status']]}”", "veja a situação em menu_summary")
+        heard = self._require_quote(session, quote, latest=decision == "accept")
+        if decision == "accept":
+            others = [d["name"] for k, d in state["dishes"].items() if k != key]
+            self._accept_proof(proof.accepts(heard, dish["name"], others))
+            books = self.books(state)
+            self._require_sound_accounts(books)
+            blockers = self.blockers(books, key)
+            if blockers:
+                raise SaborError(
+                    f"{dish['name']} ainda não pode ser aceito, então nada de comprar",
+                    "resolva as pendências com ela, uma ou duas por vez",
+                    pendencias=views.pending(blockers),
+                )
+        target = {"accept": "accepted", "withdraw": "candidate", "reject": "rejected", "reopen": "candidate"}[decision]
+        with self.store.change("dish_decide", {"dish": key, "decision": decision, "quote": quote, "reason": reason}) as state:
+            dish = state["dishes"][key]
+            dish["status"] = target
+            dish["decision"] = {"quote": quote, "reason": reason, "at": now()}
+            if decision == "accept":
+                state["sequence"] += 1
+                dish["sequence"] = state["sequence"]
+                dish["accepted_in"] = {"session": heard.session, "index": heard.index, "message": heard.message}
+            if decision == "withdraw":
+                dish.pop("price", None)
+                dish.pop("cooked", None)
+        books = self.books()
+        result = {
+            "ok": True,
+            "prato": dish["name"],
+            "situacao": views.STATUS[target],
+            "orcamento": views.budget(books),
+            "alertas": self.alerts(books),
+        }
+        if decision == "accept":
+            result |= {"compras": views.shopping(books), "proximo_passo": "mostre a lista de compras e siga para price_scenarios"}
+        return result
+
+    def dish_feedback(
+        self, session: str | None, dish_id: str, quote: str, portions: object = None, minutes: object = None, note: str = ""
+    ) -> dict:
+        heard = self._require_quote(session, quote)
+        books = self.books()
+        key, dish = self._accepted_dish(books, dish_id, "só dá para aprender com um prato aceito")
+        before = self._portion(books, key)
+        feedback = dict(dish.get("feedback", {}))
+        told = {k: whole(v, k) for k, v in (("portions", portions), ("minutes", minutes)) if v is not None}
+        for value in told.values():
+            self._accept_proof(proof.said_number(heard, value))
+        feedback |= told
+        feedback |= {"quote": quote, "at": now()} | ({"note": note} if note else {})
+        with self.store.change("dish_feedback", {"dish": key, **feedback}) as state:
+            state["dishes"][key]["feedback"] = feedback
+            _mark_cooked(state, key)
+        books = self.books()
+        after = self._portion(books, key)
+        return {
+            "ok": True,
+            "prato": dish["name"],
+            "custo_por_porcao": {"antes": brl(before), "agora": brl(after)},
+            "preco_minimo": {"antes": brl(min_price(before)), "agora": brl(min_price(after))},
+            "alertas": self.alerts(books),
+        }
+
+    # ------------------------------------------------------------------ price
+
+    def price_scenarios(self, session: str | None, dish_id: str, targets: list | None = None, prices: list | None = None) -> dict:
+        books = self.books()
+        key, dish = self._priceable(books, dish_id)
+        cost = self._portion(books, key)
+        if prices:
+            if targets or len(prices) > 3:
+                raise SaborError("envie até 3 preços, sem targets", "prices simula preços que ela perguntou")
+            options: list[Breakdown] = [breakdown(p, cost) for p in sorted({positive(p, "preço") for p in prices})]
+            return views.price_simulation(dish, cost, options, _servings(dish))
+        if targets:
+            shares = tuple(sorted({parse_decimal(t) for t in targets}, reverse=True))
+            if not 2 <= len(shares) <= 3 or not all(LOWEST_TARGET <= s <= HIGHEST_TARGET for s in shares):
+                raise SaborError(
+                    "preciso de 2 ou 3 opções diferentes",
+                    f"use valores entre {percent(LOWEST_TARGET)} e {percent(HIGHEST_TARGET)}, como 0.33",
+                )
+            options = scenarios(cost, shares)
+        else:
+            options = scenarios(cost)
+        return views.price_options(dish, cost, options, _servings(dish))
+
+    def price_choose(
+        self, session: str | None, dish_id: str, price: object, quote: str, insists_below_minimum: bool = False
+    ) -> dict:
+        heard = self._require_quote(session, quote, latest=True)
+        books = self.books()
+        key, dish = self._accepted(books, dish_id)
+        cost, value = self._portion(books, key), positive(price, "preço")
+        self._accept_proof(proof.chose_price(heard, value))
+        result, lowest = breakdown(value, cost), min_price(cost)
+        if value < lowest and not insists_below_minimum:
+            loss = f", com prejuízo de {brl(-result.profit)} por porção" if result.profit < 0 else ""
+            raise SaborError(
+                f"{brl(value)} fica abaixo do mínimo de {brl(lowest)}{loss}",
+                "explique isso e só insista se ela confirmar mesmo assim",
+                preco_minimo=brl(lowest),
+            )
+        with self.store.change("price_choose", {"dish": key, "price": str(value), "quote": quote}) as state:
+            state["dishes"][key]["price"] = {"value": str(value), "quote": quote, "below_minimum": value < lowest, "at": now()}
+        return {"ok": True, "prato": dish["name"], "preco_escolhido": views.breakdown_view(result), "aviso": views.PROFIT_NOTE}
+
+    # ---------------------------------------------------------------- overview
+
+    def menu_summary(self, session: str | None = None) -> dict:
+        books = self.books()
+        return views.summary(
+            books, {k: self._portion(books, k) for k in books.plans}, self._open_questions(books), self.alerts(books)
+        )
+
+    def context(self, notice: str = "") -> str:
+        """Live state added to each turn, so the model never works from memory."""
+        books = self.books()
+        return views.context(books, self._open_questions(books), self.alerts(books), notice)
+
+    # ----------------------------------------------------------------- derived
+
+    def books(self, state: dict | None = None) -> Books:
+        state = state or self.store.read()
+        pantry = self._pantry(state)
+        offers = {
+            k: Offer(o["name"], Decimal(o["pack"]), o["unit"], Decimal(o["price"]), o["source"])
+            for k, o in state["offers"].items()
+        }
+        ledger, plans = Ledger(pantry, offers), {}
+        counts = sorted(
+            (update.get("after_cooked", 0), key, Decimal(update["stock"]))
+            for key, update in state["pantry_updates"].items()
+            if update.get("stock") is not None and key in pantry.items
+        )
+        accepted = [
+            (d.get("cooked", math.inf), d["sequence"], k) for k, d in state["dishes"].items() if d["status"] == "accepted"
+        ]
+        for cooked, _, key in sorted(accepted):
+            while counts and counts[0][0] < cooked:
+                ledger.count(*counts.pop(0)[1:])
+            plans[key] = ledger.commit(recipe.needs(state["dishes"][key], pantry, _at_home(state)))
+        for _, key, quantity in counts:
+            ledger.count(key, quantity)
+        return Books(state, pantry, ledger, plans)
+
+    def blockers(self, books: Books, key: str) -> list[dict]:
+        """Everything that still prevents the acceptance. An empty list is the only way through."""
+        dish, kitchen = books.state["dishes"][key], books.state["kitchen"]
+        found = []
+        facts = {k: (r["label"], r["question"]) for k, r in dish["requirements"].items()}
+        facts |= {k: (r.label, r.question) for k, r in catalog.OPERATIONAL.items()}
+        for name, (label, question) in facts.items():
+            fact = kitchen.get(name)
+            if name in dish["workarounds"]:
+                continue
+            if fact and self._menu_grew(books, key, name, fact):
+                fact, question = None, f"Com mais {_servings(dish)} porções além do que já está no cardápio: {question}"
+            if not fact:
+                found.append({"tipo": "falta_perguntar", "detalhe": label, "pergunta": question})
+            elif fact["status"] == "no":
+                found.append(
+                    {
+                        "tipo": "ela_nao_tem",
+                        "detalhe": label,
+                        "pergunta": f"Sem {label}, quer adaptar a receita ou prefere outro prato?",
+                    }
+                )
+        limits = (("bocas", "burners", "bocas"), ("tempo_por_sessao", "minutes", "minutos"))
+        for name, field, unit in limits:
+            has = (kitchen.get(name) or {}).get("value")
+            if has and dish[field] > has and name not in dish["workarounds"]:
+                found.append(
+                    {
+                        "tipo": "nao_cabe",
+                        "detalhe": f"a receita usa {dish[field]} {unit} e ela tem {has}",
+                        "pergunta": "Dá para dividir o preparo em etapas, ou prefere outro prato?",
+                    }
+                )
+        found += views.recipe_blockers(dish)
+        plan = self._plan(books, key)
+        found += [views.purchase_blocker(p) for p in plan.problems]
+        if key not in books.plans and plan.purchase_total > books.free:
+            found.append(
+                {
+                    "tipo": "passa_do_orcamento",
+                    "detalhe": f"as compras somam {brl(plan.purchase_total)} e sobram {brl(books.free)}",
+                    "pergunta": "Quer trocar um ingrediente, fazer menos, ou escolher outro prato?",
+                }
+            )
+        return found
+
+    @staticmethod
+    def _menu_grew(books: Books, key: str, name: str, fact: dict) -> bool:
+        """Gas and fridge space were confirmed for a smaller menu than the one this dish would make."""
+        if name not in catalog.PER_MENU or fact["status"] == "no" or key in books.plans:
+            return False
+        return any(books.state["dishes"][k]["sequence"] > fact.get("sequence", 0) for k in books.plans)
+
+    def alerts(self, books: Books) -> list[str]:
+        """Accepted dishes that stopped being safe after something changed."""
+        found = []
+        if books.ledger.spent > BUDGET:
+            found.append(f"As compras somam {brl(books.ledger.spent)} e passam do orçamento de {brl(BUDGET)}.")
+        for key in books.plans:
+            dish = books.state["dishes"][key]
+            found += [f"{dish['name']}: {b['detalhe']} ({views.BLOCKER[b['tipo']]})." for b in self.blockers(books, key)]
+            price = dish.get("price")
+            if price and not price["below_minimum"] and Decimal(price["value"]) < min_price(self._portion(books, key)):
+                found.append(
+                    f"{dish['name']}: o preço {brl(Decimal(price['value']))} ficou abaixo do mínimo {brl(min_price(self._portion(books, key)))}."
+                )
+            limit, real = (
+                (books.state["kitchen"].get("tempo_por_sessao") or {}).get("value"),
+                dish.get("feedback", {}).get("minutes"),
+            )
+            if limit and real and real > limit:
+                found.append(f"{dish['name']}: levou {real} minutos e ela tem {limit} por sessão.")
+        return found
+
+    def _pantry(self, state: dict) -> Pantry:
+        return load_pantry(self._pantry_path).corrected(state["pantry_updates"])
+
+    def _plan(self, books: Books, key: str) -> Plan:
+        return books.plans.get(key) or books.ledger.plan(
+            recipe.needs(books.state["dishes"][key], books.pantry, _at_home(books.state))
+        )
+
+    def _portion(self, books: Books, key: str) -> Decimal:
+        return portion_cost(self._plan(books, key).cost, _servings(books.state["dishes"][key]))
+
+    def _open_questions(self, books: Books) -> dict[str, list[str]]:
+        talking = [k for k, d in books.state["dishes"].items() if d["status"] == "candidate"]
+        pending = {k: views.pending(self.blockers(books, k)) for k in talking}
+        return {k: [b["pergunta"] for b in found] for k, found in pending.items()}
+
+    def _next_questions(self, books: Books) -> dict[str, list[str]]:
+        talking = [k for k, d in books.state["dishes"].items() if d["status"] == "candidate"]
+        return {k: views.ask_now(self.blockers(books, k)) for k in talking}
+
+    def _priceable(self, books: Books, dish_id: str) -> tuple[str, dict]:
+        """She may look at prices before accepting, but only of a dish she can already cook and whose cost is known."""
+        key, dish = _find(books.state, dish_id)
+        if dish["status"] != "candidate":
+            return self._accepted(books, dish_id)
+        self._require_sound_accounts(books)
+        if blockers := self.blockers(books, key):
+            raise SaborError(
+                "o preço vem depois do aceite, e ainda falta acertar este prato",
+                "resolva as pendências com ela; depois disso, pode mostrar os preços se ela quiser ver antes de decidir",
+                pendencias=views.pending(blockers),
+            )
+        if self._plan(books, key).cost <= 0:
+            raise SaborError("o custo deu zero", "confira os ingredientes e as quantidades do prato")
+        return key, dish
+
+    def _accepted(self, books: Books, dish_id: str) -> tuple[str, dict]:
+        key, dish = self._accepted_dish(books, dish_id, "o preço vem depois do aceite")
+        plan = books.plans[key]
+        if plan.problems:
+            raise SaborError(
+                "o custo deste prato está incompleto",
+                "resolva antes com ela",
+                pendencias=[views.purchase_blocker(p) for p in plan.problems],
+            )
+        if plan.cost <= 0:
+            raise SaborError("o custo deu zero", "confira os ingredientes e as quantidades do prato")
+        return key, dish
+
+    @staticmethod
+    def _accepted_dish(books: Books, dish_id: str, why: str) -> tuple[str, dict]:
+        key, dish = _find(books.state, dish_id)
+        if dish["status"] != "accepted":
+            raise SaborError(why, "confirme se ela quer mesmo fazer o prato e use dish_decide")
+        return key, dish
+
+    @staticmethod
+    def _require_sound_accounts(books: Books) -> None:
+        """A new dish competes for the same pantry and the same R$ 80.00, so the accepted ones must add up first."""
+        names = [books.state["dishes"][k]["name"] for k, plan in books.plans.items() if plan.problems]
+        if names or books.free < 0:
+            detail = f"falta resolver {', '.join(names)}" if names else f"as compras passam de {brl(BUDGET)}"
+            raise SaborError(f"as contas dos pratos já aceitos não fecham: {detail}", "resolva os alertas com ela antes")
+
+    @staticmethod
+    def _accept_proof(result: proof.Refusal | bool | None) -> bool:
+        if isinstance(result, proof.Refusal):
+            raise SaborError(result.problem, result.fix)
+        return bool(result)
+
+    def _require_quote(self, session: str | None, quote: str, latest: bool = False) -> proof.Heard:
+        if heard := self.evidence.find(session, quote, latest=latest):
+            return heard
+        where = "na última mensagem dela" if latest else "nas mensagens dela"
+        raise SaborError(f"não encontrei “{quote}” {where}", "pergunte para ela e copie as palavras exatas da resposta")
+
+
+# ------------------------------------------------------------------- functions
+
+
+def _still_valid(before: dict, dish: dict) -> dict:
+    """Ways around that she accepted for this same recipe. Another recipe, or one that asks for more, needs another answer."""
+    if not before or any(before["source"].get(k) != dish["source"].get(k) for k in ("type", "url")):
+        return {}
+    grew = {"bocas": dish["burners"] > before["burners"], "tempo_por_sessao": dish["minutes"] > before["minutes"]}
+    needed = {*dish["requirements"], *catalog.OPERATIONAL}
+    return {need: way for need, way in before["workarounds"].items() if need in needed and not grew.get(need)}
+
+
+def _dish_key(name: str) -> str:
+    return norm(name).replace(" ", "-")[:80]
+
+
+def _find(state: dict, dish_id: str) -> tuple[str, dict]:
+    key = _dish_key(dish_id)
+    if key not in state["dishes"]:
+        raise SaborError(f"não conheço o prato “{dish_id}”", "registre com recipe_register", pratos=list(state["dishes"]))
+    return key, state["dishes"][key]
+
+
+def _servings(dish: dict) -> int:
+    return dish.get("feedback", {}).get("portions", dish["portions"]) * dish["batches"]
+
+
+def _at_home(state: dict) -> set[str]:
+    return {key for key, update in state["pantry_updates"].items() if update.get("at_home")}
+
+
+def _last_cooked(state: dict) -> int:
+    return max((d.get("cooked", 0) for d in state["dishes"].values()), default=0)
+
+
+def _mark_cooked(state: dict, key: str) -> None:
+    """From here on, the stock she counts is already without what this dish used."""
+    state["dishes"][key].setdefault("cooked", _last_cooked(state) + 1)

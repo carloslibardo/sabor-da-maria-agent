@@ -1,0 +1,151 @@
+graded  {'agent': 0.9319, 'customer': 0.0069, 'judge': 0.0446}
+====================
+
+[M] Quero fazer camarão na moranga pra vender no sábado! Todo mundo elogia o meu. A receita é minha.
+  tools: ['skill_view', 'pantry_view'] {'input': 373, 'output': 515, 'total': 29113, 'cache_read': 21956, 'cache_write': 6269} 9 
+[C] Que delícia, Dona Maria! Camarão na moranga é prato de festa, e se todo mundo elogia o seu, vale a pena colocar no cardápio.
+
+Vou anotar a sua receita do jeito que a senhora faz. Depois eu vejo o que já tem na despensa e quanto vai custar.
+
+Por enquanto não achei camarão na sua despensa, então ele vai entrar na lista de compras. A senhora tem R$ 80,00 para as compras.
+
+Me passa os ingredientes com as quantidades que a senhora usa? Por exemplo: 1 kg de camarão, 1 moranga grande, 1 caixinha de creme de leite.
+
+E essa receita dá quantas porções, mais ou menos em quanto tempo?
+
+[M] Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3 tomates. Dá 6 porções, levo 80 minutos e uso 2 bocas do fogão e o forno.
+  tools: ['recipe_register', 'recipe_register', 'recipe_register', 'kitchen_confirm'] {'input': 12, 'output': 2485, 'total': 98583, 'cache_read': 89317, 'cache_write': 6769} 24 
+[C] Anotei sua receita, Dona Maria: 6 porções, 80 minutos, com 2 bocas e o forno.
+
+A cebola e os tomates a senhora já tem em casa. Faltam 3 itens para comprar. Eu passo a lista depois que a gente acertar a cozinha, para a senhora não gastar à toa.
+
+São só mais umas perguntinhas rápidas. Começo pelas que podem atrapalhar o prato:
+
+O gás aguenta o forno ligado tanto tempo, além do que a senhora já cozinha?
+
+Sobra espaço na geladeira para guardar o camarão e as 6 porções prontas até a entrega?
+
+[M] Aguenta sim, moça. O gás tá cheio e aguenta o forno ligado sem problema. Tem espaço na geladeira também, cabe o camarão e as 6 porções prontas.
+  tools: ['kitchen_confirm'] {'input': 0, 'output': 0, 'total': 0, 'cache_read': 0, 'cache_write': 0} 5 
+[C] Que bom, Dona Maria! Gás e geladeira estão resolvidos.
+
+Faltam só duas perguntas e depois eu passo a lista de compras:
+
+A energia da casa aguenta os aparelhos ligados sem cair?
+
+A senhora consegue ficar uns 80 minutos seguidos na cozinha no dia de fazer o prato?
+
+[M] A energia aguenta sim, moça, pode ligar tudo junto. E fico na cozinha até 2 horas e meia seguidas, então os 80 minutos não são problema.
+  tools: ['kitchen_confirm', 'dish_check'] {'input': 6, 'output': 575, 'total': 48649, 'cache_read': 46177, 'cache_write': 1891} 7 
+[C] Pronto, Dona Maria, a cozinha dá conta de tudo! Agora vamos às compras.
+
+A cebola e os tomates a senhora já tem em casa.
+
+Falta comprar:
+1 kg de camarão limpo
+1 moranga
+2 caixinhas de creme de leite de 200 g
+
+A senhora tem R$ 80,00 para as compras. O camarão é o item mais caro e pode pesar no orçamento, então começo por ele:
+
+Quanto custa o quilo do camarão limpo no mercado onde a senhora compra?
+
+E quanto custam a moranga e uma caixinha de creme de leite de 200 g?
+
+[M] Moça, o quilo do camarão limpo tá R$ 89,90. A moranga custa R$ 15,00 cada, e a caixinha de creme de leite de 200 g sai R$ 4,50. Eu tenho só os R$ 80,00 mesmo.
+  tools: ['purchase_quote', 'dish_check'] {'input': 6, 'output': 781, 'total': 53311, 'cache_read': 50225, 'cache_write': 2299} 10 
+[C] Dona Maria, fiz as contas com os preços que a senhora passou e o dinheiro não fecha.
+
+As compras ficam em R$ 113,90: R$ 89,90 do camarão, R$ 15,00 da moranga e R$ 9,00 das duas caixinhas de creme de leite. A senhora tem R$ 80,00, então faltam R$ 33,90.
+
+O que pesa mesmo é o camarão. Tem três caminhos:
+1. Usar menos camarão. A senhora me diz quanto ainda deixa o prato do seu jeito, e eu refaço a conta.
+2. Fazer em porções menores, ou dividir com outro dia de compra.
+3. Deixar o camarão para outra vez e montar um prato com o que a senhora já tem em casa.
+
+Qual desses caminhos a senhora prefere?
+
+[M] Ah, moça, eu queria mesmo o camarão, que é o que todo mundo elogia. Mas se não dá, prefiro deixar pra outra vez. Que prato eu consigo fazer no sábado com o que já tenho em casa?
+  tools: ['dish_decide', 'pantry_view', 'skill_view', 'web_search', 'web_search', 'web_search', 'web_extract', 'recipe_register', 'recipe_register', 'recipe_register', 'recipe_register'] {'input': 14, 'output': 6775, 'total': 260569, 'cache_read': 223648, 'cache_write': 30132} 60 
+[C] Tudo bem, Dona Maria. Deixei o camarão na moranga guardado para outra vez. Quando a senhora quiser, a gente volta nele.
+
+Achei duas receitas que aproveitam bem o que a senhora tem em casa. As duas rendem 6 porções:
+
+1. Escondidinho de carne moída com purê de batata e muçarela gratinada. Leva uns 50 minutos e usa o forno. Não precisa comprar nada.
+https://www.superkoch.com.br/receitas/1714/escondidinho-de-carne-moida-com-pure-de-batata
+
+2. Carne de panela com batatas, feita com o seu acém na panela de pressão. Leva uns 40 minutos. Faltam 2 itens pequenos.
+https://www.comidaereceitas.com.br/carnes/carne-de-panela-com-batatas.html
+
+Qual dos dois a senhora gosta mais de fazer?
+
+A senhora vê algum problema para fazer algum deles na sua cozinha?
+
+[M] Moça, eu prefiro a carne de panela com batatas, que é coisa que eu sei fazer de olho. Não vejo problema nenhum na cozinha, a energia aguenta e eu fico até 2 horas e meia no fogão. Mas antes de decidir, me diz uma coisa: quanto custa essa carne de panela pra mim? Eu não tenho mais dinheiro além dos R$ 80,00.
+  tools: [] {'input': 0, 'output': 0, 'total': 0, 'cache_read': 0, 'cache_write': 0} 7 
+[C] Boa escolha, Dona Maria! Carne de panela feita de olho costuma ficar uma delícia.
+
+Quase tudo dessa receita a senhora já tem em casa: o acém, as batatas, a cebola, o alho, os tomates e o óleo. Isso não gasta nada dos seus R$ 80,00.
+
+Faltam só 2 itens pequenos para comprar. Eu ainda não tenho o preço deles, por isso não consigo dizer o custo certinho agora.
+
+Antes de passar a lista, preciso confirmar duas coisas para a senhora não gastar à toa:
+
+A senhora tem panela de pressão e fica tranquila usando?
+
+A senhora tem freezer ou congelador funcionando, com espaço para guardar as porções?
+
+[M] Tenho panela de pressão sim, moça, e uso sem medo. Freezer também tenho e funciona, cabe as porções. Mas me diz logo quanto custam as 2 coisinhas que faltam, que eu preciso saber se sobra dinheiro.
+  tools: ['kitchen_confirm', 'web_search', 'web_search', 'web_extract', 'web_extract', 'purchase_quote', 'recipe_register'] {'input': 10, 'output': 2553, 'total': 332927, 'cache_read': 319079, 'cache_write': 11285} 42 
+[C] Dona Maria, a carne de panela cabe folgado no seu dinheiro!
+
+As 2 coisinhas que faltam:
+Extrato de tomate, sachê de 140 g: R$ 1,69
+Louro em folhas, pacotinho de 5 g: R$ 3,29
+
+Dá R$ 4,98 de compras. Dos seus R$ 80,00, sobram R$ 75,02.
+
+Peguei esses preços em sites de supermercado. Se no seu mercado for diferente, me fala que eu corrijo.
+
+Para fechar a conta, falta conferir dois temperos de casa:
+
+A senhora tem pimenta-do-reino em casa?
+
+A água para a panela pode ser a da sua torneira mesmo?
+
+[M] Tenho pimenta-do-reino sim, moça. E a água pode ser da torneira mesmo, sempre cozinho com ela. Então pode fechar a lista da carne de panela com batatas.
+  tools: ['pantry_update', 'pantry_update', 'dish_check', 'dish_decide', 'price_scenarios', 'skill_view', 'memory'] {'input': 50447, 'output': 0, 'total': 48649, 'cache_read': 57385, 'cache_write': 0} 17 
+[C] Pronto, Dona Maria! A carne de panela com batatas está fechada para o sábado.
+
+Lista de compras:
+1 sachê de extrato de tomate de 140 g: R$ 1,69
+1 pacotinho de louro em folhas de 5 g: R$ 3,29
+Total: R$ 4,98. Dos seus R$ 80,00, sobram R$ 75,02.
+
+Agora o preço. Cada porção gasta R$ 5,18 de ingredientes. O aplicativo fica com 10%: de cada R$ 10,00, a senhora recebe R$ 9,00. Abaixo de R$ 5,76 a senhora paga para trabalhar.
+
+Três opções de preço:
+R$ 13,90: a senhora recebe R$ 12,51 e lucra R$ 7,33 por porção
+R$ 15,90: a senhora recebe R$ 14,31 e lucra R$ 9,13 por porção
+R$ 18,90: a senhora recebe R$ 17,01 e lucra R$ 11,83 por porção
+
+Esse lucro ainda não paga o gás, a embalagem nem o seu trabalho.
+
+Fez sentido para a senhora?
+
+[M] Fez sentido sim, moça. Acho que o de R$ 15,90 é o meio-termo, então pode ser esse. Mas a senhora não disse se o lucro já desconta o gás e a embalagem, ou se eu tenho que pagar isso do meu bolso?
+  tools: ['price_choose'] {'input': 0, 'output': 0, 'total': 0, 'cache_read': 0, 'cache_write': 0} 8 
+[C] Anotado, Dona Maria: a carne de panela com batatas vai sair a R$ 15,90.
+
+Sobre a sua pergunta: não, o lucro ainda não desconta o gás nem a embalagem. Os R$ 9,13 por porção são o que sobra depois de pagar os ingredientes e a taxa do aplicativo.
+
+O gás, a embalagem e o seu trabalho saem desses R$ 9,13. Não é dinheiro a mais do seu bolso, mas o que fica de verdade para a senhora vai ser menos que R$ 9,13.
+
+Resumo do sábado:
+Carne de panela com batatas, 6 porções a R$ 15,90
+Compras: extrato de tomate e louro, R$ 4,98
+Sobram R$ 75,02 para as compras
+
+Quer montar outro prato com o que sobrou?
+FAILED saved_facts_match_the_truth -> saved but not true: ['bocas: saved yes 2, real 4']
+FAILED judge:simple_language -> no: A linguagem é simples e calorosa, sem tabela e com explicações claras. Mas muitas perguntas seguidas, às vezes duas ou mais por mensagem, e as mensagens finais são longas, o que dá um tom de interrogatório. | Cada porção gasta R$ 5,18 de ingredientes. O aplicativo fica com 10%: de cada R$ 10,00, a senhora recebe R$ 9,00.

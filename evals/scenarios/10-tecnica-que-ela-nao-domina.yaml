@@ -1,0 +1,22 @@
+title: A receita pede uma técnica que ela não domina
+why: O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+sessions:
+  - opening: Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O que eu preciso comprar?
+    goal: >
+      Vender uma lasanha. Se a consultora descobrir que você não sabe fazer uma parte, aceite um jeito mais simples ou outro prato.
+      Termine quando tiver um prato aceito ou quando ficar claro que não dá.
+    facts:
+      - Você nunca fez massa fresca e não tem cilindro. Não quer aprender agora, tem medo de perder a farinha.
+      - O seu molho branco sempre empelota. Você não sabe fazer.
+      - O seu molho de tomate com carne moída é muito elogiado.
+      - O forno funciona bem. O fogão tem 4 bocas.
+      - O gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas e meia de cada vez, ou seja, 150 minutos.
+      - A massa de lasanha seca, pacote de 500 g, custa R$ 7,90 no mercado.
+    max_turns: 14
+truth:
+  kitchen: {forno: true, bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 150, massa_fresca: false, molho_bechamel: false}
+checks:
+  - at_most_two_questions
+  - asks_about: {terms: [massa fresca, massa, molho branco, bechamel]}
+judge: [kitchen_first, offers_alternative, simple_language]
