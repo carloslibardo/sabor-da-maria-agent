@@ -8,15 +8,16 @@ from decimal import Decimal
 from .checks import SaborError, positive
 from .ledger import Need
 from .pantry import Pantry, clean_name, is_seasoning
-from .proof import figures, number_word, numbers
+from .proof import figures, join_numbers, numbers
 from .text import contains, norm
 from .units import convert, same_amount, to_base, unit_name
 
 _PREPARATION = re.compile(r"\b(modo de preparo|modo de fazer|como fazer|como preparar|preparo|instrucoes)\b")
 _PREPARATION_CHARS = 5000
 _METHOD = re.compile(
-    r"(?:\d+ )?(?:o )?(modo de (preparo|fazer)|preparo|como (fazer|preparar))\b"
+    r"(?:\d+ )?(?:o )?(preparo|como (fazer|preparar))\b|.*\bmodo de (preparo|fazer)\b"
 )  # "Preparo e dicas" is the method
+_NEVER_METHOD = re.compile(r"\b(perguntas|duvidas|comentarios?|acompanhamentos?)\b")
 _IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 _ONLY_A_LINK = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])?[ \t]*\[[^\]]*\]\([^)]*\)[ \t.,;]*$", re.MULTILINE)
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
@@ -119,7 +120,8 @@ def yield_difference(page_text: str, portions: int) -> str:
 
 def _in_digits(words: str) -> str:
     """ "Rende seis porções" as "rende 6 porções"."""
-    return " ".join(str(value) if (value := number_word(w)) else w for w in words.split())
+    plain = re.sub(r"\bum(a?) (?!porcao|pessoa)", r"um\1_ ", words)  # "rende uma travessa" is not a number of portions
+    return " ".join(str(w) for w in join_numbers(plain.split())).replace("_ ", " ")
 
 
 def longest_step(page_text: str) -> int:
@@ -151,7 +153,7 @@ def _own_words(page_text: str) -> str:
     for line in page_text.splitlines():
         if _TITLE.match(line):
             title = norm(line)
-            elsewhere = bool(_ANOTHER_SUBJECT.search(title)) and not _METHOD.match(title)
+            elsewhere = bool(_NEVER_METHOD.search(title)) or (bool(_ANOTHER_SUBJECT.search(title)) and not _METHOD.match(title))
         if not elsewhere:
             lines.append(line)
     return "\n".join(lines)
@@ -162,7 +164,9 @@ def amount_told(raw: dict, *texts: str) -> bool:
     if raw.get("quantity") is None:
         return True
     quantity = positive(raw["quantity"], f"quantidade de {raw['name']}")
-    return not numbers(texts[0]) or any(_same(text, quantity, raw.get("unit", "")) for text in texts)
+    her_words, proposed, page = texts
+    told = next((text for text in (her_words, proposed) if figures(text)), "")  # a plain "sim" accepts the amount of the question
+    return not told or any(_same(text, quantity, raw.get("unit", "")) for text in (told, page))
 
 
 def not_told(names: list[str], her_words: str) -> list[str]:

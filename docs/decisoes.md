@@ -46,6 +46,9 @@ assuntos. A terceira achou o mesmo problema em outras frases, e a regra se inver
 um número dito sem pergunta só vale se a frase descreve a cozinha, e depois de "quero" só vale o que aponta para este prato. Pergunta dela não vale
 como resposta. Cada caso virou teste.
 
+**Quarta revisão.** A correção anterior tinha aberto um buraco: "são 4 bocas, só que duas não funcionam" valia quatro. Ela também mostrou que olhar só a
+primeira palavra depois de "quero" era pouco, porque "quero uma receita de lasanha" aceitava o escondidinho. Agora todas as palavras contam.
+
 **Custo.** Regra de linguagem erra para os dois lados. Escolhi errar para o lado de perguntar de novo. O primeiro teste com modelo real já achou uma
 recusa indevida ("sem forno eu faço na frigideira"), que virou teste.
 

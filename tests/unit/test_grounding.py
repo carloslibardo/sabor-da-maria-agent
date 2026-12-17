@@ -325,3 +325,27 @@ def test_questions_about_the_method_are_not_the_method():
 def test_portions_written_in_words():
     assert recipe.yield_difference("Rende seis porções", 6) == ""
     assert "6 porções" in recipe.yield_difference("Rende seis porções", 8)
+
+
+def test_a_yes_to_a_proposed_amount_is_that_amount(ready):
+    ready.asks("Posso usar 400 g de peito de frango?")
+    ready.says("Sim")
+    mine = {"name": "peito de frango", "unit": "g", "source_text": "600 g de peito de frango", "change_quote": "Sim"}
+    with pytest.raises(SaborError, match="não disse esta quantidade"):
+        ready.escondidinho(ingredients=[mine | {"quantity": 40}])
+    ready.escondidinho(ingredients=[mine | {"quantity": 400}])
+
+
+@pytest.mark.parametrize("title", ["Receita: modo de preparo e dicas", "Ingredientes e modo de preparo, com dicas"])
+def test_the_method_may_come_later_in_the_title(title):
+    assert "asse" in recipe.preparation(f"## {title}\nAsse por 30 minutos")
+
+
+@pytest.mark.parametrize("title", ["Como preparar acompanhamentos", "Como fazer: perguntas frequentes"])
+def test_a_title_about_something_else_is_not_the_method(title):
+    assert "asse" not in recipe.preparation(f"## Modo de preparo\nMisture\n## {title}\nAsse as batatas")
+
+
+def test_compound_portions_in_words():
+    assert recipe.yield_difference("Rende vinte e cinco porções", 25) == ""
+    assert recipe.yield_difference("Rende uma travessa grande", 6) == "a página não diz quantas porções rende"

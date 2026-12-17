@@ -104,6 +104,9 @@ class HermesDriver:
                 secret.unlink(missing_ok=True)
                 secret.touch(mode=0o600)
                 secret.write_text(f"{SECRETS[auth]}={api_key}\n")
+            elif (secret := self.profile / ".env").exists():  # an older key in the copy must not win over the login
+                lines = secret.read_text().splitlines(True)
+                secret.write_text("".join(line for line in lines if not line.lstrip().startswith(tuple(SECRETS.values()))))
             if auth in CLAUDE_PLAN:
                 self._hermes("-p", self.profile.name, "plugins", "install", SUBSCRIPTION_PLUGIN)
             self._configure(base_url, auth, page)

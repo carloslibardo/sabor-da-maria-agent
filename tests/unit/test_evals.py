@@ -597,3 +597,15 @@ def test_the_login_of_the_claude_program_needs_no_credential(tmp_path, monkeypat
     assert key == ""
     model.caller("claude-login", key, "claude-haiku-5-5").ask("s", [{"role": "user", "content": "oi"}], Line)
     assert "valor-secreto" not in seen["env"].values()
+
+
+def test_the_claude_login_leaves_no_older_key_in_the_copy(tmp_path, monkeypatch):
+    source = tmp_path / "sabor"
+    source.mkdir()
+    (source / "config.yaml").write_text("model: {}\nplugins: {}\n")
+    (source / ".env").write_text(
+        "ANTHROPIC_API_KEY=valor-secreto\nCLAUDE_CODE_OAUTH_TOKEN=valor-secreto\nSABOR_DESPENSA=x.xlsx\n"
+    )
+    monkeypatch.setattr(run.HermesDriver, "_hermes", lambda *_: None)
+    driver = run.HermesDriver(source, api_key="", auth="claude-login")
+    assert (driver.profile / ".env").read_text() == "SABOR_DESPENSA=x.xlsx\n"

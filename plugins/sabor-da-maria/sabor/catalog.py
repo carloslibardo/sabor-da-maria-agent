@@ -123,10 +123,14 @@ OPERATIONAL = {
             "operational",
             "bocas do fogão",
             "Quantas bocas do fogão você pode usar ao mesmo tempo?",
-            speech=r"bocas?|fogao|queimador(es)?",
+            speech=r"bocas?|fogao|fogaozinho|queimador(es)?",
         ),
         Requirement(
-            "gas", "operational", "gás", "O gás dá conta de cozinhar mais do que hoje?", speech=r"(?<!a )gas|botij\w+|encanado"
+            "gas",
+            "operational",
+            "gás",
+            "O gás dá conta de cozinhar mais do que hoje?",
+            speech=r"(?<!fogao a )(?<!fogao de )gas|botij\w+|encanado",
         ),
         Requirement(
             "energia",

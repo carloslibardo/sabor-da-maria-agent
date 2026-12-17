@@ -162,8 +162,8 @@ def test_everything_else_is_asked_again(table, asked, said, fact, quote, match):
         ("", "tenho duas horas por vez", "tempo_por_sessao", 120),
         ("", "tenho uma hora e meia", "tempo_por_sessao", 90),
         ("", "consigo 1h30 de manhã", "tempo_por_sessao", 90),
-        ("", "só meia hora", "tempo_por_sessao", 30),
-        ("", "umas 3 ou 4 horas de tarde", "tempo_por_sessao", 180),
+        ("Quanto tempo você tem por vez?", "só meia hora", "tempo_por_sessao", 30),
+        ("Quanto tempo você tem por vez?", "umas 3 ou 4 horas de tarde", "tempo_por_sessao", 180),
         ("Quantos minutos você tem?", "cento e vinte", "tempo_por_sessao", 120),
         ("Quantas horas você tem por vez?", "2", "tempo_por_sessao", 120),
     ],
@@ -491,7 +491,7 @@ def test_a_number_about_the_dish_is_not_her_limit(table, asked, said, fact, valu
         ("", "o fogão é de 4 bocas", "bocas", 4),
         ("", "meu fogão só tem 2 bocas funcionando", "bocas", 2),
         ("", "posso usar 3 bocas", "bocas", 3),
-        ("", "são 4 bocas", "bocas", 4),
+        ("Quantas bocas do fogão funcionam?", "são 4 bocas", "bocas", 4),
         ("", "só consigo cozinhar 2 horas por dia", "tempo_por_sessao", 120),
         ("", "de manhã tenho umas 2 horas livres", "tempo_por_sessao", 120),
         ("", "tenho 2 horas pra fazer a comida", "tempo_por_sessao", 120),
@@ -685,3 +685,189 @@ def test_owning_a_pan_is_not_a_workaround_but_agreeing_to_one_is(table):
     table.asks("Dá para dourar na frigideira tampada. Pode ser assim?")
     table.says("Fechado")
     table.agent.kitchen_confirm("s1", workaround=detour | {"quote": "Fechado"})
+
+
+# ------------------------------------------------ gaps from the fourth review
+
+
+@pytest.mark.parametrize(
+    "asked, said",
+    [
+        (BURNERS, "São 4 bocas, só que duas não funcionam"),
+        (BURNERS, "4, só que uma queimou"),
+        (BURNERS, "4 só que duas estão queimadas"),
+        ("", "Tenho 4 bocas, só que uma não funciona"),
+        (BURNERS, "São 4 bocas boas. Uma quebrou"),
+        (BURNERS, "São 4 livres, uma não acende"),
+        (BURNERS, "4 bocas, só uma tá queimada"),
+        (BURNERS, "4 bocas, uso 2"),
+        (BURNERS, "4 bocas, mas posso usar 2"),
+        (BURNERS, "4, mas nem todas funcionam"),
+        (BURNERS, "O escondidinho usa 4 bocas"),
+    ],
+)
+def test_four_burners_are_not_four_when_some_do_not_work(table, asked, said):
+    table.asks(asked)
+    table.says(said)
+    refused(table, "bocas", said, ".", value=4)
+
+
+@pytest.mark.parametrize(
+    "asked, said, fact, value",
+    [
+        ("", "Quero vender meu escondidinho: 3 bocas, 90 minutos", "bocas", 3),
+        ("", "Quero vender meu escondidinho: 3 bocas, 90 minutos", "tempo_por_sessao", 90),
+        ("", "Oi! Quero vender meu escondidinho. São 3 bocas e 90 minutos de forno", "tempo_por_sessao", 90),
+        ("", "Oi! Quero vender meu escondidinho. São 3 bocas e 90 minutos de forno", "bocas", 3),
+        ("", "90 minutos e tá pronto", "tempo_por_sessao", 90),
+        ("", "No fogão são 90 minutos", "tempo_por_sessao", 90),
+        ("", "tem 90 minutos de cozimento", "tempo_por_sessao", 90),
+        ("", "Cozinhar por 90 minutos em fogo baixo", "tempo_por_sessao", 90),
+        (MINUTES, "Faço o escondidinho em 90 minutos", "tempo_por_sessao", 90),
+        (MINUTES, "90 minutos é o que leva o escondidinho", "tempo_por_sessao", 90),
+        (MINUTES, "de 8h às 11h", "tempo_por_sessao", 480),
+        (MINUTES, "até 11h", "tempo_por_sessao", 660),
+        (MINUTES, "lá pelas 14h", "tempo_por_sessao", 840),
+    ],
+)
+def test_the_numbers_of_a_dish_or_a_clock_are_not_her_limits(table, asked, said, fact, value):
+    table.asks(asked)
+    table.says(said)
+    refused(table, fact, said, ".", value=value)
+
+
+@pytest.mark.parametrize(
+    "said",
+    ["Tenho um fogão Consul de 4 bocas", "Cozinho num fogão de 4 bocas", "Meu fogão é de 4 bocas", "Tenho 4 bocas no fogão"],
+)
+def test_a_stove_is_described_in_many_ways(table, said):
+    table.says(said)
+    confirm(table, "bocas", said, value=4)
+    assert saved(table, "bocas")["value"] == 4
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Quero um prato mais barato",
+        "Quero uma receita mais fácil",
+        "Quero uma receita de lasanha",
+        "Quero frango frito",
+        "Quero escondidinho de carne",
+        "Pode cancelar",
+        "Pode ser outro",
+        "Manda outro",
+        "Sim, mas tá caro",
+        "Quero ver a lista primeiro",
+        "Quero ver a lista pra decidir",
+        "Quero ver as compras antes",
+        "Quero esse mas com carne",
+        "Quero fazer esse outro dia",
+        "Bom, deixa eu pensar",
+        "Certo, me explica melhor",
+    ],
+)
+def test_naming_a_dish_is_not_enough_to_accept_this_one(ready, said):
+    ready.asks(OFFER)
+    ready.says(said)
+    with pytest.raises(SaborError):
+        ready.agent.dish_decide("s1", DISH, "accept", said)
+
+
+def test_seeing_the_list_before_deciding_is_not_an_acceptance(ready):
+    ready.asks("Quer ver a lista de compras do escondidinho antes de decidir?")
+    ready.says("Quero ver a lista")
+    with pytest.raises(SaborError):
+        ready.agent.dish_decide("s1", DISH, "accept", "Quero ver a lista")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Quero seguir",
+        "Quero comprar os ingredientes",
+        "Vou fazer semana que vem",
+        "Quero sim porque minha família gosta",
+        "Vamos em frente",
+        "Quero aquele de frango",
+        "Sim, quero colocar no cardápio",
+        "Sim, pode mandar a lista",
+        "Pode fechar",
+        "Isso, quero esse",
+    ],
+)
+def test_ordinary_acceptances_still_pass(ready, said):
+    ready.asks(OFFER)
+    ready.says(said)
+    assert ready.agent.dish_decide("s1", DISH, "accept", said)["situacao"] == "aceito"
+
+
+@pytest.mark.parametrize(
+    "said, price",
+    [
+        ("12,90 é demais", "12,90"),
+        ("menos que 12,90", "12,90"),
+        ("Prefiro 10,90 a 12,90", "12,90"),
+        ("12,90 é muito dinheiro", "12,90"),
+    ],
+)
+def test_more_ways_to_turn_a_price_down(accepted, said, price):
+    accepted.asks(OPTIONS)
+    accepted.says(said)
+    with pytest.raises(SaborError):
+        accepted.agent.price_choose("s1", DISH, price, said)
+
+
+@pytest.mark.parametrize("said", ["Pode ser 12,90?", "Em vez de 10,90 quero 12,90", "quero 12,90"])
+def test_more_ways_to_choose_a_price(accepted, said):
+    accepted.asks(OPTIONS)
+    accepted.says(said)
+    assert accepted.agent.price_choose("s1", DISH, "12,90", said)["ok"]
+
+
+@pytest.mark.parametrize("said", ["cabem só 2", "Cabe umas 2 só", "tem espaço pra 2 potes só"])
+def test_little_room_is_not_room(table, said):
+    table.asks(ROOM)
+    table.says(said)
+    refused(table, "espaco_geladeira", said, "falta espaço")
+
+
+@pytest.mark.parametrize("said", ["Tenho uma geladeira só pra isso", "sim, só pra guardar mesmo"])
+def test_a_fridge_just_for_the_dishes_has_room(table, said):
+    table.asks(ROOM)
+    table.says(said)
+    confirm(table, "espaco_geladeira", said)
+
+
+@pytest.mark.parametrize(
+    "asked, said, fact",
+    [
+        ("", "Faço sanduíche com pão toda semana", "massa_de_pao"),
+        ("", "Sempre como pão", "massa_de_pao"),
+        ("", "Faço salada com óleo", "fritura_imersao"),
+        ("", "Sei que molho branco é difícil", "molho_bechamel"),
+        ("Você já fez molho branco sem empelotar?", "Faço com molho branco de caixinha", "molho_bechamel"),
+        ("", "tenho fogão de gás", "gas"),
+    ],
+)
+def test_the_verb_belongs_to_the_technique(table, asked, said, fact):
+    table.asks(asked)
+    table.says(said)
+    refused(table, fact, said, ".")
+
+
+@pytest.mark.parametrize("said", ["Faço, deixo pronto na geladeira", "Sim, compro o leite e faço", "já fiz sim"])
+def test_cooking_it_herself_is_knowing_how(table, said):
+    table.asks("Você já fez molho branco sem empelotar?")
+    table.says(said)
+    confirm(table, "molho_bechamel", said)
+
+
+@pytest.mark.parametrize("said", ["Vamos trocar de prato", "Combinado, outro prato", "Vamos ver", "Certo, mas fica ruim"])
+def test_changing_the_dish_is_not_agreeing_with_the_workaround(table, said):
+    table.escondidinho()
+    table.kitchen_is_ready(oven="no")
+    table.asks("Sem forno, dá para gratinar na frigideira com tampa, ou prefere outro prato?")
+    table.says(said)
+    with pytest.raises(SaborError):
+        table.agent.kitchen_confirm("s1", workaround={"dish_id": DISH, "fact": "forno", "note": "na frigideira", "quote": said})
