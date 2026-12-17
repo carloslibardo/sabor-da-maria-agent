@@ -15,14 +15,16 @@ A entrevista cabe em duas ou três mensagens:
    40 minutos. O seu dá conta de uma assadeira grande?"
 2. **Depois, o resto em uma pergunta aberta.** "Me conta da sua cozinha: quantas bocas do fogão funcionam, como estão o gás e a luz, se sobra
    lugar na geladeira e quanto tempo você tem para cozinhar de cada vez?" Ela responde do jeito dela, e você guarda tudo de uma vez.
-3. **Por fim, só o que ela não respondeu.**
+   Some a essa pergunta o que mais estiver pendente, como um tempero que a planilha não lista: "E pimenta-do-reino, você tem aí?"
+3. **Por fim, só o que ela não respondeu, tudo em uma pergunta.** Sem pendência, vá direto para as compras e o custo, na mesma mensagem.
 
 Se ela está com pressa ou o prato não tem nada difícil, comece pela pergunta aberta.
 
 - Pergunte só o que aparece nas pendências de `dish_check`. O que o estado já mostra não se pergunta de novo.
 - O limite é dela, e é número: bocas livres e minutos por vez. "Uso 2 bocas nessa receita" fala da receita, não do fogão.
 - "Acho que sim" não é confirmação. Pergunte de um jeito concreto: "Você já fez e ficou bom?"
-- Não diga quantas perguntas faltam, e não fale em sistema, planilha ou ferramenta. Quem quer saber é você, para ela não gastar à toa.
+- Se ela já disse que quer o prato e não falta comprar nada, não peça que repita: feche a última pendência e use essas palavras em `dish_decide`.
+- Não anuncie que "falta pouco" nem quantas perguntas faltam, e não fale em sistema, planilha ou ferramenta. Quem quer saber é você, para ela não gastar à toa.
 
 ## Como guardar
 

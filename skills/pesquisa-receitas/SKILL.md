@@ -32,7 +32,8 @@ Em `recipe_register`:
 - `portions` é o rendimento da página. Se ela diz que rende outro tanto, envie as palavras dela em `portions_quote`;
 - se a página não diz o tempo, some as etapas;
 - conte em `burners` as panelas que ficam no fogo ao mesmo tempo;
-- liste em `equipment` e `techniques` tudo o que a receita exige, inclusive o que parece óbvio, como forno;
+- liste em `equipment` e `techniques` tudo sem o que o prato não sai, inclusive o que parece óbvio, como forno. Deixe de fora o que a página só
+  sugere, como termômetro, e o que ela faz todo dia, como refogar e amassar batata;
 - se vier `parecidos_na_despensa`, decida se é o mesmo produto. Leite condensado não é leite. Se for o mesmo, repita com `pantry_item`.
 
 Se a resposta trouxer `conferir`, compare com a página e registre de novo antes de falar de custo.

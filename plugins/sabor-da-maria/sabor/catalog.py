@@ -59,9 +59,19 @@ CATALOG = [
     _equipment("mixer", "mixer", r"mixer"),
     _equipment("processador", "processador de alimentos", r"processador"),
     _equipment("micro_ondas", "micro-ondas", r"micro ?ondas"),
-    _equipment("freezer", "freezer ou congelador com espaço", r"freezer|congel\w+"),
+    _equipment(
+        "freezer",
+        "freezer ou congelador com espaço",
+        r"(?:lev\w+|coloc\w+|coloqu\w+|deix\w+|volt\w+|ponha)(?: \w+){0,4} (?:freezer|congelador)",
+        speech=r"freezer|congelador",
+    ),
     _equipment("churrasqueira", "churrasqueira ou grelha", r"churrasqueira|grelha"),
-    _equipment("termometro", "termômetro de cozinha", r"termometro"),
+    _equipment(  # "confira o frango com um termômetro" is advice; a syrup needs one
+        "termometro",
+        "termômetro de cozinha",
+        r"(?:calda|chocolate|acucar|oleo)(?: \w+){0,12} termometro|termometro(?: \w+){0,12} (?:calda|chocolate|acucar|oleo)",
+        speech=r"termometro",
+    ),
     _technique(
         "massa_fresca",
         "massa fresca",
@@ -100,7 +110,7 @@ CATALOG = [
     _technique(
         "temperagem", "temperagem de chocolate", r"temperagem|tempere o chocolate", "Você já temperou chocolate para casquinha?"
     ),
-    _technique("desossar", "desossar", r"desoss\w+", "Você sabe desossar, ou compraria já desossado?"),
+    _technique("desossar", "desossar", r"desoss(?:e|ar|ando)", "Você sabe desossar, ou compraria já desossado?", r"desoss\w+"),
     _technique("rocambole", "enrolar rocambole", r"rocambole", "Você já enrolou rocambole sem quebrar a massa?"),
     _technique("flambar", "flambar", r"flamb\w+", "Você já flambou um prato? Tem segurança para isso?"),
 ]
@@ -149,7 +159,13 @@ _EVERYDAY_NAMES = {"geladeira": "espaco_geladeira", "espaco": "espaco_geladeira"
 
 BASICS = "fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres"
 _BASIC = re.compile(
-    r"\b(fogao|panela|frigideira|faca|tabua|tigela|bowl|colher|garfo|prato|concha|escumadeira|espatula|ralador|peneira|boca)s?\b"
+    r"\b(fogao|panela|frigideira|faca|tabua|tigela|bowl|colher|garfo|prato|concha|escumadeira|espatula|ralador|peneira|boca|chaleira|leiteira"
+    r"|tampa|escorredor|pote|marmita|papel)s?\b"
+)
+# What a person who sells home cooking does every day. A technique made only of these words is not a question.
+_EVERYDAY = re.compile(
+    r"(?:refog|cozinh|cozid|desfi|dour|marin|temper|pic|cort|mistur|ferv|mont|amass|descasc|escorr|grelh|salte|junt|engross)\w*|pure|ensopado"
+    r"|molho|de|do|da|em|com|e|o|a|no|na|para|frango|carne|moida|batatas?|arroz|feijao|legumes?|cebola|alho|tomates?|panela|frigideira|fogo|baixo"
 )
 _BY_KEY = {r.key: r for r in CATALOG} | OPERATIONAL
 _BY_LABEL = {norm(r.label): r for r in _BY_KEY.values()}
@@ -159,10 +175,25 @@ _BY_LABEL = {norm(r.label): r for r in _BY_KEY.values()}
 _NOT_USED = r"\b(?:nao (?:vai|precisa|usa|uso|leva)|sem)(?: (?:ao?|o|de|do|da|no|na|um|uma|ir|levar|usar|precisar))* "
 
 
+_REPLACEABLE = ("micro_ondas", "batedeira", "mixer", "processador", "termometro")
+_OR_BEFORE = re.compile(r"\bou (?:(?:o|a|no|na|um|uma|com|em|de|do|da|use) ){0,2}$")
+_REHEATING = re.compile(r"\bpara (?:reaquecer|esquentar)(?: (?:use|no|na|o|a|ao|leve|basta|ou|forno)){0,5} $")
+
+
 def detect(text: str) -> list[Requirement]:
     """Requirements that the preparation text reveals, even when the model did not list them."""
     plain = norm(text)
-    return [r for r in CATALOG if re.search(rf"\b(?:{r.pattern})\b", re.sub(rf"{_NOT_USED}(?:{r.pattern})\b", " ", plain))]
+    return [r for r in CATALOG if _required(r, re.sub(rf"{_NOT_USED}(?:{r.pattern})\b", " ", plain))]
+
+
+def _required(item: Requirement, plain: str) -> bool:
+    """At least one mention that is part of the dish, and not a way to reheat it or a tool with an alternative beside it."""
+    for match in re.finditer(rf"\b(?:{item.pattern})\b", plain):
+        before, after = plain[: match.start()], plain[match.end() :]
+        replaceable = item.key in _REPLACEABLE and (_OR_BEFORE.search(before) or after.startswith(" ou "))
+        if not replaceable and not _REHEATING.search(before):
+            return True
+    return False
 
 
 def resolve(name: str, kind: str = "equipment") -> Requirement:
@@ -171,7 +202,8 @@ def resolve(name: str, kind: str = "equipment") -> Requirement:
     key = _EVERYDAY_NAMES.get(key, key)
     if key in _BY_KEY or norm(name) in _BY_LABEL:
         return _BY_KEY.get(key) or _BY_LABEL[norm(name)]
-    known = next((r for r in detect(name) if r.kind == kind), None) or next(iter(detect(name)), None)
+    named = detect(name) or [r for r in CATALOG if r.speech and re.search(rf"\b(?:{r.speech})\b", norm(name))]
+    known = next((r for r in named if r.kind == kind), None) or next(iter(named), None)
     if known:
         return known
     question = (
@@ -185,7 +217,10 @@ def declared(equipment: list[str], techniques: list[str], text: str) -> dict[str
     found: dict[str, dict] = {}
     listed = [(resolve(n, "equipment"), n) for n in equipment] + [(resolve(n, "technique"), n) for n in techniques]
     for item, name in listed:
-        if item.key in _BY_KEY or not _BASIC.search(norm(name)):
+        everyday = _BASIC.search(norm(name)) or (
+            item.kind == "technique" and all(_EVERYDAY.fullmatch(word) for word in norm(name).split())
+        )
+        if item.key in _BY_KEY or not everyday:
             found[item.key] = _entry(item, "declared")
     for item in detect(text):
         found.setdefault(item.key, _entry(item, "detected"))

@@ -58,6 +58,10 @@ mesmo processo, uma frase de uma conversa poderia valer em outra. Hoje sessão d
 
 **Por quê.** Um alarme falso custa uma pergunta. Um forno esquecido custa a compra dela.
 
+**Corrigido depois.** Alarmes falsos demais viraram interrogatório: em uma conversa de teste, o agente perguntou de termômetro, micro-ondas, freezer e
+água quente, porque a página citava cada um de passagem. Hoje "descongele na geladeira ou no micro-ondas" não vira exigência, nem o que ela faz todo
+dia, como refogar. Forno, panela de pressão e técnica difícil continuam sempre na conta.
+
 ## 5. Memória em quatro camadas
 
 **Escolha.** Fatos que custam dinheiro ficam em `state.json`, e o resto fica no que o Hermes já oferece.

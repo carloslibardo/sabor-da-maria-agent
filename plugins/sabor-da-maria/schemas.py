@@ -92,8 +92,16 @@ TOOLS = [
                 "burners": {"type": "integer", "minimum": 0, "description": "Stove burners used at the same time."},
                 "ingredients": {"type": "array", "items": _INGREDIENT, "minItems": 1},
                 "steps": {"type": "string", "description": "The preparation steps, copied or summarised from the recipe."},
-                "equipment": {"type": "array", "items": {"type": "string"}, "description": "Equipment beyond pans and a stove."},
-                "techniques": {"type": "array", "items": {"type": "string"}, "description": "Techniques she must master."},
+                "equipment": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Equipment beyond pans and a stove, without which the dish cannot be made. Leave out what the page only suggests.",
+                },
+                "techniques": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Techniques that can ruin the dish. Leave out everyday cooking such as chopping, frying onions or mashing.",
+                },
             },
             ["name", "portions", "minutes", "burners", "ingredients", "steps"],
         ),
