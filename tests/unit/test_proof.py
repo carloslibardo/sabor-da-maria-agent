@@ -1066,3 +1066,69 @@ def test_gas_and_power_in_one_question(table, said):
     table.says(said)
     confirm(table, "gas", said)
     confirm(table, "energia", said)
+
+
+# ------------------------------------- refused by mistake in live conversations
+
+
+@pytest.mark.parametrize(
+    "asked, said, quote, fact, value",
+    [
+        (
+            BURNERS,
+            "Boca que acende mesmo são só 2, as outras duas estão entupidas.",
+            "Boca que acende mesmo são só 2",
+            "bocas",
+            2,
+        ),
+        ("", "Eu consigo cozinhar umas 2 horas seguidas no fogão, com as 4 bocas", "", "tempo_por_sessao", 120),
+        (
+            "Você falou das 4 bocas. Dá para usar as 4 ao mesmo tempo?",
+            "Dá sim, moça, as 4 bocas funcionam ao mesmo tempo.",
+            "",
+            "bocas",
+            4,
+        ),
+        ("", "cozinho 2 horas por vez, 120 minutos", "", "tempo_por_sessao", 120),
+        (MINUTES, "Num dia normal, tenho umas 3 horas livres de manhã", "", "tempo_por_sessao", 180),
+        (
+            MINUTES,
+            "Tenho umas 3 horas livres de manhã, então o escondidinho de 70 minutos cabe folgado.",
+            "Tenho umas 3 horas livres de manhã",
+            "tempo_por_sessao",
+            180,
+        ),
+    ],
+)
+def test_ordinary_limits_are_heard(table, asked, said, quote, fact, value):
+    table.asks(asked)
+    table.says(said)
+    confirm(table, fact, quote or said, value=value)
+
+
+def test_two_burners_that_light_are_not_four(table):
+    table.asks(BURNERS)
+    table.says("Boca que acende mesmo são só 2, as outras duas estão entupidas.")
+    refused(table, "bocas", "Boca que acende mesmo são só 2", ".", value=4)
+
+
+@pytest.mark.parametrize("said", ["cozinho o frango 2 horas por vez", "cozinho 2 horas"])
+def test_cooking_one_dish_for_two_hours_is_not_her_limit(table, said):
+    table.says(said)
+    refused(table, "tempo_por_sessao", said, ".", value=120)
+
+
+def test_nothing_trips_is_enough_power(table):
+    said = "Energia aguenta sim, minha filha. Pode ligar o fogão, a geladeira e o liquidificador junto que não cai nada."
+    table.asks("A energia da sua casa aguenta os aparelhos ligados sem cair?")
+    table.says(said)
+    confirm(table, "energia", said)
+
+
+def test_gas_that_ends_is_solved_by_cooking_today(table):
+    table.escondidinho()
+    table.asks("Dá para fazer tudo hoje, de uma vez, enquanto o gás dura?")
+    said = "Dá sim, moça. Faço as 6 porções hoje mesmo, de uma vez, e guardo na geladeira. Aí não fico sem gás no meio da panela."
+    table.says(said)
+    note = "Fazer as 6 porções hoje, de uma vez, enquanto o gás dura"
+    table.agent.kitchen_confirm("s1", workaround={"dish_id": DISH, "fact": "gás", "note": note, "quote": said})

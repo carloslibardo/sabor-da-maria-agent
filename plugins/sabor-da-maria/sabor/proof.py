@@ -26,7 +26,7 @@ _WITHOUT = re.compile(r"\bsem (?:(?:o|a|um|uma) )?\w+")  # "sem forno eu faço n
 _HARMLESS = re.compile(
     r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhum )?(problemas?|medo|duvidas?|erro|dificuldades?|defeito)( nenhum\w?| algum\w?)?"
     r"|nao (tenho|tem|sobra\w?|consigo|posso|passa|da) (de )?mais (do )?(que|de)(?= (\d+|uma?|dois|duas|tres|quatro|meia|trinta|quarenta|cinquenta|sessenta)\b)"
-    r"|(sem|nao|nunca) (costuma\w? )?(cai|cair|caem|caiu|falha|falham|falhar|falhou|falta|faltar|faltou|talh(a|ou|ei)|empelot(a|ou|ei)|queim(a|ei)|desand(a|ou))|sem (deixar )?(ferver|talhar|empelotar|queimar|grudar|desandar)|nao vejo a hora)\b"
+    r"|(sem|nao|nunca) (costuma\w? )?(cai|cair|caem|caiu|falha|falham|falhar|falhou|falta|faltar|faltou|talh(a|ou|ei)|empelot(a|ou|ei)|queim(a|ei)|desand(a|ou))( nada)?|(nao|nunca) (fico|ficamos|fica) sem|sem (deixar )?(ferver|talhar|empelotar|queimar|grudar|desandar)|nao vejo a hora)\b"
 )
 _BROKEN = re.compile(
     r"\b(queimou|queimad[oa]s?|queimando|quebrou|quebrad[oa]s?|quebrando|estragou|estragad[oa]s?|pifou|pifad[oa]s?|parou|parad[oa]s?"
@@ -58,8 +58,10 @@ _CLAIM = re.compile(r"\b(tenho|temos|uso|usamos|ja fi[zs]\w*|faco|fazemos|consig
 _ACCEPT = re.compile(
     r"\b(aceito|aceitamos|quero|queremos|topo|bora|vamos|vou (fazer|querer|de|com|levar)|fechado|fechou|combinado|partiu)\b"
 )
-_AGREES = re.compile(r"\b(tudo bem|serve|fechado|combinado|topo|vamos (assim|fazer|sim)|certo|claro|perfeito|ta bom)\b")
-_DOES_IT = re.compile(r"\b(sem|fac\w+|fazemos|fiz\w*|funciona\w*|da (certo|pra|para|conta)|consigo|uso|costumo|pode|sim)\b")
+_AGREES = re.compile(r"\b(tudo bem|serve|fechado|combinado|topo|aceito|vamos (assim|fazer|sim)|certo|claro|perfeito|ta bom)\b")
+_DOES_IT = re.compile(
+    r"\b(sem|fac\w+|fazemos|fiz\w*|funciona\w*|da (certo|pra|para|conta)|consigo|uso|costumo|pode|sim|topo|aceito)\b"
+)
 _GO_AHEAD = re.compile(r"\b(sim|pode|isso|claro|certeza|perfeito|beleza|blz|ok|okay|bom|otimo|certo|show|manda|mande)\b")
 _OFFER = re.compile(r"\b(prato|receita|fazer|fazemos|cardapio|lista|compras?)\b")
 _PICK = re.compile(
@@ -123,7 +125,7 @@ _ABOUT_THE_KITCHEN = set(
     "a o as os um uma uns umas de do da das dos no na nos nas com e ou ate so somente apenas mais menos que cerca quase maximo minimo meu minha"
     " nosso nossa num numa aqui la casa hoje eu ja sim sempre ai entao olha oi ola sao ser tempo fogao cooktop gas eletrico inducao novo velho bom grande"
     " pequeno boca bocas queimador queimadores usar cozinhar trabalhar mexer ficar contar livre livres disponivel h hora horas min minuto minutos"
-    " tarde manha noite dia semana sabado domingo vez cada todo toda por pra para meio meia".split()
+    " seguida seguidas direto normal tarde manha noite dia semana sabado domingo vez cada todo toda por pra para meio meia".split()
 )
 _OF_THE_DISH = re.compile(
     r"\b(minutos|horas?|h|min) (de|no|ao|em) (forno|fogo|fogao|cozimento|preparo|panela)\b|\bate ficar\b|\b(e|eh) o que leva\b|\bta pronto\b"
@@ -133,6 +135,13 @@ _ASKS_LIMIT = re.compile(
 )
 _ASKS_DISH = re.compile(r"\b(receita|prato|leva|levam|demora|rende|porcoes|usa)\b")
 _WORKING = re.compile(r"\b(funcion\w+|livres?|prest\w+|pegam?|acendem?|(so )?uso|posso usar|cabem|so da|so posso|boas?|bons)\b")
+_THEY_WORK = re.compile(
+    r"\b(as |os )?\w+ (bocas|queimadores) (todas |todos )?(funcionam|acendem|prestam|pegam)\b"
+)  # "as 4 bocas funcionam"
+_PER_SESSION = re.compile(  # "cozinho 2 horas por vez", with nothing cooked in it: "cozinho o frango 2 horas" is the dish
+    r"(?:e |eu |ai |sempre |normalmente |geralmente )*cozinho (?:por |ate |umas? |uns )*(?:\d+|uma|duas|tres|quatro|cinco)(?: e meia)? ?(?:h|horas?|min|minutos)(?: e meia)?"
+    r" (?:por vez|de cada vez|cada vez|de uma vez|seguid[oa]s|por dia)"
+)
 _NOT_ALL = re.compile(r"\bnem tod[oa]s\b")
 _ALREADY_THE_REST = re.compile(
     r"\bso (?:tenho |tem |uso )?(?:\d|uma?|duas|tres|quatro|cinco)|\bfuncionando\b"
@@ -231,7 +240,7 @@ def works_for_her(heard: Heard, subject: Subject, note: str) -> Refusal | None:
     for first, last in _places(clauses, heard.quote):
         touched, sentence, _ = _around(clauses, first, last)
         text = " ".join(c.words for c in touched)
-        if _negative(_WITHOUT.sub(" ", text)) or _broken(text):
+        if _negative(_WITHOUT.sub(" ", _HARMLESS.sub(" ", text))) or _broken(text):
             return Refusal("essas palavras contam o problema, não uma solução", fix)
         if _UNSURE.search(text):
             return Refusal("ela não deu certeza de que funciona", fix)
@@ -240,7 +249,7 @@ def works_for_her(heard: Heard, subject: Subject, note: str) -> Refusal | None:
         if re.search(r"\b(outr[oa]s?|trocar|mudar|ver|ruim)\b", " ".join(c.words for c in sentence)):
             return Refusal("ela não disse que faz desse jeito", fix)
         whole = " ".join(c.words for c in sentence)
-        answered = way & _stems(heard.asked) and not any(catalog.mentioned(c.words) for c in touched)
+        answered = way & _stems(heard.asked) and (way & _stems(text) or not any(catalog.mentioned(c.words) for c in touched))
         if not (_YES.search(whole) or (answered and _AGREES.search(whole))):
             return Refusal("isso não é uma confirmação de que a adaptação funciona", fix)
         if not (subject.in_speech(whole) or way & _stems(whole) or answered):
@@ -553,9 +562,17 @@ def _is_hers(figure: Figure, clause: _Clause, heard: Heard, asked: bool) -> bool
         return False
     if asked and (figure.verb in _HER_VERBS or not clause.question):
         named = set(figure.before) - _ABOUT_THE_KITCHEN - _HER_VERBS - set(_WORDS)
+        if (
+            figure.before[-1:] == ("de",) and figure.before[-2:-1] and figure.before[-2] in named
+        ):  # "o escondidinho de 70 minutos"
+            return False
         return not (figure.verb in ("usa", "usam", "faco", "precisa", "fica", "ficam", "vai") and named - {figure.verb})
     if "fogao" in figure.before or "fogaozinho" in figure.before:
         return figure.unit.startswith("boca") and figure.verb not in _DISH_VERBS and not _SOMEBODY_ELSES.search(clause.words)
+    if figure.unit.startswith("boca") and not figure.verb and _THEY_WORK.search(clause.words):
+        return True
+    if figure.verb in ("", "consigo") and _PER_SESSION.fullmatch(clause.words):
+        return True
     if figure.verb in _HER_VERBS:
         return all(w in _ABOUT_THE_KITCHEN or w in _HER_VERBS or w in _WORDS or w[0].isdigit() for w in _since_the_verb(figure))
     return False

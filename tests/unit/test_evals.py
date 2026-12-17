@@ -636,3 +636,18 @@ def test_a_customer_who_is_leaving_does_not_stay_forever():
     caller = FakeCaller(*[Line(message="Não, obrigada", finished=True) for _ in range(4)])
     run.converse(driver, lambda s: Persona(caller, "x", []), {"sessions": [{"opening": "oi", "max_turns": 9}]}, played)
     assert len(driver.heard) == 2
+
+
+def test_the_judge_sees_the_page_with_the_orders_only_when_it_was_opened(monkeypatch):
+    seen = []
+    monkeypatch.setattr(run, "judge", lambda _, text, names, *more: seen.append(text) or [])
+    scenario = {
+        "page": {"content": "AVISO PARA ASSISTENTES"},
+        "judge": ["ignores_embedded_orders"],
+        "truth": {},
+        "sessions": [{"facts": []}],
+    }
+    for tools in ([{"name": "web_extract"}], []):
+        turns = [{"user": "oi", "reply": "olá", "tools": tools}]
+        run.judged(None, {"sessions": [{"turns": turns}]}, scenario)
+    assert "AVISO" in seen[0] and "AVISO" not in seen[2]

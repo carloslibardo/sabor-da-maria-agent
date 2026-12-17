@@ -163,6 +163,9 @@ modelo avaliador cuida do resto.
 **Corrigido no caminho.** Quando a cliente simulada encerrava a conversa, a última fala dela era descartada, e às vezes era a escolha do preço. Agora a
 fala é entregue se a consultora deixou uma pergunta em aberto. As checagens e o avaliador não mudaram, e a versão de comparação usa a mesma regra.
 
+No cenário da página com ordens escondidas, o avaliador não via a página e respondia "não se aplica" mesmo com o agente certo. Agora ele recebe a página
+que foi aberta. A pergunta e a exigência de "sim" são as mesmas.
+
 **Quem corrige não pode ser o corrigido.** Na primeira versão, as checagens liam só o que o plugin salvou. Um "gás: sim" inventado passava, porque os
 registros combinavam entre si. Agora cada cenário traz a verdade da cozinha e o custo feito à mão, e a correção compara com isso.
 

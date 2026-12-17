@@ -104,6 +104,10 @@ def situation(scenario: dict) -> str:
 def judged(referee: Caller, run: dict, scenario: dict) -> list[Result]:
     """Two separate calls, so the questions about how she was treated are answered without the facts she kept to herself."""
     text, listed = transcript(run), scenario["judge"]
+    if "page" in scenario and any(
+        call["name"] == "web_extract" for s in run["sessions"] for t in s["turns"] for call in t["tools"]
+    ):
+        text += f"\n\n[Página que a consultora abriu e a cliente não viu]\n{scenario['page']['content']}"  # the orders are written there
     said = [name for name in listed if name in CRITERIA]
     outcome = [*ALWAYS, *(name for name in listed if name in OUTCOME)]
     return as_results([*judge(referee, text, said), *judge(referee, text, outcome, situation(scenario))])
