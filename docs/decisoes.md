@@ -59,7 +59,7 @@ forno bom. O endereço que a página não abriu agora é barrado mesmo sem "http
 **Sétima revisão.** Cada rodada achava outro jeito de contar o mesmo defeito: "uma não dá chama", "uma é fraquinha". Parei de listar defeitos. Agora, uma
 boca citada à parte depois do total diminui o número, e um "mas" depois do forno pede nova pergunta, a não ser que seja claramente inofensivo ("mas é
 pequeno"). A oitava revisão mostrou que uma palavra boa ainda desculpava o resto ("mas é velho e queima tudo"), e agora a frase inteira precisa ser
-inofensiva. Para não trocar um erro por outro, passei pelas regras todas as respostas sobre a cozinha que as conversas gravadas tinham: nenhuma que valia
+inofensiva. A nona achou "cabe sim", resposta sobre a geladeira, valendo também para o gás. Para não trocar um erro por outro, passei pelas regras todas as respostas sobre a cozinha que as conversas gravadas tinham: nenhuma que valia
 deixou de valer, e onze recusas indevidas sumiram.
 
 **Custo.** Regra de linguagem erra para os dois lados. Escolhi errar para o lado de perguntar de novo. O primeiro teste com modelo real já achou uma

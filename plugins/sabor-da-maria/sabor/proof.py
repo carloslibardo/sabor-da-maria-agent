@@ -138,7 +138,7 @@ _ASKS_LIMIT = re.compile(
 )
 _ASKS_DISH = re.compile(r"\b(receita|prato|leva|levam|demora|rende|porcoes|usa)\b")
 _WORKING = re.compile(
-    r"\b(funcion\w+|livres?|prest\w+|pegam?|acendem?|(so )?uso|posso usar|cabem|so da|so posso|contar com|boas?|bons)\b"
+    r"\b(funcion\w+|livres?|prest\w+|pegam?|acendem?|(so )?uso|posso usar|cabem|so da|so posso|(?<!nao da pra )(?<!nao posso )contar com|boas?|bons)\b"
 )
 _THEY_WORK = re.compile(  # "as 4 bocas funcionam", "só uma boca do fogão tá funcionando"
     r"\b(?:as |os |so |apenas )?\w+ (?:bocas?|queimador(?:es)?) (?:d[oe] (?:meu )?fogao )?(?:todas |todos )?(?:ta |tao |esta |estao )?"
@@ -154,7 +154,7 @@ _ALREADY_THE_REST = re.compile(
 )  # "só 3, uma queimou"
 _FAULT = re.compile(r"\bnao (funcion\w+|prest\w+|pegam?|acendem?|ta|esta|estao)\b")
 _POORLY = re.compile(  # it works, but not well enough to count on
-    r"\b(entupid[oa]s?|ruim|ruins|pessim[oa]s?|fra(c|qu)\w+|falha(m|ndo)?|problem\w+|precis\w+ (de )?(um )?(consert\w+|arrum\w+|ajeit\w+)|as vezes|de vez em quando|apaga\w*|vaza\w*|deslig\w+|falh(ou|ava))\b"
+    r"\b(entupid[oa]s?|ruim|ruins|pessim[oa]s?|fra(c|qu)\w+|falha(m|ndo)?|problem\w+|precis\w+ (de )?(um )?(consert\w+|arrum\w+|ajeit\w+)|(funciona|liga|acende|esquenta)( so)? (as vezes|de vez em quando)|(pra|para) (consertar|arrumar)|apaga\w*|vaza\w*|deslig\w+|falh(ou|ava))\b"
 )
 _ONE_OF_THEM = re.compile(  # "uma não dá chama": after the number of burners, one told apart has something wrong
     r"^(?:mas |so que |porem |e |ai |tem )*(?:(?:uma|duas|tres|\d)\b|(?:a|as) outras?\b)(?! (?:botij|panela|grande|pequen|medi|maravilha|beleza|delicia))"
@@ -164,12 +164,13 @@ _JOINED_FAULT = re.compile(  # "4 bocas e uma é fraquinha"
 )
 # The whole "mas" must be made of these: "tenho, mas é pequeno" is still an oven, "mas é velho e queima tudo" is not.
 _PLAIN_BUT = set(
-    "mas so que porem embora apesar e ele ela eles elas esta ta bem muito meio um pouco pequeno pequena pequenininho velho velha velhinho antigo antiga"
+    "mas so que porem embora apesar e ele ela eles elas esta ta bem muito meio um pequeno pequena pequenininho velho velha velhinho antigo antiga"
     " simples modesto novo nova bom boa otimo otima limpo limpa funciona funcionam funcionando da conta certo direito direitinho certinho normal"
     " normalmente ainda sim aguenta aguentam tranquilo moca forno todas todos sempre uso".split()
 )
+_ONLY_PARTLY = re.compile(r"\b(so(?! que)|pouc[oa]|tem que|tem dia|tenho que)\b")
 _ANOTHER_MATTER = re.compile(
-    r"\b(nao vou usar|me (diz|fala|passa|manda|conta)|quanto|qual|preco|custa|mercado|lista|caixa|fila|pressa|comprar)\b"
+    r"\b(nao vou usar|me (diz|fala|passa|manda|conta)|quanto|qual|preco|mercado|lista|caixa|fila|pressa)\b"
 )
 _TOMORROW = re.compile(r"\b(amanha|outro dia|semana que vem|depois eu)\b")
 _BUT = ("mas ", "so que ", "porem ", "embora ", "apesar ")
@@ -240,6 +241,8 @@ def confirms(heard: Heard, subject: Subject, status: str, value: int | None = No
                     f"essas palavras não falam de {subject.label}, e a sua última mensagem não perguntou isso",
                     f"pergunte a ela sobre {subject.label} e guarde a resposta",
                 )
+            if subject.key in ("gas", "energia") and any(re.search(r"\b(sobra\w*|cabe\w*)\b", c.words) for c in touched):
+                return Refusal(f"isso fala de espaço, e não de {subject.label}", f"pergunte de novo só sobre {subject.label}")
             short = True
         if status == "no":
             continue
@@ -799,7 +802,9 @@ def _has_a_catch(clause: _Clause, subject: Subject) -> bool:
     words = _HARMLESS.sub(" ", clause.words)
     if not words.startswith(_BUT) or clause.question or _ANOTHER_MATTER.search(words) or catalog.mentioned(words) - {subject.key}:
         return False
-    if subject.in_speech(words) and _YES.search(words):  # "a batedeira queimou, mas o forno tá bom"
+    if (
+        subject.in_speech(words) and _YES.search(words) and not _ONLY_PARTLY.search(words)
+    ):  # "a batedeira queimou, mas o forno tá bom"
         return False
     return any(w not in _PLAIN_BUT for w in words.split())
 

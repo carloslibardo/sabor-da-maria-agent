@@ -1481,3 +1481,56 @@ def test_a_but_further_on_is_about_what_came_before_it(table):
     table.asks("Você tem forno que funcione bem?")
     table.says("Tenho forno sim, uso pra bolo. Topo tentar o molho branco, mas confesso que o meu sempre empelota")
     confirm(table, "forno", "Tenho forno sim, uso pra bolo.")
+
+
+# ---------------------------------------------------------------- the ninth review
+
+GAS_AND_FRIDGE = "O gás e a luz dão conta de cozinhar mais do que hoje? E sobra espaço na geladeira para guardar as porções?"
+
+
+@pytest.mark.parametrize(
+    ("fact", "said"),
+    [
+        ("gas", "Tem gás, mas é pouco"),
+        ("gas", "Dá, mas o gás só dá pra hoje"),
+        ("gas", "Dá sim, mas tenho que comprar outro botijão"),
+        ("forno", "Tenho, mas quero comprar outro"),
+        ("forno", "Tenho, mas custa pra esquentar"),
+        ("forno", "Tenho, mas funciona pouco"),
+        ("forno", "Tenho, mas o forno só funciona em cima"),
+        ("forno", "Tenho, tá pra consertar"),
+        ("forno", "Tenho, funciona às vezes"),
+    ],
+)
+def test_a_but_with_a_good_word_in_it_is_still_asked_about(table, fact, said):
+    table.asks("O gás dá conta de cozinhar mais?" if fact == "gas" else "Você tem forno que funcione bem?")
+    table.says(said)
+    refused(table, fact, said, ".")
+
+
+@pytest.mark.parametrize("said", ["Tenho sim, às vezes faço bolo", "Tenho sim, uso de vez em quando"])
+def test_using_it_sometimes_is_not_a_fault(table, said):
+    table.asks("Você tem forno que funcione bem?")
+    table.says(said)
+    confirm(table, "forno", said)
+
+
+@pytest.mark.parametrize("said", ["Cabe sim", "Sobra sim"])
+def test_room_in_the_fridge_says_nothing_about_gas_or_power(table, said):
+    table.asks(GAS_AND_FRIDGE)
+    table.says(said)
+    for fact in ("gas", "energia"):
+        refused(table, fact, said, "espaço")
+    confirm(table, "espaço na geladeira", said)
+
+
+def test_gas_left_over_is_enough_gas(table):
+    table.asks(GAS_AND_FRIDGE)
+    table.says("Sobra gás, moça")
+    confirm(table, "gas", "Sobra gás, moça")
+
+
+def test_she_cannot_count_on_one_of_them(table):
+    table.asks(BURNERS)
+    table.says("São 4 bocas, mas não dá pra contar com uma")
+    refused(table, "bocas", "São 4 bocas", ".", value=4)

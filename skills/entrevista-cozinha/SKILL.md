@@ -11,7 +11,7 @@ O objetivo é um só: ela nunca pode comprar e descobrir depois que não consegu
 
 Vá em passos curtos, com **no máximo duas coisas por mensagem**. Pule o passo que já está respondido.
 
-1. **O que pode derrubar o prato, sozinho.** Forno, panela de pressão, técnica difícil: "Essa vai ao forno por 40 minutos. O seu dá conta de
+1. **O que pode derrubar o prato, antes do resto.** Forno, panela de pressão, técnica difícil: "Essa vai ao forno por 40 minutos. O seu dá conta de
    uma assadeira grande?"
 2. **Fogão e tempo.** "Quantas bocas do seu fogão funcionam bem? E quanto tempo você costuma ter para cozinhar de uma vez?"
 3. **Gás, luz e geladeira.** "O gás e a luz dão conta essa semana? E sobra lugar na geladeira para umas 6 porções?"

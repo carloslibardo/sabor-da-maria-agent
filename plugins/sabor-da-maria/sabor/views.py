@@ -87,18 +87,20 @@ def pending(blockers: list[dict]) -> list[dict]:
 
 
 def ask_now(blockers: list[dict]) -> list[str]:
-    """The questions of the next message, at most two: what can sink the dish alone, then stove and time, then the rest."""
+    """The questions of the next message, at most two: what she lacks, then what can sink the dish, then stove and time, then the rest."""
     open_ones = {b["detalhe"]: b["pergunta"] for b in blockers if b["tipo"] == "falta_perguntar"}
+    if cannot := [b["pergunta"] for b in blockers if b["tipo"] in ("ela_nao_tem", "nao_cabe")]:  # no use asking the rest first
+        return cannot[:1]
     usual = {key: item.label for key, item in OPERATIONAL.items()}
     if hard := [question for label, question in open_ones.items() if label not in usual.values()]:
-        return hard[:1]
+        return hard[:2]
     left = {
         key: open_ones[usual[key]]
         for key in ("bocas", "tempo_por_sessao", "gas", "energia", "espaco_geladeira")
         if usual[key] in open_ones
     }
     if left.get("gas") == OPERATIONAL["gas"].question and "energia" in left:  # one question, and she answers both
-        left["gas"] = "O gás e a luz dão conta de cozinhar mais do que hoje, sem faltar nem cair?"
+        left["gas"] = "O gás e a luz dão conta de cozinhar mais do que hoje?"
         del left["energia"]
     return list(left.values())[:2]
 
