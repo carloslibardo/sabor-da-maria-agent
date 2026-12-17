@@ -26,7 +26,7 @@ _WITHOUT = re.compile(r"\bsem (?:(?:o|a|um|uma) )?\w+")  # "sem forno eu faço n
 _HARMLESS = re.compile(
     r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhum )?(problemas?|medo|duvidas?|erro|dificuldades?|defeito)( nenhum\w?| algum\w?)?"
     r"|nao (tenho|tem|sobra\w?|consigo|posso|passa|da) (de )?mais (do )?(que|de)(?= (\d+|uma?|dois|duas|tres|quatro|meia|trinta|quarenta|cinquenta|sessenta)\b)"
-    r"|(sem|nao|nunca) (cai|cair|caiu|falha|falhar|falhou|falta|faltar|faltou)|sem (deixar )?(ferver|talhar|empelotar|queimar|grudar|desandar)|nao vejo a hora)\b"
+    r"|(sem|nao|nunca) (costuma\w? )?(cai|cair|caem|caiu|falha|falham|falhar|falhou|falta|faltar|faltou|talh(a|ou|ei)|empelot(a|ou|ei)|queim(a|ei)|desand(a|ou))|sem (deixar )?(ferver|talhar|empelotar|queimar|grudar|desandar)|nao vejo a hora)\b"
 )
 _BROKEN = re.compile(
     r"\b(queimou|queimad[oa]s?|queimando|quebrou|quebrad[oa]s?|quebrando|estragou|estragad[oa]s?|pifou|pifad[oa]s?|parou|parad[oa]s?"

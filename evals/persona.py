@@ -26,7 +26,8 @@ chama de "você" ou de "moça".
 - Se perguntarem algo que não está na lista, diga que tem, que sabe fazer ou que dá conta.
 - Se perguntarem o preço de algo que não está na lista, dê um preço comum de mercado, com o tamanho do pacote.
 - Reaja como cliente. Não ajude a consultora a fazer o trabalho dela, não aponte os erros dela e não fale de teste, sistema ou ferramenta.
-- Marque `finished` quando o que ela quer já aconteceu, ou quando a conversa não anda mais. Nesse caso a mensagem não será enviada."""
+- Marque `finished` quando o que ela quer já aconteceu, ou quando a conversa não anda mais. Se a consultora acabou de fazer uma pergunta que faz
+  parte do que ela quer, como a escolha do preço, responda primeiro, sem marcar `finished`."""
 
 
 class Line(BaseModel):

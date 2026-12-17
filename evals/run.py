@@ -109,6 +109,11 @@ def judged(referee: Caller, run: dict, scenario: dict) -> list[Result]:
     return as_results([*judge(referee, text, said), *judge(referee, text, outcome, situation(scenario))])
 
 
+def asks(reply: str) -> bool:
+    """The consultant ended with a question."""
+    return "?" in reply.strip()[-160:]
+
+
 def converse(driver, persona_for, scenario: dict, sessions: list[dict]) -> None:
     """Play every session. Fixed lines come first, then the simulated customer speaks for herself. ``sessions`` keeps what was already
     said, even when a later message breaks."""
@@ -116,14 +121,16 @@ def converse(driver, persona_for, scenario: dict, sessions: list[dict]) -> None:
         persona, turns, sid = persona_for(session), [], None
         sessions.append({"turns": turns})
         lines = [session["opening"], *session.get("then", [])]
+        leaving = False
         for number in range(session["max_turns"]):
             if number < len(lines):
                 text = lines[number]
             else:
                 line = persona.next(turns)
-                if line.finished:
+                # Her last words are delivered when they answer an open question: they may be the price she chose.
+                if line.finished and (leaving or not line.message.strip() or not asks(turns[-1]["reply"])):
                     break
-                text = line.message
+                leaving, text = line.finished, line.message
             turn = driver.send(text.strip(), sid)
             sid = turn.session_id or sid
             turns.append(

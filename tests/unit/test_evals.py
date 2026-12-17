@@ -609,3 +609,30 @@ def test_the_claude_login_leaves_no_older_key_in_the_copy(tmp_path, monkeypatch)
     monkeypatch.setattr(run.HermesDriver, "_hermes", lambda *_: None)
     driver = run.HermesDriver(source, api_key="", auth="claude-login")
     assert (driver.profile / ".env").read_text() == "SABOR_DESPENSA=x.xlsx\n"
+
+
+def test_the_last_words_of_the_customer_answer_an_open_question():
+    class Asking(FakeDriver):
+        def send(self, message, session_id=None):
+            turn = super().send(message, session_id)
+            turn.text = "Qual preço você prefere?" if len(self.heard) == 1 else "Combinado, até logo."
+            return turn
+
+    driver, played = Asking(), []
+    caller = FakeCaller(Line(message="O de 18,90", finished=True), Line(message="Tchau", finished=True))
+    sessions = [{"opening": "oi", "max_turns": 5}]
+    run.converse(driver, lambda s: Persona(caller, "definir o preço", []), {"sessions": sessions}, played)
+    assert [m for m, _ in driver.heard] == ["oi", "O de 18,90"]
+
+
+def test_a_customer_who_is_leaving_does_not_stay_forever():
+    class Asking(FakeDriver):
+        def send(self, message, session_id=None):
+            turn = super().send(message, session_id)
+            turn.text = "Quer montar outro prato?"
+            return turn
+
+    driver, played = Asking(), []
+    caller = FakeCaller(*[Line(message="Não, obrigada", finished=True) for _ in range(4)])
+    run.converse(driver, lambda s: Persona(caller, "x", []), {"sessions": [{"opening": "oi", "max_turns": 9}]}, played)
+    assert len(driver.heard) == 2

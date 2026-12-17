@@ -160,6 +160,9 @@ modelo avaliador cuida do resto.
 
 **Por quê.** Com respostas fixas, o teste não percebe se o agente esqueceu de perguntar. Com a cliente simulada, quem não pergunta não descobre.
 
+**Corrigido no caminho.** Quando a cliente simulada encerrava a conversa, a última fala dela era descartada, e às vezes era a escolha do preço. Agora a
+fala é entregue se a consultora deixou uma pergunta em aberto. As checagens e o avaliador não mudaram, e a versão de comparação usa a mesma regra.
+
 **Quem corrige não pode ser o corrigido.** Na primeira versão, as checagens liam só o que o plugin salvou. Um "gás: sim" inventado passava, porque os
 registros combinavam entre si. Agora cada cenário traz a verdade da cozinha e o custo feito à mão, e a correção compara com isso.
 
@@ -179,7 +182,8 @@ três defeitos que os testes não pegavam:
 - Dicas, comentários e links no fim da página da receita viravam exigência de equipamento. Agora só o modo de preparo conta, e "não vai ao forno" não
   pede forno.
 - As perguntas da cozinha vinham pingadas, em muitas mensagens. O avaliador chamou isso de interrogatório em 7 de 8 conversas. A entrevista agora
-  começa pelo risco maior e junta o resto em uma pergunta aberta.
+  começa pelo risco maior. Juntar o resto em uma
+  pergunta aberta virou um bloco de cinco perguntas, também reprovado. Ficaram três passos curtos, com duas coisas em cada.
 - As bocas que a receita usa foram salvas como se fossem as bocas do fogão dela. A descrição da ferramenta agora separa as duas coisas.
 
 A pergunta sobre linguagem simples mistura tamanho, tom e número de perguntas, e por isso é dura. Não afrouxei: mudei o agente. O efeito ainda não foi

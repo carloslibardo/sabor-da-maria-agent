@@ -33,7 +33,7 @@ Em `recipe_register`:
 - se a página não diz o tempo, some as etapas;
 - conte em `burners` as panelas que ficam no fogo ao mesmo tempo;
 - liste em `equipment` e `techniques` tudo sem o que o prato não sai, inclusive o que parece óbvio, como forno. Deixe de fora o que a página só
-  sugere, como termômetro, e o que ela faz todo dia, como refogar e amassar batata;
+  sugere, como termômetro, e o que ela faz todo dia, como refogar, amassar batata e juntar creme de leite;
 - se vier `parecidos_na_despensa`, decida se é o mesmo produto. Leite condensado não é leite. Se for o mesmo, repita com `pantry_item`.
 
 Se a resposta trouxer `conferir`, compare com a página e registre de novo antes de falar de custo.

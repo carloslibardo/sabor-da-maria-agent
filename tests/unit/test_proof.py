@@ -1044,3 +1044,25 @@ def test_two_more_prices_she_did_not_choose(accepted, said):
 )
 def test_one_of_two_tools_is_still_needed(text, key):
     assert [r.key for r in catalog.detect(text)] == [key]
+
+
+@pytest.mark.parametrize(
+    "fact, said",
+    [
+        ("energia", "Aguenta sim, a energia da minha casa é boa. Geladeira e fogão ligados juntos não caem."),
+        ("energia", "E a luz aguenta, não costuma cair"),
+        ("molho_bechamel", "Já fiz muito molho branco, nunca talhou"),
+    ],
+)
+def test_never_failing_is_good_news(table, fact, said):
+    table.asks("A luz aí costuma cair? E molho branco, você já fez?")
+    table.says(said)
+    confirm(table, fact, said)
+
+
+@pytest.mark.parametrize("said", ["Tenho gás sim, e a luz não cai", "O gás e a luz dão conta, sim"])
+def test_gas_and_power_in_one_question(table, said):
+    table.asks("O gás e a luz dão conta essa semana? E sobra lugar na geladeira para umas 6 porções?")
+    table.says(said)
+    confirm(table, "gas", said)
+    confirm(table, "energia", said)

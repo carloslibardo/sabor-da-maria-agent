@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 from pathlib import Path
 
 from . import schemas
@@ -20,6 +21,8 @@ TOOLSET = "sabor"
 SHEET = "despensa_dona_maria.xlsx"
 WARNING_MARK = "não saiu das minhas contas"
 AMOUNT_WARNING = f"\n\n⚠️ Confira antes de usar: {{amounts}} {WARNING_MARK}. Peça para eu recalcular."
+_LINK = re.compile(r"(\[[^\]]*\]\()?(https?://[^\s)\]>\"'*]+)(?(1)\))")
+UNOPENED = "(link que ainda preciso conferir)"
 RECALCULATE = "Sua resposta anterior citou um valor que não veio de ferramenta. Recalcule com as ferramentas e corrija."
 logger = logging.getLogger(__name__)
 
@@ -93,12 +96,27 @@ class Plugin:
                 self.store.save_page(url, page.get("title") or "", content)
 
     def transform_llm_output(self, response_text: str = "", session_id: str = "", **_: object) -> str | None:
-        unknown = unknown_amounts(response_text, self.evidence.amounts(session_id))
+        checked = self._without_unopened_links(response_text, session_id)
+        unknown = unknown_amounts(checked, self.evidence.amounts(session_id))
         if not unknown:
-            return None
+            return checked if checked != response_text else None
         shown = [views.brl(v) for v in unknown]
         logger.warning("sabor-da-maria: amounts without a source in a reply: %s", shown)
-        return response_text + AMOUNT_WARNING.format(amounts=", ".join(shown))
+        return checked + AMOUNT_WARNING.format(amounts=", ".join(shown))
+
+    def _without_unopened_links(self, reply: str, session_id: str) -> str:
+        """An address reaches her only when the page was opened, or when she sent it herself."""
+        hers = {canonical_url(m[2].rstrip(".,;:!?")) for m in _LINK.finditer(self.evidence.everything(session_id))}
+
+        def check(match: re.Match) -> str:
+            address = match[2].rstrip(".,;:!?")
+            url = canonical_url(address)
+            if url and (url in hers or self.store.page(url)):
+                return match[0]
+            logger.warning("sabor-da-maria: a link that was never opened was removed from a reply")
+            return UNOPENED if match[1] else UNOPENED + match[2][len(address) :]
+
+        return _LINK.sub(check, reply)
 
     def cardapio(self, raw_args: str = "") -> str:
         return views.summary_text(self.consultant.menu_summary())

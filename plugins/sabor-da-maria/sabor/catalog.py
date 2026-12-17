@@ -169,7 +169,7 @@ _BASIC = re.compile(
 # What a person who sells home cooking does every day. A technique made only of these words is not a question.
 _EVERYDAY = re.compile(
     r"(?:refog|cozinh|cozid|desfi|dour|marin|temper|pic|cort|mistur|ferv|mont|amass|descasc|escorr|grelh|salte|junt|engross)\w*|pure|ensopado"
-    r"|molho|de|do|da|em|com|e|o|a|no|na|para|frango|carne|moida|batatas?|arroz|feijao|legumes?|cebola|alho|tomates?|panela|frigideira|fogo|baixo"
+    r"|molho|de|do|da|em|com|e|o|a|no|na|para|frango|carne|moida|batatas?|arroz|feijao|legumes?|cebola|alho|tomates?|panela|frigideira|fogo|baixo|creme|leite|sem|deixar|nao|talh\w+|acrescent\w+|final|fim|senao"
 )
 _BY_KEY = {r.key: r for r in CATALOG} | OPERATIONAL
 _BY_LABEL = {norm(r.label): r for r in _BY_KEY.values()}

@@ -134,3 +134,22 @@ def test_tool_errors_come_back_as_data(plugin):
 
 def test_command_works_before_any_dish(plugin):
     assert "R$ 80,00" in plugin.cardapio("")
+
+
+def test_a_link_that_was_never_opened_does_not_reach_her(plugin):
+    turn(plugin, "oi")
+    text = reply(plugin, f"Achei duas: [a primeira]({URL}) e {URL}/outra. Qual você prefere?")
+    assert "http" not in text
+    assert text.endswith(f"{adapter.UNOPENED}. Qual você prefere?")
+
+
+def test_an_opened_link_and_a_link_of_hers_pass(plugin):
+    turn(plugin, "olha essa: https://receitas.example/minha-torta.")
+    plugin.store.save_page(adapter.canonical_url(URL), "t", PAGE)
+    assert reply(plugin, f"Abri a sua, https://receitas.example/minha-torta, e achei [esta]({URL}).") is None
+
+
+def test_a_bad_link_and_a_bad_amount_are_both_handled(plugin):
+    turn(plugin, "oi")
+    text = reply(plugin, "Custa R$ 47,13, veja https://receitas.example/x")
+    assert "http" not in text and adapter.WARNING_MARK in text
