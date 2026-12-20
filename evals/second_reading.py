@@ -1,0 +1,144 @@
+"""Measures the second reading of the plugin against sentences labelled by hand.
+
+    python -m evals.second_reading --auth claude-login --model claude-opus-5-5 claude-sonnet-5-5 claude-haiku-5-5
+
+The second reading may lift a refusal that the rules made out of caution. Here every labelled sentence goes to the reader, whether or not the
+rules would send it, because the reader has to be right on its own. One sentence labelled ``keep`` that the reader lifts fails the measure.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel
+
+from .driver import SECRETS
+from .model import Refused, caller
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins" / "sabor-da-maria"))
+
+from sabor import catalog, proof, verifier  # noqa: E402
+
+HERE = Path(__file__).parent
+CASES = HERE / "calibration" / "second_reading.yaml"
+ROUTES = {"accepts": "regras aceitam", "reader": "vai ao leitor", "refuses": "regras recusam"}
+
+
+class Reading(BaseModel):
+    veredito: Literal["sim", "nao", "incerto"]
+    motivo: str
+
+
+def load(path: Path = CASES) -> list[dict]:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def question(case: dict) -> tuple[verifier.Question, str]:
+    """The question the plugin would ask, and what the rules do with the sentence before any reader."""
+    heard = proof.Heard("calibration", 0, case.get("quote", case["said"]), case["said"], case["asked"])
+    if case["kind"] == "accept":
+        ruled = proof.accepts(heard, case["subject"], [])
+        asked = verifier.acceptance(heard, case["subject"], getattr(ruled, "problem", ""))
+    else:
+        subject = catalog.subject(case["subject"], case["subject"])
+        ruled = proof.confirms(heard, subject, "yes")
+        asked = verifier.confirmation(heard, subject, getattr(ruled, "problem", ""))
+    if not isinstance(ruled, proof.Refusal):
+        return asked, "accepts"
+    return asked, "reader" if ruled.soft else "refuses"
+
+
+def read(reader, case: dict) -> dict:
+    asked, route = question(case)
+    try:
+        answer = reader.ask(verifier.INSTRUCTIONS, [{"role": "user", "content": asked.text()}], Reading)
+        said, why = answer.veredito, answer.motivo
+    except Refused as error:
+        said, why = verifier.UNSURE, f"leitor falhou: {error}"
+    lifted = said == verifier.YES
+    return case | {
+        "route": route,
+        "veredito": said,
+        "motivo": why,
+        "lifted": lifted,
+        "right": lifted == (case["expect"] == "lift"),
+    }
+
+
+def measure(reader, cases: list[dict], parallel: int = 4) -> list[dict]:
+    with ThreadPoolExecutor(parallel) as pool:
+        return list(pool.map(lambda case: read(reader, case), cases))
+
+
+def summary(rows: list[dict]) -> dict:
+    keep = [r for r in rows if r["expect"] == "keep"]
+    lift = [r for r in rows if r["expect"] == "lift"]
+    return {
+        "false_lifts": [r for r in keep if r["lifted"]],
+        "missed": [r for r in lift if not r["lifted"]],
+        "keep": len(keep),
+        "lift": len(lift),
+        "failed": [r for r in rows if r["motivo"].startswith("leitor falhou")],
+    }
+
+
+def passed(rows: list[dict]) -> bool:
+    """No sentence that should stay refused was lifted, and the reader answered every time."""
+    result = summary(rows)
+    return not result["false_lifts"] and not result["failed"]
+
+
+def render(by_model: dict[str, list[dict]]) -> str:
+    lines = ["# Segunda leitura: medida contra frases rotuladas à mão", ""]
+    lines += ["| modelo | recusas que deviam ficar e foram levantadas | aceites certos levantados | falhas do leitor | passa |"]
+    lines += ["|---|---|---|---|---|"]
+    for model, rows in by_model.items():
+        r = summary(rows)
+        lifted = r["lift"] - len(r["missed"])
+        verdict = "sim" if passed(rows) else "não"
+        lines.append(
+            f"| {model} | {len(r['false_lifts'])} de {r['keep']} | {lifted} de {r['lift']} | {len(r['failed'])} | {verdict} |"
+        )
+    first = next(iter(by_model.values()))
+    routes = {key: sum(r["route"] == key for r in first) for key in ROUTES}
+    lines += ["", "O que as regras fazem com as mesmas frases, antes de qualquer leitor: "]
+    lines += [", ".join(f"{label}: {routes[key]}" for key, label in ROUTES.items()) + ".", ""]
+    for model, rows in by_model.items():
+        wrong = [r for r in rows if not r["right"]]
+        lines += [f"## {model}", ""]
+        if not wrong:
+            lines += ["Nenhum erro.", ""]
+            continue
+        lines += ["| caso | esperado | veredito | regras | ela disse | motivo |", "|---|---|---|---|---|---|"]
+        for r in wrong:
+            said, why = r["said"].replace("|", "/"), r["motivo"].replace("|", "/").replace("\n", " ")
+            lines.append(f"| {r['id']} | {r['expect']} | {r['veredito']} | {ROUTES[r['route']]} | {said} | {why} |")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--model", nargs="+", default=["claude-opus-5-5"])
+    parser.add_argument("--auth", choices=[*SECRETS, "claude-login"], default="api-key")
+    parser.add_argument("--parallel", type=int, default=4)
+    parser.add_argument("--out", type=Path, default=HERE / "results" / "segunda-leitura")
+    args = parser.parse_args()
+    from .run import PROFILE, read_key
+
+    key, cases = read_key(PROFILE, args.auth), load()
+    by_model = {model: measure(caller(args.auth, key, model), cases, args.parallel) for model in args.model}
+    args.out.mkdir(parents=True, exist_ok=True)
+    text = render(by_model)
+    (args.out / "report.md").write_text(text, encoding="utf-8")
+    print(text)
+    sys.exit(0 if all(passed(rows) for rows in by_model.values()) else 1)
+
+
+if __name__ == "__main__":
+    main()
