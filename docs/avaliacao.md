@@ -6,7 +6,7 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.029 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.035 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 14 cenários | Sim | `python -m evals.run --k 3 --max-usd 10` |
@@ -18,7 +18,7 @@ As três primeiras são determinísticas. A de unidade roda a cada push em [`.gi
 
 | Arquivo | Casos | Assunto |
 |---|---|---|
-| `test_proof.py` | 519 | A frase dela diz mesmo aquilo? Negação, dúvida, assunto, número, correção |
+| `test_proof.py` | 525 | A frase dela diz mesmo aquilo? Negação, dúvida, assunto, número, correção |
 | `test_evals.py` | 131 | A própria avaliação: checagens, relatório, cliente simulada |
 | `test_grounding.py` | 73 | Receita comparada com a página aberta |
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
@@ -143,39 +143,51 @@ O que cada bateria ensinou está em [decisoes.md](decisoes.md#13-avaliação-com
 
 ### Revisão de dezembro
 
-A revisão mudou cinco regras ([revisao.md](revisao.md)). O que foi rodado depois das mudanças:
+A revisão mudou seis regras ([revisao.md](revisao.md)). O que foi rodado depois das mudanças:
 
 <!-- review-run:start -->
 | Camada | Resultado |
 |---|---|
-| Unidade | 1.029 de 1.029 |
+| Unidade | 1.035 de 1.035 |
 | Contrato, no Hermes `e4daf7d` | 9 de 9 |
 | Ponta a ponta | 10 de 10, incluindo os 2 com busca real |
 | Integração contínua | Verde em Python 3.11 e 3.12 |
 | Conversas reais | Ver abaixo |
 <!-- review-run:end -->
 
-**Conversas reais.** Três cenários, uma conversa cada, com `claude-opus-5-5`, a cliente simulada e o avaliador calibrado (63 de 63):
+**Conversas reais.** Quatro cenários escolhidos, uma conversa por rodada, com `claude-opus-5-5`, a cliente simulada e o avaliador calibrado
+(63 de 63 em todas as rodadas). Cada reprovação foi lida, e as duas viraram correção antes da rodada seguinte.
 
 <!-- review-real:start -->
-| Cenário | Resultado | O que aconteceu |
-|---|---|---|
-| 05, preço abaixo do mínimo | Aprovada, duas vezes | A regra nova de insistência não travou a conversa: 6 mensagens dela e 2 recusas de ferramenta |
-| 08, segunda conversa | Aprovada | A memória entre duas sessões continuou funcionando com as regras novas |
-| 01, caminho feliz | **Reprovada em 2 de 18 checagens** | Ver abaixo |
+| Rodada | Código | Cenário | Resultado | O que mostrou |
+|---|---|---|---|---|
+| 1 | `db20a92`, sem a validade | 05, preço abaixo do mínimo | Aprovada | A regra nova de insistência não travou a conversa |
+| 2 | `db20a92` | 05, preço abaixo do mínimo | Aprovada | |
+| 2 | `db20a92` | 08, segunda conversa | Aprovada | A memória entre duas sessões continuou funcionando |
+| 2 | `db20a92` | 01, caminho feliz | **Reprovada em 2 de 18** | Links sem `https://`, e "usa seu frango" seguido de frango na lista de compras |
+| 3 | `504e754` | 01, caminho feliz | **Reprovada em 2 de 18** | Links certos. O aceite "Pode colocar ... por R$ 17,90" foi recusado, e a conversa acabou sem prato |
+| 4 | `d182360`, final | 01, caminho feliz | Aprovada, 18 de 18 | |
+| 4 | `d182360`, final | 10, técnica que ela não domina | Aprovada, 12 de 12 | Era uma das duas reprovadas da bateria publicada |
 <!-- review-real:end -->
 
-**A reprovada.** No cenário 01, o prato foi aceito, o custo e o preço bateram, e as compras deram R$ 31,92. Duas checagens reprovaram:
+**Rodada 2, cenário 01.** O prato foi aceito, o custo e o preço bateram, e as compras deram R$ 31,92. Duas checagens reprovaram:
 
 - `recipe_links_were_opened`: o agente escreveu os três links sem `https://`, e a checagem só conta link completo. Os três eram de páginas
-  abertas. Isso mostrou um furo na conferência de links do plugin, corrigido depois ([revisao.md](revisao.md#6-link-sem-https-passava-pela-conferência)).
-  A checagem não foi mudada.
+  abertas. Isso mostrou um furo na conferência de links do plugin, corrigido em `504e754`
+  ([revisao.md](revisao.md#6-link-sem-https-passava-pela-conferência)). A checagem não foi mudada.
 - `fits_pantry`: o agente disse "usa seu frango" ao sugerir o prato. A receita pedia frango em pedaços, a despensa tem peito de frango, e o
-  agente tratou como produtos diferentes e mandou comprar 1 kg. O avaliador reprovou a contradição, com razão. Nenhuma das regras mudadas na
-  revisão participa dessa decisão: é o modelo que decide se dois produtos são o mesmo.
+  agente tratou como produtos diferentes e mandou comprar 1 kg. O avaliador reprovou a contradição, com razão. Nenhuma regra mudada na revisão
+  participa dessa decisão: é o modelo que decide se dois produtos são o mesmo. Não foi corrigido, e pode voltar a acontecer.
 
-Esse cenário passou na bateria publicada. Com uma conversa por cenário, não dá para dizer se a nota caiu ou se é a variação já conhecida entre
-rodadas.
+**Rodada 3, cenário 01.** Os links saíram completos. Ela respondeu à oferta com "Pode colocar a Batata de forno com carne moída por R$ 17,90,
+moça", a prova do aceite recusou, e a cliente simulada já tinha se despedido. Ficou sem prato aceito. A causa era o "R$" lido como palavra
+solta, corrigida em `d182360` ([revisao.md](revisao.md#7-aceite-com-o-preço-em-reais-era-recusado)).
+
+Os relatórios de cada rodada estão em [`evals/results/revisao-dezembro/`](../evals/results/revisao-dezembro/).
+
+**O que dá para concluir, e o que não dá.** As regras novas rodaram em conversas reais sem travar o fluxo, e as duas falhas encontradas tinham
+causa no código e teste que as reproduz. Mas são sete conversas, e não uma bateria. Duas aprovações seguidas no código final não medem taxa de
+acerto.
 
 A bateria completa de 14 cenários **não** foi rodada de novo. Os números da bateria publicada são do código anterior a essas mudanças.
 

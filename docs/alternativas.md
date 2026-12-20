@@ -72,7 +72,7 @@ nos cenários 07 e 13, então a troca não é urgente.
 
 ## 5. Verificador por modelo para as provas
 
-**O problema.** Para aceitar "tenho forno e funciona", o código lê a frase dela com regras de linguagem. São 910 linhas em `proof.py` e 519
+**O problema.** Para aceitar "tenho forno e funciona", o código lê a frase dela com regras de linguagem. São 911 linhas em `proof.py` e 525
 testes, depois de 15 rodadas de correção. Regras de linguagem erram para os dois lados:
 
 - Recusam o que está certo. No cenário 10: "o forno funciona bem, esquenta direitinho. Mas essa receita de espinafre eu não faço". O "mas" foi lido
@@ -93,7 +93,7 @@ O modelo nunca destrava o que o código vetou. Ele só resolve os casos em que h
 **Compra.** Menos perguntas repetidas, que é o defeito que mais aparece na conversa.
 
 **Custa.** Uma chamada a mais em parte das confirmações, e um componente que não é determinístico dentro da trava. Por isso ele precisa de um
-conjunto de casos próprio. Os 519 casos de `test_proof.py` já são esse conjunto: o verificador roda neles antes de entrar, e não pode aceitar
+conjunto de casos próprio. Os 525 casos de `test_proof.py` já são esse conjunto: o verificador roda neles antes de entrar, e não pode aceitar
 nenhum dos casos que hoje são recusa obrigatória.
 
 **Por que ainda não está feito.** É uma mudança na trava principal, a dois dias da entrega, sem tempo para uma bateria completa. O registro de
@@ -158,7 +158,7 @@ resistência de cima" não cabe em botão.
 
 1. **Cenários separados e três repetições.** Sem isso, nenhuma das mudanças abaixo tem como provar que melhorou. Ver
    [avaliacao.md](avaliacao.md#quanto-confiar-nesses-números).
-2. **Verificador por modelo (item 5),** medido nos 519 casos e nas recusas reais.
+2. **Verificador por modelo (item 5),** medido nos 525 casos e nas recusas reais.
 3. **Sonnet e Haiku nos mesmos cenários (item 9).**
 4. **Aceite por botão (item 10),** quando houver canal com botões.
 5. **Subagente de pesquisa em quarentena (item 4),** se aparecer um caso de injeção que as travas atuais não seguram.

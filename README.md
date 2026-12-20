@@ -156,7 +156,7 @@ obstáculo se for perguntado**. A versão só com prompt rodou no mesmo commit.
 dobro do preço e uma entrevista mais longa.
 
 **Cuidado com o número.** É uma conversa por cenário, e a nota varia entre rodadas. Os mesmos cenários serviram para desenvolver e para medir. Só
-o Opus foi rodado. As regras mudadas na revisão de dezembro entraram depois dessa bateria.
+o Opus foi rodado. As regras mudadas na revisão de dezembro entraram depois dessa bateria, e foram conferidas em sete conversas reais, não em uma bateria nova.
 
 As duas reprovadas, o histórico das seis baterias, a calibração do avaliador e o que foi rodado na revisão estão em
 [docs/avaliacao.md](docs/avaliacao.md).
@@ -165,7 +165,7 @@ As duas reprovadas, o histórico das seis baterias, a calibração do avaliador 
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.029 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.035 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade | 14 cenários | `python -m evals.run --k 3 --max-usd 10` |

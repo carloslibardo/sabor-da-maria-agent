@@ -9,7 +9,8 @@ O desenho está certo para o problema. As regras que custam dinheiro estão em c
 verdade externa a ele. A diferença para a versão só com prompt está medida (13 de 14 contra 6 de 14), e não só afirmada.
 
 A revisão encontrou **cinco furos nas travas**, todos reproduzidos com um teste antes da correção e todos corrigidos. Quatro saíram da leitura
-do código, e um apareceu em uma conversa real rodada durante a revisão. Encontrou também **uma
+do código, e um apareceu em uma conversa real rodada durante a revisão. As conversas reais mostraram também **uma recusa indevida** na prova
+do aceite, que deixou uma conversa sem prato aceito. Também foi corrigida. Encontrou também **uma
 lacuna no aprendizado**: as recusas das ferramentas, que são o melhor sinal de onde as regras erram, não eram guardadas. Agora são.
 
 Ficaram três pontos fracos, que a revisão não corrigiu:
@@ -26,7 +27,7 @@ Ficaram três pontos fracos, que a revisão não corrigiu:
 | Leitura do código | Todo o pacote `sabor/`, o adaptador, as skills, a avaliação e os testes | Achados abaixo |
 | Hermes | Leitura do código do Hermes `e4daf7d` nos pontos de que o plugin depende: ganchos, ordem das ferramentas, compactação | Dois achados, uma hipótese descartada |
 | Testes de unidade, código original | `pytest tests/unit` | 994 de 994 |
-| Testes de unidade, depois das mudanças | `pytest tests/unit` | 1.029 de 1.029 |
+| Testes de unidade, depois das mudanças | `pytest tests/unit` | 1.035 de 1.035 |
 | Contrato, Hermes real | `scripts/contract.sh` | 9 de 9 |
 | Ponta a ponta, Hermes real | `pytest tests/e2e`, com `SABOR_E2E_WEB=1` | 10 de 10 |
 | Furos | Um roteiro por hipótese, rodado antes e depois da correção | 4 confirmados, 2 descartados. Um quinto veio de conversa real |
@@ -130,7 +131,25 @@ skill de condução passou a pedir o link inteiro, com `https://`. Dez casos nov
 **O que não mudou.** A checagem `recipe_links_were_opened` da avaliação continua contando só link com `https://`. Naquela conversa ela reprovou
 com "nenhum link mostrado", e a reprovação foi mantida. Afrouxar a checagem depois de ver a nota seria escolher a nota.
 
-### 7. Não havia integração contínua
+### 7. Aceite com o preço em reais era recusado
+
+**Gravidade: média.** Não deixa passar nada errado, mas quebra o caminho feliz. Achado em conversa real.
+
+Na segunda conversa do cenário 01, o agente perguntou "Quer colocar a Batata de forno com carne moída no cardápio por um desses preços?", e ela
+respondeu "Pode colocar a Batata de forno com carne moída por R$ 17,90, moça". `dish_decide` recusou com "ela disse mais do que um sim". A
+cliente simulada já tinha se despedido, e a conversa acabou sem prato aceito.
+
+**Causa.** A regra do aceite recusa quando, ao lado do "sim", aparece uma palavra que ela não conhece, porque pode ser outro pedido. O texto é
+lido sem pontuação, e "R$ 17,90" vira "r 17 90". O "r" solto contava como palavra desconhecida. "Pode colocar por 17,90" passava, e "por
+R$ 17,90" não.
+
+**Correção.** [`proof.py`](../plugins/sabor-da-maria/sabor/proof.py): "r", "reais" e "centavos" deixaram de contar como outro pedido. Citar
+outro prato continua recusando. Seis casos novos em `test_proof.py`, quatro que falhavam antes e dois que precisam continuar recusando. Os 519
+casos anteriores continuam passando.
+
+**O que isso mostra.** É o tipo de erro que o registro de recusas existe para pegar: uma frase real, que nenhum dos 519 casos imaginados cobria.
+
+### 8. Não havia integração contínua
 
 Os testes só rodavam na máquina de quem desenvolve. [`tests.yml`](../.github/workflows/tests.yml) roda `ruff` e os testes de unidade em
 Python 3.11 e 3.12 a cada push.
@@ -151,7 +170,7 @@ Em ordem de valor. Nenhum deles deixa ela comprar para um prato que não consegu
 
 | Achado | Onde | Recomendação |
 |---|---|---|
-| A prova recusa frases corretas e aceita algumas erradas | `proof.py`, 910 linhas de regras | Verificador por modelo para os casos em que a regra fica na dúvida, com o código mantendo o veto. Ver [alternativas.md](alternativas.md#5-verificador-por-modelo-para-as-provas) |
+| A prova recusa frases corretas e aceita algumas erradas | `proof.py`, 911 linhas de regras | Verificador por modelo para os casos em que a regra fica na dúvida, com o código mantendo o veto. Ver [alternativas.md](alternativas.md#5-verificador-por-modelo-para-as-provas) |
 | Uma conversa por cenário, sem conjunto separado | `evals/scenarios/` | De 6 a 8 cenários novos, nunca usados para ajustar o agente, e `--k 3` |
 | Só o Opus foi medido | `config.yaml:5` | Rodar Sonnet e Haiku nos mesmos cenários |
 

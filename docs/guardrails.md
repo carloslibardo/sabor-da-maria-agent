@@ -16,7 +16,7 @@ reforça.
 |---|---|---|---|
 | Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. A lista de compras só existe depois do aceite | `consultant.blockers` | `test_gate.py` |
 | O modelo dizer "sim" por ela | A confirmação leva um trecho literal de uma mensagem dela | `evidence.find` | `test_evidence.py` |
-| O trecho existir, mas dizer o contrário | A frase inteira é lida: negação, dúvida, outro assunto, número, correção posterior | `proof.py` | `test_proof.py` (519 casos) |
+| O trecho existir, mas dizer o contrário | A frase inteira é lida: negação, dúvida, outro assunto, número, correção posterior | `proof.py` | `test_proof.py` (525 casos) |
 | Um "sim" curto valer para tudo | Só responde à última pergunta, e a no máximo dois fatos | `consultant._limit_short_answers` | `test_proof.py` |
 | Resumo do Hermes valer como fala dela | Mensagem com resumo de compactação só conta o que vem depois do marcador de fim | `evidence._after_summary` | `test_evidence.py` |
 | Frase de outra conversa valer aqui | Evidência por `session_id`. Sem identificador, nada vale | `evidence._talk` | `test_evidence.py` |
@@ -77,6 +77,7 @@ O agente lê páginas que ninguém conferiu, e a Dona Maria pode colar uma recei
 | Conversa sem identificador | Uma chamada sem `session_id` encontrava a conversa guardada sem identificador | Conversa sem identificador não é de ninguém |
 | Gás e geladeira sem validade | Um "o gás dá conta" de 90 dias atrás liberava um prato novo | Perguntados de novo depois de uma semana |
 | Link sem `https://` não era conferido | O agente escreveu `site.com.br/receita`, e a conferência só via endereço com `https://` ou `www.` | Endereço com domínio e caminho é conferido como qualquer link |
+| Aceite com "R$" era recusado | "Pode colocar por R$ 17,90" era recusado como "mais do que um sim", porque o "R$" lido sem pontuação vira uma palavra solta | Palavras de dinheiro ao lado do "sim" não contam como outro pedido |
 
 Cada um tem um teste que falhava antes da correção. O relato completo está em [revisao.md](revisao.md).
 
