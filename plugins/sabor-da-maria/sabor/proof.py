@@ -110,6 +110,11 @@ _SET_ASIDE = re.compile(
     re.IGNORECASE,
 )
 _HYPOTHESIS = re.compile(r"\b(e se|se eu|quanto|sera que|talvez|nao sei)\b")
+# "quero, se o Zé deixar", "quero, depois que consertar o forno": a yes that waits for something is not a yes yet.
+_CONDITION = re.compile(
+    r"\bse (?!deus quiser\b)(?:o|a|os|as|ele|ela|meu|minha|a gente|der|sobrar|couber|conseguir|tiver|puder|for|nao)\b"
+    r"|\b(?:depois|assim) que\b|\bquando (?:o|a|os|as|eu|ele|ela|meu|minha|tiver|sobrar|der|puder|consertar\w*|receber)\b"
+)
 
 _JOINTS = re.compile(r",(?!\d)|(?<!\d),|[:()—]| - |(?=\b(?:mas|por[ée]m|s[óo] que|embora|apesar)\b)", re.IGNORECASE)
 _SENTENCES = re.compile(r"(.+?)([!?;\n…]+|\.(?!\d)|$)", re.DOTALL)
@@ -328,6 +333,8 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         if _UNSURE.search(text) or _HYPOTHESIS.search(text):
             return Refusal("ela ainda está em dúvida, e isso não é um aceite", fix)
         whole = " ".join(c.words for c in sentence)
+        if _CONDITION.search(whole):
+            return Refusal("ela pôs uma condição, e isso ainda não é um aceite", "resolva a condição com ela e pergunte de novo")
         if touched[0].question and not _WISH.search(text):
             return Refusal("isso é uma pergunta dela, não um aceite", fix)
         before_deciding = re.search(r"\bver\b", text) and _ANOTHER_WISH.search(asked)

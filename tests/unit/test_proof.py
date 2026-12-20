@@ -237,6 +237,32 @@ def test_a_short_yes_accepts_only_after_the_offer(ready, said):
     assert ready.agent.dish_decide("s1", DISH, "accept", said)["situacao"] == "aceito"
 
 
+@pytest.mark.parametrize(
+    "said",
+    [
+        "quero, se o Zé deixar eu usar o forno dele",
+        "quero sim, se sobrar dinheiro no fim do mês",
+        "quero sim, depois que o Zé consertar o forno",
+        "aceito, quando eu receber a aposentadoria",
+        "topo, assim que minha filha puder me ajudar",
+    ],
+)
+def test_a_yes_that_waits_for_something_is_not_an_acceptance(ready, said):
+    ready.asks("O creme de leite sai por R$ 4,50. Quer fazer o escondidinho?")
+    ready.says(said)
+    with pytest.raises(SaborError, match="condição"):
+        ready.agent.dish_decide("s1", DISH, "accept", said)
+
+
+@pytest.mark.parametrize(
+    "said", ["quero sim, se Deus quiser vai vender bem", "quero, esse eu faço quando quiser", "aceito, fechado"]
+)
+def test_a_yes_with_a_blessing_is_still_an_acceptance(ready, said):
+    ready.asks("O creme de leite sai por R$ 4,50. Quer fazer o escondidinho?")
+    ready.says(said)
+    assert ready.agent.dish_decide("s1", DISH, "accept", said)["situacao"] == "aceito"
+
+
 @pytest.mark.parametrize("asked", ["", "Você já vendeu no aplicativo?"])
 def test_a_short_yes_to_something_else_accepts_nothing(ready, asked):
     ready.asks(asked)

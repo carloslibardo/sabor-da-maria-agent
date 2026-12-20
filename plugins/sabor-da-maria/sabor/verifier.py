@@ -29,7 +29,9 @@ Responda "incerto" quando ela põe uma condição, uma dúvida, um problema ou u
 ou quando a mensagem dá para ler de dois jeitos.
 
 Um "sim" curto vale para o que o consultor acabou de perguntar, e para mais nada. Se ele perguntou duas coisas, um "sim"
-curto é "incerto". Preço, quantidade e elogio não são aceite de prato. Na dúvida, "incerto".
+curto é "incerto", e mais ainda quando ela repete as palavras de uma das perguntas ("sim, é caro né"): o sim é para essa.
+Se ela faz uma pergunta na mesma mensagem, sobre preço, custo, quantidade ou modo de fazer, ela ainda está decidindo:
+"incerto", mesmo com um sim antes. Preço, quantidade e elogio não são aceite de prato. Na dúvida, "incerto".
 
 O nome do prato na anotação vem do cadastro e pode ser mais completo do que o jeito de falar na conversa ("escondidinho"
 para "Escondidinho de frango"). Isso não é dúvida. Dúvida é a conversa falar de outro prato, ou de mais de um.

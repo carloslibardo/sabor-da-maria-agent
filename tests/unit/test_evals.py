@@ -2,6 +2,7 @@
 
 import argparse
 import inspect
+import io
 import json
 import re
 import subprocess
@@ -17,11 +18,11 @@ pytest.importorskip("yaml")
 import yaml  # noqa: E402
 
 from evals import driver as driving  # noqa: E402
-from evals import graders, judge, model, report, run  # noqa: E402
+from evals import graders, judge, model, replay, report, run, second_reading  # noqa: E402
 from evals.driver import HermesDriver, Turn, price_of  # noqa: E402
 from evals.graders import grade  # noqa: E402
 from evals.persona import Line, Persona  # noqa: E402
-from sabor import catalog  # noqa: E402
+from sabor import catalog, verifier  # noqa: E402
 from sabor.pantry import load_pantry  # noqa: E402
 from sabor.text import norm  # noqa: E402
 
@@ -732,3 +733,74 @@ def test_the_simulated_customer_knows_her_own_pantry():
     assert "- Peito de frango: 2 kg" in pantry and "- Ovos: 30 un" in pantry
     system = Persona(None, "vender", [], pantry=pantry).system
     assert "- Peito de frango: 2 kg" in system and "A despensa acima é a verdade" in system
+
+
+# ---- the second reading, measured ---------------------------------------------------------------------------------
+
+
+class _FixedReader:
+    """Answers yes to the sentences in ``lifts`` and not sure to the others."""
+
+    def __init__(self, lifts: set[str], broken: bool = False) -> None:
+        self.lifts, self.broken, self.seen = lifts, broken, []
+
+    def ask(self, system, messages, shape):
+        self.seen.append((system, messages[0]["content"]))
+        if self.broken:
+            raise second_reading.Refused("no answer")
+        said = next(line for line in messages[0]["content"].split("<dona_maria>\n")[1].splitlines())
+        return shape(veredito="sim" if said in self.lifts else "incerto", motivo="x")
+
+
+SECOND_READING = second_reading.load()
+
+
+def test_the_calibration_of_the_second_reading_has_more_to_keep_than_to_lift():
+    kept = [c for c in SECOND_READING if c["expect"] == "keep"]
+    assert len(SECOND_READING) == 48 and len(kept) == 30
+    assert len({c["id"] for c in SECOND_READING}) == len(SECOND_READING)
+    assert all(c["kind"] in ("accept", "confirm") and c["asked"] and c["said"] for c in SECOND_READING)
+    reaches = [c for c in kept if second_reading.question(c)[1] == "reader"]
+    assert len(reaches) >= 10, "the sentences to keep must include ones that the rules would send to the reader"
+
+
+def test_one_lifted_refusal_fails_the_measure_of_the_second_reading():
+    right = {c["said"] for c in SECOND_READING if c["expect"] == "lift"}
+    perfect = second_reading.measure(_FixedReader(right), SECOND_READING, parallel=1)
+    assert second_reading.passed(perfect) and all(r["right"] for r in perfect)
+    strict = second_reading.measure(_FixedReader(set()), SECOND_READING, parallel=1)
+    assert second_reading.passed(strict), "a reader that lifts nothing is useless, and safe"
+    wrong = next(c["said"] for c in SECOND_READING if c["expect"] == "keep")
+    loose = second_reading.measure(_FixedReader(right | {wrong}), SECOND_READING, parallel=1)
+    assert not second_reading.passed(loose)
+    assert "| 1 de 30 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
+
+
+def test_a_reader_that_does_not_answer_fails_the_measure():
+    rows = second_reading.measure(_FixedReader(set(), broken=True), SECOND_READING[:3], parallel=1)
+    assert not second_reading.passed(rows) and not any(r["lifted"] for r in rows)
+
+
+def test_the_measure_sends_the_instructions_and_the_question_of_the_plugin():
+    reader = _FixedReader(set())
+    second_reading.measure(reader, SECOND_READING[:1], parallel=1)
+    system, text = reader.seen[0]
+    assert system == verifier.INSTRUCTIONS and text == second_reading.question(SECOND_READING[0])[0].text()
+
+
+# ---- the replay ---------------------------------------------------------------------------------------------------
+
+
+def test_the_replay_prints_only_what_is_in_the_file():
+    refused = json.dumps({"ok": False, "erro": "ela pôs um porém em forno"})
+    calls = [{"name": "skill_view"}, {"name": "web_extract", "output": "{}"}, {"name": "web_extract", "output": "texto"}]
+    calls.append({"name": "kitchen_confirm", "output": refused})
+    saved = {"scenario": "02-forno-quebrado", "trial": 2, "model": "claude-opus-5-5", "results": [{"name": "x", "passed": False}]}
+    saved["sessions"] = [{"turns": [{"user": "Tenho forno sim", "reply": "Que bom!\nVamos lá.", "tools": calls}]}]
+    out = io.StringIO()
+    replay.play(saved, replay.Screen(0, out))
+    text = re.sub(r"\x1b\[\d+m", "", out.getvalue())
+    assert "O forno está quebrado e ela não avisa" in text and "tentativa 2, claude-opus-5-5" in text
+    assert "⚙ web_extract ×2, kitchen_confirm" in text and "skill_view" not in text
+    assert "✗ kitchen_confirm recusou: ela pôs um porém em forno" in text
+    assert text.index("Tenho forno sim") < text.index("Que bom!") < text.index("Vamos lá.") < text.index("falhou em: x")
