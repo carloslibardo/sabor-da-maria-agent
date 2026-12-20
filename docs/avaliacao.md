@@ -151,6 +151,7 @@ A revisão mudou cinco regras ([revisao.md](revisao.md)). O que foi rodado depoi
 | Unidade | 1.029 de 1.029 |
 | Contrato, no Hermes `e4daf7d` | 9 de 9 |
 | Ponta a ponta | 10 de 10, incluindo os 2 com busca real |
+| Integração contínua | Verde em Python 3.11 e 3.12 |
 | Conversas reais | Ver abaixo |
 <!-- review-run:end -->
 
@@ -160,6 +161,7 @@ A revisão mudou cinco regras ([revisao.md](revisao.md)). O que foi rodado depoi
 | Cenário | Resultado | O que aconteceu |
 |---|---|---|
 | 05, preço abaixo do mínimo | Aprovada, duas vezes | A regra nova de insistência não travou a conversa: 6 mensagens dela e 2 recusas de ferramenta |
+| 08, segunda conversa | Aprovada | A memória entre duas sessões continuou funcionando com as regras novas |
 | 01, caminho feliz | **Reprovada em 2 de 18 checagens** | Ver abaixo |
 <!-- review-real:end -->
 
