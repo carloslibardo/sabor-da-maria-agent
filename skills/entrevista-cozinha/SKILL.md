@@ -38,7 +38,8 @@ Cada mensagem da entrevista tem uma reação curta ao que ela disse e a pergunta
 - Use `kitchen_confirm` com as palavras dela em `quote`, logo depois da resposta. Pode guardar vários fatos de uma mensagem só.
 - Cada fato precisa da frase que fala dele. Um "sim" sozinho vale só para o que você acabou de perguntar, no máximo dois fatos.
 - Se a ferramenta recusar, a resposta não deixou claro. Pergunte de novo de outro jeito, sem repetir a mesma frase.
-- Gás e espaço na geladeira voltam a ser perguntados quando o cardápio cresce. É de propósito: diga quantas porções a mais serão.
+- Gás e espaço na geladeira voltam a ser perguntados quando o cardápio cresce, e também depois de uma semana, porque o gás acaba e a
+  geladeira enche. É de propósito: diga quantas porções a mais serão, ou que já faz uns dias.
 - Guarde também o que ela contar sem você perguntar.
 - Se ela se corrigir, guarde de novo. Vale a última.
 

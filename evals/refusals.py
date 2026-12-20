@@ -1,0 +1,58 @@
+"""Reads the refusals that the plugin kept and groups them by reason, so that a person can tell which ones were wrong.
+
+    python -m evals.refusals                 the installed profile
+    python -m evals.refusals <folder>        another profile, or any folder with a refusals.jsonl
+
+Every time a tool refuses a call, the plugin notes the reason, her latest message and the question she was answering. A refusal that should
+have passed, or a pass that should have been refused, becomes one more case in tests/unit/test_proof.py before the rule changes.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins" / "sabor-da-maria"))
+
+from sabor import catalog  # noqa: E402
+
+PROFILE = Path(os.environ.get("SABOR_PROFILE", Path.home() / ".hermes" / "profiles" / "sabor"))
+FILE = "refusals.jsonl"
+SHOWN = 5
+_SUBJECTS = sorted({item.label for item in [*catalog.CATALOG, *catalog.OPERATIONAL.values()]}, key=len, reverse=True)
+_DETAIL = re.compile("“[^”]*”|R\\$ ?[\\d.,]+|\\d+(?:[.,]\\d+)?|" + "|".join(re.escape(label) for label in _SUBJECTS))
+
+
+def load(folder: Path) -> list[dict]:
+    file = next((f for f in (folder / FILE, folder / "sabor-da-maria" / FILE) if f.is_file()), None)
+    return [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines() if line.strip()] if file else []
+
+
+def kind(reason: str) -> str:
+    """The reason without what changes from one refusal to the next: the quote, the amount and the subject."""
+    quotes = re.sub("“[^”]*”", "“…”", reason)
+    return re.sub(r"(…\\s*)+", "… ", _DETAIL.sub(lambda m: m[0] if m[0] == "“…”" else "…", quotes)).strip()
+
+
+def render(rows: list[dict]) -> str:
+    if not rows:
+        return "Nenhuma recusa registrada.\n"
+    groups: dict[str, list[dict]] = defaultdict(list)
+    for row in rows:
+        groups[kind(row.get("erro", ""))].append(row)
+    lines = [f"# {len(rows)} recusas", ""]
+    for reason, found in sorted(groups.items(), key=lambda item: -len(item[1])):
+        lines += [f"## {reason} ({len(found)})", ""]
+        for row in found[-SHOWN:][::-1]:
+            asked = f" · pergunta: “{row['pergunta'][-160:]}”" if row.get("pergunta") else ""
+            lines.append(f"- `{row.get('tool', '')}`{asked} · ela disse: “{row.get('ela_disse', '')[:240]}”")
+        lines.append("")
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    print(render(load(Path(sys.argv[1]) if len(sys.argv) > 1 else PROFILE)))

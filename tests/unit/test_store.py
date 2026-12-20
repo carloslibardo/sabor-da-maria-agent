@@ -51,3 +51,20 @@ def test_pages_keep_the_most_recent(tmp_path):
         store.save_page(f"https://a.com/{i}", "t", "texto")
     assert store.page("https://a.com/0") is None
     assert store.page("https://a.com/44")["text"] == "texto"
+
+
+def test_notes_are_kept_apart_from_the_state(tmp_path):
+    store = Store(tmp_path)
+    store.note("refusals.jsonl", {"tool": "dish_decide", "erro": "nessa frase ela disse que não"})
+    (row,) = [json.loads(line) for line in (tmp_path / "refusals.jsonl").read_text().splitlines()]
+    assert row["tool"] == "dish_decide" and row["at"]
+    assert not (tmp_path / "events.jsonl").exists() and store.read()["dishes"] == {}
+
+
+def test_a_full_file_of_notes_loses_its_oldest_half(tmp_path, monkeypatch):
+    monkeypatch.setattr("sabor.store.NOTES_BYTES", 2_000)
+    store = Store(tmp_path)
+    for number in range(100):
+        store.note("refusals.jsonl", {"n": number, "erro": "x" * 50})
+    rows = [json.loads(line)["n"] for line in (tmp_path / "refusals.jsonl").read_text().splitlines()]
+    assert rows[-1] == 99 and 0 not in rows and (tmp_path / "refusals.jsonl").stat().st_size < 4_000

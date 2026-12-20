@@ -30,5 +30,5 @@ guarda o prato e o preço. Não termine em "fez sentido?": ela responde que sim 
 
 ## Guardar
 
-Use `price_choose` com as palavras dela. Se o preço der prejuízo, mostre quanto ela perde por porção e pergunte se quer mesmo assim. Só envie
-`insists_below_minimum` se ela confirmar depois de entender.
+Use `price_choose` com as palavras dela. Se o preço der prejuízo, mostre na sua resposta o preço mínimo e quanto ela perde por porção, e
+pergunte se quer mesmo assim. Só envie `insists_below_minimum` com o que ela disser depois dessa resposta: antes disso a ferramenta recusa.

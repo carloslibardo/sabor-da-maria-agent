@@ -265,3 +265,53 @@ def test_two_tools_are_asked_one_at_a_time(table):
     dish = table.escondidinho(equipment=["forno", "liquidificador"])
     assert len(dish["pergunte_agora"]) == 1
     assert {"forno", "liquidificador"} <= {p["detalhe"] for p in dish["pendencias"]}
+
+
+# ---- what she said about gas and fridge space gets old -----------------------------------------------------------
+
+
+def _age(table, days):
+    """The same answers, given ``days`` ago."""
+    import json
+    from datetime import UTC, datetime, timedelta
+
+    file = table.store.root / "state.json"
+    state = json.loads(file.read_text())
+    for fact in state["kitchen"].values():
+        fact["at"] = (datetime.now(UTC) - timedelta(days=days)).isoformat(timespec="seconds")
+    file.write_text(json.dumps(state))
+
+
+def test_gas_and_fridge_space_are_asked_again_after_a_week(ready):
+    _age(ready, 8)
+    check = ready.agent.dish_check("s1", DISH)
+    assert not check["pode_aceitar"]
+    assert [p["detalhe"] for p in check["pendencias"]] == ["gás", "espaço na geladeira"]
+    assert all("Faz 8 dias" in p["pergunta"] for p in check["pendencias"])
+    ready.says("pode ser, aceito esse prato")
+    with pytest.raises(SaborError, match="ainda não pode ser aceito"):
+        ready.agent.dish_decide("s1", DISH, "accept", "aceito esse prato")
+
+
+def test_what_does_not_run_out_is_never_asked_again(ready):
+    _age(ready, 400)
+    asked = {p["detalhe"] for p in ready.agent.dish_check("s1", DISH)["pendencias"]}
+    assert asked == {"gás", "espaço na geladeira"}  # oven, burners, energy and time are still hers
+
+
+def test_answers_of_this_week_still_count(ready):
+    _age(ready, 6)
+    assert ready.agent.dish_check("s1", DISH)["pode_aceitar"]
+
+
+def test_a_new_answer_makes_it_fresh_again(ready):
+    _age(ready, 30)
+    ready.says("o gás dá conta sim, troquei o botijão ontem, e sobra espaço na geladeira")
+    facts = [("gas", "o gás dá conta sim"), ("espaco_geladeira", "sobra espaço na geladeira")]
+    ready.agent.kitchen_confirm("s1", [{"fact": f, "status": "yes", "quote": q} for f, q in facts])
+    assert ready.agent.dish_check("s1", DISH)["pode_aceitar"]
+
+
+def test_an_accepted_dish_raises_no_alert_only_because_time_passed(accepted):
+    _age(accepted, 30)
+    assert accepted.agent.menu_summary()["alertas"] == []

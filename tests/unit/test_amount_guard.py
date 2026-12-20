@@ -172,3 +172,46 @@ def test_an_opened_link_passes_beside_any_mark(plugin, text):
     turn(plugin, "oi")
     plugin.store.save_page(adapter.canonical_url(URL), "t", PAGE)
     assert reply(plugin, text.format(URL)) is None
+
+
+# ---- refusals are kept, so that a wrong one can become a test ----------------------------------------------------
+
+
+def refusals(folder):
+    file = folder / "sabor-da-maria" / "refusals.jsonl"
+    return [json.loads(line) for line in file.read_text().splitlines()] if file.exists() else []
+
+
+def test_a_refusal_is_kept_with_her_words_and_the_question(plugin, tmp_path):
+    turn(plugin, "acho que tenho forno", [{"role": "assistant", "content": "Você tem forno que funcione bem?"}])
+    call = {"facts": [{"fact": "forno", "status": "yes", "quote": "tenho forno"}]}
+    answer = json.loads(plugin.handler("kitchen_confirm")(call, session_id="s1"))
+    assert answer["ok"] is False
+    (row,) = refusals(tmp_path)
+    assert (row["tool"], row["erro"]) == ("kitchen_confirm", answer["erro"])
+    assert (row["ela_disse"], row["pergunta"]) == ("acho que tenho forno", "Você tem forno que funcione bem?")
+    assert row["args"] == call and row["session"] == "s1"
+
+
+def test_what_worked_is_not_a_refusal(plugin, tmp_path):
+    turn(plugin, "tenho forno e funciona bem")
+    call = {"facts": [{"fact": "forno", "status": "yes", "quote": "tenho forno"}]}
+    assert json.loads(plugin.handler("kitchen_confirm")(call, session_id="s1"))["ok"] is True
+    assert refusals(tmp_path) == []
+
+
+def test_long_arguments_are_shortened_in_the_note(plugin, tmp_path):
+    turn(plugin, "oi")
+    plugin.handler("recipe_register")(
+        {"name": "Torta", "portions": 8, "minutes": 70, "burners": 1, "ingredients": [{"name": "ovo"}], "steps": "bata " * 400},
+        session_id="s1",
+    )
+    (row,) = refusals(tmp_path)
+    assert len(row["args"]["steps"]) <= 301 and row["args"]["steps"].endswith("…")
+
+
+def test_a_note_that_cannot_be_written_never_breaks_the_tool(plugin, tmp_path):
+    (tmp_path / "sabor-da-maria" / "refusals.jsonl").mkdir(parents=True)
+    turn(plugin, "acho que tenho forno")
+    call = {"facts": [{"fact": "forno", "status": "yes", "quote": "tenho forno"}]}
+    assert json.loads(plugin.handler("kitchen_confirm")(call, session_id="s1"))["ok"] is False

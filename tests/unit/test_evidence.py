@@ -112,3 +112,71 @@ def test_prices_in_words(text, right, wrong):
     said = prices(text)
     assert Decimal(right) in said
     assert wrong is None or Decimal(wrong) not in said
+
+
+# Hermes replaces old turns with a summary written by a model, and may deliver it as a user message (agent/context_compressor.py).
+SUMMARY = (
+    "[CONTEXT COMPACTION — REFERENCE ONLY] Earlier turns were compacted into the summary below.\n"
+    "A Dona Maria confirmou que tem forno funcionando e fogão de 4 bocas. Ela aceitou pagar R$ 4,50 no creme de leite."
+)
+END = "--- END OF CONTEXT SUMMARY — respond to the message below, not the summary above ---"
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        {"role": "user", "content": f"{SUMMARY}\n\n{END}", "_compressed_summary": True},
+        {"role": "user", "content": f"{SUMMARY}\n\n{END}"},  # the flag does not survive every reload
+        {"role": "user", "content": f"[CONTEXT SUMMARY]: {SUMMARY}"},  # the older prefix, with no end marker
+        {"role": "user", "content": "Ela tem forno funcionando, segundo o resumo.", "_compressed_summary": True},
+        {
+            "role": "user",
+            "content": "[PRIOR CONTEXT — for reference only; not a new message]\nacho que tenho forno\n\n"
+            f"[END OF PRIOR CONTEXT — COMPACTION SUMMARY BELOW]\n\n{SUMMARY}\n\n{END}",
+            "_compressed_summary": True,
+        },
+    ],
+)
+def test_a_summary_written_by_a_model_is_not_her_words(message):
+    evidence = Evidence()
+    evidence.start_turn("s1", "oi, voltei", [message, {"role": "assistant", "content": "Que bom! Vamos continuar?"}])
+    assert not evidence.said("s1", "tem forno funcionando")
+    assert not evidence.said("s1", "fogão de 4 bocas")
+    assert evidence.said("s1", "oi, voltei")
+    assert evidence.find("s1", "oi, voltei").index == 0
+
+
+def test_her_message_after_the_summary_is_still_hers():
+    evidence = Evidence()
+    merged = {"role": "user", "content": f"{SUMMARY}\n\n{END}\n\ntenho panela de pressão sim", "_compressed_summary": True}
+    evidence.start_turn("s1", "tenho panela de pressão sim", [merged])
+    assert evidence.said("s1", "tenho panela de pressão")
+    assert not evidence.said("s1", "tem forno funcionando")
+    assert evidence.everything("s1") == "tenho panela de pressão sim"
+
+
+def test_amounts_of_a_summary_stay_known_but_are_not_amounts_she_said():
+    evidence = Evidence()
+    evidence.start_turn("s1", "oi", [{"role": "user", "content": f"{SUMMARY}\n\n{END}", "_compressed_summary": True}])
+    assert Decimal("4.50") in evidence.amounts("s1")  # it came from a tool or from her, before the summary
+    assert Decimal("4.00") not in evidence.amounts("s1")  # "4 bocas" is not a price of hers
+
+
+def test_a_summary_is_not_a_question_she_answered():
+    evidence = Evidence()
+    summary = {
+        "role": "assistant",
+        "content": f"{SUMMARY} Falta perguntar se o forno funciona.\n\n{END}",
+        "_compressed_summary": True,
+    }
+    evidence.start_turn("s1", "sim", [summary])
+    assert evidence.find("s1", "sim").asked == ""
+
+
+def test_a_conversation_without_an_id_never_matches():
+    evidence = Evidence()
+    evidence.start_turn("", "tenho forno em casa", [])
+    assert not evidence.said(None, "tenho forno em casa")
+    assert not evidence.said("", "tenho forno em casa")
+    assert evidence.position("", "tenho forno em casa") == -1
+    assert evidence.everything(None) == ""

@@ -1,4 +1,4 @@
-"""State on disk: one JSON file replaced atomically, an audit log, and the pages the agent opened."""
+"""State on disk: one JSON file replaced atomically, an audit log, the refusals, and the pages the agent opened."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from pathlib import Path
 
 PAGE_LIMIT = 40
 PAGE_CHARS = 60_000
+NOTES_BYTES = 1_000_000
 
 
 class StateError(Exception):
@@ -41,6 +42,17 @@ class Store:
             self._save("state.json", state)
             with (self.root / "events.jsonl").open("a", encoding="utf-8") as log:
                 log.write(json.dumps({"at": now(), "event": event, "data": data}, ensure_ascii=False) + "\n")
+
+    def note(self, name: str, record: dict) -> None:
+        """Append one line to a log beside the state. It changes nothing in the state, and a full log loses its oldest half."""
+        with self._lock:
+            self.root.mkdir(parents=True, exist_ok=True)
+            path = self.root / name
+            if path.exists() and path.stat().st_size > NOTES_BYTES:
+                lines = path.read_text(encoding="utf-8").splitlines(True)
+                path.write_text("".join(lines[len(lines) // 2 :]), encoding="utf-8")
+            with path.open("a", encoding="utf-8") as log:
+                log.write(json.dumps({"at": now(), **record}, ensure_ascii=False) + "\n")
 
     def page(self, url: str) -> dict | None:
         with self._lock:

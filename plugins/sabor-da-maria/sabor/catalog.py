@@ -159,6 +159,7 @@ OPERATIONAL = {
 }
 WITH_VALUE = ("bocas", "tempo_por_sessao")
 PER_MENU = ("gas", "espaco_geladeira")  # enough for one dish does not mean enough for three
+FRESH_DAYS = 7  # and enough last week does not mean enough today: the gas runs out and the fridge fills up
 _EVERYDAY_NAMES = {"geladeira": "espaco_geladeira", "espaco": "espaco_geladeira", "tempo": "tempo_por_sessao", "fogao": "bocas"}
 
 BASICS = "fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres"

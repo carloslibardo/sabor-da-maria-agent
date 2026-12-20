@@ -15,6 +15,11 @@ STATE_TAG = "estado_sabor_da_maria"
 SHORT_QUOTE = 8
 _BLOCKS = re.compile(r"<([a-z][a-z0-9_-]*)>.*?</\1>", re.DOTALL | re.IGNORECASE)
 _ALWAYS_KNOWN = {Decimal("0.00"), Decimal("80.00")}
+# When a conversation gets long, Hermes replaces the old turns with a summary that a model wrote, and may deliver it as a user
+# message, alone or joined to one of hers (agent/context_compressor.py). A summary is never her words.
+SUMMARY_FLAG = "_compressed_summary"
+_SUMMARY_END = "--- END OF CONTEXT SUMMARY"
+_SUMMARY_MARKS = ("[CONTEXT COMPACTION", "[CONTEXT SUMMARY]", "[PRIOR CONTEXT", "[END OF PRIOR CONTEXT", _SUMMARY_END)
 
 
 @dataclass
@@ -34,12 +39,15 @@ class Evidence:
         talk, reply = Conversation(), ""
         for message in history:
             text = _plain(message.get("content"))
+            summary = _has_summary(message, text)
             if message.get("role") == "assistant":
-                reply = text or reply
+                reply = "" if summary else text or reply  # a summary is not a question that she answered
             if message.get("role") == "user":
-                talk.messages.append(_hers(text))
-                talk.asked.append(reply)
-                talk.amounts |= _amounts_she_said(text)
+                typed = _after_summary(text) if summary else text
+                if typed.strip() or not summary:
+                    talk.messages.append(_hers(typed))
+                    talk.asked.append(reply)
+                    talk.amounts |= _amounts_she_said(typed)
                 reply = ""
             if message.get("role") in ("user", "tool"):
                 talk.amounts |= money_in(text)
@@ -78,6 +86,11 @@ class Evidence:
                 return Heard(session_id or "", index, quote, talk.messages[index], talk.asked[index], later)
         return None
 
+    def latest(self, session_id: str | None) -> tuple[str, str]:
+        """Her latest message and what the agent had written just before it."""
+        talk = self._talk(session_id)
+        return (talk.messages[-1], talk.asked[-1]) if talk and talk.messages else ("", "")
+
     def position(self, session_id: str | None, quote: str) -> int:
         """Index of her newest message with these words, however short. -1 when they are from another conversation."""
         talk = self._talk(session_id)
@@ -96,13 +109,26 @@ class Evidence:
         return "\n".join(talk.messages) if talk else ""
 
     def _talk(self, session_id: str | None) -> Conversation | None:
+        """A conversation without an id is nobody's: her words are never looked up there."""
+        if not session_id:
+            return None
         with self._lock:
-            return self._conversations.get(session_id or "")
+            return self._conversations.get(session_id)
 
 
 def _hers(text: str) -> str:
     """Only what she typed: blocks added by Hermes or by this plugin are not her words."""
     return spoken(_BLOCKS.sub(" ", text))
+
+
+def _has_summary(message: dict, text: str) -> bool:
+    return bool(message.get(SUMMARY_FLAG)) or any(mark in text for mark in _SUMMARY_MARKS)
+
+
+def _after_summary(text: str) -> str:
+    """What she typed in a message that carries a summary: only what comes after the end marker. In doubt, nothing."""
+    _, found, rest = text.rpartition(_SUMMARY_END)
+    return rest.partition("\n")[2].strip() if found else ""
 
 
 def _plain(content: object) -> str:

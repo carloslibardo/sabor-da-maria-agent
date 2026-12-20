@@ -1,0 +1,29 @@
+# Rules and evaluation harness, without Hermes and without any model. The contract and end-to-end tests need an installed
+# Hermes, and the evaluations need a model, so they run on a developer machine (see docs/avaliacao.md).
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: evals/requirements.txt
+      - run: pip install pytest ruff -r evals/requirements.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
