@@ -174,6 +174,32 @@ def test_an_opened_link_passes_beside_any_mark(plugin, text):
     assert reply(plugin, text.format(URL)) is None
 
 
+@pytest.mark.parametrize(
+    "text",
+    ["nao-aberta.com.br/receita", "[a receita](nao-aberta.com.br/receita)", "Receitas.Nao-Aberta.com/torta-de-frango"],
+)
+def test_an_address_without_http_or_www_is_a_link_too(plugin, text):
+    turn(plugin, "oi")
+    assert "berta" not in reply(plugin, f"Achei esta: {text}")
+
+
+def test_an_opened_address_without_http_passes(plugin):
+    turn(plugin, "oi")
+    plugin.store.save_page(adapter.canonical_url(URL), "t", PAGE)
+    assert reply(plugin, f"Achei esta: {URL.partition('://')[2]}") is None
+
+
+def test_her_address_without_http_passes(plugin):
+    turn(plugin, "olha essa: receitas.example/minha-torta")
+    assert reply(plugin, "Abri a sua, receitas.example/minha-torta.") is None
+
+
+@pytest.mark.parametrize("text", ["1/2 xícara de leite", "500 g/porção", "frango e/ou carne", "20.5/2 colheres", "etc./ou"])
+def test_ordinary_text_with_a_slash_is_not_a_link(plugin, text):
+    turn(plugin, "oi")
+    assert reply(plugin, f"Use {text}.") is None
+
+
 # ---- refusals are kept, so that a wrong one can become a test ----------------------------------------------------
 
 

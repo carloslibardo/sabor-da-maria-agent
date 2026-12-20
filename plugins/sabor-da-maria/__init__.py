@@ -21,7 +21,8 @@ TOOLSET = "sabor"
 SHEET = "despensa_dona_maria.xlsx"
 WARNING_MARK = "não saiu das minhas contas"
 AMOUNT_WARNING = f"\n\n⚠️ Confira antes de usar: {{amounts}} {WARNING_MARK}. Peça para eu recalcular."
-_LINK = re.compile(r"(\[[^\]]*\]\()?((?:https?://|\bwww\.)[^\s)\]>\"'*`”…—]+)(?(1)\))")
+_BARE = r"\b(?:[a-z0-9-]+\.)+[a-z]{2,}/(?=\w)"  # receitas.com.br/torta: the model sometimes drops the https://
+_LINK = re.compile(rf"(\[[^\]]*\]\()?((?:https?://|\bwww\.|{_BARE})[^\s)\]>\"'*`”…—]+)(?(1)\))", re.IGNORECASE)
 UNOPENED = "(link que ainda preciso conferir)"
 REFUSALS = "refusals.jsonl"
 ARGUMENT_CHARS = 300

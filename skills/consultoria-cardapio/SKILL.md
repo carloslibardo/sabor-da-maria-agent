@@ -15,7 +15,8 @@ O caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe 
 ## 2. Sugerir pratos reais
 
 - Siga `pesquisa-receitas`. Apresente duas ou três opções, cada uma com uma linha: o que usa da despensa, quantos itens
-  faltariam e o link. Diga quantos faltam, não quais: a lista vem depois que ela contar como é a cozinha.
+  faltariam e o link inteiro, começando por `https://`, como veio da página aberta. Diga quantos faltam, não quais: a lista vem depois que
+  ela contar como é a cozinha.
 - Pergunte se ela gosta de fazer e se vê algum problema. Essa resposta costuma revelar o que falta na cozinha.
 - Quando ela mostrar interesse em uma, registre com `recipe_register`.
 
