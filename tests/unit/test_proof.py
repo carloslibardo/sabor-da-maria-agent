@@ -1627,3 +1627,32 @@ def test_one_yes_takes_the_dish_and_its_price(ready):
     ready.says("Quero sim")
     ready.agent.dish_decide("s1", DISH, "accept", "Quero sim")
     assert ready.agent.price_choose("s1", DISH, "10,90", "Quero sim")["preco_escolhido"]["preco"] == "R$ 10,90"
+
+
+# ---------------------------------------------------------------- found in a real conversation
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Pode colocar o escondidinho por R$ 10,90, moça.",
+        "Pode colocar por R$ 10,90",
+        "Pode colocar o escondidinho por 10 reais e 90 centavos",
+        "Sim, por R$ 10,90",
+    ],
+)
+def test_a_yes_that_names_the_price_in_reais_still_takes_the_dish(ready, said):
+    ready.asks("Quer colocar o escondidinho no cardápio por um desses preços?")
+    ready.says(said)
+    assert ready.agent.dish_decide("s1", DISH, "accept", said)["situacao"] == "aceito"
+
+
+@pytest.mark.parametrize(
+    "said", ["Pode colocar o estrogonofe por R$ 10,90", "Pode colocar por R$ 10,90, mas antes quero ver o frango"]
+)
+def test_a_price_in_reais_does_not_hide_another_wish(ready, said):
+    ready.asks("Quer colocar o escondidinho no cardápio por um desses preços?")
+    ready.says(said)
+    with pytest.raises(SaborError):
+        ready.agent.dish_decide("s1", DISH, "accept", said)
+    assert ready.store.read()["dishes"][DISH]["status"] == "candidate"

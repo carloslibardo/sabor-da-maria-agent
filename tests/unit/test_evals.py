@@ -674,3 +674,35 @@ def test_the_profile_appears_complete_and_a_page_that_did_not_load_is_an_error(t
     done = subprocess.CompletedProcess([], 0, "\n".join(map(json.dumps, lines)), "")
     monkeypatch.setattr(subprocess, "run", lambda *_, **__: done)
     assert "page" in driver.send("oi").error
+
+
+def test_report_shows_how_much_the_conversation_cost_her():
+    """Messages of hers and tool refusals per conversation: the price of the gate, which the pass rate does not show."""
+    run_ = graded("a", 1, True, True)
+    refused = {"name": "kitchen_confirm", "input": {}, "output": '{"ok": false, "erro": "ela não deu certeza"}'}
+    worked = {"name": "dish_check", "input": {}, "output": '{"ok": true}'}
+    run_["sessions"][0]["turns"] = [run_["sessions"][0]["turns"][0] | {"tools": [refused, worked, refused]}] * 2
+    text = report.render([run_], TITLES, "full-x", 0.1)
+    assert "2,0 mensagens dela" in text and "4,0 recusas de ferramenta" in text
+    assert report.refusals(run_) == ["ela não deu certeza"] * 4
+
+
+def test_refusals_of_a_profile_are_grouped_by_reason(tmp_path):
+    from evals import refusals
+
+    rows = [
+        {
+            "tool": "kitchen_confirm",
+            "erro": "ela pôs um porém em forno",
+            "ela_disse": "funciona bem. Mas espinafre eu não faço",
+            "pergunta": "E o forno?",
+        },
+        {"tool": "kitchen_confirm", "erro": "ela pôs um porém em gás", "ela_disse": "dá, mas tá no fim", "pergunta": "E o gás?"},
+        {"tool": "dish_decide", "erro": "não encontrei “quero sim” na última mensagem dela", "ela_disse": "ok", "pergunta": ""},
+    ]
+    (tmp_path / "refusals.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    text = refusals.render(refusals.load(tmp_path))
+    assert "3 recusas" in text
+    assert text.index("ela pôs um porém em … (2)") < text.index("não encontrei “…” na última mensagem dela (1)")
+    assert "funciona bem. Mas espinafre eu não faço" in text and "E o forno?" in text
+    assert refusals.render([]) == "Nenhuma recusa registrada.\n"

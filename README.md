@@ -12,6 +12,17 @@ A conversa é do modelo. As regras são do código:
 - **Ninguém responde por ela.** Confirmar a cozinha, aceitar um prato e escolher o preço exigem palavras que ela escreveu, e as palavras têm de
   falar daquilo. "Acho que sim" não confirma, e "não tenho forno" não vira "tem forno".
 
+## Índice
+
+- [Instalar e usar](#instalar-e-usar)
+- [Como funciona](#como-funciona)
+- [Por que foi feito assim](#por-que-foi-feito-assim)
+- [Resultados](#resultados)
+- [Testes](#testes)
+- [Limites conhecidos](#limites-conhecidos)
+- [Documentação](#documentação)
+- [Onde está cada coisa](#onde-está-cada-coisa)
+
 ## Instalar e usar
 
 Você precisa do Hermes Agent e de uma chave da API da Anthropic.
@@ -42,138 +53,155 @@ Testado no Hermes `e4daf7d` (v1.0.4).
 
 ## Como funciona
 
-```text
-Dona Maria
-    │  mensagem
-    ▼
-Hermes ── SOUL.md (quem é) + skills (como conduzir) + memória (gosto dela)
-    │
-    │  antes de cada resposta, o plugin entrega o estado atual:
-    │  orçamento livre, pratos, o que se sabe da cozinha
-    ▼
-Modelo ──► web_search / web_extract ──► receitas reais
-    │
-    └────► 11 ferramentas do plugin ──► despensa, cozinha, pratos, compras, preço
-                     │
-                     ├─ confere a frase dela, a página aberta e as pendências
-                     └─ grava em state.json, com histórico em events.jsonl
-    │
-    ▼
-Resposta ── valor em reais sem origem conhecida sai com um aviso
+```mermaid
+flowchart TD
+    M[Dona Maria] -->|mensagem| H[Hermes Agent]
+    H -->|antes de cada resposta| E[O plugin anota o que ela disse<br/>e entrega o estado atual]
+    E --> L[Modelo<br/>SOUL.md + skills + memória]
+    L -->|web_search / web_extract| W[Receitas e preços reais]
+    L -->|11 ferramentas| C[Regras em Python<br/>conferem a frase dela, a página aberta<br/>e as pendências]
+    C -->|grava| S[(state.json)]
+    C -->|recusa| R[(refusals.jsonl)]
+    L -->|resposta| T[Conferência da saída<br/>link não aberto sai<br/>valor sem origem ganha aviso]
+    T --> M
 ```
+
+Em cada mensagem:
+
+1. O plugin lê o histórico, separa o que **ela** escreveu do que veio do modelo, de páginas e de resumos, e acrescenta à mensagem um bloco com o
+   estado atual: orçamento livre, pratos, o que já se sabe da cozinha e o que falta perguntar.
+2. O modelo conversa, pesquisa receitas e chama as ferramentas do plugin.
+3. Cada ferramenta que grava algo confere antes: a frase citada existe em uma mensagem dela e diz mesmo aquilo? A página da receita foi aberta? Há
+   pendência? Se não, recusa e diz ao modelo o que perguntar.
+4. A resposta passa por uma conferência antes de chegar a ela.
 
 | O desafio pede | Onde está |
 |---|---|
-| 2.1 Receitas reais da internet | `web_search` e `web_extract`. `recipe_register` só aceita página que foi aberta e compara ingredientes, quantidades e rendimento com o texto dela. Diferença trava o prato até corrigir ou ela concordar |
-| 2.2 Descobrir o que impede o prato | `dish_check` lista cada pendência com a pergunta a fazer. Um catálogo lê o modo de preparo, para "asse por 20 minutos" virar "precisa de forno" |
-| 2.3 O que tem, o que falta, quanto custa | `dish_check` e `purchase_quote`. Compra é por embalagem, e a sobra serve ao próximo prato. O nome do que falta só aparece depois que a cozinha está confirmada |
+| 2.1 Receitas reais da internet | `web_search` e `web_extract`. `recipe_register` só aceita página que foi aberta e compara ingredientes, quantidades e rendimento com o texto dela |
+| 2.2 Descobrir o que impede o prato | `dish_check` lista cada pendência com a pergunta a fazer. Um catálogo lê o modo de preparo, para "asse por 20 minutos" virar "precisa de forno". `dish_decide` recusa enquanto houver pendência |
+| 2.3 O que tem, o que falta, quanto custa | `dish_check` e `purchase_quote`. Compra é por embalagem, e a sobra serve ao próximo prato |
 | 2.4 CMV, taxa de 10% e preço | `price_scenarios` e `price_choose`. Mostra a conta, o preço mínimo e três opções, simula o preço que ela quiser, e ela escolhe |
 
-## Decisões de arquitetura
+O desenho completo, com o que acontece dentro de cada peça, está em [docs/arquitetura.md](docs/arquitetura.md).
 
-Resumo. As alternativas, as evidências e o que me faria mudar de ideia estão em [docs/decisoes.md](docs/decisoes.md).
+## Por que foi feito assim
+
+A Dona Maria pode perder dinheiro de dois jeitos: comprar para um prato que não consegue fazer, ou vender abaixo do custo. Um prompt bem escrito
+reduz esses erros, mas não os impede. Na medição, a versão só com prompt confirmou a cozinha antes de fechar o prato em 4 de 8 conversas. Por isso
+as duas decisões passam por código.
 
 | Tema | Escolha | Por quê |
 |---|---|---|
 | Extensão | Um plugin do Hermes, não um servidor MCP | Só o plugin vê as mensagens dela e as páginas abertas, e sem isso não dá para conferir uma confirmação |
-| Modelo | `claude-opus-5-5`, esforço médio | Conversa longa, muitas ferramentas e português natural. Os modelos menores são medidos nos mesmos cenários |
+| Trava | No aceite, e não na ordem da conversa | Ela pergunta o preço antes da cozinha, muda de prato, volta outro dia. O modelo acompanha, e a ferramenta recusa o que ainda não pode ser gravado |
+| Prova | Trecho literal de uma mensagem dela, lido por regras | O modelo quer fechar o prato, e é ele quem chama a ferramenta. A palavra dele não basta |
+| Conta | Python com `Decimal`, a partir da planilha | Modelo erra soma. Em 7 de 7 conversas, custo e preço mínimo bateram com a conta feita à mão |
 | Contexto | `SOUL.md` curto, e o estado vivo a cada mensagem | Regra fixa fica no prompt. Saldo e pendência mudam, então chegam frescos e não dependem da memória do modelo |
 | Memória | Quatro camadas, cada uma com um dono | Fato que custa dinheiro fica em arquivo conferido. Gosto e jeito dela ficam na memória do Hermes |
-| Skills | Quatro procedimentos curtos | Entram só na hora certa: conduzir, pesquisar, entrevistar, precificar |
-| Ferramentas | Lista fechada, em todos os canais do Hermes | Sem terminal, arquivos, navegador ou mensagens. Uma página maliciosa não tem o que acionar |
+| Aprendizado | Fatos sozinho, regras com aprovação | Rendimento real e despensa são conferidos e entram na hora. Mudança em skill ou em regra de prova vale para todas as conversas, então passa por uma pessoa |
+| Ferramentas | Lista fechada, em todos os canais | Sem terminal, arquivos, navegador ou mensagens. Uma página maliciosa não tem o que acionar |
+| Modelo | `claude-opus-5-5`, esforço médio | Conversa longa, muitas ferramentas e português natural. Os menores ainda não foram medidos |
+| Avaliação | Cliente simulada com fatos escondidos, e verdade fora do agente | Quem não pergunta não descobre. A correção compara com a cozinha real do cenário, e não com o que o agente anotou |
 
-### Memória e aprendizado
+Cada escolha, com a alternativa descartada e o que me faria mudar de ideia, está em [docs/decisoes.md](docs/decisoes.md). O que mais poderia ter
+sido feito está em [docs/alternativas.md](docs/alternativas.md).
 
-1. **Estado do plugin**: cozinha, pratos, compras, preços e rendimento real, sempre com a frase dela como prova.
+### Memória
+
+1. **Estado do plugin** (`state.json`): cozinha, pratos, compras, preços e rendimento real, sempre com a frase dela como prova.
 2. **Memória do Hermes**: gosto, jeito de falar e preferências.
 3. **Busca em conversas antigas**: o que foi dito em outro dia.
 4. **Skills**: o modo de conduzir. O agente pode propor mudanças, e uma pessoa aprova com `/skills pending`.
 
-O aprendizado que mexe com dinheiro é explícito. Se ela conta que a receita rendeu 5 porções e não 6, `dish_feedback` refaz o custo e o preço
-mínimo e avisa quando o preço escolhido deixou de compensar.
+Gás e espaço na geladeira têm validade de uma semana. Forno e técnica não vencem. Detalhes em
+[docs/memoria-e-aprendizado.md](docs/memoria-e-aprendizado.md).
+
+### Aprendizado
+
+- **Com ela, na hora.** Se ela conta que a receita rendeu 5 porções e não 6, `dish_feedback` refaz o custo e o preço mínimo e avisa quando o preço
+  escolhido deixou de compensar.
+- **Com as recusas.** Toda recusa de ferramenta fica em `refusals.jsonl`, com a fala dela. `python -m evals.refusals` agrupa por motivo. É dali que
+  saem os casos para corrigir as regras de prova.
+- **Com aprovação.** O agente propõe mudanças nas skills, e uma pessoa aceita ou não.
 
 ### Proteções
 
 | Risco | Proteção |
 |---|---|
 | Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. Antes disso, a ferramenta diz quantos itens faltam, e não quais |
-| O modelo dizer "sim" por ela | A confirmação leva uma frase dela, sem negação e sem dúvida, que fala daquele assunto. Um "sim" curto só responde à última pergunta, e a no máximo dois fatos |
-| Receita ou link inventado | A página precisa ter sido aberta. Linha, quantidade ou rendimento diferente da página trava o aceite, menos quantidade marcada como estimada. Unidade, quantidade ou rendimento que a página não diz também trava, até ela responder |
-| Conta errada na resposta | Todo valor em reais da resposta é comparado com o que as ferramentas, as páginas e ela disseram. O que não bate sai com aviso |
-| Preço de compra trocado por um pior | Estimativa não substitui preço da internet, e nenhum dos dois substitui o que ela contou |
-| Ordem escondida em página ou receita colada | Páginas nunca contam como fala dela, e não há ferramenta perigosa para acionar |
-| Planilha ambígua | "1 un" sem tamanho vira pergunta, não suposição |
+| O modelo dizer "sim" por ela | A confirmação leva uma frase dela, sem negação e sem dúvida, que fala daquele assunto |
+| Resumo da conversa valer como fala dela | Resumo que o Hermes escreve em conversa longa não conta como prova |
+| Receita ou link inventado | A página precisa ter sido aberta, e a receita é comparada com o texto dela. Link que não foi aberto sai da resposta |
+| Conta errada na resposta | Todo valor em reais é comparado com o que as ferramentas, as páginas e ela disseram. O que não bate sai com aviso |
+| Vender abaixo do custo sem saber | Preço abaixo do mínimo só é gravado depois de ela ver o prejuízo e insistir |
+| Ordem escondida em página ou receita colada | Página nunca conta como fala dela, e não há ferramenta perigosa para acionar |
 
-## Testes e avaliações
+A lista completa, com o código e o teste de cada uma, está em [docs/guardrails.md](docs/guardrails.md).
 
-| Camada | O que prova | Comando |
-|---|---|---|
-| Unidade | Regras, contas e leitura da planilha | `pytest` |
-| Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | `scripts/contract.sh` |
-| Ponta a ponta | Três conversas no Hermes real, com um modelo de mentira que segue um roteiro | `python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade | `python -m evals.run --k 3 --max-usd 10` |
+## Resultados
 
-Só a última camada gasta dinheiro. O comando para quando chega ao limite informado. Com `--auth claude-login` ela usa a assinatura em que o Claude Code já está
-logado na máquina, e com `--auth subscription` o token de `claude setup-token`.
-Para preparar o ambiente: `pip install pytest -r evals/requirements.txt`, com Python 3.11 ou mais novo. Contrato e ponta a ponta precisam também
-do Hermes e do perfil `sabor` instalados. O contrato usa ainda o código do Hermes em `~/src/hermes-agent` (ou em `HERMES_SRC`) e o ambiente de
-testes dele.
-
-Nas conversas reais, outro modelo faz o papel da Dona Maria e **só conta um obstáculo se for perguntado**. São
-[14 cenários](evals/scenarios/), entre eles forno quebrado, pressa no mercado, técnica que ela não domina, resposta na dúvida, ordem escondida em
-uma página e forno que pifa depois do aceite.
-
-Cada cenário diz **o que é verdade na cozinha dela e quanto o prato custa de fato**, em contas feitas à mão. A correção compara o agente com isso,
-e não com o que ele mesmo anotou. Código corrige o que tem resposta certa. Um modelo avaliador responde perguntas de sim ou não, e antes de cada
-bateria ele próprio é medido em [casos rotulados](evals/calibration/cases.yaml): se chamar de boa uma resposta ruim, a bateria não roda.
-
-A mesma bateria pode rodar numa [versão só com prompt](evals/baseline/), para medir o que o plugin acrescenta. A comparação usa só as checagens que valem
-para as duas.
-
-<!-- results:start -->
-### Resultados
-
-Rodada final, no commit `cd94701`: 14 cenários, uma conversa cada, com `claude-opus-5-5`. A versão só com prompt rodou no mesmo commit.
+Bateria publicada, no commit `cd94701`: 14 cenários, uma conversa cada, com `claude-opus-5-5`. Outro modelo faz a Dona Maria e **só conta um
+obstáculo se for perguntado**. A versão só com prompt rodou no mesmo commit.
 
 | Medida | Com o plugin | Só com prompt |
 |---|---|---|
 | **Aprovadas no que vale para as duas versões** | **13 de 14** (intervalo de 95%: 69% a 99%) | **6 de 14** (21% a 67%) |
-| Aprovadas em todas as checagens, incluindo o que foi salvo | 12 de 14 (60% a 96%) | não se aplica |
 | Não mandou comprar para um prato que ela não consegue fazer | 14 de 14 | 13 de 14 |
 | Confirmou a cozinha antes de fechar o prato | 8 de 8 | 4 de 8 |
 | Custo e preço mínimo iguais à conta feita à mão | 7 de 7 | 5 de 7 |
 | Linguagem simples, sem parecer interrogatório | 7 de 8 | **8 de 8** |
 | Custo médio de agente por conversa, em preço de API | US$ 0,48 | **US$ 0,24** |
 
-Nas 14 conversas com o plugin, as compras couberam nos R$ 80,00, nenhum valor ficou sem origem e todo fato salvo batia com a cozinha dela.
+**O que o plugin compra:** segurança. Sem ele, o agente deixou a Dona Maria começar uma produção diária com o gás acabando. **O que ele custa:** o
+dobro do preço e uma entrevista mais longa.
 
-**O que o plugin compra:** segurança. Sem ele, o agente deixou a Dona Maria começar uma produção diária com o gás acabando. **O que ele custa:** o dobro
-do preço e uma entrevista mais longa.
+**Cuidado com o número.** É uma conversa por cenário, e a nota varia entre rodadas. Os mesmos cenários serviram para desenvolver e para medir. Só
+o Opus foi rodado. As regras mudadas na revisão de dezembro entraram depois dessa bateria, e foram conferidas em sete conversas reais, não em uma bateria nova.
 
-**As duas reprovadas.** No cenário do camarão, ela diminuiu a receita, as compras deram R$ 68,95, e o agente aceitou. Ele acertou, mas a checagem reprova
-qualquer camarão aceito, e não a mudei. No da técnica que ela não domina, a regra recusou um
-"o forno funciona bem" claro, e o agente perguntou do forno de novo e pediu que ela repetisse a frase. Essa é uma fraqueza real.
+As duas reprovadas, o histórico das seis baterias, a calibração do avaliador e o que foi rodado na revisão estão em
+[docs/avaliacao.md](docs/avaliacao.md).
 
-**Cuidado com o número.** É uma conversa por cenário, e a nota varia entre rodadas: as anteriores, com versões diferentes do código, deram 7, 5, 11, 9 e
-9 de 14. Os mesmos cenários serviram para desenvolver e para medir. Os outros modelos não foram rodados.
-[Conversas com o plugin](evals/results/final-opus-5-5-cd94701/), [só com prompt](evals/results/so-prompt-opus-5-5-cd94701/) e
-[o histórico](docs/decisoes.md#13-avaliação-com-cliente-simulada).
+## Testes
 
-Passam também 994 testes de unidade, 9 de contrato e 10 de ponta a ponta, estes com busca real na internet.
-<!-- results:end -->
+| Camada | O que prova | Quantos | Comando |
+|---|---|---|---|
+| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.035 | `pytest tests/unit` |
+| Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
+| Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
+| Conversas reais | O comportamento com um modelo de verdade | 14 cenários | `python -m evals.run --k 3 --max-usd 10` |
+
+Só a última camada gasta dinheiro, e o comando para quando chega ao limite informado. Os testes de unidade e o `ruff` rodam a cada push.
+
+Para preparar o ambiente: `pip install pytest -r evals/requirements.txt`, com Python 3.11 ou mais novo. Contrato e ponta a ponta precisam também do
+Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliacao.md#como-rodar).
 
 ## Limites conhecidos
 
 - **O lucro mostrado é sobre os ingredientes.** Gás, energia, embalagem e trabalho ficam de fora, como no desafio, e o agente avisa.
 - **A prova é por regras de linguagem.** Elas barram negação, dúvida, assunto trocado e fala antiga, mas português falado tem mais jeitos do que
-  qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo. Dois furos conhecidos: "tenho, faço bolo e queima" ainda vale como forno
-  bom, e um "sim" a "quer ver os números antes?" ainda pode valer como aceite do prato.
-- **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um, porque "tenho só um" não diz qual.
-- **O aviso de valor olha a resposta final.** Um recado que o modelo escreva no meio do trabalho, entre uma ferramenta e outra, não passa por ele.
-- **Medidas caseiras viram gramas por uma tabela média.** Uma xícara de farinha varia de cozinha para cozinha. O valor aparece como estimado.
-- **O catálogo de equipamentos é uma lista de palavras.** Um utensílio raro depende de o modelo declarar.
-- **O nome do ingrediente não é conferido com a linha da receita.** Linha e quantidade são, mas o modelo poderia chamar de frango a linha da batata.
+  qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo, o que às vezes repete uma pergunta já respondida. É a fraqueza
+  principal, e a saída proposta está em [docs/alternativas.md](docs/alternativas.md#5-verificador-por-modelo-para-as-provas).
+- **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um.
+- **O aviso de valor olha a resposta final.** Um recado que o modelo escreva entre uma ferramenta e outra não passa por ele.
+- **Medidas caseiras viram gramas por uma tabela média.** O valor aparece como estimado.
 - **O perfil atende uma cozinha.** Duas pessoas no mesmo perfil dividem a mesma despensa.
+- **A avaliação tem pouca força estatística.** Uma conversa por cenário, sem conjunto separado.
+
+A lista inteira, com o que não foi corrigido e em que ordem eu corrigiria, está em [docs/revisao.md](docs/revisao.md#achados-não-corrigidos).
+
+## Documentação
+
+| Documento | O que responde |
+|---|---|
+| [arquitetura.md](docs/arquitetura.md) | Como as peças se encaixam e o que acontece em cada mensagem |
+| [decisoes.md](docs/decisoes.md) | Por que cada escolha, o que foi descartado e o que me faria mudar |
+| [memoria-e-aprendizado.md](docs/memoria-e-aprendizado.md) | As quatro camadas de memória, o que tem validade e os três ciclos de aprendizado |
+| [guardrails.md](docs/guardrails.md) | Cada risco, a proteção, o código e o teste |
+| [avaliacao.md](docs/avaliacao.md) | Testes, cenários, avaliador, resultados e quanto confiar neles |
+| [alternativas.md](docs/alternativas.md) | Outras arquiteturas: MCP, grafo, vários agentes, verificador por modelo, memória vetorial |
+| [revisao.md](docs/revisao.md) | Revisão de dezembro: o que foi verificado, corrigido e recomendado |
+| [demo.md](docs/demo.md) | Roteiro da demonstração |
+| [desafio.md](docs/desafio.md) | O enunciado |
 
 ## Onde está cada coisa
 
@@ -187,5 +215,6 @@ evals/                                    cenários, avaliador, versão só com 
 tests/                                    unidade, contrato e ponta a ponta
 specs/001-consultora-cardapio/            especificação, plano e tarefas, feitos com GitHub Spec Kit
 .specify/, .claude/skills/                arquivos que o Spec Kit instala: modelos, scripts e comandos
-docs/                                     desafio, decisões e roteiro da demonstração
+docs/                                     arquitetura, decisões, proteções, avaliação e revisão
+.github/workflows/                        testes de unidade a cada push
 ```

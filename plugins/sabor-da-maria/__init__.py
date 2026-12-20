@@ -21,8 +21,11 @@ TOOLSET = "sabor"
 SHEET = "despensa_dona_maria.xlsx"
 WARNING_MARK = "não saiu das minhas contas"
 AMOUNT_WARNING = f"\n\n⚠️ Confira antes de usar: {{amounts}} {WARNING_MARK}. Peça para eu recalcular."
-_LINK = re.compile(r"(\[[^\]]*\]\()?((?:https?://|\bwww\.)[^\s)\]>\"'*`”…—]+)(?(1)\))")
+_BARE = r"\b(?:[a-z0-9-]+\.)+[a-z]{2,}/(?=\w)"  # receitas.com.br/torta: the model sometimes drops the https://
+_LINK = re.compile(rf"(\[[^\]]*\]\()?((?:https?://|\bwww\.|{_BARE})[^\s)\]>\"'*`”…—]+)(?(1)\))", re.IGNORECASE)
 UNOPENED = "(link que ainda preciso conferir)"
+REFUSALS = "refusals.jsonl"
+ARGUMENT_CHARS = 300
 RECALCULATE = "Sua resposta anterior citou um valor que não veio de ferramenta. Recalcule com as ferramentas e corrija."
 logger = logging.getLogger(__name__)
 
@@ -59,11 +62,21 @@ class Plugin:
                 result = method(session_id, **(args or {}))
             except SaborError as error:
                 result = error.payload
+                self._keep_refusal(name, session_id, args or {}, result)
             except (StateError, ValueError, KeyError, TypeError) as error:
                 result = {"ok": False, "erro": str(error), "como_resolver": "confira os campos da chamada e tente de novo"}
             return json.dumps(result, ensure_ascii=False)
 
         return handle
+
+    def _keep_refusal(self, tool: str, session_id: str | None, args: dict, payload: dict) -> None:
+        """A refusal that was wrong is the next test. It is kept with her words, so that a person can tell which ones were."""
+        said, asked = self.evidence.latest(session_id)
+        record = {"tool": tool, "session": session_id or "", "erro": payload["erro"], "como_resolver": payload["como_resolver"]}
+        try:
+            self.store.note(REFUSALS, record | {"args": _brief(args), "ela_disse": said, "pergunta": asked})
+        except OSError as error:  # the note is for people; the answer to the model does not depend on it
+            logger.warning("sabor-da-maria: a refusal could not be noted: %s", error)
 
     def pre_llm_call(
         self, session_id: str = "", user_message: object = "", conversation_history: list | None = None, **_: object
@@ -120,6 +133,15 @@ class Plugin:
 
     def cardapio(self, raw_args: str = "") -> str:
         return views.summary_text(self.consultant.menu_summary())
+
+
+def _brief(value: object) -> object:
+    """The arguments of a call without the long texts, such as the steps of a recipe."""
+    if isinstance(value, dict):
+        return {key: _brief(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_brief(item) for item in value]
+    return value[:ARGUMENT_CHARS] + "…" if isinstance(value, str) and len(value) > ARGUMENT_CHARS else value
 
 
 def _page_of(address: str) -> str | None:

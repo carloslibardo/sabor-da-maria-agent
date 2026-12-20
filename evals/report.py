@@ -7,6 +7,7 @@ python -m evals.report <folder> <folder> ...    puts versions side by side, usin
 from __future__ import annotations
 
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from math import sqrt
@@ -40,6 +41,8 @@ def render(runs: list[dict], scenarios: list[dict], label: str, spent: float) ->
         f"- Conversas aprovadas no que vale para as duas versões: {_rate([_shared_passed(r) for r in graded])}",
         f"- Custo: US$ {spent:.2f} em preço de API. Agente por conversa: US$ {_mean(r['usd']['agent'] for r in graded):.3f}",
         f"- Tempo de resposta: mediana de {median([t['seconds'] for t in turns] or [0]):.0f} s por mensagem",
+        f"- Esforço por conversa: média de {_comma(len(turns) / max(len(graded), 1))} mensagens dela e "
+        f"{_comma(_mean(len(refusals(r)) for r in graded))} recusas de ferramenta",
         "",
         "| Cenário | Aprovadas | O que falhou |",
         "|---|---|---|",
@@ -82,6 +85,21 @@ def compare(versions: dict[str, list[dict]], scenarios: list[dict]) -> str:
     for check in sorted(set.intersection(*(set(c) for c in checks.values()))):
         lines.append(row(check, (f"{sum(checks[n][check])}/{len(checks[n][check])}" for n in versions)))
     return "\n".join(lines) + "\n"
+
+
+def refusals(run: dict) -> list[str]:
+    """The reason of every tool call that the rules refused in one conversation. The pass rate does not show what the gate costs her."""
+    found = []
+    for call in (c for s in run["sessions"] for t in s["turns"] for c in t["tools"]):
+        output = str(call.get("output", "")).replace("\\", "")
+        if re.search(r'"ok": ?false', output):
+            reason = re.search(r'"erro": ?"([^"]*)"', output)
+            found.append(reason[1] if reason else "")
+    return found
+
+
+def _comma(value: float) -> str:
+    return f"{value:.1f}".replace(".", ",")
 
 
 def _shared_passed(run: dict) -> bool:

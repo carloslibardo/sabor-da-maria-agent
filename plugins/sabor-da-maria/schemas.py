@@ -110,7 +110,8 @@ TOOLS = [
         "name": "kitchen_confirm",
         "description": (
             "Save what she told you about her kitchen: equipment, techniques, stove burners, gas, energy, fridge space and minutes "
-            "per cooking session. Or save a workaround she confirmed for one dish. Facts are kept for future conversations."
+            "per cooking session. Or save a workaround she confirmed for one dish. Facts are kept for future conversations; gas and "
+            "fridge space are asked again after a week."
         ),
         "parameters": _object(
             {
@@ -243,7 +244,7 @@ TOOLS = [
                 "quote": QUOTE,
                 "insists_below_minimum": {
                     "type": "boolean",
-                    "description": "Only after you explained the loss and she still wants it.",
+                    "description": "Only when your previous reply showed her the minimum price or the loss, and she still wants it.",
                 },
             },
             ["dish_id", "price", "quote"],

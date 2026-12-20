@@ -254,3 +254,67 @@ diz à cliente simulada quanto frango ela tem, e numa rodada ela contradisse a p
 **Corrigido no caminho.** Tentei uma raiz separada do Hermes por teste, que parecia mais limpa. O Hermes reescreveu o atalho da instalação
 compartilhada para apontar para a raiz temporária, e parou de funcionar quando ela foi apagada. Depois, o processo do Hermes que atende todos os perfis
 às vezes abria a cópia pela metade. Agora ela é montada fora da pasta de perfis e só então movida para lá.
+
+## 16. Resumo de compactação não é fala dela
+
+**Escolha.** De uma mensagem que traz um resumo de compactação do Hermes, só conta como fala dela o que vem depois do marcador de fim do resumo.
+Sem marcador de fim, nada conta.
+
+**Por quê.** Em conversa longa, o Hermes troca os turnos antigos por um resumo escrito por um modelo, e pode entregá-lo com papel `user`, sozinho
+ou colado na frente de uma mensagem dela. O plugin tratava toda mensagem `user` como dela. "A Dona Maria confirmou que tem forno", escrito pelo
+modelo que resume, confirmava o forno. É a regra central do projeto furada pelo próprio Hermes, sem ninguém agir de má-fé.
+
+**Evidência.** No Hermes `e4daf7d`, o resumo leva a marca `_compressed_summary` e começa com `[CONTEXT COMPACTION`. Quando é fundido a uma
+mensagem dela, vem antes ou depois dela, com os marcadores `[PRIOR CONTEXT` e `--- END OF CONTEXT SUMMARY`. O plugin reconhece pela marca e também
+pelo texto, para não depender de um campo só.
+
+**Alternativas.** Desligar a compactação no perfil evitaria o problema, mas a conversa longa estouraria o contexto. Guardar as falas dela em
+arquivo próprio, fora do histórico do Hermes, seria mais forte e fica como evolução: a prova deixaria de depender do que o Hermes devolve.
+
+**Custo.** Uma fala dela que foi resumida, ou que ficou antes do resumo na mesma mensagem, deixa de valer como prova. O que já foi gravado
+continua gravado.
+
+**O que me faria mudar.** O Hermes mudar o formato do resumo. O teste de contrato roda contra o Hermes instalado para avisar.
+
+## 17. Insistir abaixo do mínimo exige que ela tenha visto o prejuízo
+
+**Escolha.** `price_choose` só grava um preço abaixo do mínimo se a resposta anterior do agente mostrou o preço mínimo ou o prejuízo por porção.
+
+**Por quê.** A marca `insists_below_minimum` era palavra do modelo. Ele podia marcá-la na mesma mensagem em que ela pediu o preço baixo, sem ela
+ter visto a conta. A decisão é dela, e isso o desafio pede. Mas uma decisão sem a informação não é dela.
+
+**Como.** O código procura, na última resposta que ela leu, o valor do mínimo ou o valor do prejuízo. São números que só as ferramentas
+calculam, então a presença deles na resposta é uma prova barata de que a conta foi mostrada.
+
+**Alternativa.** Pedir uma frase dela que fale em prejuízo. Seria mais uma regra de linguagem, do tipo que já erra demais.
+
+**Limite.** O código confere que o número apareceu, e não que a explicação foi boa. Isso a avaliação mede com a pergunta `explains_the_loss`.
+
+## 18. Toda recusa de ferramenta fica guardada
+
+**Escolha.** Cada recusa vai para `refusals.jsonl`: ferramenta, motivo, argumentos resumidos, a última fala dela e a pergunta anterior.
+
+**Por quê.** A fraqueza conhecida do projeto é recusar uma frase correta. Sem guardar as recusas, cada caso some quando a conversa acaba, e as
+regras só melhoram com casos que eu imagino. Com o arquivo, cada recusa indevida vira um caso novo de `test_proof.py`.
+
+**Por que o agente não corrige as regras sozinho.** Uma regra de prova mais frouxa vale para todas as conversas seguintes e mexe com o dinheiro
+dela. O agente junta a evidência, e uma pessoa muda a regra. É o mesmo princípio da decisão 11.
+
+**Cuidados.** O arquivo tem limite de 1 MB e descarta a metade mais antiga. Os argumentos são cortados em 300 caracteres. Uma falha ao gravar não
+derruba a ferramenta. O arquivo guarda falas dela, e por isso fica na pasta do perfil, ao lado do estado, e não vai para o repositório.
+
+## 19. Gás e geladeira têm validade
+
+**Escolha.** Para aceitar um prato novo, "o gás dá conta" e "tem espaço na geladeira" valem por sete dias. Depois disso, voltam a ser pergunta.
+
+**Por quê.** São os dois fatos da cozinha que mudam sozinhos: o gás acaba e a geladeira enche. Forno, bocas, utensílios e técnica não mudam com o
+tempo, e quando mudam ela conta. O agente foi feito para ela voltar outro dia, e sem validade uma resposta de três meses atrás liberava uma
+compra.
+
+**Alternativas.** Perguntar tudo de novo a cada conversa cansaria, e a avaliação já mostrou que a entrevista longa é o maior custo do plugin.
+Nunca perguntar de novo era o comportamento anterior.
+
+**Por que sete dias.** É uma escolha, e não uma medida. Uma semana cobre a conversa que continua no dia seguinte e pega a que volta no mês
+seguinte. O valor é uma constante, `catalog.FRESH_DAYS`.
+
+**O que não muda.** Prato já aceito não é reaberto pelo tempo. A regra vale para aceitar o próximo.

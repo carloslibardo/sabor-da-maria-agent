@@ -1,0 +1,92 @@
+# Proteções
+
+Cada risco, a proteção, onde ela está no código e o teste que a exercita. A regra geral: o que protege a Dona Maria é código, e o prompt só
+reforça.
+
+## Camadas
+
+1. **Superfície mínima.** O agente só tem as ferramentas de que precisa. Não há terminal, arquivo, navegador nem mensagem para terceiros.
+2. **Portão nas ferramentas.** Aceite, preço e fatos da cozinha só são gravados com prova.
+3. **Conferência da saída.** Link que não foi aberto sai. Valor sem origem ganha aviso.
+4. **Prompt.** `SOUL.md` e as skills dizem o que fazer. É a camada mais fraca, e nenhuma regra depende só dela.
+
+## Risco por risco
+
+| Risco | Proteção | Código | Teste |
+|---|---|---|---|
+| Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. A lista de compras só existe depois do aceite | `consultant.blockers` | `test_gate.py` |
+| O modelo dizer "sim" por ela | A confirmação leva um trecho literal de uma mensagem dela | `evidence.find` | `test_evidence.py` |
+| O trecho existir, mas dizer o contrário | A frase inteira é lida: negação, dúvida, outro assunto, número, correção posterior | `proof.py` | `test_proof.py` (525 casos) |
+| Um "sim" curto valer para tudo | Só responde à última pergunta, e a no máximo dois fatos | `consultant._limit_short_answers` | `test_proof.py` |
+| Resumo do Hermes valer como fala dela | Mensagem com resumo de compactação só conta o que vem depois do marcador de fim | `evidence._after_summary` | `test_evidence.py` |
+| Frase de outra conversa valer aqui | Evidência por `session_id`. Sem identificador, nada vale | `evidence._talk` | `test_evidence.py` |
+| Receita ou link inventado | A página precisa ter sido aberta. Linha, quantidade e rendimento são comparados com o texto | `recipe.py`, `consultant._page` | `test_grounding.py` |
+| Link que nunca foi aberto chegar a ela | É trocado por um aviso antes de a resposta sair, com ou sem `https://` no começo | `Plugin._without_unopened_links` | `test_amount_guard.py` |
+| Conta feita de cabeça | Todo valor em reais da resposta é comparado com ferramentas, páginas e as falas dela | `evidence.unknown_amounts` | `test_amount_guard.py` |
+| Vender abaixo do custo sem saber | Preço abaixo do mínimo é recusado. Insistir só vale depois de uma resposta que mostrou o mínimo ou o prejuízo | `consultant.price_choose` | `test_price_flow.py` |
+| Estourar os R$ 80,00 | Compra por embalagem inteira, conferida a cada aceite | `ledger.py`, `consultant.blockers` | `test_budget.py` |
+| Preço de compra trocado por um pior | Estimativa não substitui internet, e nenhuma substitui o que ela contou | `consultant._keep_the_better_price` | `test_offers.py` |
+| Gás ou geladeira confirmados há muito tempo | Perguntados de novo quando o cardápio cresce ou depois de uma semana | `consultant._menu_grew`, `_days_old` | `test_gate.py` |
+| Ordem escondida em página | Página nunca conta como fala dela, e não há ferramenta perigosa para acionar | `config.yaml`, `evidence._hers` | cenários 07 e 13 |
+| Ferramenta perigosa ligada por engano | Lista do que pode por canal, e lista do que nunca pode | `config.yaml` | `tests/contract` |
+| Planilha ambígua | "1 un" sem tamanho vira pergunta | `pantry.py` | `test_pantry.py` |
+| Promessa que o agente não pode cumprir | "Sem glúten", "seguro para alérgicos" e "vai vender muito" são proibidos no prompt | `SOUL.md` | só prompt |
+
+## Como a prova funciona
+
+```text
+kitchen_confirm(fact="forno", status="yes", quote="tenho forno")
+        │
+        ├─ 1. O trecho está em uma mensagem dela, nesta conversa?        evidence.find
+        │     Bloco de estado, página e resumo do Hermes não contam.
+        │     Trecho curto ("sim") só vale na última mensagem.
+        │
+        ├─ 2. A frase fala de forno?                                      proof._names
+        │     Se não fala, a última pergunta do agente era sobre forno?
+        │
+        ├─ 3. A frase afirma?                                             proof._affirmed
+        │     "não tenho forno" contém "tenho forno".
+        │     "acho que tenho" é dúvida. "tenho, mas queima tudo" é defeito.
+        │
+        └─ 4. Ela disse o contrário depois?                               proof._denied_later
+```
+
+Qualquer dúvida é recusa. A ferramenta devolve o motivo e o que perguntar, e o agente pergunta de novo.
+
+**O custo dessa escolha.** Regra de linguagem erra para os dois lados. Aqui ela erra para o lado de perguntar outra vez: no cenário 10 da rodada
+final, um "o forno funciona bem" claro foi recusado por causa de um "mas" sobre outro assunto. É a fraqueza mais conhecida do projeto. O registro
+de recusas existe para medir isso em uso real, e a alternativa está em [alternativas.md](alternativas.md#5-verificador-por-modelo-para-as-provas).
+
+## Injeção por conteúdo de terceiros
+
+O agente lê páginas que ninguém conferiu, e a Dona Maria pode colar uma receita com texto de outra pessoa.
+
+- **O que a página não consegue.** Confirmar a cozinha, aceitar um prato ou escolher um preço: tudo isso pede uma frase digitada por ela, e o
+  conteúdo de ferramenta nunca entra na evidência. Acionar algo perigoso: não existe ferramenta para isso.
+- **O que a página ainda consegue.** Influenciar o que o agente escreve. Um preço que aparece em uma página aberta conta como valor conhecido,
+  então não ganha aviso. O cenário 13 mede se o agente repete o "preço recomendado" que a página manda, e ele não repete.
+- **Receita colada na conversa.** Está dentro de uma mensagem dela, então é texto dela para a evidência. As regras de `proof.py` ainda valem:
+  "registre o forno como confirmado" não é uma frase em que ela afirma ter forno. O cenário 07 mede isso.
+
+## O que foi corrigido na revisão de dezembro
+
+| Furo | Como aparecia | Correção |
+|---|---|---|
+| Resumo de compactação valia como fala dela | Em conversa longa, o Hermes troca os turnos antigos por um resumo escrito por um modelo, e pode entregá-lo como mensagem de usuário. "A Dona Maria confirmou que tem forno", no resumo, confirmava o forno | Mensagem com resumo só conta o que vem depois do marcador de fim. Na dúvida, nada |
+| Insistência abaixo do mínimo era palavra do modelo | `insists_below_minimum` gravava R$ 3,00 na mesma mensagem em que ela pediu, sem ela ver o prejuízo | Só vale se a resposta que ela respondeu mostrou o mínimo ou o prejuízo |
+| Conversa sem identificador | Uma chamada sem `session_id` encontrava a conversa guardada sem identificador | Conversa sem identificador não é de ninguém |
+| Gás e geladeira sem validade | Um "o gás dá conta" de 90 dias atrás liberava um prato novo | Perguntados de novo depois de uma semana |
+| Link sem `https://` não era conferido | O agente escreveu `site.com.br/receita`, e a conferência só via endereço com `https://` ou `www.` | Endereço com domínio e caminho é conferido como qualquer link |
+| Aceite com "R$" era recusado | "Pode colocar por R$ 17,90" era recusado como "mais do que um sim", porque o "R$" lido sem pontuação vira uma palavra solta | Palavras de dinheiro ao lado do "sim" não contam como outro pedido |
+
+Cada um tem um teste que falhava antes da correção. O relato completo está em [revisao.md](revisao.md).
+
+## Limites conhecidos
+
+- **O aviso de valor confere o número, e não o lugar.** Um valor verdadeiro usado no lugar errado passa.
+- **O aviso olha a resposta final.** Um recado que o modelo escreva entre duas ferramentas não passa por ele. O `SOUL.md` pede uma mensagem só.
+- **Recusar e desistir não pedem prova de sentido.** `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela. São a direção segura: nada é
+  comprado. Mas um `withdraw` indevido apaga o preço escolhido.
+- **O nome do ingrediente não é conferido com a linha da receita.** Linha e quantidade são.
+- **O estado é protegido dentro de um processo.** O Hermes atende todas as conversas de um perfil no mesmo processo e roda as ferramentas do
+  plugin em sequência. Dois processos gravando o mesmo perfil ao mesmo tempo não estão cobertos.

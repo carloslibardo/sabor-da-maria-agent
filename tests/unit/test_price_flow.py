@@ -77,8 +77,35 @@ def test_price_below_the_minimum_needs_insistence(accepted):
     with pytest.raises(SaborError, match=r"prejuízo de R\$ 0,64") as error:
         accepted.agent.price_choose("s1", DISH, 3, "quero vender a 3 reais")
     assert error.value.payload["preco_minimo"] == "R$ 3,72"
+    accepted.asks("A R$ 3,00 você perde R$ 0,64 em cada porção. O mínimo para não perder é R$ 3,72. Quer mesmo assim?")
     accepted.says("eu sei, mas é 3 reais mesmo, só na estreia")
     accepted.agent.price_choose("s1", DISH, 3, "é 3 reais mesmo", insists_below_minimum=True)
+    assert accepted.store.read()["dishes"][DISH]["price"]["below_minimum"]
+
+
+def test_the_model_cannot_insist_for_her_in_the_same_message(accepted):
+    """The flag is the model's word. Her insistence only counts after a reply that showed her the loss or the minimum."""
+    accepted.asks("Qual desses preços combina mais com você?")
+    accepted.says("quero vender a 3 reais")
+    with pytest.raises(SaborError, match="ainda não viu"):
+        accepted.agent.price_choose("s1", DISH, 3, "quero vender a 3 reais", insists_below_minimum=True)
+    assert "price" not in accepted.store.read()["dishes"][DISH]
+
+
+def test_a_vague_warning_is_not_the_loss(accepted):
+    accepted.says("quero vender a 3 reais")
+    accepted.asks("Esse preço é baixo demais, viu? Quer mesmo?")
+    accepted.says("quero, é 3 reais mesmo")
+    with pytest.raises(SaborError, match="ainda não viu") as error:
+        accepted.agent.price_choose("s1", DISH, 3, "é 3 reais mesmo", insists_below_minimum=True)
+    assert error.value.payload["preco_minimo"] == "R$ 3,72"
+
+
+def test_the_loss_alone_is_enough_to_insist(accepted):
+    accepted.says("quero vender a 3 reais")
+    accepted.asks("Nesse preço você paga R$ 0,64 do bolso em cada porção. Quer mesmo?")
+    accepted.says("quero sim, é 3 reais")
+    accepted.agent.price_choose("s1", DISH, 3, "é 3 reais", insists_below_minimum=True)
     assert accepted.store.read()["dishes"][DISH]["price"]["below_minimum"]
 
 

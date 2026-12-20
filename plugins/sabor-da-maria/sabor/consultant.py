@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
@@ -475,13 +476,21 @@ class Consultant:
         cost, value = self._portion(books, key), positive(price, "preço")
         self._accept_proof(proof.chose_price(heard, value))
         result, lowest = breakdown(value, cost), min_price(cost)
-        if value < lowest and not insists_below_minimum:
+        if value < lowest:
             loss = f", com prejuízo de {brl(-result.profit)} por porção" if result.profit < 0 else ""
-            raise SaborError(
-                f"{brl(value)} fica abaixo do mínimo de {brl(lowest)}{loss}",
-                "explique isso e só insista se ela confirmar mesmo assim",
-                preco_minimo=brl(lowest),
-            )
+            if not insists_below_minimum:
+                raise SaborError(
+                    f"{brl(value)} fica abaixo do mínimo de {brl(lowest)}{loss}",
+                    "explique isso e só insista se ela confirmar mesmo assim",
+                    preco_minimo=brl(lowest),
+                )
+            # The flag is the model's word. Her insistence counts only when the reply she answered showed the minimum or the loss.
+            if not {lowest, -result.profit} & money_in(heard.asked):
+                raise SaborError(
+                    f"ela ainda não viu que {brl(value)} fica abaixo do mínimo de {brl(lowest)}{loss}",
+                    "mostre a ela esses valores na sua resposta e só insista com o que ela disser depois",
+                    preco_minimo=brl(lowest),
+                )
         with self.store.change("price_choose", {"dish": key, "price": str(value), "quote": quote}) as state:
             state["dishes"][key]["price"] = {"value": str(value), "quote": quote, "below_minimum": value < lowest, "at": now()}
         return {"ok": True, "prato": dish["name"], "preco_escolhido": views.breakdown_view(result), "aviso": views.PROFIT_NOTE}
@@ -537,6 +546,8 @@ class Consultant:
                 continue
             if fact and self._menu_grew(books, key, name, fact):
                 fact, question = None, f"Com mais {_servings(dish)} porções além do que já está no cardápio: {question}"
+            elif fact and key not in books.plans and (days := _days_old(name, fact)) > catalog.FRESH_DAYS:
+                fact, question = None, f"Faz {days} dias que você me contou. {question}"
             if not fact:
                 found.append({"tipo": "falta_perguntar", "detalhe": label, "pergunta": question})
             elif fact["status"] == "no":
@@ -686,6 +697,16 @@ def _still_valid(before: dict, dish: dict) -> dict:
     grew = {"bocas": dish["burners"] > before["burners"], "tempo_por_sessao": dish["minutes"] > before["minutes"]}
     needed = {*dish["requirements"], *catalog.OPERATIONAL}
     return {need: way for need, way in before["workarounds"].items() if need in needed and not grew.get(need)}
+
+
+def _days_old(name: str, fact: dict) -> int:
+    """Age of a yes about something that runs out. What she has or lacks for good, such as an oven, has no age."""
+    if name not in catalog.PER_MENU or fact["status"] == "no":
+        return 0
+    try:
+        return (datetime.now(UTC) - datetime.fromisoformat(fact["at"])).days
+    except (KeyError, ValueError, TypeError):  # an answer without a date is treated as old
+        return catalog.FRESH_DAYS + 1
 
 
 def _dish_key(name: str) -> str:
