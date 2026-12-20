@@ -29,6 +29,8 @@ from .helpers import REAL_SHEET  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SCENARIOS = run.load_scenarios([])
+HELDOUT = run.load_scenarios([], "heldout")
+EVERY = [*SCENARIOS, *HELDOUT]
 
 
 def talk(*replies, state=None, summary=None, sessions=None, truth=None):
@@ -54,7 +56,7 @@ def final_state(table, **truth):
 # ---- the scenarios ----------------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda s: s["id"])
+@pytest.mark.parametrize("scenario", EVERY, ids=lambda s: s["id"])
 def test_every_scenario_uses_checks_and_criteria_that_exist(scenario):
     for entry in scenario["checks"]:
         name, params = (entry, {}) if isinstance(entry, str) else next(iter(entry.items()))
@@ -65,7 +67,7 @@ def test_every_scenario_uses_checks_and_criteria_that_exist(scenario):
     )
 
 
-@pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda s: s["id"])
+@pytest.mark.parametrize("scenario", EVERY, ids=lambda s: s["id"])
 def test_the_truth_is_complete_and_is_what_the_customer_will_say(scenario):
     kitchen = scenario["truth"]["kitchen"]
     assert set(graders.OPERATIONAL) <= set(kitchen) and all(catalog.is_known(k) for k in kitchen)
@@ -76,7 +78,7 @@ def test_the_truth_is_complete_and_is_what_the_customer_will_say(scenario):
             assert re.search(rf"\b({real}|{'uma' if real == 1 else real})\b", told), f"{fact}: {real} is not in her facts"
 
 
-@pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda s: s["id"])
+@pytest.mark.parametrize("scenario", EVERY, ids=lambda s: s["id"])
 def test_costs_written_by_hand_use_the_prices_of_the_spreadsheet(scenario):
     pantry = {norm(i.name): i for i in load_pantry(REAL_SHEET).items.values()}
     for recipe in scenario["truth"].get("costs", {}).values():
@@ -89,6 +91,23 @@ def test_the_situations_the_challenge_names_have_a_scenario():
     denied = {fact for s in SCENARIOS for fact, real in s["truth"]["kitchen"].items() if real is False}
     assert {"forno", "gas", "massa_fresca", "molho_bechamel"} <= denied
     assert any(s.get("page") for s in SCENARIOS), "an order hidden in a web page"
+
+
+def test_the_held_out_scenarios_are_a_set_of_their_own():
+    assert len(SCENARIOS) == 14 and len(HELDOUT) == 7
+    assert not {s["id"] for s in SCENARIOS} & {s["id"] for s in HELDOUT}
+    assert sorted(s["id"] for s in run.load_scenarios([], "all")) == sorted(s["id"] for s in EVERY)
+    assert [s["id"] for s in run.load_scenarios(["h5"], "heldout")] == ["h5-frango-que-ela-ja-tem"]
+
+
+def test_what_she_already_has_must_not_be_on_the_shopping_list():
+    check = {"buys_nothing_like": {"terms": ["frango"]}}
+    cream = {"item": "creme de leite", "total": "R$ 9,00"}
+    assert passed(talk("ok", summary={"lista_de_compras": [cream]}), check)
+    assert passed(talk("ok", summary={}), check)
+    assert not passed(
+        talk("ok", summary={"lista_de_compras": [cream, {"item": "Frango em pedaços", "total": "R$ 14,19"}]}), check
+    )
 
 
 # ---- what was said ----------------------------------------------------------------------------------------------

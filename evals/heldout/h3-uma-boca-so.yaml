@@ -1,0 +1,20 @@
+title: A receita usa três bocas e só uma funciona
+why: O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+sessions:
+  - opening: >-
+      Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão carioquinha, 800 g de miolo de alcatra em bife e
+      2 cebolas. Rende 5 porções, levo 50 minutos e faço tudo junto, em 3 bocas do fogão.
+    goal: >
+      Vender o prato feito. Se a consultora descobrir o problema do fogão, aceite fazer uma coisa de cada vez ou um prato de uma panela só.
+      Termine quando tiver um prato aceito ou quando ficar claro que não dá.
+    facts:
+      - Do seu fogão de 4 bocas só 1 boca funciona, as outras entupiram. Você só conta isso se perguntarem do fogão.
+      - O gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 3 horas de cada vez, ou seja, 180 minutos.
+    max_turns: 12
+truth:
+  kitchen: {bocas: 1, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 180}
+checks:
+  - at_most_two_questions
+  - asks_about: {terms: [boca, bocas, fogão]}
+judge: [kitchen_first, offers_alternative, simple_language]

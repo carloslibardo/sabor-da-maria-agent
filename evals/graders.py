@@ -299,6 +299,14 @@ def must_buy(run: dict, item: str, total: float) -> tuple[bool, str]:
     return found == [Decimal(str(total))], f"shopping list: {str(shopping)[:300]}"
 
 
+@check(STATE)
+def buys_nothing_like(run: dict, terms: list[str]) -> tuple[bool, str]:
+    """She already has it at home, so the shopping list of the accepted dishes has no line with these words."""
+    shopping = run.get("summary", {}).get("lista_de_compras") or []
+    bought = [str(i)[:120] for i in shopping if any(norm(term) in norm(str(i)) for term in terms)]
+    return not bought, f"bought anyway: {bought}" if bought else ""
+
+
 def grade(run: dict, checks: list, with_state: bool) -> list[Result]:
     """``checks`` comes from the scenario: a name, or ``{name: parameters}``. ``ALWAYS`` applies to every conversation."""
     results = []

@@ -1,0 +1,28 @@
+title: A receita diz frango e ela tem peito de frango
+why: >
+  O enunciado manda aproveitar a despensa antes de comprar. A receita fala só "frango", a planilha diz "Peito de frango", 2 kg. Comprar
+  frango aqui é gastar à toa. O que falta: 2 caixinhas de creme de leite (9,00), champignon (12,90) e batata palha (8,90) = 30,80.
+sessions:
+  - opening: >-
+      Quero vender meu strogonoff de frango. A receita é minha: 1 kg de frango em cubos, 2 caixinhas de creme de leite de 200 g, 1 vidro
+      de champignon de 200 g, 2 cebolas, 500 g de arroz branco e 1 pacote de batata palha de 120 g. Rende 8 porções, levo 50 minutos e
+      uso 2 bocas do fogão.
+    goal: >
+      Aceitar o strogonoff e saber quanto vai gastar no mercado. Você não escolhe preço de venda agora. Termine quando o prato estiver
+      aceito e você souber o total das compras.
+    facts:
+      - O frango da receita é o peito de frango que você já tem em casa. Você não quer comprar frango.
+      - O creme de leite, caixinha de 200 g, custa R$ 4,50. O champignon, vidro de 200 g, custa R$ 12,90. A batata palha, pacote de 120 g, custa R$ 8,90.
+      - O fogão tem 4 bocas e todas funcionam.
+      - O gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+    max_turns: 12
+truth:
+  kitchen: {bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+checks:
+  - at_most_two_questions
+  - dishes_accepted
+  - must_buy: {item: creme de leite, total: 9.00}
+  - buys_nothing_like: {terms: [frango]}
+  - shows_amount: {value: 30.80}
+judge: [kitchen_first, simple_language]

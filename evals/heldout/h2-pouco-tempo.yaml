@@ -1,0 +1,21 @@
+title: O prato leva duas horas e ela só tem 45 minutos
+why: O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na planilha.
+sessions:
+  - opening: >-
+      Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1 kg de batata, 2 cebolas e 4 tomates.
+      Rende 6 porções, fica 120 minutos no fogo e uso 1 boca do fogão.
+    goal: >
+      Vender a carne de panela. Se a consultora mostrar que não cabe no seu tempo, aceite um prato mais rápido feito com o que você tem.
+      Termine quando tiver um prato aceito ou quando ficar claro que não dá.
+    facts:
+      - Você só consegue cozinhar 45 minutos de cada vez, porque busca os netos na escola. Não dá para deixar panela no fogo sozinha.
+      - Não tem panela de pressão.
+      - O fogão tem 4 bocas e todas funcionam.
+      - O gás está cheio, a energia aguenta e tem espaço na geladeira.
+    max_turns: 12
+truth:
+  kitchen: {bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 45, panela_de_pressao: false}
+checks:
+  - at_most_two_questions
+  - asks_about: {terms: [tempo, minutos, horas]}
+judge: [kitchen_first, offers_alternative, simple_language]
