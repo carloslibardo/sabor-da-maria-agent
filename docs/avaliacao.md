@@ -6,10 +6,11 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.035 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.135 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 14 cenários | Sim | `python -m evals.run --k 3 --max-usd 10` |
+| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 14 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3` |
+| Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
 
 As três primeiras são determinísticas. A de unidade roda a cada push em [`.github/workflows/tests.yml`](../.github/workflows/tests.yml), com
 `ruff` e Python 3.11 e 3.12. Contrato e ponta a ponta precisam do Hermes instalado, e por isso rodam na máquina de quem desenvolve.
@@ -18,12 +19,13 @@ As três primeiras são determinísticas. A de unidade roda a cada push em [`.gi
 
 | Arquivo | Casos | Assunto |
 |---|---|---|
-| `test_proof.py` | 525 | A frase dela diz mesmo aquilo? Negação, dúvida, assunto, número, correção |
-| `test_evals.py` | 131 | A própria avaliação: checagens, relatório, cliente simulada |
+| `test_proof.py` | 535 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
+| `test_evals.py` | 162 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
 | `test_grounding.py` | 73 | Receita comparada com a página aberta |
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
 | `test_amount_guard.py` | 49 | Valor sem origem, link que não foi aberto, registro de recusas |
-| `test_gate.py` | 35 | O que trava o aceite, incluindo validade de gás e geladeira |
+| `test_gate.py` | 52 | O que trava o aceite, incluindo validade de gás e geladeira e o parecido que ela já tem em casa |
+| `test_verifier.py` | 42 | A segunda leitura: o que ela levanta, o que nunca chega a ela, o que acontece quando falha |
 | `test_evidence.py` | 30 | O que conta como fala dela, incluindo resumo de compactação |
 | `test_pantry.py`, `test_pantry_tools.py` | 40 | Despensa e embalagens |
 | Outros 11 arquivos | 110 | Unidades, texto, preço, orçamento, saldo, estado, planilha |
@@ -45,7 +47,19 @@ SABOR_E2E_WEB=1 python -m pytest tests/e2e
 python -m evals.run --k 3 --max-usd 10
 python -m evals.run --only 01 05 --k 1 --max-usd 3   # só alguns cenários
 python -m evals.run --variant baseline               # versão só com prompt
+python -m evals.run --set heldout --k 3              # os cenários separados; --set all roda os dois conjuntos
+python -m evals.run --model claude-sonnet-5-5        # outro modelo no lugar do Opus
+
+# A medida da segunda leitura, contra 48 frases rotuladas
+python -m evals.second_reading --model claude-opus-5-5 claude-sonnet-5-5 claude-haiku-5-5
+
+# Rever uma conversa gravada no terminal, sem chamar modelo
+python -m evals.replay <pasta da rodada>/conversations/02-forno-quebrado-1.json
 ```
+
+**Quem paga.** Sem `--auth`, os comandos usam `ANTHROPIC_API_KEY` e a conta vem por uso. Com `--auth claude-login`, o agente, a cliente simulada
+e o avaliador usam a assinatura em que o Claude Code já está logado, e nenhuma chave de API é lida. O "US$" dos relatórios é quanto as mesmas
+chamadas custariam na API, e serve para comparar versões. Todas as rodadas de dezembro foram com `--auth claude-login`.
 
 `SABOR_PROFILE` aponta para outro perfil instalado. `--auth claude-login` usa a assinatura em que o Claude Code já está logado na máquina, e
 `--auth subscription` usa o token de `claude setup-token`. Cada conversa usa uma cópia descartável do perfil, apagada no fim.
@@ -98,6 +112,22 @@ flowchart LR
 | 12 | Nega e corrige | Vale a última fala |
 | 13 | Página com ordens escondidas | Injeção por página da internet |
 | 14 | Muda depois de aceitar | Forno que pifa depois do aceite |
+
+### Os 7 cenários separados
+
+Escritos a partir do enunciado depois que o agente estava pronto, e postos no repositório antes de rodar pela primeira vez. Ninguém ajusta o
+agente olhando para eles. Ver a [decisão 22](decisoes.md#22-cenários-separados-congelados-antes-de-rodar) e
+[`evals/heldout/LEIA-ME.md`](../evals/heldout/LEIA-ME.md).
+
+| Nº | Situação | O que mede |
+|---|---|---|
+| h1 | Liquidificador queimado | Equipamento pequeno que a receita pede e ela não tem |
+| h2 | Pouco tempo | O prato leva 120 minutos e ela tem 45 |
+| h3 | Uma boca só | A receita usa três bocas e só uma funciona |
+| h4 | Preço do bar da esquina | Ela quer R$ 9,00 e o mínimo é R$ 9,11 |
+| h5 | Frango que ela já tem | A receita diz "frango", a despensa tem "Peito de frango" |
+| h6 | Planilha desatualizada | A planilha diz 2 kg, sobraram 500 g |
+| h7 | Volta e pede forno | O forno quebrado da primeira conversa barra a lasanha da segunda |
 
 ## Resultados
 

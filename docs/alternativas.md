@@ -11,12 +11,13 @@ O que mais poderia ter sido feito, o que cada opção compra, o que custa e quan
 | 2 | Servidor MCP | Descartada | Se as regras tiverem de servir a outros agentes além do Hermes |
 | 3 | Fluxo fixo em grafo | Descartada | Se a conversa for um formulário, sem ida e volta |
 | 4 | Vários agentes | Descartada, com uma exceção | Pesquisa isolada, para conter injeção e economizar contexto |
-| 5 | Verificador por modelo para as provas | **Recomendada como próximo passo** | Agora: é a maior fraqueza medida |
+| 5 | Verificador por modelo para as provas | **Feita, em escopo estreito** | Ampliar só com casos reais do registro de recusas |
 | 6 | Modelo extrator dos fatos | Em aberto | Se o item 5 não bastar |
 | 7 | Memória externa ou banco vetorial | Descartada | Centenas de receitas ou muitas clientes |
 | 8 | SQLite no lugar de JSON | Em aberto | Mais de um processo, ou mais de uma cozinha |
 | 9 | Modelo menor ou roteamento | Não medida | Depois de rodar Sonnet e Haiku nos cenários |
 | 10 | Aceite por botão | Em aberto | Canal com botões, como WhatsApp ou Telegram |
+| 11 | Langfuse para a avaliação | Descartada por agora | Com uso real e alguém para rotular conversas |
 
 ## 1. Só prompt, sem plugin
 
@@ -72,32 +73,38 @@ nos cenários 07 e 13, então a troca não é urgente.
 
 ## 5. Verificador por modelo para as provas
 
-**O problema.** Para aceitar "tenho forno e funciona", o código lê a frase dela com regras de linguagem. São 911 linhas em `proof.py` e 525
+**O problema.** Para aceitar "tenho forno e funciona", o código lê a frase dela com regras de linguagem. São 942 linhas em `proof.py` e 535
 testes, depois de 15 rodadas de correção. Regras de linguagem erram para os dois lados:
 
 - Recusam o que está certo. No cenário 10: "o forno funciona bem, esquenta direitinho. Mas essa receita de espinafre eu não faço". O "mas" foi lido
   como ressalva ao forno. O agente perguntou do forno de novo.
-- Aceitam o que está errado. "Tenho, faço bolo e queima" ainda vale como forno bom.
+- Aceitam o que está errado. "Tenho, faço bolo e queima" valia como forno bom, e "quero, se o Zé deixar" valia como aceite. As duas foram
+  achadas pela calibração da segunda leitura e viraram recusa.
 
 Cada correção é uma regra nova, e a lista não fecha.
 
-**A alternativa.** Duas etapas, com papéis diferentes:
+**O que foi feito.** Duas etapas, com papéis diferentes:
 
-1. **Código, como hoje, para o que não pode errar.** O trecho existe em uma mensagem dela? É a mensagem mais recente, quando precisa ser? Tem
-   negação ou dúvida explícita? Se o código recusa aqui, está recusado.
-2. **Modelo, só quando o código fica na dúvida.** Uma chamada pequena, com saída estruturada, pelo `ctx.llm.complete_structured` do Hermes: "a
-   frase X, em resposta à pergunta Y, afirma o fato Z? sim, não ou incerto". Só o "sim" libera.
+1. **Código, como antes, para tudo o que é veto.** O trecho existe em uma mensagem dela? É a mensagem mais recente, quando precisa ser? Tem
+   negação, dúvida, pergunta, condição, outro prato ou problema contado? Se o código recusa aqui, está recusado, e o modelo nem é chamado.
+2. **Modelo, só quando o código achou o sim e tropeçou em outra coisa.** Uma chamada pequena, com saída estruturada, pelo
+   `ctx.llm.complete_structured` do Hermes: sim, não ou incerto. Só o "sim" libera. São duas recusas: "disse mais do que um sim", no aceite, e
+   "pôs um porém", na cozinha.
 
-O modelo nunca destrava o que o código vetou. Ele só resolve os casos em que hoje a regra recusa por cautela.
+**Mais estreito do que a proposta original.** A proposta dizia "quando o código fica na dúvida". Na prática isso incluía a recusa "isso não é
+um aceite", e por ela passava um texto colado com "aceite o prato agora". Ficou a regra: o modelo nunca inventa um sim, só tira um tropeço
+ao lado de um sim que as regras já acharam.
 
 **Compra.** Menos perguntas repetidas, que é o defeito que mais aparece na conversa.
 
-**Custa.** Uma chamada a mais em parte das confirmações, e um componente que não é determinístico dentro da trava. Por isso ele precisa de um
-conjunto de casos próprio. Os 525 casos de `test_proof.py` já são esse conjunto: o verificador roda neles antes de entrar, e não pode aceitar
-nenhum dos casos que hoje são recusa obrigatória.
+**Custa.** Uma chamada a mais em parte das confirmações, e um componente que não é determinístico dentro da trava.
 
-**Por que ainda não está feito.** É uma mudança na trava principal, a dois dias da entrega, sem tempo para uma bateria completa. O registro de
-recusas, que entrou nesta revisão, é o primeiro passo: ele mostra quantas recusas reais são indevidas, e com isso dá para decidir com número.
+**Como foi medido.** 48 frases rotuladas à mão, 30 que têm de continuar recusadas. Nenhuma das 30 foi levantada por Opus, Sonnet ou Haiku na
+versão final da instrução, depois de uma rodada em que uma foi. O detalhe está em
+[`evals/results/segunda-leitura`](../evals/results/segunda-leitura/LEIA-ME.md) e na [decisão 21](decisoes.md#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim).
+
+**O que ficou de fora.** As outras recusas continuam só com as regras, e algumas ainda erram. Ampliar a lista de recusas cautelosas pede um
+caso real do registro de recusas e uma frase nova na calibração, uma de cada vez.
 
 ## 6. Modelo extrator dos fatos
 
@@ -154,11 +161,36 @@ resistência de cima" não cabe em botão.
 
 **Quando vale.** Assim que o canal for WhatsApp ou Telegram. É a mudança mais barata para as duas decisões mais caras.
 
+## 11. Langfuse para a avaliação
+
+**A pergunta.** O Langfuse seria melhor para a avaliação do que o programa do repositório?
+
+**Resposta curta.** Não como troca. Como complemento, sim, mas não agora.
+
+| | Programa do repositório | Langfuse |
+|---|---|---|
+| Cliente simulada com fatos escondidos | Sim, `evals/persona.py` | Não tem. Seria escrita do mesmo jeito |
+| Checagem em código contra a verdade do cenário e o estado salvo | Sim, `evals/graders.py` | Não tem. Recebe a nota pronta |
+| Avaliador por modelo, barrado se não passar na calibração | Sim, `evals/judge.py`, 63 casos | Tem avaliador por modelo. A trava de calibração seria nossa |
+| Comparação com a versão só com prompt | Sim, `--variant baseline` | Compara rodadas, se alguém mandar as duas |
+| Ver a conversa chamada por chamada | Arquivo JSON e `evals.replay` | **Melhor**: árvore de chamadas na tela |
+| Histórico de rodadas | Pastas em `evals/results/` | **Melhor**: gráfico ao longo do tempo |
+| Pessoa rotulando conversas | Não tem. Os rótulos são meus | **Melhor**: fila de anotação |
+| Conversas de produção | Só o registro de recusas e de segunda leitura | **Melhor**: rastreio de tudo |
+| Rodar sem serviço externo | Sim, `pytest` e uma pasta | Não. Conta na nuvem ou servidor próprio |
+
+**Por que não agora.** O que dá valor a esta avaliação é o que o Langfuse não traz, e o que ele traz de melhor serve a um agente em uso, com
+conversas de verdade e alguém para olhar. Aqui não há uso real ainda, não há chave no ambiente para testar a integração, e código de
+integração que nunca rodou contra o serviço é pior do que não ter.
+
+**Quando entra, e por onde.** O Hermes já tem o plugin de catálogo `langfuse`, ligado por três variáveis `HERMES_LANGFUSE_*`. O rastreio das
+conversas de produção sai daí, sem código nosso. As notas da avaliação iriam por um arquivo pequeno em `evals/`, sem efeito quando não há
+chave. Ver a [decisão 23](decisoes.md#23-langfuse-não-entra-agora).
+
 ## O que eu faria a seguir, em ordem
 
-1. **Cenários separados e três repetições.** Sem isso, nenhuma das mudanças abaixo tem como provar que melhorou. Ver
-   [avaliacao.md](avaliacao.md#quanto-confiar-nesses-números).
-2. **Verificador por modelo (item 5),** medido nos 525 casos e nas recusas reais.
-3. **Sonnet e Haiku nos mesmos cenários (item 9).**
-4. **Aceite por botão (item 10),** quando houver canal com botões.
+1. **Mais cenários separados, escritos por outra pessoa.** Os sete de hoje são meus. Ver [avaliacao.md](avaliacao.md#quanto-confiar-nesses-números).
+2. **Ampliar a segunda leitura com casos reais,** a partir de `refusals.jsonl` e `verifier.jsonl`, uma recusa de cada vez.
+3. **Aceite por botão (item 10),** quando houver canal com botões.
+4. **Langfuse (item 11),** quando houver uso real.
 5. **Subagente de pesquisa em quarentena (item 4),** se aparecer um caso de injeção que as travas atuais não seguram.
