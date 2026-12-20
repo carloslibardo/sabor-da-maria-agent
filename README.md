@@ -130,6 +130,8 @@ Gás e espaço na geladeira têm validade de uma semana. Forno e técnica não v
 |---|---|
 | Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. Antes disso, a ferramenta diz quantos itens faltam, e não quais |
 | O modelo dizer "sim" por ela | A confirmação leva uma frase dela, sem negação e sem dúvida, que fala daquele assunto |
+| Recusar um sim claro por causa de uma palavra a mais | Em duas recusas cautelosas, uma segunda leitura por modelo pode levantar a recusa. Ela nunca inventa um sim |
+| Comprar o que ela já tem com outro nome | A receita diz "frango" e a despensa tem "Peito de frango": o prato só é aceito depois de ela dizer se usa o dela |
 | Resumo da conversa valer como fala dela | Resumo que o Hermes escreve em conversa longa não conta como prova |
 | Receita ou link inventado | A página precisa ter sido aberta, e a receita é comparada com o texto dela. Link que não foi aberto sai da resposta |
 | Conta errada na resposta | Todo valor em reais é comparado com o que as ferramentas, as páginas e ela disseram. O que não bate sai com aviso |
@@ -165,12 +167,14 @@ As duas reprovadas, o histórico das seis baterias, a calibração do avaliador 
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.035 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.135 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade | 14 cenários | `python -m evals.run --k 3 --max-usd 10` |
+| Conversas reais | O comportamento com um modelo de verdade | 14 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3` |
+| Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | `python -m evals.second_reading` |
 
-Só a última camada gasta dinheiro, e o comando para quando chega ao limite informado. Os testes de unidade e o `ruff` rodam a cada push.
+Só as duas últimas camadas chamam modelo. Com `--auth claude-login` elas usam a assinatura do Claude já logada na máquina, sem chave de API; sem
+isso, usam `ANTHROPIC_API_KEY`, e o comando para quando chega ao limite informado. Os testes de unidade e o `ruff` rodam a cada push.
 
 Para preparar o ambiente: `pip install pytest -r evals/requirements.txt`, com Python 3.11 ou mais novo. Contrato e ponta a ponta precisam também do
 Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliacao.md#como-rodar).
@@ -178,9 +182,11 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
 ## Limites conhecidos
 
 - **O lucro mostrado é sobre os ingredientes.** Gás, energia, embalagem e trabalho ficam de fora, como no desafio, e o agente avisa.
-- **A prova é por regras de linguagem.** Elas barram negação, dúvida, assunto trocado e fala antiga, mas português falado tem mais jeitos do que
-  qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo, o que às vezes repete uma pergunta já respondida. É a fraqueza
-  principal, e a saída proposta está em [docs/alternativas.md](docs/alternativas.md#5-verificador-por-modelo-para-as-provas).
+- **A prova é por regras de linguagem, com uma segunda leitura estreita.** As regras barram negação, dúvida, condição, assunto trocado e fala
+  antiga, mas português falado tem mais jeitos do que qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo. A segunda
+  leitura por modelo tira só dois tipos de recusa cautelosa; as outras ainda repetem pergunta de vez em quando. Ver
+  [docs/guardrails.md](docs/guardrails.md#como-a-prova-funciona).
+- **A segunda leitura não é determinística.** Foi medida em 48 frases, e não levantou nenhuma recusa que devia ficar, mas é um modelo.
 - **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um.
 - **O aviso de valor olha a resposta final.** Um recado que o modelo escreva entre uma ferramenta e outra não passa por ele.
 - **Medidas caseiras viram gramas por uma tabela média.** O valor aparece como estimado.
@@ -200,7 +206,7 @@ A lista inteira, com o que não foi corrigido e em que ordem eu corrigiria, est�
 | [avaliacao.md](docs/avaliacao.md) | Testes, cenários, avaliador, resultados e quanto confiar neles |
 | [alternativas.md](docs/alternativas.md) | Outras arquiteturas: MCP, grafo, vários agentes, verificador por modelo, memória vetorial |
 | [revisao.md](docs/revisao.md) | Revisão de dezembro: o que foi verificado, corrigido e recomendado |
-| [demo.md](docs/demo.md) | Roteiro da demonstração |
+| [demo.md](docs/demo.md) | Roteiro da demonstração e a gravação de conversas reais |
 | [desafio.md](docs/desafio.md) | O enunciado |
 
 ## Onde está cada coisa
