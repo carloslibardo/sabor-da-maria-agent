@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from . import catalog, proof, recipe, views
+from . import catalog, proof, recipe, verifier, views
 from .checks import SaborError, positive, whole
 from .evidence import Evidence, canonical_url
 from .ledger import BUDGET, Ledger, Offer, Plan
@@ -36,9 +37,10 @@ class Books:
 
 
 class Consultant:
-    def __init__(self, store: Store, pantry_path: Path, evidence: Evidence) -> None:
+    def __init__(self, store: Store, pantry_path: Path, evidence: Evidence, reader: verifier.Reader | None = None) -> None:
         self.store = store
         self.evidence = evidence
+        self.reader = reader  # a second reading for the refusals the rules make out of caution; none means the rules alone
         self._pantry_path = Path(pantry_path)
 
     # ---------------------------------------------------------------- pantry
@@ -123,7 +125,8 @@ class Consultant:
                 f"“{name}” não está na despensa", "use o nome que aparece em pantry_view; has_at_home serve só para temperos"
             )
         key = recipe.item_key(name, pantry)
-        self._accept_proof(proof.confirms(heard, catalog.subject(key, name), "yes"))
+        subject = catalog.subject(key, name)
+        self._accept_proof(proof.confirms(heard, subject, "yes"), lambda r: verifier.confirmation(heard, subject, r.problem))
         with self.store.change("pantry_update", {"item": key, "at_home": True, "quote": heard.quote}) as state:
             state["pantry_updates"][key] = {"at_home": True, "quote": heard.quote, "at": now()}
         return {"ok": True, "item": name, "situacao": "ela tem em casa; fica fora das compras e do custo"}
@@ -273,7 +276,10 @@ class Consultant:
             if value is None:
                 raise SaborError(f"falta o número em “{fact['fact']}”", "envie value: número de bocas, ou minutos por sessão")
             value = whole(value, fact["fact"])
-        short = self._accept_proof(proof.confirms(heard, catalog.subject(key, label), status, value))
+        subject = catalog.subject(key, label)
+        short = self._accept_proof(
+            proof.confirms(heard, subject, status, value), lambda r: verifier.confirmation(heard, subject, r.problem)
+        )
         before = state["kitchen"].get(key)
         changed = before and (before["status"], before.get("value")) != (status, value)
         if changed and self.evidence.position(session, before["quote"]) > heard.index:
@@ -392,7 +398,9 @@ class Consultant:
         heard = self._require_quote(session, quote, latest=decision == "accept")
         if decision == "accept":
             others = [d["name"] for k, d in state["dishes"].items() if k != key]
-            self._accept_proof(proof.accepts(heard, dish["name"], others))
+            self._accept_proof(
+                proof.accepts(heard, dish["name"], others), lambda r: verifier.acceptance(heard, dish["name"], r.problem)
+            )
             books = self.books(state)
             self._require_sound_accounts(books)
             blockers = self.blockers(books, key)
@@ -696,11 +704,28 @@ class Consultant:
             detail = f"falta resolver {', '.join(names)}" if names else f"as compras passam de {brl(BUDGET)}"
             raise SaborError(f"as contas dos pratos já aceitos não fecham: {detail}", "resolva os alertas com ela antes")
 
-    @staticmethod
-    def _accept_proof(result: proof.Refusal | bool | None) -> bool:
-        if isinstance(result, proof.Refusal):
-            raise SaborError(result.problem, result.fix)
-        return bool(result)
+    def _accept_proof(
+        self, result: proof.Refusal | bool | None, ask: Callable[[proof.Refusal], verifier.Question] | None = None
+    ) -> bool:
+        if not isinstance(result, proof.Refusal):
+            return bool(result)
+        if result.soft and ask and self.reader and self._second_reading(ask(result)).lifts:
+            return result.short
+        raise SaborError(result.problem, result.fix)
+
+    def _second_reading(self, question: verifier.Question) -> verifier.Verdict:
+        """Ask the reader, and keep what it said. A reader that breaks is a reader that is not sure."""
+        try:
+            verdict = self.reader(question)
+        except Exception as error:  # noqa: BLE001 - a model call can fail in any way, and the refusal must stand
+            verdict = verifier.Verdict(verifier.UNSURE, f"leitor falhou: {type(error).__name__}: {error}"[:300])
+        record = {"tipo": question.kind, "anotacao": question.claim, "recusa": question.refused}
+        record |= {"ela_disse": question.message, "pergunta": question.asked, "trecho": question.quote}
+        try:
+            self.store.note(verifier.LOG, record | {"veredito": verdict.answer, "motivo": verdict.reason})
+        except OSError:
+            pass  # the note is for people; the verdict does not depend on it
+        return verdict
 
     def _require_quote(self, session: str | None, quote: str, latest: bool = False) -> proof.Heard:
         if heard := self.evidence.find(session, quote, latest=latest):

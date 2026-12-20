@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 from . import schemas
-from .sabor import views
+from .sabor import verifier, views
 from .sabor.consultant import Consultant, SaborError
 from .sabor.evidence import Evidence, canonical_url, unknown_amounts
 from .sabor.store import StateError, Store
@@ -48,11 +48,31 @@ def _sheet(home: Path) -> Path:
     return shipped if shipped.exists() else Path(__file__).resolve().parents[2] / "data" / SHEET
 
 
+def _reader(llm: object) -> verifier.Reader | None:
+    """The second reading runs on the model of the conversation, through the host. SABOR_VERIFIER=off leaves the rules alone."""
+    if llm is None or os.environ.get("SABOR_VERIFIER", "on").strip().lower() in ("off", "0", "no", "false"):
+        return None
+
+    def read(question: verifier.Question) -> verifier.Verdict:
+        result = llm.complete_structured(
+            instructions=verifier.INSTRUCTIONS,
+            input=[{"type": "text", "text": question.text()}],
+            json_schema=verifier.SCHEMA,
+            schema_name="veredito",
+            max_tokens=300,
+            timeout=45,
+            purpose="sabor.proof-verifier",
+        )
+        return verifier.verdict(result.parsed)
+
+    return read
+
+
 class Plugin:
-    def __init__(self, home: Path) -> None:
+    def __init__(self, home: Path, llm: object = None) -> None:
         self.evidence = Evidence()
         self.store = Store(home / "sabor-da-maria")
-        self.consultant = Consultant(self.store, _sheet(home), self.evidence)
+        self.consultant = Consultant(self.store, _sheet(home), self.evidence, _reader(llm))
 
     def handler(self, name: str):
         method = getattr(self.consultant, name)
@@ -154,7 +174,7 @@ def _last_reply_was_flagged(history: list[dict]) -> bool:
 
 
 def register(ctx) -> None:
-    plugin = Plugin(_home())
+    plugin = Plugin(_home(), getattr(ctx, "llm", None))
     for spec in schemas.TOOLS:
         ctx.register_tool(
             name=spec["name"],

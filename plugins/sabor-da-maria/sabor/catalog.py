@@ -259,6 +259,12 @@ def subject(key: str, label: str) -> Subject:
     return Subject(key, item.label, speech, "|".join([speech, *extra]), key in WITH_VALUE, item.kind == "technique")
 
 
+def asking(key: str, label: str) -> str:
+    """The plain question that a fact answers."""
+    item = _BY_KEY.get(key)
+    return item.question if item else f"Você tem {label}?"
+
+
 def mentioned(words: str) -> set[str]:
     """Catalogue facts that a piece of her message names."""
     return {key for key, item in _SUBJECTS.items() if item.in_speech(words)}

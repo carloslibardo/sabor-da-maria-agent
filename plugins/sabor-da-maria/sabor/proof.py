@@ -215,8 +215,16 @@ class Heard:
 
 @dataclass(frozen=True)
 class Refusal:
+    """Why a quote proves nothing.
+
+    ``soft`` marks the two refusals where the rules did find her yes and stumbled on something else in the sentence:
+    words they do not know, or what looks like a catch. A second reading may lift those. It can never make up a yes.
+    """
+
     problem: str
     fix: str
+    soft: bool = False
+    short: bool = False  # for a lifted confirmation: the answer named no subject
 
 
 @dataclass(frozen=True)
@@ -241,6 +249,7 @@ def confirms(heard: Heard, subject: Subject, status: str, value: int | None = No
     """Why the quote does not prove the fact. When it does: True for a short answer that names no subject, else False."""
     clauses = _clauses(heard.message)
     short = False
+    cautious: Refusal | None = None
     for first, last in _places(clauses, heard.quote):
         touched, sentence, after = _around(clauses, first, last)
         if not _names(subject, clauses, first, last, sentence):
@@ -261,11 +270,12 @@ def confirms(heard: Heard, subject: Subject, status: str, value: int | None = No
             if subject.has_number
             else _affirmed(subject, clauses, first, touched, sentence, after, subject.in_question(norm(heard.asked)))
         )
-        if refusal:
+        if refusal and not refusal.soft:
             return refusal
+        cautious = cautious or refusal
     if status == "yes" and (denial := _denied_later(heard, clauses, subject, value)):
         return Refusal(f"depois disso ela disse “{denial}”", "vale a última palavra dela; pergunte de novo se ficou dúvida")
-    return short
+    return replace(cautious, short=short) if cautious else short
 
 
 def works_for_her(heard: Heard, subject: Subject, note: str) -> Refusal | None:
@@ -305,6 +315,7 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
     other_dishes = set().union(*(_stems(name) for name in others or [])) - _stems(dish)
     offered = "?" in heard.asked and bool(_OFFER.search(asked) or set(_key_words(dish)) & set(asked.split()))
     about_price = _asks_about_price(heard.asked)
+    cautious: Refusal | None = None
     for first, last in _places(clauses, heard.quote):
         touched, sentence, _ = _around(clauses, first, last)
         text = " ".join(c.words for c in touched)
@@ -331,8 +342,8 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         if not _ACCEPT.search(whole) and not (offered and _GO_AHEAD.search(whole)):
             return Refusal("isso não é um aceite deste prato", fix)
         if not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
-            return Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix)
-    return None
+            cautious = cautious or Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix, soft=True)
+    return cautious
 
 
 def _asks_about_price(asked: str) -> bool:
@@ -539,12 +550,11 @@ def _affirmed(
         ending = "guarde status no, proponha cozinhar tudo hoje, de uma vez, e guarde o sim dela em workaround"
         way = ending if subject.key == "gas" else "confirme se está funcionando hoje"
         return Refusal(f"ela contou um problema com {subject.label}", way)
-    if (
+    catch = (
         not subject.technique
         and subject.key != "espaco_geladeira"
         and any(_has_a_catch(c, subject) for c in about if c in sentence or _opens(c, after))
-    ):
-        return Refusal(f"ela pôs um porém em {subject.label}", "pergunte se funciona bem hoje")
+    )
     if any(_UNSURE.search(c.words) for c in about if c in sentence):
         return Refusal("ela não deu certeza", "pergunte de um jeito concreto: já usou? já fez? como ficou?")
     whole = " ".join(c.words for c in sentence)
@@ -557,12 +567,11 @@ def _affirmed(
     if subject.technique and not asked and not _does(subject, whole):
         return Refusal(f"ela não disse que já fez {subject.label}", again)
     knows = subject.technique and _KNOWS_HOW.search(whole)
-    if (
-        not knows
-        and not _YES.search(whole)
-        and not _NO_TROUBLE.search(whole)
-        and not (subject.key in _YES_TO and _YES_TO[subject.key].search(whole))
-    ):
+    said_yes = knows or _YES.search(whole) or _NO_TROUBLE.search(whole)
+    said_yes = said_yes or (subject.key in _YES_TO and _YES_TO[subject.key].search(whole))
+    if catch:  # with her yes in the sentence the catch may be a misreading, and a second reading may lift it
+        return Refusal(f"ela pôs um porém em {subject.label}", "pergunte se funciona bem hoje", soft=bool(said_yes))
+    if not said_yes:
         return Refusal(f"isso não é uma confirmação de {subject.label}", again)
     return None
 
