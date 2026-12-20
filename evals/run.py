@@ -193,6 +193,7 @@ def _play(run: dict, scenario: dict, args: argparse.Namespace, key: str, custome
             driver, lambda s: Persona(customer, s["goal"], s["facts"], s.get("style", ""), pantry), scenario, run["sessions"]
         )
         run["state"], run["summary"] = driver.state(), _summary(driver)
+        run["readings"] = driver.notes("verifier.jsonl")  # what the second reading was asked, and what it answered
 
 
 def her_pantry() -> str:

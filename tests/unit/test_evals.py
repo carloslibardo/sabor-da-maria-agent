@@ -707,6 +707,26 @@ def test_report_shows_how_much_the_conversation_cost_her():
     assert report.refusals(run_) == ["ela não deu certeza"] * 4
 
 
+def test_report_counts_what_the_second_reading_did():
+    run_ = graded("a", 1, True, True)
+    run_["readings"] = [
+        {"veredito": "sim"},
+        {"veredito": "incerto", "motivo": "leitor falhou: TimeoutError"},
+        {"veredito": "nao"},
+    ]
+    text = report.render([run_, graded("b", 1, True, True)], TITLES, "full-x", 0.1)
+    assert "Segunda leitura: chamada 3 vezes, levantou 1 recusas, falhou 1 vezes" in text
+
+
+def test_the_driver_reads_the_notes_the_plugin_kept(tmp_path):
+    driver = HermesDriver.__new__(HermesDriver)
+    driver.profile = tmp_path
+    assert driver.notes("verifier.jsonl") == []
+    (tmp_path / "sabor-da-maria").mkdir()
+    (tmp_path / "sabor-da-maria" / "verifier.jsonl").write_text('{"veredito": "sim"}\n\n{"veredito": "nao"}\n', encoding="utf-8")
+    assert [n["veredito"] for n in driver.notes("verifier.jsonl")] == ["sim", "nao"]
+
+
 def test_refusals_of_a_profile_are_grouped_by_reason(tmp_path):
     from evals import refusals
 
