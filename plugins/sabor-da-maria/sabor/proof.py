@@ -164,7 +164,7 @@ _ALREADY_THE_REST = re.compile(
 )  # "só 3, uma queimou"
 _FAULT = re.compile(r"\bnao (funcion\w+|prest\w+|pegam?|acendem?|ta|esta|estao)\b")
 _POORLY = re.compile(  # it works, but not well enough to count on
-    r"\b(entupid[oa]s?|ruim|ruins|pessim[oa]s?|fra(c|qu)\w+|falha(m|ndo)?|problem\w+|precis\w+ (de )?(um )?(consert\w+|arrum\w+|ajeit\w+)|as vezes|de vez em quando|(pra|para) (consertar|arrumar)|apaga\w*|vaza\w*|deslig\w+|falh(ou|ava))\b"
+    r"\b(entupid[oa]s?|ruim|ruins|pessim[oa]s?|fra(c|qu)\w+|falha(m|ndo)?|problem\w+|precis\w+ (de )?(um )?(consert\w+|arrum\w+|ajeit\w+)|as vezes|de vez em quando|(pra|para) (consertar|arrumar)|apaga\w*|vaza\w*|deslig\w+|falh(ou|ava)|queima(m|va|vam)?|cru[as]?)\b"
 )
 _ONE_OF_THEM = re.compile(  # "uma não dá chama": after the number of burners, one told apart has something wrong
     r"^(?:mas |so que |porem |e |ai |tem )*(?:(?:uma|duas|tres|\d)\b|(?:a|as) outras?\b)(?! (?:botij|panela|grande|pequen|medi|maravilha|beleza|delicia))"

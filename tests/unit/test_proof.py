@@ -60,6 +60,13 @@ def test_hurry_is_not_an_answer(table):
     refused(table, "forno", "Adorei o escondidinho gratinado", "não é uma confirmação")
 
 
+@pytest.mark.parametrize("said", ["Tenho, faço bolo e queima", "tenho sim, só que queima embaixo e fica cru em cima"])
+def test_an_oven_that_burns_the_food_is_not_a_good_oven(table, said):
+    table.asks("Você tem forno que funcione bem?")
+    table.says(said)
+    refused(table, "forno", said, "problema")
+
+
 def test_her_last_word_wins_over_an_older_one(table):
     table.says("tenho forno sim, novinho")
     confirm(table, "forno", "tenho forno sim")
