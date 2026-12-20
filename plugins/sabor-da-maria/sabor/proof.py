@@ -96,6 +96,7 @@ _ANOTHER_WISH = re.compile(
     r"\b(outr[oa]s?|cancel\w+|tirar|pensar|explic\w+|esper\w+|car[oa]|decidir|antes|ruim|mas|porem|so que)\b|\bver\b.*\bprimeiro\b"
 )
 # With a short "pode", "ok" or "sim", every other word must be one of these or point to the dish.
+_MONEY_WORDS = {"r", "reais", "centavos"}  # "R$ 17,90" reads as "r 17 90": a price beside her yes is not another wish
 _WITH_A_YES = set(
     "sim pode ser isso claro certeza perfeito perfeita beleza blz ok okay bom boa otimo otima certo certinho show manda mande combinado fechado"
     " fechou partiu obrigada obrigado brigada legal ideia delicia maravilha tudo bem ta e por poe ponha coloca colocar bota botar pra dentro"
@@ -348,7 +349,7 @@ def _wants_something_else(words: str, dish: str) -> bool:
 
 def _unknown(words: list[str], dish: str, more: set[str] = frozenset()) -> bool:
     """One of the words neither points to this dish nor is small talk. Refusing what is unknown leaves no list of refusals to complete."""
-    known = _WISH_FILLER | _WISH_FOR_IT | more | set(_WORDS) | set(norm(dish).split())
+    known = _WISH_FILLER | _WISH_FOR_IT | more | set(_WORDS) | set(norm(dish).split()) | _MONEY_WORDS
     said = [w for w in words if w not in known and not w.isdigit()]
     return any(not _stems(w) or not _stems(w) <= _stems(dish) for w in said)
 
