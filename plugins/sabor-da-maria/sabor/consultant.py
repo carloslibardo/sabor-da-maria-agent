@@ -176,7 +176,8 @@ class Consultant:
             "source": source,
             "yield_problem": self._yield_problem(session, portions, portions_quote, page_text, her_own),
             "ingredients": [
-                recipe.ingredient(i, pantry, source_text, her_own, self._she_changed(session, i)) for i in ingredients
+                recipe.ingredient(i, pantry, source_text, her_own, self._she_changed(session, i), self._she_buys(session, i))
+                for i in ingredients
             ],
             "requirements": catalog.declared(equipment or [], techniques or [], f"{steps}\n{recipe.preparation(page_text)}"),
             "workarounds": {},
@@ -200,6 +201,13 @@ class Consultant:
             raise SaborError(
                 f"ela não disse esta quantidade de {raw['name']}", "use a quantidade que ela falou, ou pergunte de novo"
             )
+        return True
+
+    def _she_buys(self, session: str | None, raw: dict) -> bool:
+        """She has a kind of this at home and chose to buy it anyway. Only her words settle that."""
+        if not raw.get("buy_quote"):
+            return False
+        self._accept_proof(proof.buys(self._require_quote(session, raw["buy_quote"])))
         return True
 
     def _yield_problem(self, session: str | None, portions: int, quote: str, page_text: str, her_own: bool) -> str:
@@ -570,6 +578,8 @@ class Consultant:
                     }
                 )
         found += views.recipe_blockers(dish)
+        if key not in books.plans:
+            found += self._kinds_at_home(books, dish)
         plan = self._plan(books, key)
         found += [views.purchase_blocker(p) for p in plan.problems]
         if key not in books.plans and plan.purchase_total > books.free:
@@ -580,6 +590,18 @@ class Consultant:
                     "pergunta": "Quer trocar um ingrediente, fazer menos, ou escolher outro prato?",
                 }
             )
+        return found
+
+    @staticmethod
+    def _kinds_at_home(books: Books, dish: dict) -> list[dict]:
+        """The dish would buy something she already has a kind of. She decides whether hers will do, not the model."""
+        found, at_home = [], _at_home(books.state)
+        for raw in dish["ingredients"]:
+            if raw["key"] in books.pantry.items or raw["key"] in at_home or raw["to_taste"] or raw.get("buys"):
+                continue
+            has = [i for i in books.pantry.kinds(raw["name"]) if books.ledger.available(i.key) > 0]
+            if has:
+                found.append(views.kind_blocker(raw["name"], [(i.name, books.ledger.available(i.key), i.unit) for i in has]))
         return found
 
     @staticmethod

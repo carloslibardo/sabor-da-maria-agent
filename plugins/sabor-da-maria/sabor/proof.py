@@ -96,6 +96,7 @@ _ANOTHER_WISH = re.compile(
     r"\b(outr[oa]s?|cancel\w+|tirar|pensar|explic\w+|esper\w+|car[oa]|decidir|antes|ruim|mas|porem|so que)\b|\bver\b.*\bprimeiro\b"
 )
 # With a short "pode", "ok" or "sim", every other word must be one of these or point to the dish.
+_TO_BUY = re.compile(r"\b(compr\w+|mercado|busc\w+|trag\w+|peg\w+)\b")
 _MONEY_WORDS = {"r", "reais", "centavos"}  # "R$ 17,90" reads as "r 17 90": a price beside her yes is not another wish
 _WITH_A_YES = set(
     "sim pode ser isso claro certeza perfeito perfeita beleza blz ok okay bom boa otimo otima certo certinho show manda mande combinado fechado"
@@ -352,6 +353,20 @@ def _unknown(words: list[str], dish: str, more: set[str] = frozenset()) -> bool:
     known = _WISH_FILLER | _WISH_FOR_IT | more | set(_WORDS) | set(norm(dish).split()) | _MONEY_WORDS
     said = [w for w in words if w not in known and not w.isdigit()]
     return any(not _stems(w) or not _stems(w) <= _stems(dish) for w in said)
+
+
+def buys(heard: Heard) -> Refusal | None:
+    """She has a kind of the ingredient at home and says she will buy the one of the recipe anyway."""
+    again = "pergunte se ela usa o que tem em casa ou prefere comprar"
+    clauses = _clauses(heard.message)
+    for first, last in _places(clauses, heard.quote):
+        touched, _, _ = _around(clauses, first, last)
+        text = " ".join(c.words for c in touched)
+        if touched[0].question:
+            return Refusal("isso é uma pergunta dela, não uma escolha", again)
+        if re.search(r"\bnao (quero|vou|preciso|precisa|vale|da para|da pra)( \w+)? compr", text) or not _TO_BUY.search(text):
+            return Refusal("ela não disse que prefere comprar", again)
+    return None
 
 
 def chose_price(heard: Heard, price: Decimal) -> Refusal | None:

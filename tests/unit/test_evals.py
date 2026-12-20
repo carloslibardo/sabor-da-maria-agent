@@ -706,3 +706,10 @@ def test_refusals_of_a_profile_are_grouped_by_reason(tmp_path):
     assert text.index("ela pôs um porém em … (2)") < text.index("não encontrei “…” na última mensagem dela (1)")
     assert "funciona bem. Mas espinafre eu não faço" in text and "E o forno?" in text
     assert refusals.render([]) == "Nenhuma recusa registrada.\n"
+
+
+def test_the_simulated_customer_knows_her_own_pantry():
+    pantry = run.her_pantry()
+    assert "- Peito de frango: 2 kg" in pantry and "- Ovos: 30 un" in pantry
+    system = Persona(None, "vender", [], pantry=pantry).system
+    assert "- Peito de frango: 2 kg" in system and "A despensa acima é a verdade" in system

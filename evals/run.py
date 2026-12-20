@@ -184,8 +184,20 @@ def _play(run: dict, scenario: dict, args: argparse.Namespace, key: str, custome
     overlay = HERE / "baseline" if args.variant == "baseline" else None
     options = {"api_key": key, "model": args.model, "auth": args.auth, "page": scenario.get("page")}
     with HermesDriver(PROFILE, overlay=overlay, **options) as driver:
-        converse(driver, lambda s: Persona(customer, s["goal"], s["facts"], s.get("style", "")), scenario, run["sessions"])
+        pantry = her_pantry()
+        converse(
+            driver, lambda s: Persona(customer, s["goal"], s["facts"], s.get("style", ""), pantry), scenario, run["sessions"]
+        )
         run["state"], run["summary"] = driver.state(), _summary(driver)
+
+
+def her_pantry() -> str:
+    """What the simulated customer has at home: the spreadsheet, so that she does not contradict it when asked."""
+    from sabor.pantry import load_pantry
+    from sabor.text import qty
+
+    items = load_pantry(HERE.parent / "data" / "despensa_dona_maria.xlsx").items.values()
+    return "\n".join(f"- {item.name}: {qty(item.stock, item.unit)}" for item in items)
 
 
 def _saved(run: dict, folder: Path) -> dict:

@@ -27,6 +27,7 @@ BLOCKER = {
     "passa_do_orcamento": "passa do orçamento",
     "fora_da_receita": "diferente da receita",
     "rendimento": "rendimento sem confirmação",
+    "tem_parecido": "ela tem um parecido em casa",
 }
 KITCHEN = ("falta_perguntar", "ela_nao_tem", "nao_cabe")
 PROFIT_NOTE = "Esse lucro ainda não paga gás, embalagem nem o seu trabalho."
@@ -123,6 +124,15 @@ def recipe_blockers(dish: dict) -> list[dict]:
         )
         found.append({"tipo": "rendimento", "detalhe": dish["yield_problem"], "pergunta": question})
     return found
+
+
+def kind_blocker(name: str, has: list[tuple[str, Decimal, str]]) -> dict:
+    hers = " e ".join(f"{qty(stock, unit)} de {item}" for item, stock, unit in has)
+    return {
+        "tipo": "tem_parecido",
+        "detalhe": f"a receita pede {name}, e ela tem {' e '.join(item for item, _, _ in has)}",
+        "pergunta": f"A receita pede {name}. Você tem {hers} em casa. Dá para usar o que você tem, ou prefere comprar?",
+    }
 
 
 def purchase_blocker(problem: Problem) -> dict:
