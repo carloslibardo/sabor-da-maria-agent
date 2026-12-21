@@ -15,5 +15,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$(dirname "$out")"
 asciinema rec --headless --overwrite --window-size 100x34 -q -c "$python -m evals.replay --speed $speed $*" "$out.cast"
 agg --cols 100 --rows 34 --font-size 16 --theme monokai "$out.cast" "$work/demo.gif" >/dev/null 2>&1
-ffmpeg -y -loglevel error -i "$work/demo.gif" -movflags faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" "$out.mp4"
+# 8 frames a second and a high crf: text on a still background stays readable, and four minutes fit in about 10 MB.
+ffmpeg -y -loglevel error -i "$work/demo.gif" -movflags faststart -pix_fmt yuv420p -c:v libx264 -preset slow -crf 36 \
+  -vf "fps=8,scale=trunc(iw/2)*2:trunc(ih/2)*2" "$out.mp4"
 ls -la "$out.cast" "$out.mp4"
