@@ -220,6 +220,7 @@ em 8 na primeira bateria para 7 em 8 na última.
 | `a2b4f0a` | 9 de 14 | Ela pediu o preço quatro vezes antes de aceitar e desistiu. Três preços apareceram sem o mínimo |
 | `3b5932a` | 9 de 14 | O agente somou de cabeça, e o aviso pegou. Ele prometia "três respostinhas" e fazia mais |
 | `cd94701` | **12 de 14** | Versão final. Só com prompt: 6 de 14 no que vale para as duas, contra 13 de 14 |
+| `d35d1f6` | 26 de 63 | Primeira com três conversas por cenário e com 7 cenários separados. A linguagem simples reprovou 32 de 42, com o avaliador mais duro que na anterior. Ver [avaliacao.md](avaliacao.md#bateria-de-dezembro) |
 
 Baterias interrompidas porque o código mudou no meio não entram na conta. Antes da última, decidi publicar o resultado qualquer que fosse.
 

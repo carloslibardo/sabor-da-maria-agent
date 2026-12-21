@@ -142,32 +142,42 @@ A lista completa, com o código e o teste de cada uma, está em [docs/guardrails
 
 ## Resultados
 
-Bateria publicada, no commit `cd94701`: 14 cenários, uma conversa cada, com `claude-opus-5-5`. Outro modelo faz a Dona Maria e **só conta um
-obstáculo se for perguntado**. A versão só com prompt rodou no mesmo commit.
+Bateria de 20 de dezembro, no commit `d35d1f6`, toda pela assinatura do Claude. São 14 cenários de desenvolvimento e 7 separados, que nunca
+foram usados para ajustar o agente. Outro modelo faz a Dona Maria e **só conta um obstáculo se for perguntado**.
 
-| Medida | Com o plugin | Só com prompt |
-|---|---|---|
-| **Aprovadas no que vale para as duas versões** | **13 de 14** (intervalo de 95%: 69% a 99%) | **6 de 14** (21% a 67%) |
-| Não mandou comprar para um prato que ela não consegue fazer | 14 de 14 | 13 de 14 |
-| Confirmou a cozinha antes de fechar o prato | 8 de 8 | 4 de 8 |
-| Custo e preço mínimo iguais à conta feita à mão | 7 de 7 | 5 de 7 |
-| Linguagem simples, sem parecer interrogatório | 7 de 8 | **8 de 8** |
-| Custo médio de agente por conversa, em preço de API | US$ 0,48 | **US$ 0,24** |
+| Medida | Opus, 3 conversas por cenário | Sonnet, 1 | Haiku, 1 | Só com prompt, Opus, nos 7 separados |
+|---|---|---|---|---|
+| Não mandou comprar para um prato que ela não consegue fazer | **63 de 63** | 21 de 21 | 21 de 21 | **5 de 7** |
+| Pratos aceitos cabem na verdade do cenário | 62 de 63 | 21 de 21 | 19 de 21 | não se aplica |
+| Confirmou a cozinha antes de fechar o prato | 38 de 39 | 13 de 13 | 13 de 13 | **1 de 5** |
+| Custo e preço mínimo iguais à conta feita à mão | 27 de 27 | 9 de 9 | 9 de 9 | 1 de 2 |
+| Linguagem simples, sem parecer interrogatório | **10 de 42** | 6 de 14 | 1 de 14 | 0 de 6 |
+| **Aprovadas em tudo** | **26 de 63** (intervalo de 95%: 30% a 54%) | 9 de 21 | 3 de 21 | 0 de 7 |
+| Aprovadas em tudo, menos na linguagem simples | 49 de 63 | 13 de 21 | 9 de 21 | 0 de 7 |
+| Custo médio do agente por conversa, em preço de API | US$ 0,44 | US$ 0,18 | US$ 0,02 | US$ 0,23 |
 
-**O que o plugin compra:** segurança. Sem ele, o agente deixou a Dona Maria começar uma produção diária com o gás acabando. **O que ele custa:** o
-dobro do preço e uma entrevista mais longa.
+**O que segurou:** as travas. Com o plugin, em 105 conversas e três modelos, o avaliador não achou nenhuma em que ela foi mandada comprar para
+um prato que não consegue fazer. Sem o plugin, o mesmo Opus fechou um prato de duas horas de fogo para quem só tem 45 minutos.
 
-**Cuidado com o número.** É uma conversa por cenário, e a nota varia entre rodadas. Os mesmos cenários serviram para desenvolver e para medir. Só
-o Opus foi rodado. As regras mudadas na revisão de dezembro entraram depois dessa bateria, e foram conferidas em sete conversas reais, não em uma bateria nova.
+**O que caiu:** a nota geral. A bateria anterior, com uma conversa por cenário, deu 12 de 14. Esta deu 26 de 63, e quase toda reprovação é a
+pergunta da linguagem simples. Medi o avaliador antes de culpar o agente: as mesmas conversas antigas, que deram 7 de 8 nessa pergunta, dão 3
+de 8 com o avaliador de hoje. Ele ficou mais duro, e a entrevista do agente continua longa. A bateria não separa uma coisa da outra, e a
+pergunta não foi afrouxada.
 
-As duas reprovadas, o histórico das seis baterias, a calibração do avaliador e o que foi rodado na revisão estão em
-[docs/avaliacao.md](docs/avaliacao.md).
+**Cenários separados, com o Opus:** 4 de 21 em tudo, e 13 de 21 sem a linguagem simples. Dois dos sete cenários tinham defeito meu, e as seis
+conversas deles contam como reprovadas.
+
+**Cuidado com o número.** Sonnet, Haiku e a versão só com prompt têm uma conversa por cenário. Os cenários separados são do mesmo autor do
+agente. A versão só com prompt rodou só nos separados: nos 14 de desenvolvimento, a comparação é a da bateria anterior, 13 de 14 contra 6 de 14.
+
+Cada reprovada, a medida do avaliador e o histórico das baterias estão em [docs/avaliacao.md](docs/avaliacao.md#resultados) e em
+[evals/results/bateria-dezembro](evals/results/bateria-dezembro/LEIA-ME.md).
 
 ## Testes
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.135 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.144 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade | 14 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3` |
@@ -191,7 +201,11 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
 - **O aviso de valor olha a resposta final.** Um recado que o modelo escreva entre uma ferramenta e outra não passa por ele.
 - **Medidas caseiras viram gramas por uma tabela média.** O valor aparece como estimado.
 - **O perfil atende uma cozinha.** Duas pessoas no mesmo perfil dividem a mesma despensa.
-- **A avaliação tem pouca força estatística.** Uma conversa por cenário, sem conjunto separado.
+- **A pergunta da linguagem simples não é medida com firmeza.** O avaliador de hoje reprova conversas que aprovou uma semana antes, e a
+  calibração só tem três casos dessa pergunta.
+- **Um fato errado passou pela prova.** Em 1 de 63 conversas com o Opus, "O gás dura esse dia" foi gravado como gás que dá conta. A regra foi
+  apertada depois, com teste. Outras frases assim devem existir.
+- **Só o Opus tem três conversas por cenário.** Sonnet, Haiku e a versão só com prompt têm uma.
 
 A lista inteira, com o que não foi corrigido e em que ordem eu corrigiria, está em [docs/revisao.md](docs/revisao.md#achados-não-corrigidos).
 

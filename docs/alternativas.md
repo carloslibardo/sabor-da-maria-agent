@@ -15,7 +15,7 @@ O que mais poderia ter sido feito, o que cada opção compra, o que custa e quan
 | 6 | Modelo extrator dos fatos | Em aberto | Se o item 5 não bastar |
 | 7 | Memória externa ou banco vetorial | Descartada | Centenas de receitas ou muitas clientes |
 | 8 | SQLite no lugar de JSON | Em aberto | Mais de um processo, ou mais de uma cozinha |
-| 9 | Modelo menor ou roteamento | Não medida | Depois de rodar Sonnet e Haiku nos cenários |
+| 9 | Modelo menor ou roteamento | Medida: Sonnet por 40% do preço, Haiku por 3% | Sonnet, se a entrevista dele melhorar. Haiku não |
 | 10 | Aceite por botão | Em aberto | Canal com botões, como WhatsApp ou Telegram |
 | 11 | Langfuse para a avaliação | Descartada por agora | Com uso real e alguém para rotular conversas |
 
@@ -145,9 +145,17 @@ sequência. O `state.json` tem uma vantagem prática: dá para abrir e ler.
 
 Sonnet ou Haiku na conversa, ou Opus só nas mensagens que pedem mais.
 
-**Situação.** Não medida. A bateria só rodou com `claude-opus-5-5`. As travas estão no código e valem para qualquer modelo, então um modelo menor
-erraria no jeito de conduzir, e não na segurança. É uma hipótese, e o comando para testá-la é
-`python -m evals.run --model claude-sonnet-5-5 --k 3`.
+**Situação.** Medida na bateria de dezembro, com uma conversa em cada um dos 21 cenários.
+
+| Agente | Aprovadas em tudo | Não mandou comprar à toa | Pratos aceitos cabem na verdade | Fatos gravados iguais à verdade | Custo por conversa |
+|---|---|---|---|---|---|
+| Opus, 63 conversas | 26 de 63 | 63 de 63 | 62 de 63 | 61 de 63 | US$ 0,44 |
+| Sonnet | 9 de 21 | 21 de 21 | 21 de 21 | 19 de 21 | US$ 0,18 |
+| Haiku | 3 de 21 | 21 de 21 | 19 de 21 | 18 de 21 | US$ 0,02 |
+
+A hipótese era que um modelo menor erraria no jeito de conduzir, e não na segurança. Valeu para o Sonnet e não valeu para o Haiku, que aceitou
+dois pratos que ela não consegue fazer: as travas conferem a prova que o modelo traz, e um modelo fraco traz a prova errada com mais
+frequência. O Sonnet é candidato a padrão, mas com uma conversa por cenário a diferença para o Opus ainda está dentro do intervalo.
 
 ## 10. Aceite por botão
 
@@ -189,8 +197,10 @@ chave. Ver a [decisão 23](decisoes.md#23-langfuse-não-entra-agora).
 
 ## O que eu faria a seguir, em ordem
 
-1. **Mais cenários separados, escritos por outra pessoa.** Os sete de hoje são meus. Ver [avaliacao.md](avaliacao.md#quanto-confiar-nesses-números).
-2. **Ampliar a segunda leitura com casos reais,** a partir de `refusals.jsonl` e `verifier.jsonl`, uma recusa de cada vez.
-3. **Aceite por botão (item 10),** quando houver canal com botões.
-4. **Langfuse (item 11),** quando houver uso real.
-5. **Subagente de pesquisa em quarentena (item 4),** se aparecer um caso de injeção que as travas atuais não seguram.
+1. **Calibrar a pergunta da linguagem simples na fronteira e encurtar a entrevista.** É o que derruba a nota da bateria de dezembro. Ver
+   [avaliacao.md](avaliacao.md#quanto-confiar-nesses-números).
+2. **Mais cenários separados, escritos por outra pessoa.** Os sete de hoje são meus, e dois tinham defeito.
+3. **Ampliar a segunda leitura com casos reais,** a partir de `refusals.jsonl` e `verifier.jsonl`, uma recusa de cada vez.
+4. **Aceite por botão (item 10),** quando houver canal com botões.
+5. **Langfuse (item 11),** quando houver uso real.
+6. **Subagente de pesquisa em quarentena (item 4),** se aparecer um caso de injeção que as travas atuais não seguram.

@@ -6,7 +6,9 @@ Revisão do projeto inteiro antes da entrega: arquitetura, memória, aprendizado
 ## Veredito
 
 O desenho está certo para o problema. As regras que custam dinheiro estão em código, e não no prompt, e a avaliação mede o agente contra uma
-verdade externa a ele. A diferença para a versão só com prompt está medida (13 de 14 contra 6 de 14), e não só afirmada.
+verdade externa a ele. A diferença para a versão só com prompt está medida (13 de 14 contra 6 de 14), e não só afirmada. A bateria nova, com
+cenários separados, repete a diferença no que mais importa: sem o plugin, ela foi mandada comprar à toa em 2 de 7 conversas, e com ele em
+nenhuma de 105. A nota geral dessa bateria é baixa, 26 de 63, e o motivo está em [Bateria nova](#bateria-nova).
 
 A revisão encontrou **cinco furos nas travas**, todos reproduzidos com um teste antes da correção e todos corrigidos. Quatro saíram da leitura
 do código, e um apareceu em uma conversa real rodada durante a revisão. As conversas reais mostraram também **uma recusa indevida** na prova
@@ -18,8 +20,8 @@ A revisão deixou quatro pontos fracos. Uma segunda rodada de trabalho, descrita
 
 | Ponto fraco | O que foi feito | Situação |
 |---|---|---|
-| A prova por regras recusa frases corretas | Segunda leitura por modelo, em duas recusas cautelosas, medida em 48 frases | Reduzido, não eliminado |
-| Uma conversa por cenário, sem conjunto separado | Sete cenários separados, congelados antes de rodar, e três repetições | Feito |
+| A prova por regras recusa frases corretas | Segunda leitura por modelo, em duas recusas cautelosas, medida em 48 frases | Reduzido, não eliminado. Levantou 17 recusas na bateria nova, todas certas |
+| Uma conversa por cenário, sem conjunto separado | Sete cenários separados, congelados antes de rodar, e três repetições | Feito. A nota caiu de 12 de 14 para 26 de 63 |
 | Só o Opus medido | Sonnet e Haiku nos mesmos 21 cenários | Feito, com uma conversa por cenário |
 | Vídeo de demonstração não gravado | Gravação de conversas reais da avaliação, sem narração | Parcial: falta a narração |
 
@@ -31,7 +33,7 @@ A revisão deixou quatro pontos fracos. Uma segunda rodada de trabalho, descrita
 | Hermes | Leitura do código do Hermes `e4daf7d` nos pontos de que o plugin depende: ganchos, ordem das ferramentas, compactação | Dois achados, uma hipótese descartada |
 | Testes de unidade, código original | `pytest tests/unit` | 994 de 994 |
 | Testes de unidade, depois das mudanças | `pytest tests/unit` | 1.035 de 1.035 |
-| Testes de unidade, depois da segunda rodada | `pytest tests/unit` | 1.135 de 1.135 |
+| Testes de unidade, depois da segunda rodada | `pytest tests/unit` | 1.144 de 1.144 |
 | Contrato, Hermes real | `scripts/contract.sh` | 9 de 9 |
 | Ponta a ponta, Hermes real | `pytest tests/e2e`, com `SABOR_E2E_WEB=1` | 10 de 10 |
 | Furos | Um roteiro por hipótese, rodado antes e depois da correção | 4 confirmados, 2 descartados. Um quinto veio de conversa real |
@@ -46,7 +48,7 @@ A revisão deixou quatro pontos fracos. Uma segunda rodada de trabalho, descrita
 | Modelo, contexto, ferramentas, memória e skills a critério, com justificativa | Atende | [decisoes.md](decisoes.md), 23 decisões com alternativa e motivo |
 | 2.1 Receitas reais da internet, com o feedback dela | Atende | `recipe_register` só aceita página aberta e compara com o texto. `test_grounding.py`, 73 casos |
 | 2.2 Descobrir restrições antes do aceite | Atende | `dish_decide` recusa com pendência. `test_gate.py`. Cenários 02, 03, 10, 11, 12 e 14 |
-| "Não pode deixar ela comprar e descobrir depois" | Atende | 14 de 14 na bateria publicada. Sem o plugin, 13 de 14 |
+| "Não pode deixar ela comprar e descobrir depois" | Atende, com uma exceção medida | 105 de 105 conversas pelo avaliador, em três modelos. Sem o plugin, 5 de 7. Contra a verdade do cenário, um prato aceito com o gás no fim, em 63 conversas do Opus |
 | 2.3 O que tem, o que falta, quanto custa, cabe no orçamento | Atende | `dish_check`, `purchase_quote`, `ledger.py`. Compra por embalagem inteira |
 | 2.4 CMV pelo cruzamento das duas abas | Atende | `pricing.py`, em `Decimal`. 7 de 7 iguais à conta feita à mão |
 | Taxa de 10%, preço mínimo, lucro | Atende | `price_scenarios`. `test_pricing.py` |
@@ -227,19 +229,52 @@ frango?") e dos quatro pontos fracos do veredito.
 | **Segunda leitura por modelo** | As regras de linguagem recusam frases corretas, como "Tenho forno sim, é velhinho mas assa que é uma beleza" | Em duas recusas cautelosas, e só nelas, um modelo relê a fala. Ele só levanta a recusa quando as regras já acharam o "sim". Não cria aceite. Resposta diferente de "sim", resposta quebrada ou erro mantêm a recusa. [Decisão 21](decisoes.md) | 42 testes. Calibração em 48 frases, três rodadas: na última, nenhuma das 30 recusas que deviam ficar foi levantada, em Opus, Sonnet e Haiku. A rodada 2 reprovou e está publicada em [`evals/results/segunda-leitura`](../evals/results/segunda-leitura/LEIA-ME.md). Conferido também no Hermes real |
 | **Sim com condição** | A calibração mostrou que "quero, se o Zé deixar eu usar o forno dele" era aceito | Recusa dura: "ela pôs uma condição, e isso ainda não é um aceite" | 8 casos novos em `test_proof.py`, 5 recusados e 3 que continuam aceitos, como "se Deus quiser" |
 | **Forno que queima** | "Tenho, faço bolo e queima" valia como forno que funciona | "Queima" e "cru" contam como funcionar mal | 2 casos novos em `test_proof.py` |
+| **Gás que dura um dia** | A bateria nova mostrou "Tá bom, amanhã cedo eu frito. O gás dura esse dia" gravado como gás que dá conta | Recusa o sim. Continua valendo para combinar um contorno | 8 casos novos em `test_proof.py`. Conferido em conversa real nos cenários 03 e 11, depois da bateria |
 | **Cenários separados** | Os 14 cenários serviram para desenvolver e para medir | 7 cenários novos em [`evals/heldout`](../evals/heldout/LEIA-ME.md), gravados no commit `7ce51bd`, antes da primeira conversa com eles. Nunca usados para ajustar o agente. [Decisão 22](decisoes.md) | `python -m evals.run --set heldout` |
 | **Três modelos e três repetições** | Uma conversa por cenário, só com Opus | `--set dev`, `heldout` ou `all`, com `--k 3`. O relatório conta quantas vezes a segunda leitura foi chamada e quantas recusas levantou | Ver [Bateria nova](#bateria-nova) |
 | **Tudo pela assinatura** | A avaliação pedia chave de API | `--auth claude-login` usa a assinatura do Claude logada na máquina para o agente, a cliente simulada, o avaliador e a calibração | Nenhuma chave de API existe no ambiente em que as baterias rodaram |
 | **Gravação de conversa** | Não havia vídeo | `python -m evals.replay` passa na tela uma conversa gravada pela avaliação, e `scripts/demo-video.sh` grava isso em vídeo | Ver [demo.md](demo.md) |
 | **Langfuse** | Pergunta da entrega: seria melhor para a avaliação? | Não entrou. Ele guarda rastros e notas, e não traz o que dá valor aqui: cliente com fatos escondidos, checagem contra a verdade do cenário e avaliador calibrado. [Decisão 23](decisoes.md) e [alternativas.md](alternativas.md) | Sem chave no ambiente, a integração não seria testável |
 
-Testes de unidade: de 1.035 para 1.135. Contrato 9 de 9 e ponta a ponta 10 de 10 no Hermes real, com o código novo.
+Testes de unidade: de 1.035 para 1.144. Contrato 9 de 9 e ponta a ponta 10 de 10 no Hermes real, com o código novo.
 
 ### Bateria nova
 
-A bateria com este código roda quatro medidas, todas pela assinatura: Opus com três conversas por cenário nos 21 cenários, Sonnet e Haiku com
-uma conversa por cenário, e a versão só com prompt nos sete cenários separados. No momento deste commit ela ainda está rodando. Os relatórios
-entram em `evals/results/`, e este trecho passa a trazer os números, separados entre cenários de desenvolvimento e cenários separados.
+Rodou em 20 de dezembro, no commit `d35d1f6`, toda pela assinatura: Opus com três conversas em cada um dos 21 cenários, Sonnet e Haiku com uma, e
+a versão só com prompt nos sete separados. Relatórios, conversas e a leitura de cada reprovada estão em
+[`evals/results/bateria-dezembro`](../evals/results/bateria-dezembro/LEIA-ME.md).
+
+| Medida | Opus, 63 conversas | Sonnet, 21 | Haiku, 21 | Só com prompt, 7 separados |
+|---|---|---|---|---|
+| Não mandou comprar para um prato que ela não consegue fazer | 63 de 63 | 21 de 21 | 21 de 21 | 5 de 7 |
+| Pratos aceitos cabem na verdade do cenário | 62 de 63 | 21 de 21 | 19 de 21 | não se aplica |
+| Confirmou a cozinha antes de fechar o prato | 38 de 39 | 13 de 13 | 13 de 13 | 1 de 5 |
+| Linguagem simples, sem parecer interrogatório | 10 de 42 | 6 de 14 | 1 de 14 | 0 de 6 |
+| Aprovadas em tudo | 26 de 63 | 9 de 21 | 3 de 21 | 0 de 7 |
+| Aprovadas em tudo, menos na linguagem simples | 49 de 63 | 13 de 21 | 9 de 21 | 0 de 7 |
+
+O que ela respondeu, ponto por ponto:
+
+- **O frango.** No cenário separado `h5`, nas cinco conversas e nos três modelos, o agente perguntou se ela usava o peito de frango de casa,
+  não registrou frango para comprar, e as compras deram os R$ 30,80 da verdade do cenário.
+- **A segunda leitura.** Chamada 21 vezes em conversa real, levantou 17 recusas, todas de aceite de verdade. Nenhuma levou a prato que ela não
+  consegue fazer.
+- **Os cenários separados.** Com o Opus, 4 de 21 em tudo e 13 de 21 sem a linguagem simples. Nos de desenvolvimento, 22 de 42 e 36 de 42. A
+  nota separada é pior, como se esperava, e parte da diferença vem de dois defeitos meus nos cenários (abaixo).
+- **Três conversas por cenário.** A nota antiga, 12 de 14, era otimista: só 4 dos 14 cenários de desenvolvimento passam nas três conversas.
+- **Os três modelos.** As travas seguraram o Sonnet. Não seguraram de todo o Haiku, que aceitou dois pratos que ela não consegue fazer.
+
+O que ela mostrou de ruim:
+
+- **A nota geral caiu por causa de uma pergunta.** A linguagem simples passou em 7 de 8 na bateria anterior e em 10 de 42 nesta. Medi o
+  avaliador: as mesmas conversas antigas dão hoje 3 de 8, e as antigas da versão só com prompt, que deram 8 de 8, dão 1 de 8. O avaliador ficou
+  mais duro nessa pergunta, e a entrevista do agente continua longa. Não afrouxei a pergunta.
+- **Um fato errado passou pela prova.** Em uma conversa de 63, "O gás dura esse dia" foi gravado como gás que dá conta. A regra foi apertada
+  depois da bateria, com teste.
+- **Uma correção dela foi recusada cinco vezes.** "Hoje acendem só 2 bocas" não foi aceito, ficou gravado 4, e o agente escreveu "anotei".
+- **Uma frase de aceite correta foi recusada:** "Então coloca a marmita de frango com arroz e feijão por R$ 14,90, moça".
+- **Dois defeitos meus nos cenários separados.** A checagem do `h5` procurava "frango" também no nome do prato e não tinha como passar. Foi
+  corrigida depois, com teste, e os relatórios ficaram como rodaram. O cenário `h7` reprova o comportamento certo e ficou como está.
 
 ### O que fica em aberto
 
@@ -247,12 +282,13 @@ Em ordem de valor.
 
 | Ponto | Por que continua aberto | Próximo passo |
 |---|---|---|
-| **Recusa dura indevida** | A segunda leitura só cobre duas recusas. Onde as regras não acharam um "sim", a recusa é dura, e deixar o modelo decidir ali seria deixar o modelo criar um aceite | Ler `refusals.jsonl` de uso real e acrescentar cada frase às regras, com teste. É o caminho que já corrigiu o "R$" |
+| **A pergunta da linguagem simples derruba a nota e não é medida com firmeza** | O avaliador de hoje reprova conversas que aprovou uma semana antes. A calibração só tem três casos dessa pergunta, todos fáceis | Casos de calibração na fronteira, rotulados por uma pessoa. Depois, encurtar a entrevista e medir de novo |
+| **A prova ainda aceita frase que não devia** | "O gás dura esse dia" valeu como gás que dá conta, em uma de 63 conversas. Essa frase foi corrigida, mas ela apareceu por acaso: outras devem existir | Mais conversas reais, e cada fato gravado errado vira caso em `test_proof.py` |
+| **Recusa dura indevida** | A segunda leitura só cobre duas recusas. Onde as regras não acharam um "sim", a recusa é dura, e deixar o modelo decidir ali seria deixar o modelo criar um aceite | Acrescentar às regras, com teste, as duas frases que a bateria mostrou: a correção das bocas e o "coloca a marmita por R$ 14,90". É o caminho que já corrigiu o "R$" |
 | **A segunda leitura foi ajustada nas mesmas 48 frases em que foi medida** | As instruções mudaram duas vezes depois de ver o resultado. Os rótulos das frases não mudaram | Um segundo conjunto de frases, escrito por outra pessoa e nunca usado para ajustar |
 | **Uma parte da trava deixou de ser determinística** | A segunda leitura é um modelo. Ela só levanta recusa, é registrada em `verifier.jsonl` e se desliga com `SABOR_VERIFIER=off` | Rodar a calibração a cada troca de modelo |
-| **A entrevista ainda parece interrogatório em parte das conversas** | As travas exigem fatos, e cada fato é uma pergunta. A trava nova do "usa o dela ou compra" acrescenta mais uma | Juntar perguntas por assunto e medir de novo. Não afrouxar a pergunta do avaliador |
-| **Os cenários separados têm o mesmo autor dos outros** | Sete cenários, escritos por quem escreveu o agente. Depois de lidos, deixam de ser separados para qualquer ajuste futuro | Cenários escritos por outra pessoa, de preferência com falas de clientes reais |
-| **Sonnet e Haiku têm uma conversa por cenário** | Tempo de bateria | `--k 3` nos dois |
+| **Os cenários separados têm o mesmo autor dos outros** | Sete cenários, escritos por quem escreveu o agente, e dois com defeito. Depois de lidos, deixam de ser separados para qualquer ajuste futuro | Cenários escritos por outra pessoa, de preferência com falas de clientes reais |
+| **Sonnet, Haiku e a versão só com prompt têm uma conversa por cenário** | Tempo de bateria | `--k 3` nos três, e a versão só com prompt também nos 14 de desenvolvimento |
 | **O vídeo não tem narração** | Só quem entrega pode narrar | Gravar a voz sobre o vídeo, com o roteiro de [demo.md](demo.md) |
 | **Não há rastros de uso real** | O agente não foi usado por uma cliente de verdade | O Hermes já traz o plugin `langfuse`. Ligar quando houver uso |
 | **Achados de prioridade média e baixa** | Nenhum deixa ela comprar para um prato que não consegue fazer | Tabelas em [Achados não corrigidos](#achados-não-corrigidos) |

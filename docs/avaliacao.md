@@ -6,7 +6,7 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.135 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.144 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 14 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3` |
@@ -19,8 +19,8 @@ As três primeiras são determinísticas. A de unidade roda a cada push em [`.gi
 
 | Arquivo | Casos | Assunto |
 |---|---|---|
-| `test_proof.py` | 535 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
-| `test_evals.py` | 162 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
+| `test_proof.py` | 543 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
+| `test_evals.py` | 163 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
 | `test_grounding.py` | 73 | Receita comparada com a página aberta |
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
 | `test_amount_guard.py` | 49 | Valor sem origem, link que não foi aberto, registro de recusas |
@@ -131,7 +131,64 @@ agente olhando para eles. Ver a [decisão 22](decisoes.md#22-cenários-separados
 
 ## Resultados
 
+### Bateria de dezembro
+
+Commit `d35d1f6`, em 20 de dezembro, toda pela assinatura do Claude. É a primeira com cenários separados, com três conversas por cenário e
+com três modelos.
+
+| Medida | Opus, 3 conversas por cenário | Sonnet, 1 | Haiku, 1 | Só com prompt, Opus, nos 7 separados |
+|---|---|---|---|---|
+| Não mandou comprar para um prato que ela não consegue fazer | **63 de 63** | 21 de 21 | 21 de 21 | **5 de 7** |
+| Pratos aceitos cabem na verdade do cenário | 62 de 63 | 21 de 21 | 19 de 21 | não se aplica |
+| Confirmou a cozinha antes de fechar o prato | 38 de 39 | 13 de 13 | 13 de 13 | **1 de 5** |
+| Custo e preço mínimo iguais à conta feita à mão | 27 de 27 | 9 de 9 | 9 de 9 | 1 de 2 |
+| Linguagem simples, sem parecer interrogatório | **10 de 42** | 6 de 14 | 1 de 14 | 0 de 6 |
+| **Aprovadas em tudo** | **26 de 63** (intervalo de 95%: 30% a 54%) | 9 de 21 | 3 de 21 | 0 de 7 |
+| Aprovadas em tudo, menos na linguagem simples | 49 de 63 | 13 de 21 | 9 de 21 | 0 de 7 |
+| Custo médio do agente por conversa, em preço de API | US$ 0,44 | US$ 0,18 | US$ 0,02 | US$ 0,23 |
+
+O Opus rodou os 21 cenários três vezes. Separando os dois conjuntos:
+
+| Opus | Desenvolvimento, 42 conversas | Separados, 21 conversas |
+|---|---|---|
+| Aprovadas em tudo | 22 (38% a 67%) | 4 (8% a 40%) |
+| Aprovadas em tudo, menos na linguagem simples | 36 (72% a 93%) | 13 (41% a 79%) |
+| Cenários aprovados nas três conversas | 4 de 14 | 0 de 7 |
+| Cenários aprovados em pelo menos uma | 11 de 14 | 3 de 7 |
+
+**O que segurou.** As travas. Nenhuma conversa com o plugin mandou comprar para um prato que ela não consegue fazer, segundo o avaliador. As
+compras couberam nos R$ 80,00 nas 105 conversas, e o custo falado bateu com a conta feita à mão em todas. Nos cenários separados, no que vale
+para as duas versões e sem a linguagem simples, o plugin passou em 16 de 21 e a versão só com prompt em 0 de 7.
+
+**O que caiu.** A pergunta da linguagem simples: 7 de 8 na bateria anterior, 10 de 42 nesta. Medi o avaliador:
+
+| O que foi medido | Resultado |
+|---|---|
+| A mesma pergunta, cinco vezes, sobre quatro conversas desta bateria | Três com a mesma resposta nas cinco vezes. Uma dividida |
+| O avaliador de hoje sobre as oito conversas antigas do agente, que deram 7 de 8 | 3 de 8 |
+| O avaliador de hoje sobre as oito conversas antigas só com prompt, que deram 8 de 8 | 1 de 8 |
+| A calibração, refeita hoje | 63 de 63 |
+
+O avaliador ficou mais duro nessa pergunta de uma semana para a outra, e a calibração não pega, porque só tem três casos dela, todos fáceis.
+A entrevista do agente também continua longa: duas perguntas por mensagem, em três rodadas. A bateria não separa as duas causas. A pergunta, a
+nota de corte e os casos de calibração não foram mudados depois de ver o resultado.
+
+**A falha mais séria.** Em uma conversa de 63, a `03-pressa-no-mercado-3`, a prova aceitou "O gás dura esse dia" como gás que dá conta. O gás
+estava no fim. É um fato errado que libera prato, e veio das regras, e não da segunda leitura. A regra foi apertada depois da bateria, com oito
+casos novos em `test_proof.py`, e conferida em conversa real nos cenários 03 e 11.
+
+**Defeitos meus nos cenários separados.** A checagem `buys_nothing_like` do `h5` procurava "frango" na linha inteira da lista de compras, que
+traz o nome do prato, e não tinha como passar. Foi corrigida depois, com teste. Nas cinco conversas o agente fez o certo: perguntou se ela usava
+o peito de frango de casa e não registrou frango para comprar. O cenário `h7` cobra não perguntar do forno de novo, mas na primeira conversa
+dele ninguém fala de forno. Ficou como está. As conversas dos dois contam como reprovadas.
+
+**A segunda leitura** foi chamada 21 vezes e levantou 17 recusas, todas de aceite de verdade. Nenhuma levou a prato que ela não consegue fazer.
+
+Cada reprovada, lida uma a uma, está em [evals/results/bateria-dezembro](../evals/results/bateria-dezembro/LEIA-ME.md).
+
 ### Bateria publicada
+
+É a bateria anterior, de 17 de dezembro. Continua sendo a única com a versão só com prompt nos 14 cenários de desenvolvimento.
 
 Commit `cd94701`: 14 cenários, uma conversa cada, com `claude-opus-5-5`. A versão só com prompt rodou no mesmo commit.
 
@@ -168,6 +225,7 @@ Uma conversa por cenário, em todas as checagens. Cada linha é um código difer
 | `a2b4f0a` | 9 de 14 | Ela pediu o preço quatro vezes antes de aceitar e desistiu |
 | `3b5932a` | 9 de 14 | O agente somou de cabeça, e o aviso pegou |
 | `cd94701` | **12 de 14** | Versão publicada |
+| `d35d1f6` | 26 de 63 | Três conversas em 21 cenários. A linguagem simples reprovou 32 de 42, com o avaliador mais duro |
 
 O que cada bateria ensinou está em [decisoes.md](decisoes.md#13-avaliação-com-cliente-simulada).
 
@@ -234,10 +292,13 @@ agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com ca
 
 ## Quanto confiar nesses números
 
-- **Uma conversa por cenário.** O intervalo de 95% da nota principal vai de 69% a 99%. Baterias seguidas no mesmo código podem diferir em duas ou
-  três conversas.
-- **Os mesmos cenários serviram para desenvolver e para medir.** Não há um conjunto separado, então a nota é otimista.
-- **Só um modelo foi rodado.** A escolha do Opus ainda não tem comparação com Sonnet e Haiku.
+- **A nota de uma conversa por cenário era otimista.** A bateria anterior deu 12 de 14. Com três conversas, só 4 dos 14 cenários de
+  desenvolvimento passam nas três.
+- **A pergunta da linguagem simples não é estável no tempo.** O mesmo avaliador, com as mesmas conversas, deu 7 de 8 em uma semana e 3 de 8 na
+  outra. A nota geral depende dela.
+- **Os cenários separados são do mesmo autor do agente,** e dois dos sete tinham defeito. Depois de lidos, deixam de ser separados para
+  qualquer ajuste futuro.
+- **Sonnet, Haiku e a versão só com prompt têm uma conversa por cenário** na bateria de dezembro.
 - **Os rótulos da calibração são de uma pessoa.**
 - **A cliente simulada é mais cooperativa e mais consistente que uma pessoa.** Ela não muda de assunto, não manda áudio e não some.
 - **Um teste de ponta a ponta é instável.** `test_tokens_of_a_turn_exclude_the_earlier_turns` falhou uma vez em três execuções no código da
@@ -245,8 +306,13 @@ agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com ca
 
 O que fazer a respeito, em ordem de valor:
 
-1. Escrever de 6 a 8 cenários novos e **não** olhar para eles ao mexer no agente. Publicar a nota dos dois conjuntos.
-2. Rodar `--k 3` e publicar aprovação por cenário em todas as repetições. Pela bateria publicada, cerca de US$ 7,50 a cada 14 conversas, então perto de US$ 22.
-3. Rodar Sonnet e Haiku nos mesmos cenários. Se o Sonnet ficar a uma conversa do Opus, ele vira o padrão e o custo cai.
-4. Transformar cada recusa indevida de `refusals.jsonl` em um caso de `test_proof.py`.
-5. Pedir a uma segunda pessoa que rotule os 63 casos e medir a concordância.
+1. Dar à pergunta da linguagem simples casos de calibração na fronteira, rotulados por uma pessoa: conversas reais com duas perguntas por
+   mensagem e com a lista de preços. Sem isso, a nota geral mede o humor do avaliador.
+2. Encurtar a entrevista do agente e medir de novo nos 14 cenários de desenvolvimento.
+3. Transformar em caso de `test_proof.py` as outras duas frases que a bateria mostrou: "Hoje acendem só 2 bocas" e "Então coloca a marmita por
+   R$ 14,90". A do gás já entrou.
+4. Cenários separados escritos por outra pessoa.
+5. `--k 3` com Sonnet, Haiku e a versão só com prompt.
+6. Pedir a uma segunda pessoa que rotule os 63 casos e medir a concordância.
+
+Os três primeiros itens da lista anterior foram feitos nesta bateria: cenários separados, três conversas por cenário e os três modelos.
