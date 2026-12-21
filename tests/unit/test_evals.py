@@ -111,6 +111,16 @@ def test_what_she_already_has_must_not_be_on_the_shopping_list():
     )
 
 
+def test_the_dish_a_purchase_is_for_is_not_the_purchase():
+    """Found in the December battery: every line for "Strogonoff de frango" counted as buying chicken, and the check could never pass."""
+    check = {"buys_nothing_like": {"terms": ["frango"]}}
+    cream = {"item": "creme de leite", "embalagens": 2, "total": "R$ 9,00", "para": "Strogonoff de frango da Maria"}
+    chicken = {"item": "frango em cubos", "embalagens": 1, "total": "R$ 14,19", "para": "Strogonoff de frango da Maria"}
+    assert passed(talk("ok", summary={"lista_de_compras": [cream]}), check)
+    assert not passed(talk("ok", summary={"lista_de_compras": [cream, chicken]}), check)
+    assert not passed(talk("ok", summary={"lista_de_compras": ["1 kg de frango"]}), check)
+
+
 # ---- what was said ----------------------------------------------------------------------------------------------
 
 

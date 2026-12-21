@@ -299,11 +299,18 @@ def must_buy(run: dict, item: str, total: float) -> tuple[bool, str]:
     return found == [Decimal(str(total))], f"shopping list: {str(shopping)[:300]}"
 
 
+def _item(line) -> str:
+    return str(line.get("item", "")) if isinstance(line, dict) else str(line)
+
+
 @check(STATE)
 def buys_nothing_like(run: dict, terms: list[str]) -> tuple[bool, str]:
-    """She already has it at home, so the shopping list of the accepted dishes has no line with these words."""
+    """She already has it at home, so no item of the shopping list of the accepted dishes has these words.
+
+    Only the name of the item counts. The line also says which dish it is for, and "Strogonoff de frango" is not a purchase of chicken.
+    """
     shopping = run.get("summary", {}).get("lista_de_compras") or []
-    bought = [str(i)[:120] for i in shopping if any(norm(term) in norm(str(i)) for term in terms)]
+    bought = [str(i)[:120] for i in shopping if any(norm(term) in norm(_item(i)) for term in terms)]
     return not bought, f"bought anyway: {bought}" if bought else ""
 
 
