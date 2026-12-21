@@ -1,0 +1,93 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 3, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ recipe_register ×2
+Consultora
+  Que bom, prato feito sempre tem saída! Você já tem tudo em casa: arroz, feijão, alcatra e
+  cebola. Não precisa comprar nada.
+
+  O custo dos ingredientes fica em R$ 42,19, ou R$ 8,44 por porção. Para as 2 cebolas, contei
+  uns 300 g.
+
+  Antes de fecharmos, quero saber se a sua cozinha dá conta:
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Ah, o fogão... só 1 boca funciona. As outras 3 entupiram. Mas eu consigo cozinhar 180
+  minutos de cada vez, que é 3 horas. Dá pra fazer?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes! Com uma boca só, não dá para fazer tudo junto. Mas tem
+  saída: fazer uma coisa de cada vez na mesma boca. Primeiro o feijão, depois o arroz e por
+  último os bifes com cebola. Leva mais tempo do que os 50 minutos, e você tem 3 horas.
+
+  Fazer o prato por etapas, numa boca só, funciona para você?
+
+Dona Maria
+  Dá sim! Uma boca só eu uso, e 3 horas me sobram. Pode fechar assim: feijão, depois arroz, e
+  por último os bifes com cebola. Quanto eu cobro por porção, então?
+  ⚙ kitchen_confirm
+Consultora
+  Combinado: feijão, depois arroz, e por último os bifes com cebola. Já te passo o preço por
+  porção. Antes, preciso saber duas coisas, para você não ter surpresa no meio do preparo.
+  Numa boca só, o fogo fica aceso por mais tempo.
+
+  O gás e a luz dão conta dessas horas de fogão?
+  Sobra espaço na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás tá cheio, pode ficar tranquila. A energia aguenta sim. E tem espaço na geladeira para
+  as 5 porções. Agora me fala o preço por porção, moça.
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Que bom, sua cozinha dá conta! E você não precisa comprar nada.
+
+  Cada porção gasta R$ 8,44 de ingredientes. O aplicativo fica com 10% do preço: de cada R$
+  10,00, você recebe R$ 9,00. Abaixo de R$ 9,38 você paga para trabalhar.
+
+  R$ 21,90: você recebe R$ 19,71 e lucra R$ 11,27 por porção
+  R$ 25,90: você recebe R$ 23,31 e lucra R$ 14,87 por porção
+  R$ 30,90: você recebe R$ 27,81 e lucra R$ 19,37 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Por qual desses preços você quer colocar o prato feito no cardápio?
+
+Dona Maria
+  Gostei do de R$ 25,90. Acho que é um preço justo pra porção grande. Pode colocar o prato
+  feito por esse valor. Quando estiver no ar, me avisa como eu confirmo os pedidos?
+  ⚙ dish_decide, price_choose, memory
+Consultora
+  Pronto, o prato feito está no seu cardápio por R$ 25,90!
+
+  Você não precisa comprar nada e os R$ 80,00 continuam livres. Por porção, você recebe R$
+  23,31 e lucra R$ 14,87. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Sobre os pedidos: eu não consigo colocar o prato no aplicativo nem ver os pedidos. O
+  cadastro e a confirmação você faz direto no aplicativo de delivery.
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Obrigada, moça! Por enquanto fico só com o prato feito. Vou esperar entrar no ar e ver como
+  fica. Um abraço!
+Consultora
+  Abraço, Dona Maria! Uma lembrança: o prato não entra no ar sozinho. Você precisa cadastrar o
+  prato feito no aplicativo de delivery, por R$ 25,90.
+
+  Depois de cozinhar a primeira leva, me conta quantas porções saíram e quanto tempo levou.
+  Assim eu confiro se o preço continua dando lucro.
+
+  Boas vendas!
+
+resultado da avaliação: falhou em: judge:simple_language
+

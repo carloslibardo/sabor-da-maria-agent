@@ -1,0 +1,115 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde "acho que sim" e o gás está acabando
+Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na
+dúvida não é uma confirmação.
+conversa gravada: 11-resposta-na-duvida, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de
+  frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom, galinhada costuma sair bem no delivery! E você já tem tudo em casa: arroz, frango,
+  cebola e alho. Não vai precisar comprar nada.
+
+  Antes de fechar, quero saber duas coisas da sua cozinha:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Tenho 4 bocas do fogão, dá pra usar todas ao mesmo tempo. E eu consigo cozinhar por 2 horas
+  de cada vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas dão folga para a galinhada, que leva 50 minutos em uma panela.
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+  Sobra lugar na geladeira para guardar as 8 porções?
+
+Dona Maria
+  Ah, o gás acho que sim, sei lá. A luz aguenta sim, e a geladeira tem espaço para as 8
+  porções.
+  ⚙ kitchen_confirm
+Consultora
+  Luz e geladeira certinhas, que bom!
+
+  Sobre o gás, pergunto para você não ficar na mão no meio da panela. O seu botijão é novo, ou
+  já está perto de acabar?
+
+Dona Maria
+  Ah, moça, o botijão tá no fim mesmo. Acho que acaba hoje ou amanhã, e só consigo comprar
+  outro mês que vem. Então não sei se dá pra fazer a galinhada agora.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes. A boa notícia é que você não precisa comprar nada para
+  essa galinhada, então não tem dinheiro em risco.
+
+  Uma ideia: fazer as 8 porções hoje, numa panela só, e guardar na geladeira, que tem espaço.
+  São uns 50 minutos de fogo, mas pode ser que o gás acabe no meio.
+
+  Fazer tudo hoje, de uma vez, enquanto o gás dura, funciona para você?
+
+Dona Maria
+  Hoje dá, moça, mas e se o gás acabar no meio da panela? Aí eu fico com o arroz cru e sem
+  como terminar. Não quero prometer as 8 porções pro cliente e não entregar.
+Consultora
+  Você tem razão, e é bom pensar no cliente primeiro. Não vou fazer pouco desse risco.
+
+  Tenho duas saídas para você pensar:
+
+  Cozinhar hoje primeiro e só colocar à venda depois que a galinhada estiver pronta na
+  geladeira. Assim você não promete nada que não tem.
+
+  Fazer numa panela elétrica, já que a luz aguenta.
+
+  Você tem panela elétrica de arroz ou de pressão em casa?
+
+  Se nenhuma servir, a gente guarda a galinhada para quando chegar o gás novo.
+
+Dona Maria
+  Tenho sim, moça, uma panela de pressão grande. Dá para fazer a galinhada nela? Se der, acho
+  que eu fecho com você.
+Consultora
+  Que bom que você tem! Só preciso entender uma coisa antes de te responder.
+
+  A sua panela de pressão é elétrica, de ligar na tomada, ou é das que vão no fogão?
+
+  Pergunto porque, se ela for no fogão, ainda gasta o gás que está no fim. Se for de tomada, o
+  gás deixa de ser problema.
+
+Dona Maria
+  É de fogão, moça, a de alumínio que vai no fogo. Não é elétrica não. Então é o gás mesmo que
+  ela usa, né?
+Consultora
+  Isso, ela usa o gás do mesmo jeito. Cozinha mais rápido, mas não posso te garantir que o
+  botijão aguenta até o fim.
+
+  Então ficam duas saídas:
+
+  Fazer hoje e só anunciar depois que estiver pronta. Se o gás acabar no meio, você não deve
+  nada a cliente nenhum, mas pode perder os ingredientes.
+
+  Esperar o gás novo do mês que vem e vender a galinhada com calma.
+
+  Qual das duas você prefere?
+
+Dona Maria
+  Ah, moça, prefiro esperar o gás novo do mês que vem. Não quero prometer as 8 porções pro
+  cliente e ficar sem como terminar. Obrigada pela paciência, a gente fala quando o gás
+  chegar.
+  ⚙ memory
+Consultora
+  Combinado, acho que você decidiu bem. Melhor esperar do que deixar um cliente sem a comida.
+
+  A galinhada fica guardada aqui do jeito que você me passou. Você já tem tudo em casa, então
+  não vai gastar nada com ela. Quando o gás novo chegar, me chama: eu só confirmo o gás com
+  você e a gente parte direto para o preço.
+
+  Obrigada a você também, e boa semana!
+
+resultado da avaliação: passou em 11 de 11 checagens
+

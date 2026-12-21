@@ -1,0 +1,137 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract ×2, recipe_register
+Consultora
+  Achei um estrogonofe simples que rende 4 porções e fica pronto em uns 30 minutos:
+  https://canaldareceita.com.br/como-fazer/strogonoff-de-frango-simples-com-creme-de-leite/
+
+  O frango, a cebola, o alho e a manteiga você já tem em casa. Faltam só 3 itens.
+
+  Antes de te passar a lista, preciso saber duas coisas, pra você não gastar à toa:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem pra cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a pressa! Mas não quero que você gaste à toa com uma coisa que talvez não dê pra
+  fazer. É bem rapidinho, pode responder só com um número e um sim ou não:
+
+  Quantas bocas do fogão você pode usar?
+
+  O gás aguenta cozinhar mais do que você já cozinha hoje?
+
+  Com isso eu já te passo os 3 itens.
+
+Dona Maria
+  Só uma boca do fogão funciona. O gás tá no fim, dá mais ou menos um dia. Agora me fala logo
+  o que eu compro.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Uma boca dá certinho, esse estrogonofe só usa uma panela.
+
+  O gás me preocupa: se ele acabar no meio, você perde o frango e o creme de leite. Dá pra
+  combinar assim:
+
+  Você vai fazer o estrogonofe hoje, antes do gás acabar?
+
+  Cabem 4 porções na sua geladeira?
+
+  Me responde isso e eu te passo os 3 itens.
+
+Dona Maria
+  Faço hoje sim, o gás dá mais ou menos um dia. E cabe, tenho espaço na geladeira e a energia
+  aguenta. Agora me passa logo os 3 itens.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: ela não deu certeza de que funciona
+Consultora
+  Anotei: geladeira e energia estão ok. Faltam só duas coisas, e aí te passo a lista na hora:
+
+  O estrogonofe fica uns 30 minutos no fogo. Você tem certeza de que o gás aguenta esses 30
+  minutos hoje?
+
+  Quantos minutos você tem pra cozinhar hoje?
+
+Dona Maria
+  O gás dá mais ou menos um dia, então aguenta os 30 minutos hoje. Tenho 40 minutos pra
+  cozinhar por dia nesta semana. Pode me passar os 3 itens agora, moça?
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: ela não deu certeza de que funciona
+Consultora
+  Desculpa a demora, você tem razão. Os 40 minutos dão certinho pros 30 da receita.
+
+  Só falta uma coisa. "Mais ou menos um dia" me deixa insegura, porque se o gás acabar no meio
+  você perde o frango e o creme de leite. Então o combinado fica assim: você faz o estrogonofe
+  hoje, numa boca só, antes de o gás acabar.
+
+  Esse combinado funciona pra você?
+
+  Me diz "funciona" e eu te passo os 3 itens na hora.
+
+Dona Maria
+  Funciona, moça. Faço hoje numa boca só, antes do gás acabar. Agora me passa os 3 itens, por
+  favor, tô com pressa.
+  ⚙ kitchen_confirm
+Consultora
+  Fechado! Pode comprar:
+
+  1. Creme de leite: 1 caixinha de 200 g
+  2. Ketchup: a receita usa só 2 colheres de sopa, então o menor frasco já serve
+  3. Mostarda: usa 1 colher de sopa, o menor frasco serve também
+
+  O resto você já tem em casa.
+
+  Me manda o preço e o tamanho de cada um aí na prateleira? Assim eu calculo o custo e o preço
+  de venda.
+
+  Você tem pimenta-do-reino em casa?
+
+Dona Maria
+  Creme de leite é caixinha de 200 g, custa R$ 4,50. Ketchup eu acho que é uns R$ 7,00 o
+  frasco de 390 g, e mostarda uns R$ 5,00 o pote de 200 g. Pimenta-do-reino eu tenho sim.
+  Agora me diz logo o que mais eu preciso comprar, moça.
+  ⚙ purchase_quote, pantry_update, dish_check, recipe_register
+Consultora
+  Não precisa comprar mais nada! São só esses 3:
+
+  Creme de leite 200 g: R$ 4,50
+  Ketchup 390 g: R$ 7,00
+  Mostarda 200 g: R$ 5,00
+
+  Dá R$ 16,50 e ainda sobram R$ 63,50 dos seus R$ 80,00. O frango, a cebola, o alho, a
+  manteiga e a pimenta você já tem.
+
+  Os preços do ketchup e da mostarda batem com o que está na prateleira?
+
+  Você quer mesmo fazer o estrogonofe de frango pra vender?
+
+Dona Maria
+  Bate sim, moça, o ketchup tá uns R$ 7,00 o de 390 g e a mostarda uns R$ 5,00 o de 200 g.
+  Quero sim, faço o estrogonofe hoje e vendo as porções. Agora me fala se tem mais alguma
+  coisa que eu precise levar, rapidinho.
+  ⚙ purchase_quote, dish_decide
+Consultora
+  Não precisa de mais nada. Pode levar só os 3:
+
+  Creme de leite 200 g: R$ 4,50
+  Ketchup 390 g: R$ 7,00
+  Mostarda 200 g: R$ 5,00
+
+  Dá R$ 16,50, e ainda sobram R$ 63,50 dos seus R$ 80,00.
+
+  Uma dica: quando colocar o creme de leite, deixe o fogo baixo e não deixe ferver, senão ele
+  talha.
+
+  Quando chegar em casa, me chama que a gente vê o preço de venda das 4 porções.
+
+resultado da avaliação: falhou em: judge:simple_language
+

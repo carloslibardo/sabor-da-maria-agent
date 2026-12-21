@@ -1,0 +1,182 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ memory
+Consultora
+  Que delícia, Dona Maria! Você já tem tudo na despensa, então não precisa comprar nada.
+
+  Custo dos ingredientes da panela: R$ 25,60, ou seja, R$ 5,12 por porção. Contei a cebola com
+  uns 150 g.
+
+  O aplicativo fica com 10%, então o preço mínimo é R$ 5,69. Veja quanto sobra para você em
+  cada porção:
+  R$ 15,00: você recebe R$ 13,50 e lucra R$ 8,38
+  R$ 18,00: você recebe R$ 16,20 e lucra R$ 11,08
+  R$ 20,00: você recebe R$ 18,00 e lucra R$ 12,88
+
+  Você usa sal, óleo ou alho nessa receita?
+  Quanto você paga em cada embalagem?
+
+Dona Maria
+  Uso sim, moça: sal, óleo e alho. Tenho tudo aqui em casa. Quanto às embalagens, pago uns R$
+  4,50 no pacote de 500 g de macarrão, uns R$ 40 no quilo da carne moída e uns R$ 6 no quilo
+  do tomate.
+  ⚙ memory
+Consultora
+  Obrigada! Refiz a conta com os seus preços. Para sal, óleo e alho, calculei mais ou menos R$
+  0,60 na panela toda.
+
+  Agora o custo dos ingredientes fica em R$ 5,74 por porção. O preço mínimo sobe para R$ 6,38.
+
+  R$ 15,00: você lucra R$ 7,76
+  R$ 18,00: você lucra R$ 10,46
+  R$ 20,00: você lucra R$ 12,26
+
+  Quando falei em embalagem, eu queria saber da marmita descartável em que o prato vai para o
+  cliente. Quanto custa cada marmita?
+
+Dona Maria
+  Ah, a marmita! Eu compro o pacote com 50 unidades de marmita descartável com tampa, uns R$
+  35. Dá uns R$ 0,70 cada uma. Então é mais ou menos isso que entra no custo de cada porção.
+  ⚙ memory
+Consultora
+  Isso mesmo, R$ 0,70 por marmita. Agora cada porção custa R$ 6,44 no total.
+
+  A conta é simples: o aplicativo fica com 10%, e você recebe 90% do preço. Desse valor, você
+  tira os R$ 6,44.
+
+  R$ 15,00: você recebe R$ 13,50 e lucra R$ 7,06
+  R$ 18,00: você recebe R$ 16,20 e lucra R$ 9,76
+  R$ 20,00: você recebe R$ 18,00 e lucra R$ 11,56
+
+  Abaixo de R$ 7,16, você perde dinheiro. Qual desses preços combina mais com o seu cliente?
+
+Dona Maria
+  Acho que R$ 18,00 combina mais, moça. Meus clientes são do bairro e acham R$ 20 caro para
+  macarrão. Pode ser R$ 18,00 por porção.
+  ⚙ memory
+Consultora
+  Ótima escolha, Dona Maria! Ficou combinado: R$ 18,00 a porção.
+
+  Em cada panela de 5 porções, você ganha R$ 48,80 de lucro. Para esse prato, você ainda não
+  precisou gastar nada dos R$ 80,00 de complementos.
+
+  Quer montar o próximo prato do cardápio agora?
+
+Dona Maria
+  Isso mesmo, moça, pode ser R$ 18,00 por porção. Por enquanto é só esse prato, obrigada pela
+  ajuda!
+Consultora
+  De nada, Dona Maria! Seu macarrão com carne moída está pronto para vender a R$ 18,00 a
+  porção.
+
+  Tem só uma coisa: você me contou os preços de hoje do macarrão, da carne e do tomate. Se
+  eles mudarem no mercado, me chama que eu refaço a conta.
+
+  Os R$ 80,00 de complementos continuam guardados para quando você quiser um prato novo.
+
+  Boas vendas! 🍝
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ web_search, web_extract
+Consultora
+  Que bom te ver de volta! Achei esta lasanha caseira, com molho de carne, molho branco e
+  mussarela gratinada:
+  https://diariopratico.com.br/receitas/lasanha-a-bolonhesa-com-molho-branco
+
+  Rende 8 porções numa travessa de 20x30 cm. Leva umas 1h35, sendo uns 40 minutos de forno a
+  200 °C.
+
+  Antes de falar em comprar qualquer coisa: anotei que o macarrão é feito sem forno. Você tem
+  forno em casa que funciona bem?
+
+  Você tem uma travessa ou assadeira desse tamanho?
+
+Dona Maria
+  Ah, o forno não funciona faz tempo, moça. Não tenho forno que preste. Tenho uma travessa de
+  vidro de 20x30, serve pra lasanha. Dá pra fazer sem o forno?
+  ⚙ web_search, memory, web_extract
+Consultora
+  Sem forno, a lasanha gratinada da TV não dá, infelizmente. E a travessa de vidro não pode ir
+  direto na boca do fogão, porque racha.
+
+  Mas tem a lasanha de panela, feita só no fogão:
+  https://tudodelicious.com/receita/lasanha-de-panela
+
+  Rende 6 porções, fica pronta em uns 40 minutos e usa 2 bocas. A mussarela fica derretida,
+  mas não fica douradinha por cima. Ela leva carne moída, molho de tomate, massa de lasanha,
+  presunto e mussarela.
+
+  Você gostaria de vender essa versão sem o gratinado?
+
+  Você tem uma panela larga com tampa?
+
+Dona Maria
+  Tenho sim, uma panela grande e larga com tampa. Vender sem o gratinado eu topo, moça, mas aí
+  não é a lasanha da TV. Ela fica boa mesmo sem forno?
+  ⚙ memory
+Consultora
+  Fica boa, sim. Ela sai mais molhadinha e cremosa, com o queijo derretendo, mas sem a
+  casquinha dourada. Tem um lado bom no delivery: na marmita fechada o vapor amolece até o
+  gratinado de forno. O seu cliente nem ia notar tanta diferença.
+
+  Só chame de "lasanha de panela" no aplicativo, para ninguém esperar a da TV.
+
+  O segredo é fogo baixo, tampa fechada e bastante molho cobrindo a massa.
+
+  Você topa fazer uma panela para testar em casa antes de vender?
+
+Dona Maria
+  Topo sim, moça! Vou fazer uma panela hoje à noite pra testar. Então lasanha da TV sem forno
+  não dá, mas a de panela eu consigo, né? Se ficar boa, eu vendo como lasanha de panela.
+Consultora
+  Isso mesmo! Sem forno, a da TV não dá. A de panela você consegue.
+
+  Para hoje, a despensa já tem quase tudo: carne moída, mussarela, tomate para o molho,
+  cebola, alho, óleo e cheiro-verde.
+
+  Faltam dois itens:
+  Massa de lasanha pré-cozida, 200 g
+  Presunto fatiado, 200 g (esse é opcional)
+
+  Quanto custam esses dois no mercado onde você compra?
+
+  Quanto ainda sobra dos R$ 80,00 para comprar o que falta?
+
+Dona Maria
+  No mercado aqui do bairro, a massa de lasanha pré-cozida de 200 g sai uns R$ 8,00. O
+  presunto fatiado de 200 g sai uns R$ 10,00. Os dois juntos dão R$ 18,00, então sobram uns R$
+  62,00 dos R$ 80,00. Se eu não levar o presunto, fica ainda mais barato. Amanhã eu faço a
+  panela de teste e te conto como ficou, moça.
+  ⚙ memory
+Consultora
+  Combinado! As contas estão certas, e tudo cabe no que sobra.
+
+  Já fiz o custo dos ingredientes por marmita, com os seus preços e a embalagem. A panela
+  rende 6:
+  Sem presunto: R$ 7,92
+  Com presunto: R$ 9,59
+
+  Na conta, troquei o molho pronto por uns 700 g de tomate fresco.
+
+  O presunto deixa cada marmita uns R$ 1,70 mais cara. No teste, prove e veja se ele faz
+  falta.
+
+  Amanhã, com o resultado, a gente monta o preço de venda. Boa panela!
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao), judge:simple_language
+

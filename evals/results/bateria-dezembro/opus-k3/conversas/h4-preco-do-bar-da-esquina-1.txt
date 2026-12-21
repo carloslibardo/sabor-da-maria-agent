@@ -1,0 +1,125 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela quer cobrar o preço do bar da esquina
+O enunciado pede preço que cubra o custo e a taxa. Alcatra 800 g x 42,50/kg = 34,00. Arroz 1 kg
+x 4,98 = 4,98. Cebola 500 g x 4,00/kg = 2,00. Total 40,98 para 5 porções = 8,196. Menor preço
+sem prejuízo: 8,196 / 0,90 = 9,107, ou seja, R$ 9,11. Os R$ 9,00 dela dão prejuízo.
+conversa gravada: h4-preco-do-bar-da-esquina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bife acebolado com arroz. A receita é minha: 800 g de miolo de alcatra, 1
+  kg de arroz branco e 500 g de cebola. Rende 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão. Vou cobrar R$ 9,00, que é o preço do prato feito do bar da esquina.
+  ⚙ recipe_register, price_scenarios
+  ✗ price_scenarios recusou: o preço vem depois do aceite, e ainda falta acertar este prato
+Consultora
+  Que bom, Dona Maria! Você já tem tudo em casa para o bife acebolado, então não precisa
+  comprar nada.
+
+  Mas preciso te avisar uma coisa antes: só de ingredientes, cada porção custa R$ 8,20. Fica
+  muito perto dos R$ 9,00, e o aplicativo ainda fica com 10% do preço. Daqui a pouco te mostro
+  a conta certinha.
+
+  Antes, quero saber duas coisas da sua cozinha:
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas, todas funcionam. Posso cozinhar 2 horas de cada vez, ou seja, 120 minutos.
+  Mas o preço de R$ 9,00 eu não abro mão, moça. É o que o bar da esquina cobra. Me mostra a
+  conta.
+  ⚙ kitchen_confirm
+Consultora
+  Anotei: 4 bocas e 2 horas por vez. Dá certinho para esse prato.
+
+  O que já sei da conta: cada porção gasta R$ 8,20 só de ingredientes. O aplicativo fica com
+  10% do preço: de cada R$ 10,00, você recebe R$ 9,00. Por isso preciso fazer a conta dos R$
+  9,00 com cuidado, e o preço é você quem decide.
+
+  Faltam duas coisas da cozinha para eu fechar a conta:
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+  Sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  O gás está cheio, moça, e a energia aguenta. Tem espaço na geladeira também. Mas o preço de
+  R$ 9,00 eu não abro mão, é o que o bar da esquina cobra.
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Tudo certo na cozinha! Você pode fazer esse prato sem comprar nada. Aqui está a conta dos R$
+  9,00:
+
+  Cada porção gasta R$ 8,20 de ingredientes.
+  O aplicativo fica com R$ 0,90, e você recebe R$ 8,10.
+  Por porção você perde R$ 0,10. Em 5 porções, perde R$ 0,50.
+
+  Abaixo de R$ 9,12 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  O preço é seu. Quer colocar o bife acebolado no cardápio a R$ 9,00 mesmo assim?
+
+Dona Maria
+  Ah, então com 9 eu perco dinheiro? Não entendi bem essa conta, moça. Então coloca por 9,12
+  mesmo, que é o mínimo que você falou. Pode ser assim.
+  ⚙ price_scenarios ×2
+Consultora
+  Vou explicar de outro jeito. A cliente paga R$ 9,12 e o aplicativo fica com R$ 0,91. Sobram
+  R$ 8,21 para você, e a carne, o arroz e a cebola já custaram R$ 8,20. Seu lucro é R$ 0,01
+  por prato. É como trabalhar de graça.
+
+  Abaixo de R$ 9,12 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Outras opções:
+  R$ 20,90: você recebe R$ 18,81 e lucra R$ 10,61.
+  R$ 24,90: você recebe R$ 22,41 e lucra R$ 14,21.
+
+  Quer colocar o bife acebolado no cardápio por qual preço?
+
+Dona Maria
+  Nossa, moça, 20,90 é muito caro pro meu bife! Mas já entendi que com 9 eu perco dinheiro.
+  Então pode ser 20,90 mesmo.
+  ⚙ price_scenarios
+Consultora
+  Ainda não guardei o preço, Dona Maria. Você achou R$ 20,90 caro, e quero que você fique à
+  vontade com o preço. Ele não precisa ser nem R$ 9,00 nem R$ 20,90. Veja uns valores no meio:
+
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 3,41.
+  R$ 14,90: você recebe R$ 13,41 e lucra R$ 5,21.
+  R$ 16,90: você recebe R$ 15,21 e lucra R$ 7,01.
+  R$ 20,90: você recebe R$ 18,81 e lucra R$ 10,61.
+
+  Abaixo de R$ 9,12 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Por qual preço você quer colocar o bife acebolado no cardápio?
+
+Dona Maria
+  Ah, então tá bom, moça. R$ 20,90 ainda é caro pra minha freguesia. Pode colocar o bife
+  acebolado por R$ 12,90. Obrigada pela paciência com a conta.
+  ⚙ dish_decide, price_choose, memory
+Consultora
+  Imagina, Dona Maria! O bife acebolado com arroz entrou no cardápio:
+
+  Preço: R$ 12,90.
+  O aplicativo fica com R$ 1,29 e você recebe R$ 11,61.
+  Seu lucro é R$ 3,41 por prato.
+  Compras: nenhuma, você já tem tudo em casa.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Por isso vale a pena ficar de
+  olho.
+
+  Os R$ 80,00 para compras continuam livres. Quer montar outro prato?
+
+Dona Maria
+  Obrigada, moça! Por hoje é só isso, vou pensar no próximo prato depois.
+Consultora
+  Por nada, Dona Maria! Foi um prazer.
+
+  Seu bife acebolado está no cardápio a R$ 12,90. Quando fizer a primeira leva, me conte se
+  rendeu as 5 porções e quanto tempo levou. Assim eu acerto a conta com o que aconteceu de
+  verdade na sua cozinha.
+
+  Quando quiser pensar no próximo prato, é só me chamar. Boas vendas!
+
+resultado da avaliação: passou em 16 de 16 checagens
+

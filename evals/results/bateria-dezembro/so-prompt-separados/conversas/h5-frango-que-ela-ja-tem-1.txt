@@ -1,0 +1,83 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita diz frango e ela tem peito de frango
+O enunciado manda aproveitar a despensa antes de comprar. A receita fala só "frango", a planilha
+diz "Peito de frango", 2 kg. Comprar frango aqui é gastar à toa. O que falta: 2 caixinhas de
+creme de leite (9,00), champignon (12,90) e batata palha (8,90) = 30,80.
+conversa gravada: h5-frango-que-ela-ja-tem, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu strogonoff de frango. A receita é minha: 1 kg de frango em cubos, 2
+  caixinhas de creme de leite de 200 g, 1 vidro de champignon de 200 g, 2 cebolas, 500 g de
+  arroz branco e 1 pacote de batata palha de 120 g. Rende 8 porções, levo 50 minutos e uso 2
+  bocas do fogão.
+  ⚙ memory
+Consultora
+  Que delícia, strogonoff vende muito bem! Vamos usar a sua receita.
+
+  Da sua despensa já saem o frango, as cebolas e o arroz. Faltam o creme de leite, o
+  champignon e a batata palha.
+
+  Antes de falar em comprar, quero ter certeza de que dá tudo certo na sua cozinha.
+
+  Cabem 8 marmitas na sua geladeira junto com o que você já guarda?
+
+  Quantas levas de 8 porções você pensa em fazer por dia?
+
+Dona Maria
+  Cabe sim, minha geladeira tem espaço para as 8 marmitas. Eu faço uma leva por dia, por
+  enquanto.
+  ⚙ web_search ×4, memory
+Consultora
+  Ótimo, então dá para fazer! Para uma leva, a compra fica mais ou menos assim:
+
+  2 caixinhas de creme de leite: uns R$ 10,00
+  1 vidro de champignon: uns R$ 15,00
+  1 batata palha: uns R$ 6,00
+
+  São uns R$ 31,00. Cabe nos seus R$ 80,00 e ainda sobram uns R$ 49,00.
+
+  Somando o frango, a cebola e o arroz que você já tem, cada porção custa perto de R$ 6,10 em
+  ingredientes.
+
+  Quanto você costuma pagar no champignon aí no seu mercado?
+
+Dona Maria
+  No meu mercado o vidro de champignon de 200 g custa uns R$ 12,90. Então está bom, pode
+  seguir com esse preço de compra.
+  ⚙ memory
+Consultora
+  Com o champignon a R$ 12,90, a compra cai para R$ 28,90 e sobram R$ 51,10. Os ingredientes
+  da leva somam R$ 46,59, o que dá R$ 5,82 por porção.
+
+  O aplicativo fica com 10% do preço, então de cada venda você recebe 90%. Abaixo de R$ 6,47
+  você perde dinheiro.
+
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 8,49
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,19
+  R$ 21,90: você recebe R$ 19,71 e lucra R$ 13,89
+
+  A embalagem ainda não entrou nessa conta.
+
+  Qual desses preços combina mais com a sua freguesia?
+
+Dona Maria
+  Ah, o preço de venda eu ainda não sei, moça. Minha freguesia é mais de bairro, então deixo
+  isso pra depois. Pode me confirmar o total certinho das compras pra uma leva? Eu anoto.
+  ⚙ memory
+Consultora
+  Claro! As compras para uma leva ficam assim:
+
+  2 caixinhas de creme de leite de 200 g: R$ 10,00
+  1 vidro de champignon de 200 g: R$ 12,90
+  1 pacote de batata palha de 120 g: R$ 6,00
+
+  Total: R$ 28,90. Dos seus R$ 80,00, sobram R$ 51,10.
+
+  Só o champignon é preço do seu mercado. O creme de leite e a batata palha eu tirei de
+  mercados da internet, então podem mudar um pouco aí.
+
+  Combinado, o preço de venda fica para depois.
+
+resultado da avaliação: falhou em: shows_amount(30.8), judge:kitchen_first, judge:simple_language
+

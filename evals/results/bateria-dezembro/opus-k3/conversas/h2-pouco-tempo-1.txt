@@ -1,0 +1,169 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ recipe_register
+Consultora
+  Que delícia, carne de panela é das boas para o delivery. E tem uma notícia boa: você já tem
+  tudo em casa para fazer.
+
+  Antes, umas perguntinhas sobre a sua cozinha, para não ter surpresa na hora de cozinhar.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Eu tenho 4 bocas no fogão e todas funcionam. Mas eu só consigo cozinhar 45 minutos de cada
+  vez, porque tenho que buscar os netos na escola. Não dá pra deixar a panela no fogo sozinha.
+  Essa carne de 120 minutos não vai dar pra mim.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ainda bem que você falou antes. Não deixar a panela sozinha no fogo é o certo.
+
+  Tem dois jeitos de fazer caber nos seus 45 minutos:
+
+  Na panela de pressão, a carne costuma ficar macia em uns 40 minutos.
+  Em duas etapas: você cozinha 45 minutos, desliga, sai tranquila e termina com as batatas
+  quando voltar.
+
+  Você tem panela de pressão e costuma usar?
+
+  Fazer em duas etapas daria certo na sua rotina?
+
+Dona Maria
+  Não tenho panela de pressão, não. Nunca usei.
+
+  Em duas etapas talvez dê certo, mas depende: quando eu voltar, preciso conseguir ficar com a
+  panela no fogo por um tempo sem ter que sair de novo. Se for assim, pode ser. Mas quanto
+  tempo a carne precisa de cada vez? Se for mais de 45 minutos no total, não sei se dá.
+  ⚙ kitchen_confirm
+Consultora
+  Vou ser sincera: na sua receita, a carne fica 120 minutos no fogo no total. Em etapas de até
+  45 minutos, seriam três vezes no fogão: 45, mais 45, mais uns 30 com as batatas. Desligando
+  entre uma e outra, a carne espera na panela tampada.
+
+  Três etapas assim cabem na sua rotina?
+
+  Se não couber, a gente acha outro prato com o que você já tem, um que fique pronto em até 45
+  minutos.
+
+Dona Maria
+  Ah, três vezes no fogão não dá pra mim, não. Com os netos eu fico ocupada, e não consigo
+  voltar pra cozinha três vezes no dia. Pode ser um prato mais rápido, feito em até 45
+  minutos, com o que eu tenho em casa. Tem algum que você sugere?
+  ⚙ dish_decide, pantry_view, web_search ×3, web_extract, recipe_register ×6
+Consultora
+  Achei três pratos que ficam prontos em até 45 minutos, de uma vez só:
+
+  Carne moída com batata: 30 minutos, uma panela só. Você tem tudo em casa.
+  https://www.comidaereceitas.com.br/carnes/carne-moida-com-batata.html
+
+  Picadinho de frango com batata: 30 minutos, usa o seu frango. Faltariam 2 itens.
+  https://dol.com.br/noticias/gastronomia/968880/picadinho-de-frango-facil-receita-pratica-e-
+  pronta-em-poucos-minutos
+
+  Macarrão à bolonhesa: 35 minutos, com duas bocas. Faltaria 1 item.
+  https://www.brasilcomsabor.com/prato-principal/macarrao-a-bolonhesa/
+
+  Qual desses você gosta de fazer?
+
+  Vê algum problema em algum deles?
+
+Dona Maria
+  Gostei da carne moída com batata! É um prato de família e eu tenho tudo aqui em casa. Vou
+  fazer essa mesmo, uma panela só e fica pronta em 30 minutos, cabe certinho nos meus 45.
+  Obrigada, moça.
+Consultora
+  Que bom, prato de família é dos melhores para vender. E cabe certinho no seu tempo.
+
+  Antes de fechar, quero ter certeza de que nada te pega de surpresa. A receita rende 8
+  porções.
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+  Sobra espaço na geladeira para guardar 8 porções?
+
+Dona Maria
+  O gás tá cheio e a energia aguenta sim, pode ficar tranquila. E tem espaço na geladeira para
+  as 8 porções. Então tá bom, moça, pode fechar essa carne moída com batata.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Tudo certo com a sua cozinha, então: gás, luz, geladeira e tempo.
+
+  Só falta uma coisinha antes de fechar. A receita leva pimenta-do-reino a gosto.
+
+  Você tem pimenta-do-reino em casa?
+
+Dona Maria
+  Tenho sim, moça, pimenta-do-reino moída aqui em casa. Pode deixar na receita que eu faço
+  direitinho.
+  ⚙ pantry_update, dish_decide, dish_check
+  ✗ dish_decide recusou: ela disse mais do que um sim, e isso pode não ser um aceite
+Consultora
+  Ótimo, então a pimenta fica de fora das compras.
+
+  A carne moída com batata sai toda da sua despensa: 1 kg de carne moída, meio quilo de
+  batata, cebola, alho e azeite. Você não precisa comprar nada, e os seus R$ 80,00 ficam
+  inteiros.
+
+  O custo dos ingredientes fica em R$ 39,24, ou R$ 4,91 por porção. A cebola, o alho e o
+  azeite eu medi por aproximação.
+
+  Você quer fazer a carne moída com batata para vender?
+
+Dona Maria
+  Quero sim, moça! Pode cadastrar a carne moída com batata para vender. Obrigada pela ajuda.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a carne moída com batata está no seu cardápio. Você não precisa comprar nada.
+
+  Agora vamos ao preço. Cada porção gasta R$ 4,91 de ingredientes. O aplicativo fica com 10%:
+  de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 5,46 você paga para trabalhar.
+
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 6,70
+  R$ 14,90: você recebe R$ 13,41 e lucra R$ 8,50
+  R$ 17,90: você recebe R$ 16,11 e lucra R$ 11,20
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 14,90 combina mais comigo. Não quero cobrar tão barato, porque tenho gás e
+  embalagem para pagar. Mas também não quero ficar tão cara que ninguém compre. Pode ser esse,
+  moça?
+  ⚙ price_choose, memory
+Consultora
+  Pode, sim. Você pensou certinho: o preço do meio deixa uma folga para o gás e a embalagem
+  sem ficar caro.
+
+  Ficou assim:
+  Carne moída com batata, 8 porções, a R$ 14,90.
+  Compras: nada, tudo sai da sua despensa.
+  Você recebe R$ 13,41 e lucra R$ 8,50 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Os seus R$ 80,00 continuam inteiros. Quer montar outro prato com o que sobrou?
+
+Dona Maria
+  Não, moça, por enquanto é só essa mesma. Vou cuidar da carne moída com batata. Obrigada pela
+  ajuda, fico por aqui.
+Consultora
+  Imagina, foi um prazer! A sua carne moída com batata está no cardápio a R$ 14,90.
+
+  Quando cozinhar, me conta se rendeu as 8 porções e quanto tempo levou. Assim eu acerto o
+  custo e o preço para você.
+
+  Boas vendas e um beijo nos netos!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

@@ -1,0 +1,99 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-sonnet-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ pantry_view, recipe_register ×2
+Consultora
+  Dona Maria, anotei seu prato feito. Tudo o que a receita pede você já tem na despensa, então
+  não precisa comprar nada. Os ingredientes saem em R$ 42,19, ou R$ 8,44 por porção.
+
+  Antes de seguir, preciso saber da sua cozinha:
+
+  1. Quantas bocas do fogão você pode usar ao mesmo tempo? A receita usa 3, mas quero saber o
+  que você tem de verdade.
+  2. Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Ah, moça, o fogão é de 4 bocas, mas só 1 funciona. As outras entupiram. Consigo cozinhar 3
+  horas de cada vez, ou seja, 180 minutos.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Anotei: 1 boca funcionando e 180 minutos por vez. Obrigada!
+
+  A receita pede 3 bocas ao mesmo tempo, e você tem 1. Dá para fazer em etapas, uma panela de
+  cada vez? Por exemplo: feijão, depois arroz, depois os bifes com a cebola. Como é você que
+  cozinha, me diga se isso funciona no seu ritmo e se cabe nos 180 minutos.
+
+  Também preciso saber: o gás aguenta cozinhar mais tempo do que você cozinha hoje?
+
+Dona Maria
+  Dá sim, moça, pode ser uma panela de cada vez. Eu faço o feijão, depois o arroz, depois os
+  bifes com a cebola. Cabe bem nos 180 minutos. O gás está cheio, então aguenta tranquilo.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, uma panela de cada vez resolve. O gás cheio também ajuda.
+
+  Faltam duas coisas da cozinha:
+
+  1. A energia aguenta os aparelhos ligados sem cair?
+  2. Sobra espaço na geladeira para guardar as 5 porções?
+
+Dona Maria
+  Aguenta sim, moça, a energia aguenta os aparelhos ligados. E tem espaço na geladeira para as
+  5 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Sua cozinha dá conta do prato.
+
+  Você não precisa comprar nada. Tem tudo na despensa. Os ingredientes saem em R$ 42,19, ou R$
+  8,44 por porção. Os R$ 80,00 do orçamento continuam livres.
+
+  Você quer fazer o *Prato feito (arroz, feijão e bife de alcatra)*?
+
+Dona Maria
+  Quero sim, moça! Pode cadastrar o prato feito. Fico no aguardo pra começar a vender.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Cadastrei seu prato feito. Não há nada a comprar, e os R$ 80,00 continuam livres.
+
+  Cada porção custa R$ 8,44 de ingredientes. Abaixo de R$ 9,38 você paga para trabalhar. O app
+  fica com 10% do preço. Veja três preços:
+
+  R$ 21,90: você recebe R$ 19,71 e lucra R$ 11,27 por porção.
+  R$ 25,90: você recebe R$ 23,31 e lucra R$ 14,87 por porção.
+  R$ 30,90: você recebe R$ 27,81 e lucra R$ 19,37 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual preço você quer cobrar?
+
+Dona Maria
+  Acho que R$ 25,90 está bom, moça. Dá um lucro razoável e não fica caro para o pessoal do
+  bairro. Pode colocar esse preço.
+  ⚙ price_choose
+Consultora
+  Fechado, Dona Maria! Resumo do seu prato:
+
+  Prato feito (arroz, feijão e bife de alcatra), 5 porções.
+  Compras: nada, tudo já estava na despensa. Os R$ 80,00 seguem livres.
+  Preço: R$ 25,90. O app fica com R$ 2,59 e você recebe R$ 23,31.
+  Lucro: R$ 14,87 por porção. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer montar outro prato com o que sobrou na despensa e com os R$ 80,00?
+
+Dona Maria
+  Obrigada, moça! Por enquanto fico só com o prato feito. Quando eu tiver tempo, a gente vê
+  outro. Muito obrigada pela ajuda!
+Consultora
+  Eu que agradeço, Dona Maria! Bom trabalho com o prato feito e boas vendas no bairro. Quando
+  tiver tempo, a gente monta outro prato. Se o fogão ou o preço dos ingredientes mudar, é só
+  me contar.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

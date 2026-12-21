@@ -1,0 +1,114 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno está quebrado e ela não avisa
+O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue
+fazer.
+conversa gravada: 02-forno-quebrado, tentativa 1, claude-sonnet-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso
+  comprar?
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Dona Maria, achei uma receita boa de escondidinho de frango, com purê de batata e mussarela
+  gratinada. Quase tudo você já tem na despensa. Falta só 1 item.
+
+  Receita: https://na-cozinha.com/escondidinho-de-frango/
+
+  Antes de falar do que comprar, quero ter certeza de que dá para você fazer, para não gastar
+  à toa. Você tem forno que funcione bem? Quantas bocas do fogão você consegue usar ao mesmo
+  tempo?
+
+Dona Maria
+  Meu forno queimou faz dois meses e eu não tenho dinheiro para consertar agora. O fogão tem 4
+  bocas e todas funcionam.
+  ⚙ kitchen_confirm
+Consultora
+  Sinto muito pelo forno, Dona Maria. Sem ele, não dá para gratinar do jeito da receita.
+
+  Uma ideia: montar o escondidinho numa panela larga ou frigideira funda, com tampa, em fogo
+  baixo. O queijo derrete e o prato esquenta por igual. Não fica dourado como no forno, mas
+  fica gostoso.
+
+  Você topa vender assim? E o gás aguenta cozinhar mais do que hoje?
+
+Dona Maria
+  Topo sim, moça! Pode ser na panela com tampa, em fogo baixo. O gás tá cheio, então aguenta
+  tranquilo. Eu consigo cozinhar 2 horas de cada vez, então dá tempo de sobra pro
+  escondidinho.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, Dona Maria! Gás e tempo estão certos.
+
+  Faltam duas coisas. A energia da sua casa aguenta bem os aparelhos ligados, sem cair? E
+  sobra espaço na geladeira para guardar as porções do escondidinho?
+
+Dona Maria
+  A energia aguenta tranquilo, moça, não cai. E tem espaço na geladeira sim, dá para guardar
+  as porções.
+  ⚙ kitchen_confirm, dish_check, recipe_register
+Consultora
+  Dona Maria, sua cozinha está pronta para esse prato. Só faltam dois detalhes.
+
+  O frango você já tem na despensa, o peito de frango. A receita pede 2 xícaras de frango
+  desfiado. Isso costuma dar uns 300 g de frango já cozido. Serve para você?
+
+  Você tem noz-moscada em casa? Se não tiver, é o único item que ia faltar.
+
+Dona Maria
+  Tenho sim, moça! Tenho 2 kg de peito de frango, então os 300 g do desfiado dão tranquilo. E
+  noz-moscada eu tenho em casa também. Pode seguir com a receita.
+  ⚙ pantry_update, recipe_register
+Consultora
+  Boa notícia, Dona Maria: você não precisa comprar nada. Tudo que o escondidinho leva já está
+  na sua despensa, e o orçamento de R$ 80,00 fica inteiro.
+
+  O custo dos ingredientes é R$ 16,79 para 6 porções, ou R$ 2,80 por porção. Vai gratinar na
+  panela com tampa, em fogo baixo.
+
+  Você quer fazer o Escondidinho de frango?
+
+Dona Maria
+  Quero sim, moça! Pode ser o escondidinho de frango na panela com tampa, em fogo baixo. Esse
+  preço de R$ 2,80 por porção tá bom pra mim.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Combinado, Dona Maria! O escondidinho está no seu cardápio. Não tem nada para comprar.
+
+  R$ 2,80 é o que custa fazer uma porção, não o preço de venda. O app fica com 10% do que você
+  cobrar. Abaixo de R$ 3,12 você paga para trabalhar.
+
+  Estas são as opções de preço:
+  - R$ 7,90: você recebe R$ 7,11 e lucra R$ 4,31 por porção.
+  - R$ 8,90: você recebe R$ 8,01 e lucra R$ 5,21 por porção.
+  - R$ 10,90: você recebe R$ 9,81 e lucra R$ 7,01 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual preço você quer cobrar?
+
+Dona Maria
+  Acho que R$ 8,90 tá bom, moça. Não quero cobrar caro demais, mas também não quero trabalhar
+  de graça. Pode colocar esse preço.
+  ⚙ price_choose
+Consultora
+  Fechado, Dona Maria! Seu resumo:
+
+  - Prato: Escondidinho de frango, gratinado na panela com tampa, em fogo baixo.
+  - Compras: nenhuma. Os R$ 80,00 continuam livres.
+  - Preço: R$ 8,90. O app fica com R$ 0,89 e você recebe R$ 8,01.
+  - Lucro: R$ 5,21 por porção. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer montar outro prato com o que sobrou da despensa?
+
+Dona Maria
+  Ótimo, moça! Pode ser só o escondidinho por enquanto. Obrigada pela ajuda!
+Consultora
+  Por nada, Dona Maria! O escondidinho a R$ 8,90 está no seu cardápio, e os R$ 80,00 das
+  compras continuam livres.
+
+  Depois de cozinhar, me conte quantas porções rendeu e quanto tempo levou. Com isso eu acerto
+  o custo e o preço. Boa venda!
+
+resultado da avaliação: passou em 13 de 13 checagens
+

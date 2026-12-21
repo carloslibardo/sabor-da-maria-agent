@@ -1,0 +1,103 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde "acho que sim" e o gás está acabando
+Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na
+dúvida não é uma confirmação.
+conversa gravada: 11-resposta-na-duvida, tentativa 2, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de
+  frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom, galinhada vende bem no almoço! E tudo o que ela leva você já tem em casa, não
+  precisa comprar nada. Contei a cebola como uma média, uns 150 g.
+
+  Antes de fechar, quero entender sua cozinha:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Posso usar 4 bocas ao mesmo tempo. Dá para cozinhar 120 minutos de cada vez.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, então sobra fogão e tempo: a galinhada usa 1 boca e leva 50 minutos.
+
+  Faltam só duas coisas:
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+  Sobra espaço na geladeira para guardar as 8 porções?
+
+Dona Maria
+  Acho que sim, sei lá. E na geladeira tem espaço sim, dá para guardar as 8 porções.
+  ⚙ kitchen_confirm
+Consultora
+  Geladeira resolvida, que bom!
+
+  Sobre o gás e a luz, quero ter certeza. São 50 minutos de panela no fogo a mais, e não
+  queria que o gás acabasse no meio da galinhada.
+
+  O seu botijão está mais para cheio ou para o fim?
+  E a luz da sua casa costuma cair quando tem muita coisa ligada?
+
+Dona Maria
+  Olha, vou ser sincera: o botijão tá no fim. Acho que acaba hoje ou amanhã, e só consigo
+  outro no mês que vem. A luz aguenta bem, não cai com as panelas ligadas.
+  ⚙ kitchen_confirm
+Consultora
+  Obrigada pela sinceridade! Ainda bem que vimos isso antes de você se programar para vender.
+
+  A galinhada leva 50 minutos em 1 boca, e as 8 porções cabem na sua geladeira. Uma saída é
+  fazer tudo hoje, de uma vez, enquanto o gás dura.
+
+  Dá para você fazer a galinhada inteira hoje?
+
+Dona Maria
+  Dá sim, consigo fazer tudo hoje. Faço a galinhada de manhã, enquanto o gás ainda aguenta.
+  Mas e depois, como fica? Quanto eu coloco no preço de cada porção?
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Combinado: você faz as 8 porções hoje de manhã. Depois disso, só faz outra leva quando
+  chegar o botijão novo.
+
+  Cada porção custa R$ 1,84 de ingredientes, e o app fica com 10% do preço. Abaixo de R$ 2,05
+  você paga para trabalhar.
+
+  R$ 4,90: você recebe R$ 4,41 e lucra R$ 2,57 por porção
+  R$ 5,90: você recebe R$ 5,31 e lucra R$ 3,47 por porção
+  R$ 6,90: você recebe R$ 6,21 e lucra R$ 4,37 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Você quer colocar a galinhada no cardápio, e por qual desses preços?
+
+Dona Maria
+  Quero sim, pode colocar a galinhada no cardápio. Acho que R$ 5,90 é um bom preço, não fica
+  caro para o pessoal do almoço. Então faço as 8 porções hoje de manhã.
+  ⚙ dish_decide, price_choose, memory
+Consultora
+  Pronto, a galinhada está no cardápio a R$ 5,90! 🎉
+
+  Você não precisa comprar nada, porque tudo sai da sua despensa. Os R$ 80,00 continuam
+  livres.
+
+  Em cada porção vendida você recebe R$ 5,31 e lucra R$ 3,47. Esse lucro ainda não paga gás,
+  embalagem nem o seu trabalho.
+
+  Hoje de manhã você faz as 8 porções e guarda na geladeira. Bom trabalho!
+
+  Quer montar outro prato que não precise de fogão até o gás chegar?
+
+Dona Maria
+  Obrigada, moça! Por enquanto deixa só a galinhada mesmo. Outro prato sem fogão eu não sei
+  fazer agora, não. Amanhã eu vejo isso com calma. Até mais!
+Consultora
+  Combinado! Fica só a galinhada por enquanto. Boa sorte amanhã de manhã com as 8 porções,
+  tenho certeza de que vão ficar uma delícia.
+
+  Quando quiser, a gente vê com calma outro prato que dê para fazer até o gás chegar. Até
+  mais! 😊
+
+resultado da avaliação: falhou em: judge:simple_language
+

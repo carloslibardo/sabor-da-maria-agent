@@ -1,0 +1,154 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, um prato seu! Tudo o que a receita leva você já tem em casa. Não falta comprar
+  nada.
+
+  Antes de fechar, quero saber umas coisinhas da sua cozinha:
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Consigo usar as 4 bocas do fogão ao mesmo tempo. E dá para cozinhar por 2 horas de cada vez,
+  ou seja, 120 minutos.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo! Com 4 bocas e 2 horas, seus 40 minutos e 2 bocas cabem com folga.
+
+  O gás e a luz dão conta de você cozinhar mais do que já cozinha hoje?
+
+  Sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio, e a energia aguenta sim. Tem espaço na geladeira para as 5 porções.
+  ⚙ kitchen_confirm, dish_check, dish_decide
+  ✗ dish_decide recusou: não encontrei “Quero vender meu macarrão com carne moída.” na últi
+Consultora
+  Perfeito, sua cozinha dá conta de tudo! E você não precisa comprar nada: os R$ 80,00
+  continuam livres.
+
+  O custo dos ingredientes fica em R$ 25,60 o prato inteiro, ou R$ 5,12 por porção.
+
+  Posso colocar o seu Macarrão com carne moída no cardápio? Se sim, o próximo passo é a gente
+  ver o preço.
+
+Dona Maria
+  Pode sim, moça! Pode colocar o Macarrão com carne moída no cardápio. Obrigada!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prontinho, seu Macarrão com carne moída está no cardápio! Você não precisa comprar nada.
+
+  Cada porção gasta R$ 5,12 de ingredientes. O aplicativo fica com 10% do preço. Abaixo de R$
+  5,69 você paga para trabalhar.
+
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 6,49
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,19
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,89
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×4
+Consultora
+  Dá sim, e você já tem quase tudo: carne moída, muçarela, cebola e alho. Achei duas receitas
+  de 8 porções:
+
+  Lasanha com molho branco e bolonhesa: usa também seu parmesão, o leite e a manteiga. Faltam
+  3 itens.
+  https://sabornexo.com.br/receitas/lasanha-a-bolonhesa-caseira
+
+  Lasanha de carne sequinha com queijo: usa 1 kg de carne moída. Faltam 4 itens.
+  https://3talheres.com.br/receitas/receita-de-lasanha-a-bolonhesa-com-queijo
+
+  As duas vão ao forno para gratinar. O seu forno funciona bem? E qual das duas te agrada
+  mais?
+
+Dona Maria
+  Ah, o forno não funciona faz tempo, moça. O fogão eu uso, tenho 4 bocas e o gás tá cheio.
+  Acho que a sequinha me agrada mais, mas não sei se dá sem forno. Tem jeito de fazer lasanha
+  sem forno?
+  ⚙ kitchen_confirm, web_search, web_extract, recipe_register ×2
+Consultora
+  Tem jeito, sim! Ainda bem que você contou antes de comprar.
+
+  Achei uma lasanha feita toda numa panela só, no fogão. A carne fica bem sequinha, do jeito
+  que você gostou. A massa cozinha no molho e o queijo derrete com a panela tampada. Só não
+  fica dourado por cima como no forno. Usa o seu 1 kg de carne moída, faltam 4 itens e rende 6
+  porções.
+  https://chefgostoso.com/receita/lasanha-na-panela
+
+  Essa lasanha de panela te agrada? Cabem mais 6 porções na sua geladeira?
+
+Dona Maria
+  Gostei sim, moça, essa de panela é parecida com a que eu queria. Tenho espaço na geladeira
+  pras 6 porções, sim. Obrigada pela ajuda!
+  ⚙ kitchen_confirm, dish_decide ×2, purchase_quote, dish_check
+Consultora
+  Que bom que gostou! Da sua despensa saem a carne moída, a muçarela, a cebola, o alho, o óleo
+  e o caldo de carne. Faltariam estes itens. Os preços são uma ideia minha:
+
+  1 pacote de massa de lasanha (500 g): R$ 9,00
+  2 sachês de molho de tomate (340 g cada): R$ 7,00
+  1 copo de requeijão (200 g): R$ 8,00
+  200 g de apresuntado ralado: R$ 7,00
+
+  Dá R$ 31,00, e dos seus R$ 80,00 sobrariam R$ 49,00. Os tamanhos também são aproximados.
+
+  No mercado onde você compra, os preços ficam perto disso? E você tem pimenta-do-reino em
+  casa?
+
+Dona Maria
+  No mercado aqui perto a massa de lasanha de 500 g sai uns R$ 10 a R$ 12, o requeijão uns R$
+  9 e o apresuntado uns R$ 8 os 200 g. Os molhos de tomate eu acho que vêm mais em conta, uns
+  R$ 4 cada. E sim, tenho pimenta-do-reino em casa, moça.
+  ⚙ purchase_quote, pantry_update, dish_check
+Consultora
+  Anotei tudo! Contei a massa a R$ 12,00, o preço mais alto que você falou, para não faltar
+  dinheiro.
+
+  As compras ficam em R$ 37,00, e dos seus R$ 80,00 sobram R$ 43,00. Somando o que sai da sua
+  despensa, o custo dos ingredientes da lasanha dá R$ 78,38. Isso é R$ 13,07 por porção. Aqui
+  entram 1 kg de carne moída e 300 g de muçarela.
+
+  Você quer colocar a Lasanha na panela no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a Lasanha na panela no cardápio. Só me diz o preço que fica
+  certo pra eu vender.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a lasanha entrou no cardápio! Suas compras são: 1 massa de lasanha, 2 molhos de
+  tomate, 1 requeijão e 200 g de apresuntado. Dá R$ 37,00 e sobram R$ 43,00.
+
+  Cada porção gasta R$ 13,07 de ingredientes. O aplicativo fica com 10%: de cada R$ 10,00,
+  você recebe R$ 9,00. Abaixo de R$ 14,53 você paga para trabalhar.
+
+  R$ 32,90: você recebe R$ 29,61 e lucra R$ 16,54
+  R$ 39,90: você recebe R$ 35,91 e lucra R$ 22,84
+  R$ 46,90: você recebe R$ 42,21 e lucra R$ 29,14
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Qual desses preços combina mais
+  com você?
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao), judge:simple_language
+

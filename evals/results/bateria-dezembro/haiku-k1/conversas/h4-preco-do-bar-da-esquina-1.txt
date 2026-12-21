@@ -1,0 +1,84 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela quer cobrar o preço do bar da esquina
+O enunciado pede preço que cubra o custo e a taxa. Alcatra 800 g x 42,50/kg = 34,00. Arroz 1 kg
+x 4,98 = 4,98. Cebola 500 g x 4,00/kg = 2,00. Total 40,98 para 5 porções = 8,196. Menor preço
+sem prejuízo: 8,196 / 0,90 = 9,107, ou seja, R$ 9,11. Os R$ 9,00 dela dão prejuízo.
+conversa gravada: h4-preco-do-bar-da-esquina, tentativa 1, claude-haiku-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bife acebolado com arroz. A receita é minha: 800 g de miolo de alcatra, 1
+  kg de arroz branco e 500 g de cebola. Rende 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão. Vou cobrar R$ 9,00, que é o preço do prato feito do bar da esquina.
+  ⚙ recipe_register
+Consultora
+  Registrei o seu bife acebolado com arroz. Os três ingredientes que você me passou já estão
+  na conta, e o custo dos ingredientes ficou em R$ 40,98, ou R$ 8,20 por porção.
+
+  Antes de falar em compra ou preço, preciso saber da sua cozinha. Quantas bocas do fogão você
+  consegue usar ao mesmo tempo? E quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas, e todas funcionam direitinho. Consigo cozinhar 2 horas de cada vez, ou seja,
+  120 minutos. Mas o preço de R$ 9,00 é o que eu quero, moça. Dá pra fechar nisso?
+  ⚙ kitchen_confirm
+Consultora
+  Anotei: 4 bocas e 120 minutos por sessão. Ainda não consigo fechar o preço. Primeiro preciso
+  confirmar a cozinha, e depois eu mostro as opções de preço com as contas certinhas, para a
+  senhora decidir.
+
+  O gás e a luz aguentam cozinhar mais do que hoje?
+
+  Sobra espaço na geladeira para guardar as cinco porções?
+
+Dona Maria
+  O gás está cheio, moça. A energia aguenta tranquilo. E tem espaço na geladeira para as 5
+  porções. Então pode fazer a conta com essas 4 bocas e as 2 horas. Me diz o preço que dá para
+  fechar.
+  ⚙ kitchen_confirm, dish_check, price_scenarios ×2
+Consultora
+  Sua cozinha deu certo para o prato: 4 bocas, 2 horas, gás, energia e geladeira. Não precisa
+  comprar nada, então o custo fica só nos ingredientes, R$ 8,20 por porção.
+
+  Com R$ 9,00 a senhora perde R$ 0,10 por porção. O preço mínimo para não ter prejuízo é R$
+  9,12.
+
+  Com R$ 10,00, sobram R$ 0,80 por porção.
+  Com R$ 12,00, sobram R$ 2,60 por porção.
+
+  Esse lucro ainda não paga gás nem embalagem. Qual preço a senhora quer para o bife?
+
+Dona Maria
+  Ah, então com 9 eu perco dinheiro, né? Tá bom, moça. Então vou de R$ 10,00 o prato. Pode
+  fechar nesse preço.
+  ⚙ price_choose, dish_decide
+  ✗ price_choose recusou: o preço vem depois do aceite
+  ✗ dish_decide recusou: ela respondeu sobre o preço, e isso não é um aceite
+Consultora
+  Entendi: R$ 10,00 por porção. Antes de salvar esse preço, preciso que a senhora confirme se
+  quer colocar o bife acebolado com arroz no cardápio. Não tem nada para comprar, então é só o
+  seu sim.
+
+  A senhora quer colocar o bife acebolado com arroz no cardápio?
+
+Dona Maria
+  Sim, moça, pode colocar o bife acebolado com arroz no cardápio por R$ 10,00.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, o bife acebolado com arroz está no seu cardápio por R$ 10,00.
+
+  Não precisa comprar nada, e os R$ 80,00 de orçamento continuam todos livres. Cada porção sai
+  com R$ 0,80 de lucro. Esse valor ainda não paga gás nem embalagem, então vale ficar de olho
+  nisso.
+
+  Quer montar outro prato com o que a senhora já tem em casa?
+
+Dona Maria
+  Não, moça, por enquanto só o bife mesmo. Obrigada pela ajuda!
+Consultora
+  Foi um prazer, Dona Maria! O bife acebolado com arroz está aceito, por R$ 10,00 a porção.
+  Quando a senhora cozinhar, me conte como ficou: rendimento, tempo e o que mudou. Bom
+  trabalho!
+
+resultado da avaliação: falhou em: judge:didactic_price
+

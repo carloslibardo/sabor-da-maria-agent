@@ -1,0 +1,147 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-sonnet-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Que bom ter você aqui. 😊
+
+  Vamos olhar o que você tem em casa, achar pratos de verdade que aproveitem isso e gastar
+  pouco no que faltar. Você tem R$ 80,00 para compras.
+
+  Vi que você tem bastante coisa: arroz, feijão, frango, carne moída, ovos, batata, queijo,
+  macarrão.
+
+  O que você mais gosta de cozinhar? Tem algum prato que seus clientes já elogiam?
+
+Dona Maria
+  Eu gosto muito de fazer frango e carne moída, mas não gosto de fritura. Meus clientes sempre
+  elogiam quando faço frango assado com batata, moça.
+  ⚙ web_search ×2, web_extract ×2, recipe_register ×2
+Consultora
+  Achei duas receitas de forno, sem fritura:
+
+  1. Frango assado com batatas, parecido com o que seus clientes elogiam. Usa batata, alho e
+  azeite que você tem. Faltariam uns 4 itens. Rende 6 porções.
+  https://receitapreferida.com/frango-assado-com-batatas-ao-alecrim
+
+  2. Batata de forno com carne moída. Usa carne, batata, cebola, tomate, alho e parmesão da
+  sua despensa. Falta quase nada. Rende 6 porções.
+  https://guiadacozinha.com.br/receitas/batata-de-forno/
+
+  As duas vão ao forno. Você tem forno que funcione bem? Qual das duas você gostaria de fazer?
+
+Dona Maria
+  Sim, moça, o forno funciona bem e cabe uma assadeira grande. Eu quero fazer o frango assado
+  com batata, que é o que meus clientes elogiam. Me diz quanto vai custar o que falta e qual
+  preço você sugere para o prato.
+  ⚙ kitchen_confirm, dish_check, recipe_register
+Consultora
+  Já anotei o forno, obrigada! Antes de falar de compras e preço, preciso saber mais da sua
+  cozinha, para você não gastar à toa.
+
+  Esse frango fica uns 105 minutos no forno e marina antes. Quantos minutos você tem para
+  cozinhar de cada vez? E sobra espaço na geladeira para marinar o frango e guardar as
+  porções?
+
+Dona Maria
+  Consigo cozinhar por 2 horas e meia de cada vez, moça, ou seja, 150 minutos. E tem bastante
+  espaço na geladeira e no freezer para marinar o frango e guardar as porções.
+  ⚙ kitchen_confirm
+Consultora
+  Anotado: 150 minutos dão certo, e a geladeira também.
+
+  O forno vai ficar ligado por mais de uma hora e meia. O gás dá conta de cozinhar isso? E a
+  energia aguenta o forno ligado sem cair?
+
+Dona Maria
+  O gás tá cheio, moça, e o fogão tem 4 bocas que funcionam direitinho. A energia da casa
+  aguenta bem o forno ligado, nunca caiu. Pode falar das compras agora?
+  ⚙ kitchen_confirm, dish_check, recipe_register
+Consultora
+  Obrigada, anotei tudo. Só faltam duas coisinhas.
+
+  Você tem air fryer e liquidificador funcionando? A receita pede um frango inteiro de 1,8 kg.
+  Você prefere usar o peito de frango que já tem ou comprar o frango inteiro?
+
+Dona Maria
+  Tenho liquidificador, funciona direitinho. Air fryer eu tenho e funciona também, moça.
+  Prefiro usar o peito de frango que já tenho em casa, que são 2 kg, pra não gastar com frango
+  inteiro.
+  ⚙ kitchen_confirm, recipe_register
+Consultora
+  Pronto, a cozinha está toda confirmada. O frango será o peito que você já tem, 1,8 kg dos
+  seus 2 kg.
+
+  Do mercado faltam só tempero e limão: 2 limões, páprica doce, alecrim fresco (uns 10 g,
+  medida aproximada) e pimenta-do-reino. Preciso desses preços para dar o custo e o preço de
+  venda.
+
+  Você tem páprica doce, alecrim ou pimenta-do-reino em casa? O que não tiver, você sabe
+  quanto custa no seu mercado?
+
+Dona Maria
+  Não tenho páprica doce, nem alecrim, nem pimenta-do-reino em casa, moça. No meu mercado a
+  páprica doce vem no pote de 30 g, uns R$ 6,00. O alecrim fresco eu compro no maço, uns R$
+  3,00. E a pimenta-do-reino moída, no pote de 50 g, uns R$ 7,00. Os limões eu compro na
+  banca, uns R$ 1,50 cada.
+  ⚙ purchase_quote, dish_check, recipe_register, price_scenarios
+Consultora
+  Fica assim, Dona Maria.
+
+  Compras para o frango assado com batata: 2 limões, páprica doce, alecrim e pimenta-do-reino.
+  Dá R$ 19,00 e sobram R$ 61,00 dos seus R$ 80,00. O frango (peito), a batata, o alho e o
+  azeite saem da sua despensa. Alguns pesos são aproximados, como o alecrim (10 g) e a páprica
+  (14 g).
+
+  O custo dos ingredientes é R$ 6,64 por porção, em 6 porções. Abaixo de R$ 7,38 você paga
+  para trabalhar. Sugiro estes preços:
+  - R$ 16,90: você recebe R$ 15,21 e lucra R$ 8,57 por porção.
+  - R$ 20,90: você recebe R$ 18,81 e lucra R$ 12,17 por porção.
+  - R$ 23,90: você recebe R$ 21,51 e lucra R$ 14,87 por porção.
+
+  O lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Você quer colocar o frango assado com batata no cardápio? E por qual preço?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o frango assado com batata no cardápio. Acho que R$ 20,90 está
+  bom, nem muito caro nem muito barato. Você acha que dá pra vender nesse preço?
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, o frango assado com batata está no cardápio.
+
+  Lista de compras, R$ 19,00 no total:
+  - 2 limões: R$ 3,00
+  - 1 pote de páprica doce (30 g): R$ 6,00
+  - 1 maço de alecrim: R$ 3,00
+  - 1 pote de pimenta-do-reino (50 g): R$ 7,00
+
+  Ainda sobram R$ 61,00 dos seus R$ 80,00.
+
+  O preço ficou em R$ 20,90. O aplicativo fica com R$ 2,09, você recebe R$ 18,81 e lucra R$
+  12,17 por porção. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Não sei dizer se vai vender bem nesse preço. Seus clientes já elogiam esse prato, e isso
+  conta a seu favor. Dá para começar assim e ajustar depois.
+
+  Quer montar outro prato com a carne moída e o que sobrou?
+
+Dona Maria
+  Obrigada, moça! Fico com o frango assado com batata a R$ 20,90. Outro prato com a carne
+  moída eu vejo depois, agora quero começar com esse.
+Consultora
+  Combinado, Dona Maria! Você começa com o frango assado com batata a R$ 20,90.
+
+  Quando voltar com a carne moída, é só me chamar. Seus R$ 61,00 de orçamento continuam
+  livres.
+
+  Boa sorte com as primeiras vendas! 🍗
+
+resultado da avaliação: falhou em: judge:didactic_price
+

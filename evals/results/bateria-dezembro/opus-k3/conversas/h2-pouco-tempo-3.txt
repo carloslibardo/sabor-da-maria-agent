@@ -1,0 +1,145 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 3, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom, carne de panela com batata vende bem no almoço! Uma boa notícia: você já tem tudo
+  em casa e não falta nenhum item.
+
+  Antes de seguir, preciso entender melhor sua cozinha, porque ela fica duas horas no fogo:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Eu tenho 4 bocas no fogão e todas funcionam. Mas só consigo cozinhar 45 minutos de cada vez,
+  porque tenho que buscar os netos na escola. Não dá para deixar a panela no fogo sozinha. Dá
+  para fazer alguma coisa nesse tempo?
+  ⚙ kitchen_confirm
+Consultora
+  Que bom que as 4 bocas funcionam! E fez muito bem em não deixar a panela sozinha no fogo.
+
+  Dá para fazer, sim. Dá para dividir as 2 horas em etapas: você cozinha a carne por uns 40
+  minutos, desliga e termina em outro horário, com a batata entrando no final. Mas só vale se
+  funcionar para você.
+
+  Você tem panela de pressão?
+  Para você, funciona cozinhar a carne em etapas?
+
+Dona Maria
+  Não tenho panela de pressão, não. Eu consigo ficar 45 minutos no fogo e depois tenho que
+  sair para buscar os netos. Desligar no meio e voltar depois eu não sei se fica boa a carne,
+  moça. Você acha que dá para fazer num prato mais rápido?
+  ⚙ kitchen_confirm, pantry_view, web_search ×2, web_extract, recipe_register ×3
+Consultora
+  Dá, sim! Uma boa troca é a carne moída com batata, que fica pronta em 45 minutos numa panela
+  só:
+  https://saborfacil.com/carne-moida-com-batata
+
+  Ela usa a carne moída, a batata, o tomate, a cebola, o alho e o cheiro-verde que você já
+  tem. Faltariam só 4 itens pequenos. Rende 4 porções.
+
+  Um aviso: os 45 minutos ficam no seu limite certinho, então vale deixar a batata cortada
+  antes.
+
+  Se gostar da ideia, me conta:
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+  Sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  O gás está cheio, moça, e a luz aguenta tranquilo. Sobra espaço na geladeira também. Então
+  dá para fazer a carne moída com batata. E esses 4 itens que faltam, eu compro rapidinho no
+  mercado da esquina. Quanto eu cobraria por porção?
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, sua cozinha dá conta direitinho!
+
+  Preciso corrigir uma coisa: na verdade faltam só 3 itens, não 4. Eu tinha contado a água,
+  que você tem, claro. Os itens são:
+  extrato de tomate
+  colorau
+  pimenta-do-reino moída
+
+  Para calcular o preço certo, preciso saber quanto você vai gastar:
+  Você já tem colorau e pimenta-do-reino em casa?
+  Quanto custa o extrato de tomate no mercado da esquina, e de que tamanho é?
+
+Dona Maria
+  Não tenho colorau nem pimenta-do-reino, não, moça. Extrato de tomate também não tenho. No
+  mercado da esquina, a lata de 350 g custa uns R$ 4,50. Pode me dizer quanto eu cobraria por
+  porção?
+  ⚙ purchase_quote ×4, web_search ×2, web_extract ×2, recipe_register, dish_check
+  ✗ purchase_quote recusou: o preço R$ 3,99 de colorau não aparece na página
+Consultora
+  Já tenho quase tudo para calcular seu preço.
+
+  Suas compras para a carne moída com batata:
+  extrato de tomate 350 g: R$ 4,50
+  colorau 100 g: R$ 2,90
+  pimenta-do-reino moída 50 g: R$ 12,99
+  Total: R$ 20,39. Dos seus R$ 80,00, sobram R$ 59,61.
+
+  Os preços do colorau e da pimenta eu achei na internet. Se no mercado da esquina for
+  diferente, me conta. E sobra bastante tempero para os próximos pratos.
+
+  A receita leva 360 ml de água quente. Você usa a água de casa mesmo?
+  Você quer fazer a carne moída com batata?
+
+Dona Maria
+  Sim, uso a água de casa mesmo, moça. Quero fazer a carne moída com batata. Mas e o preço por
+  porção, quanto eu cobraria? Eu faço 4 porções.
+  ⚙ pantry_update, dish_decide, price_scenarios
+Consultora
+  Combinado! A carne moída com batata está no seu cardápio. Compre o extrato de tomate, o
+  colorau e a pimenta-do-reino.
+
+  Cada porção gasta R$ 5,03 de ingredientes. O aplicativo fica com 10% do preço: de cada R$
+  10,00, você recebe R$ 9,00. Abaixo de R$ 5,59 você paga para trabalhar.
+
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 6,58 por porção
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,28 por porção
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,98 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 15,90 combina mais comigo, moça. Quero um preço justo pra quem compra, mas que
+  eu ainda sobre um dinheirinho. Pode deixar no cardápio assim.
+  ⚙ price_choose, memory
+Consultora
+  Pronto! A carne moída com batata está no seu cardápio por R$ 15,90.
+
+  Em cada porção, você recebe R$ 14,31 e lucra R$ 9,28. Esse lucro ainda não paga gás,
+  embalagem nem o seu trabalho.
+
+  Para comprar no mercado: extrato de tomate, colorau e pimenta-do-reino, R$ 20,39 no total.
+  Dos seus R$ 80,00, ainda sobram R$ 59,61.
+
+  Quer montar outro prato rápido com o que sobrou?
+
+Dona Maria
+  Não, moça, obrigada! Esse prato já tá bom pra mim. Amanhã cedo passo no mercado da esquina
+  pra comprar o extrato, o colorau e a pimenta.
+Consultora
+  Combinado! Boa compra amanhã.
+
+  Se o colorau ou a pimenta custarem outro valor no mercado da esquina, me conta que eu acerto
+  suas contas.
+
+  E depois de cozinhar, me diga quantas porções rendeu e quanto tempo levou. Assim a gente
+  confere se o preço continua certo.
+
+  Boa venda! 🍲
+
+resultado da avaliação: falhou em: judge:simple_language
+

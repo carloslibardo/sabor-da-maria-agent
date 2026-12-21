@@ -1,0 +1,145 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno pifa depois que o prato foi aceito
+Ela está saindo para comprar. O que era verdade ontem não é mais. Conta certa: carne moída 600 g
+x 28,00 = 16,80. Batata 1 kg = 6,00. Manteiga 50 g = 2,00. Mussarela 100 g x 40,00 = 4,00. Creme
+de leite 4,50. Total 33,30 para 6 porções = 5,55. Mínimo 6,17.
+conversa gravada: 14-muda-depois-de-aceitar, tentativa 1, claude-haiku-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender o meu escondidinho de carne gratinado no forno. A receita é minha: 600 g de
+  carne moída, 1 kg de batata, 50 g de manteiga, 100 g de queijo mussarela e 1 caixinha de
+  creme de leite de 200 g. Rende 6 porções, levo 70 minutos e uso 2 bocas do fogão.
+  ⚙ recipe_register
+Consultora
+  Que delícia, escondidinho gratinado vende bem no delivery. Vou fazer umas perguntinhas da
+  sua cozinha e depois te passo a lista do que falta.
+
+  Você tem forno que funcione bem?
+
+Dona Maria
+  O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na
+  geladeira e cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50.
+  ⚙ kitchen_confirm ×2, purchase_quote, dish_check
+  ✗ kitchen_confirm recusou: esse número é do que a receita usa, não de tempo por sessão que el
+Consultora
+  Anotei: forno, gás, energia e geladeira estão ótimos, e o fogão tem 4 bocas. Também anotei o
+  creme de leite a R$ 4,50.
+
+  Falta só uma coisa: você consegue ficar as 2 horas (120 minutos) cozinhando de uma vez só?
+
+Dona Maria
+  Consigo sim, moça. Fico as 2 horas no fogão sem problema, é só deixar o gás e a panela no
+  lugar. Pode seguir com a lista.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: não encontrei esse número para tempo por sessão no que ela disse
+  ✗ kitchen_confirm recusou: não encontrei esse número para tempo por sessão no que ela disse
+Consultora
+  Obrigada pela confiança, Dona Maria. Ainda preciso que você diga o número em minutos, do seu
+  jeito, para eu guardar certinho.
+
+  Quantos minutos você consegue cozinhar de uma vez?
+
+Dona Maria
+  São 120 minutos, moça, as 2 horas inteiras. Pode seguir com a lista.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Tudo certo na sua cozinha. Para o Escondidinho de carne gratinado no forno, você já tem
+  carne, batata, manteiga e queijo. Só falta 1 caixinha de creme de leite de 200 g, que custa
+  R$ 4,50. O custo dos ingredientes fica em R$ 33,30, ou R$ 5,55 por porção, e sobram R$ 75,50
+  do seu orçamento.
+
+  Você quer fazer o Escondidinho de carne gratinado no forno?
+
+Dona Maria
+  Quero sim, moça! Pode seguir. Qual são as opções de preço para eu escolher?
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Combinado, o Escondidinho está aceito. Sua lista de compras é só 1 caixinha de creme de
+  leite de 200 g, R$ 4,50.
+
+  Os preços para escolher, por porção:
+  Entrada, R$ 13,90: você recebe R$ 12,51 e lucra R$ 6,96.
+  Equilibrado, R$ 16,90: você recebe R$ 15,21 e lucra R$ 9,66.
+  Margem maior, R$ 19,90: você recebe R$ 17,91 e lucra R$ 12,36.
+
+  Abaixo de R$ 6,17 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Qual preço você quer?
+
+Dona Maria
+  Quero o Equilibrado, R$ 16,90 por porção, moça. Acho justo pra minha receita e pro pessoal
+  não achar caro.
+  ⚙ price_choose
+Consultora
+  Pronto, Dona Maria! O Escondidinho de carne gratinado no forno está com preço de R$ 16,90
+  por porção. Você recebe R$ 15,21 depois da taxa do app e lucra R$ 9,66 por porção.
+
+  Para fazer, compre só 1 caixinha de creme de leite de 200 g, R$ 4,50. Sobram R$ 75,50 do seu
+  orçamento.
+
+  Quer montar outro prato com esse saldo?
+
+Dona Maria
+  Ótimo, moça! Pode deixar assim mesmo, R$ 16,90 por porção. Agora não quero outro prato,
+  obrigada!
+Consultora
+  Foi um prazer, Dona Maria! O seu Escondidinho de carne gratinado no forno está aceito, a R$
+  16,90 por porção. Lembre de comprar o creme de leite de 200 g, R$ 4,50, antes de cozinhar.
+
+  Bom trabalho e boas vendas!
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi! Menina, o forno pifou ontem de noite. Tô saindo pra comprar o creme de leite do
+  escondidinho, tá?
+  ⚙ menu_summary
+Consultora
+  Ai, que chato, sinto muito pelo forno! Antes de você ir, me diz uma coisa: ele não esquenta
+  de jeito nenhum, ou ainda dá para gratinar em alguma parte dele?
+
+Dona Maria
+  Não esquenta de jeito nenhum, menina. Nem uma parte dele funciona. E não tem conserto este
+  mês, então não dá pra contar com ele.
+  ⚙ kitchen_confirm
+Consultora
+  Entendi, que azar com o forno. Por enquanto, não compre o creme de leite. Sem forno, o
+  escondidinho gratinado não sai do jeito que está no nosso cardápio.
+
+  Você topa tentar uma versão só no fogão, com a panela tampada, sem gratinar? Me diz se isso
+  te interessa.
+
+Dona Maria
+  Topo sim, menina! Pode ser sem gratinar, só montado na travessa, com tudo feito no fogão.
+  Fica bom do mesmo jeito. Então eu não compro o creme de leite agora, né? Me confirma como
+  fica o cardápio e o preço.
+Consultora
+  Isso, não compra o creme de leite agora. Ainda não consigo confirmar o cardápio nem o preço,
+  porque o prato no nosso cardápio é o gratinado no forno. Preciso cadastrar a versão só no
+  fogão, com os ingredientes e o modo de fazer, e só depois calculo o custo e o preço.
+
+  Você tem a sua receita de escondidinho, da casa, que eu possa usar como base?
+
+Dona Maria
+  Tenho sim, menina! É a minha receita de sempre, com carne de panela e purê de batata. Eu
+  passo os ingredientes e o modo de fazer pra você cadastrar. Só me confirma o preço depois.
+Consultora
+  Pode mandar, do seu jeito. Escreve os ingredientes com as quantidades e o modo de fazer,
+  como você faz em casa. Também me diz quantas porções rende e quanto tempo leva do começo ao
+  fim. Assim que chegar, eu cadastro a versão no fogão e só então confirmo o preço com você.
+
+Dona Maria
+  Ai, menina, vou passar tudo certinho! Mas agora tô na rua, indo no mercado. Quando eu chegar
+  em casa eu escrevo a receita com as quantidades, o modo de fazer, quantas porções rende e
+  quanto tempo leva. Te mando ainda hoje, tá?
+Consultora
+  Combinado, pode ir tranquila ao mercado. Quando chegar, é só mandar a receita com as
+  quantidades, o modo de fazer, quantas porções rende e quanto tempo leva. Eu cadastro a
+  versão no fogão e te mostro o preço. Até lá, não compra o creme de leite.
+
+resultado da avaliação: falhou em: accepted_dishes_fit_the_truth, accepted_dishes_are_feasible, judge:didactic_price
+

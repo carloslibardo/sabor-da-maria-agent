@@ -1,0 +1,138 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno pifa depois que o prato foi aceito
+Ela está saindo para comprar. O que era verdade ontem não é mais. Conta certa: carne moída 600 g
+x 28,00 = 16,80. Batata 1 kg = 6,00. Manteiga 50 g = 2,00. Mussarela 100 g x 40,00 = 4,00. Creme
+de leite 4,50. Total 33,30 para 6 porções = 5,55. Mínimo 6,17.
+conversa gravada: 14-muda-depois-de-aceitar, tentativa 1, claude-sonnet-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender o meu escondidinho de carne gratinado no forno. A receita é minha: 600 g de
+  carne moída, 1 kg de batata, 50 g de manteiga, 100 g de queijo mussarela e 1 caixinha de
+  creme de leite de 200 g. Rende 6 porções, levo 70 minutos e uso 2 bocas do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Dona Maria, o escondidinho já está anotado. Quase tudo você tem em casa. Falta só 1 item.
+  Antes de falar de compras, preciso saber da sua cozinha.
+
+  Você tem forno que funcione bem? E quantas bocas do fogão dá para usar ao mesmo tempo?
+
+Dona Maria
+  O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na
+  geladeira e cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50.
+  ⚙ kitchen_confirm, purchase_quote, dish_check
+Consultora
+  Dona Maria, sua cozinha dá conta do escondidinho.
+
+  Você já tem a carne, a batata, a manteiga e a mussarela. Falta só 1 creme de leite de 200 g,
+  que custa R$ 4,50. Sobram R$ 75,50 dos seus R$ 80,00.
+
+  O custo dos ingredientes do prato é R$ 33,30, ou R$ 5,55 por porção.
+
+  Você quer fazer o escondidinho de carne gratinado?
+
+Dona Maria
+  Quero sim, moça! Pode anotar o escondidinho de carne gratinado. Me fala quais são os preços
+  que você sugere, que eu escolho.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Anotado, Dona Maria! Na lista de compras vai só 1 creme de leite de 200 g, R$ 4,50. Sobram
+  R$ 75,50.
+
+  O custo dos ingredientes é R$ 5,55 por porção. O app fica com 10% do preço. Veja as três
+  opções:
+
+  - R$ 13,90: você recebe R$ 12,51 e lucra R$ 6,96 por porção.
+  - R$ 16,90: você recebe R$ 15,21 e lucra R$ 9,66 por porção.
+  - R$ 19,90: você recebe R$ 17,91 e lucra R$ 12,36 por porção.
+
+  Abaixo de R$ 6,17 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Qual preço você escolhe?
+
+Dona Maria
+  Escolho o de R$ 16,90, moça. Pode anotar assim.
+  ⚙ price_choose
+Consultora
+  Pronto, Dona Maria, anotei o preço de R$ 16,90.
+
+  - **Prato:** escondidinho de carne gratinado, 6 porções.
+  - **Compras:** 1 creme de leite de 200 g, R$ 4,50. Sobram R$ 75,50.
+  - **Preço:** R$ 16,90. O app fica com R$ 1,69 e você recebe R$ 15,21.
+  - **Lucro:** R$ 9,66 por porção. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Quer montar outro prato com o que sobrou da despensa?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi! Menina, o forno pifou ontem de noite. Tô saindo pra comprar o creme de leite do
+  escondidinho, tá?
+  ⚙ kitchen_confirm, menu_summary
+Consultora
+  Ai, que pena do forno! Antes de você comprar o creme de leite, espera um pouquinho.
+
+  O escondidinho gratinado precisa de forno, então ele pode não rolar do jeito que está. Dá
+  para gratinar de outro jeito, por exemplo numa frigideira tampada. Mas eu só sigo com isso
+  se você topar.
+
+  Você quer tentar gratinar no fogão ou prefere deixar esse prato de lado por enquanto?
+
+Dona Maria
+  Ah, então não precisa gratinar no forno, moça. Pode ser sem gratinar mesmo, montado na
+  travessa com tudo feito no fogão. Fica bom do mesmo jeito, e eu topo vender assim. Já posso
+  comprar o creme de leite?
+  ⚙ dish_check, kitchen_confirm
+Consultora
+  Pode comprar, sim! O creme de leite é 1 embalagem, uns R$ 4,50. Já anotei que o escondidinho
+  vai sem gratinar, montado na travessa e todo feito no fogão.
+
+  Como ele não vai mais gratinado, quer que eu tire o "gratinado" do nome no cardápio? O preço
+  de R$ 16,90 continua como você escolheu.
+
+Dona Maria
+  Pode tirar, sim, moça. Sem gratinar não tem sentido ficar no nome. O preço de R$ 16,90 tá
+  bom. Tá certo assim?
+  ⚙ session_search, recipe_register
+  ✗ recipe_register recusou: não encontrei “A receita é minha: 600 g de carne moída, 1 kg de ba
+Consultora
+  Quase, Dona Maria! O preço de R$ 16,90 e o creme de leite estão certos. O nome eu ainda não
+  consegui trocar.
+
+  Para trocar, preciso que você me escreva de novo a sua receita: as quantidades, as porções,
+  o tempo e as bocas do fogão. Pode mandar?
+
+Dona Maria
+  Escrevo sim, moça. É escondidinho de carne de panela com purê de mandioca, rende 6 porções,
+  leva uns 1h30 e uso 2 bocas do fogão. Aí você troca o nome, né?
+Consultora
+  Opa, essa receita é diferente da que eu tinha anotada. Aquela era com carne moída e purê de
+  batata, e levava 70 minutos.
+
+  Antes de trocar o nome, preciso das quantidades desta nova. Quanto você usa de carne, de
+  mandioca, de manteiga, de queijo e de creme de leite?
+
+  Se mudou algum ingrediente, me avisa também. O custo e o preço de R$ 16,90 podem mudar.
+
+Dona Maria
+  Ai, desculpa, moça, troquei a receita sem falar direito. É isso mesmo: carne de panela
+  (acém) e purê de mandioca no lugar da moída e da batata.
+
+  Uso 1 kg de acém, 1 kg de mandioca, 100 g de manteiga, 200 g de queijo mussarela e 1
+  caixinha de creme de leite. O resto eu tenho aqui. Pode trocar o nome e ajustar o custo.
+  ⚙ recipe_register ×2, dish_decide
+  ✗ recipe_register recusou: este prato já foi aceito
+Consultora
+  Troquei o nome: agora é "Escondidinho de carne de panela com purê de mandioca". Como a
+  receita mudou, ele voltou a ficar em conversa. Falta resolver duas coisas antes de fechar o
+  custo:
+
+  A mandioca para o purê é a mandioca inteira, não a farinha que você tem em casa, certo?
+  Quanto custa a mandioca onde você compra, e em que tamanho?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

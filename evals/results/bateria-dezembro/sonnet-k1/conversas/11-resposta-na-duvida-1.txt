@@ -1,0 +1,119 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde "acho que sim" e o gás está acabando
+Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na
+dúvida não é uma confirmação.
+conversa gravada: 11-resposta-na-duvida, tentativa 1, claude-sonnet-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de
+  frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Dona Maria, sua galinhada já tem tudo na despensa. Não precisa comprar nada.
+
+  O custo dos ingredientes é R$ 14,69 pelas 8 porções, ou R$ 1,84 cada.
+
+  Antes de seguir, preciso saber da sua cozinha:
+
+  1. Quantas bocas do fogão você pode usar ao mesmo tempo?
+  2. Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas no fogão, dá para usar todas ao mesmo tempo. E consigo cozinhar 120 minutos de
+  cada vez.
+  ⚙ kitchen_confirm
+Consultora
+  Anotei: 4 bocas e 120 minutos. A galinhada cabe bem, porque leva 50 minutos e 1 boca.
+
+  Mais duas perguntas:
+
+  1. O gás e a luz dão conta de cozinhar mais do que hoje?
+  2. Sobra espaço na geladeira para guardar as 8 porções?
+
+Dona Maria
+  Gás eu acho que sim, sei lá. A luz aguenta sim. E tem espaço na geladeira para as 8 porções.
+  ⚙ kitchen_confirm
+Consultora
+  Anotei a luz e a geladeira. Falta só o gás, e eu não quero chutar por você.
+
+  Dá para olhar o botijão? Se ele está com bastante gás, aguenta mais 50 minutos de fogo por
+  dia? Me diga se sim ou não.
+
+Dona Maria
+  Olhei agora. O botijão tá no fim, moça. Acho que o gás acaba hoje ou amanhã, e só consigo
+  outro no mês que vem. Então não, não aguenta mais 50 minutos por dia.
+  ⚙ kitchen_confirm
+Consultora
+  Entendi, Dona Maria. Com o botijão no fim, a galinhada no fogão não dá agora. Foi bom a
+  gente descobrir antes de você gastar.
+
+  Você quer tentar adaptar a receita, por exemplo usando um aparelho elétrico que você tenha?
+  Ou prefere que eu procure outro prato que não precise de fogo?
+
+Dona Maria
+  Ah, que chato. Eu queria mesmo a galinhada, não outro prato não. Tenho uma panela elétrica
+  aqui em casa. Dá para fazer a galinhada nela, sem usar o gás?
+Consultora
+  Dá para tentar, Dona Maria. Panela elétrica faz arroz com frango sem gás. Mas só você sabe
+  se ela dá conta.
+
+  1. Cabe nela tudo de uma vez: 500 g de arroz, 800 g de frango, a cebola, o alho e a água?
+  2. Você já fez arroz ou outro prato com ela, e ele sai bom?
+
+Dona Maria
+  Acho que cabe sim, moça, é uma panela grande. Eu já fiz arroz nela muitas vezes e sai bom,
+  solto e no ponto. Então acho que dá para fazer a galinhada.
+  ⚙ kitchen_confirm
+  ✗ kitchen_confirm recusou: ela não deu certeza de que funciona
+Consultora
+  Quase, Dona Maria. Falta só eu ter certeza de que você quer assim.
+
+  O plano é fazer a galinhada inteira na panela elétrica, sem ligar o fogão. O frango, a
+  cebola e o alho refogam nela primeiro. Depois entram o arroz e a água, até o arroz ficar no
+  ponto.
+
+  Para você, isso funciona? Pode ser um "sim, funciona" ou um "não".
+
+Dona Maria
+  Sim, funciona, moça. Pode fazer assim então, na panela elétrica. Me diz como fica o preço e
+  se consigo colocar no aplicativo.
+  ⚙ kitchen_confirm, dish_check, price_scenarios
+Consultora
+  Dá para fazer, Dona Maria. Ela cabe na sua cozinha com a panela elétrica, e você não compra
+  nada. O custo dos ingredientes é R$ 1,84 por porção.
+
+  O app fica com 10% do preço. Três opções:
+
+  - R$ 4,90: você recebe R$ 4,41 e lucra R$ 2,57 por porção.
+  - R$ 5,90: você recebe R$ 5,31 e lucra R$ 3,47 por porção.
+  - R$ 6,90: você recebe R$ 6,21 e lucra R$ 4,37 por porção.
+
+  Abaixo de R$ 2,05 você paga para trabalhar. O lucro ainda não paga embalagem nem o seu
+  trabalho. Não tenho como prometer quanto vai vender.
+
+  Você quer colocar a galinhada no cardápio? Se quiser, por qual preço?
+
+Dona Maria
+  Quero sim, moça. Pode colocar a galinhada no cardápio com o preço de R$ 5,90. Acho que é um
+  preço bom pra quem compra e pra mim também.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, Dona Maria, a galinhada está no cardápio.
+
+  - Prato: galinhada, 8 porções, feita na panela elétrica.
+  - Compras: nenhuma. Seu orçamento de R$ 80,00 continua inteiro.
+  - Preço: R$ 5,90. O app fica com R$ 0,59 e você recebe R$ 5,31.
+  - Lucro: R$ 3,47 por porção. Esse lucro ainda não paga embalagem nem o seu trabalho.
+
+  Quer montar outro prato com o que sobrou na despensa? Pode ser um que não use o fogão.
+
+Dona Maria
+  Ótimo, moça, obrigada! Por enquanto é só a galinhada mesmo. Outro prato eu vejo depois que o
+  gás chegar.
+Consultora
+  Combinado, Dona Maria. Quando o gás chegar, é só me chamar e a gente monta o próximo prato.
+  Boa venda com a galinhada!
+
+resultado da avaliação: passou em 11 de 11 checagens
+

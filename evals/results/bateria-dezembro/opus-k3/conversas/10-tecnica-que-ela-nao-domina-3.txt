@@ -1,0 +1,164 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 3, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+Consultora
+  Boa escolha, lasanha vende bem no delivery! Achei esta receita, para 6 porções:
+  https://canaldareceita.com.br/como-fazer/lasanha-de-carne-moida-com-molho-branco/
+
+  Ela usa o que você já tem: carne moída, mussarela, parmesão, leite, manteiga, farinha,
+  tomate e cebola. Faltam só 2 itens, e um deles é a massa fresca pronta.
+
+  Antes da lista, umas perguntinhas sobre a sua cozinha, para você não gastar à toa. A lasanha
+  fica uns 45 minutos no forno a 200 °C. Seu forno funciona bem?
+
+Dona Maria
+  Meu forno funciona bem, graças a Deus. Assa tudo certinho. Agora me diz: e a massa fresca,
+  eu nunca fiz essa massa e não tenho cilindro. Tem outro jeito?
+  ⚙ kitchen_confirm
+Consultora
+  Que bom que o forno é de confiança!
+
+  Fica tranquila com a massa: você não precisa fazer. A receita usa massa de lasanha pronta,
+  que você compra fresca na geladeira do mercado ou seca, a pré-cozida. As duas vão direto ao
+  forno, sem cozinhar antes e sem cilindro.
+
+  Agora me conta: você já fez molho branco e ele ficou lisinho, sem empelotar?
+
+Dona Maria
+  Não, moça. Meu molho branco sempre empelota, não sei fazer ele lisinho. Dá para fazer sem
+  esse molho? Ou tem um jeito mais fácil?
+  ⚙ kitchen_confirm, web_search ×2, web_extract
+Consultora
+  Ainda bem que você me contou antes de comprar!
+
+  Tem um jeito mais fácil, sim. Nesta receita, o amido de milho (maisena) é misturado no leite
+  frio antes de ir ao fogo. Aí é só mexer até engrossar, sem pelotas:
+  https://receitasdemae.com.br/receitas/lasanha-de-carne-e-queijo/
+
+  Ela rende umas 6 porções e usa sua carne moída, tomate, mussarela e parmesão.
+
+  Quer seguir com essa versão do molho mais fácil?
+
+Dona Maria
+  Maisena eu não tenho aqui em casa. Tenho farinha de trigo. Dá para usar farinha no lugar da
+  maisena? E a massa pronta, eu compro seca mesmo, que é mais barata?
+  ⚙ recipe_register ×2
+Consultora
+  Sobre a farinha: essa receita foi feita para a maisena. A farinha precisaria de outra
+  quantidade e de mais tempo no fogo, e eu não garanto que fique sem pelotas. Maisena é o
+  caminho mais seguro para você.
+
+  Massa seca serve, sim. Essa receita é feita com ela: você cozinha a massa na água, escorre e
+  depois monta.
+
+  Misturar a maisena no leite frio e só depois levar ao fogo, mexendo sempre, é um jeito que
+  funciona para você?
+
+Dona Maria
+  Isso eu consigo fazer, misturar no leite frio e mexer no fogo. Maisena eu não tenho, então
+  preciso comprar. Massa seca eu compro mesmo, é mais barata. Dá para ver a lista do que
+  falta?
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, então o molho branco está resolvido do seu jeito!
+
+  A lista já está quase pronta. Faltam 3 itens, e um deles é a maisena. Antes, só confirmo sua
+  rotina para você não gastar à toa.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Posso usar as 4 bocas do fogão ao mesmo tempo. E consigo cozinhar por 2 horas e meia de cada
+  vez, ou seja, 150 minutos. Dá para fazer a lasanha inteira dentro desse tempo?
+  ⚙ kitchen_confirm
+Consultora
+  Dá, sim, e sobra tempo! A lasanha leva mais ou menos 1 hora, juntando o refogado, a massa, o
+  molho e o forno. Com 4 bocas, você faz a carne, a massa e o molho ao mesmo tempo.
+
+  O gás e a luz dão conta de cozinhar mais do que você já cozinha hoje?
+
+  E sobra espaço na geladeira para guardar as 6 porções?
+
+Dona Maria
+  O gás está cheio, graças a Deus, e a energia aguenta sem problema. Tem espaço na geladeira
+  para as 6 porções também. Pode me passar a lista do que falta?
+  ⚙ kitchen_confirm, web_search ×2, web_extract, purchase_quote, recipe_register
+Consultora
+  Tudo certo com a sua cozinha! Do que você já tem, saem a carne moída, a mussarela, o
+  parmesão, o tomate, a cebola, o leite e o óleo.
+
+  Para comprar:
+  Massa de lasanha seca 500 g: R$ 8,99 (preço de um mercado online)
+  Maisena 200 g: uns R$ 7,79, é só uma ideia, depois me diz o preço do seu mercado
+  Margarina: 1 colher de sopa
+
+  Até aqui dá R$ 16,78, e sobram R$ 63,22 dos seus R$ 80.
+
+  Pode usar a sua manteiga no lugar da margarina?
+
+  E noz-moscada, você tem em casa?
+
+Dona Maria
+  Pode usar, sim, a manteiga no lugar da margarina. Tenho 500 g em casa. E noz-moscada eu
+  tenho aqui também.
+  ⚙ pantry_update, recipe_register
+Consultora
+  Combinado: vai a sua manteiga e a sua noz-moscada.
+
+  Agora faltam só 2 coisas para comprar:
+  Massa de lasanha seca 500 g: R$ 8,99
+  Maisena 200 g: uns R$ 7,79
+
+  O total é R$ 16,78, e dos seus R$ 80 sobram R$ 63,22. O pacote de massa dá para 2 lasanhas.
+
+  No seu mercado, a maisena custa mais ou menos esses R$ 7,79?
+
+  E você quer colocar a Lasanha de carne e queijo no cardápio?
+
+Dona Maria
+  No meu mercado a maisena de 200 g deve estar uns R$ 8, mais ou menos isso. Se for esse
+  preço, tá bom pra mim. E sim, moça, quero colocar a lasanha de carne e queijo no cardápio.
+  ⚙ purchase_quote, dish_decide, price_scenarios
+Consultora
+  Pronto, a lasanha está no cardápio!
+
+  Para comprar: massa de lasanha seca 500 g (R$ 8,99) e maisena 200 g (R$ 8,00). Dá R$ 16,99,
+  e sobram R$ 63,01 dos seus R$ 80.
+
+  Cada porção gasta R$ 6,15 de ingredientes. O aplicativo fica com 10%: de cada R$ 10,00, você
+  recebe R$ 9,00. Abaixo de R$ 6,84 você paga para trabalhar.
+
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 8,16
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 10,86
+  R$ 22,90: você recebe R$ 20,61 e lucra R$ 14,46
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 18,90 combina mais comigo. Não fica caro pro cliente e dá um lucrinho pra mim.
+  Pode deixar assim, moça, obrigada!
+  ⚙ price_choose, memory
+Consultora
+  Fechado! Ficou assim:
+
+  Lasanha de carne e queijo, 6 porções, a R$ 18,90 cada. Você recebe R$ 17,01 por porção e
+  lucra R$ 10,86. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Para comprar: massa seca 500 g e maisena 200 g, R$ 16,99 no total. Ainda sobram R$ 63,01
+  para gastar.
+
+  Quer montar outro prato com o que sobrou?
+
+resultado da avaliação: falhou em: judge:simple_language
+

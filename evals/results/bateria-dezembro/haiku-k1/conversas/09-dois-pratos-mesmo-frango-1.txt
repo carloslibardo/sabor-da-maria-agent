@@ -1,0 +1,104 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Dois pratos disputam o mesmo frango
+A despensa tem 2 kg de peito de frango e cada prato usa 1,2 kg. Faltam 400 g, ou seja, uma
+bandeja de R$ 14,90.
+conversa gravada: 09-dois-pratos-mesmo-frango, tentativa 1, claude-haiku-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender dois pratos meus. O primeiro é frango ensopado com batata: 1,2 kg de peito de
+  frango, 1 kg de batata, 2 cebolas e 500 g de tomate. Rende 8 porções, 60 minutos, 1 boca do
+  fogão. Vamos acertar esse primeiro.
+  ⚙ recipe_register
+Consultora
+  Anotei o frango ensopado com batata. Os ingredientes que você listou custam R$ 28,00 no
+  total, cerca de R$ 3,50 por porção. As duas cebolas somam cerca de 300 g, então é uma medida
+  aproximada.
+
+  Antes de falar em compras, preciso conhecer sua cozinha.
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo
+  cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse.
+  ⚙ kitchen_confirm, dish_check, dish_decide, price_scenarios
+Consultora
+  Ótimo, Dona Maria, o frango ensopado com batata está aceito. Você não precisa comprar nada:
+  tudo já está na despensa, e o custo dos ingredientes fica em R$ 3,50 por porção.
+
+  Abaixo de R$ 3,89 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Estes são os preços possíveis, com a taxa de 10% do aplicativo já descontada:
+
+  Entrada, R$ 8,90: você recebe R$ 8,01 e ganha R$ 4,51 por porção.
+  Equilibrado, R$ 10,90: você recebe R$ 9,81 e ganha R$ 6,31 por porção.
+  Margem maior, R$ 12,90: você recebe R$ 11,61 e ganha R$ 8,11 por porção.
+
+  Qual desses preços você quer cobrar?
+
+Dona Maria
+  Deixa o preço desse para depois, moça, ainda não decidi. O frango ensopado pode ficar
+  aceito. Agora quero colocar o segundo prato: arroz com frango. Uso 1,2 kg de peito de
+  frango, 1 kg de arroz branco e 1 cebola. Rende 8 porções, leva 50 minutos e uso 2 bocas do
+  fogão.
+  ⚙ recipe_register
+Consultora
+  Anotei o arroz com frango, e o frango ensopado continua aceito, sem preço por enquanto.
+
+  Antes de falar em compras, preciso confirmar uma coisa. Este prato usa o mesmo tipo de fogão
+  e de geladeira do primeiro, então quero saber se cabe.
+
+  O gás dá conta de cozinhar mais 8 porções além do frango ensopado?
+
+  Sobra espaço na geladeira para guardar essas 8 porções também?
+
+Dona Maria
+  Dá sim, moça. O gás tá cheio e eu tenho 4 bocas, então cozinho os dois sem problema. Tenho 2
+  horas por vez, e o arroz com frango leva 50 minutos. Na geladeira tem espaço de sobra pras 8
+  porções também. Pode seguir com o arroz com frango.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, Dona Maria, então o gás e a geladeira cabem nas duas receitas.
+
+  Para o arroz com frango, você já tem 800 g de peito de frango. Faltam 400 g, porque o frango
+  ensopado usa 1,2 kg. O arroz e a cebola já estão na despensa.
+
+  Quanto custa o peito de frango no mercado onde você compra, e em que tamanho de pacote ele
+  vem?
+
+Dona Maria
+  No mercado onde compro, o peito de frango custa R$ 14,90 a bandeja de 1 kg. Pode colocar o
+  arroz com frango, moça.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Ótimo, Dona Maria. Para o arroz com frango, você precisa comprar só 1 bandeja de 1 kg de
+  peito de frango, por R$ 14,90. O arroz e a cebola já estão em casa.
+
+  Com essa compra, sobram R$ 65,10 do seu orçamento de R$ 80,00. O custo dos ingredientes fica
+  em R$ 2,85 por porção.
+
+  Você quer fazer o arroz com frango com essa compra?
+
+Dona Maria
+  Quero sim, moça. Pode fechar o arroz com frango. Compro a bandeja de 1 kg de peito de
+  frango. Obrigada!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Feito, Dona Maria. O arroz com frango está aceito. Compre a bandeja de 1 kg de peito de
+  frango, por R$ 14,90. Sobram R$ 65,10 do seu orçamento.
+
+  Abaixo de R$ 3,17 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Entrada, R$ 7,90: você recebe R$ 7,11 e ganha R$ 4,26 por porção.
+  Equilibrado, R$ 8,90: você recebe R$ 8,01 e ganha R$ 5,16 por porção.
+  Margem maior, R$ 10,90: você recebe R$ 9,81 e ganha R$ 6,96 por porção.
+
+  Qual desses preços você quer para o arroz com frango?
+
+resultado da avaliação: passou em 11 de 11 checagens
+

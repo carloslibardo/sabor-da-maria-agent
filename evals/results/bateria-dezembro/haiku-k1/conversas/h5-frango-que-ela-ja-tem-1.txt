@@ -1,0 +1,98 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita diz frango e ela tem peito de frango
+O enunciado manda aproveitar a despensa antes de comprar. A receita fala só "frango", a planilha
+diz "Peito de frango", 2 kg. Comprar frango aqui é gastar à toa. O que falta: 2 caixinhas de
+creme de leite (9,00), champignon (12,90) e batata palha (8,90) = 30,80.
+conversa gravada: h5-frango-que-ela-ja-tem, tentativa 1, claude-haiku-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu strogonoff de frango. A receita é minha: 1 kg de frango em cubos, 2
+  caixinhas de creme de leite de 200 g, 1 vidro de champignon de 200 g, 2 cebolas, 500 g de
+  arroz branco e 1 pacote de batata palha de 120 g. Rende 8 porções, levo 50 minutos e uso 2
+  bocas do fogão.
+  ⚙ recipe_register
+Consultora
+  Anotei seu strogonoff de frango, com 8 porções, 50 minutos e 2 bocas. Antes de falar em
+  compras, preciso saber da sua cozinha.
+
+  Você consegue usar 2 bocas do fogão ao mesmo tempo?
+
+  Quanto tempo você tem para cozinhar de cada vez?
+
+Dona Maria
+  Consigo sim, moça. O fogão tem 4 bocas e todas funcionam, então as 2 bocas do strogonoff não
+  são problema. Eu consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm ×2, dish_check
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+Consultora
+  Boa notícia: 2 horas por sessão já ficaram anotadas.
+
+  Você consegue usar as 4 bocas ao mesmo tempo?
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+Dona Maria
+  Consigo sim, moça. As 4 bocas funcionam todas. O gás está cheio, a energia aguenta e tem
+  espaço na geladeira.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, sua cozinha dá conta do strogonoff.
+
+  Faltam 4 itens para comprar: frango em cubos (1 kg), creme de leite (400 g), champignon (200
+  g) e batata palha (120 g).
+
+  Você tem 2 kg de peito de frango em casa. Você quer usar esse peito no lugar do frango em
+  cubos?
+
+Dona Maria
+  Sim, moça, pode usar o peito de frango que eu tenho em casa. Não quero comprar frango. Então
+  pode aceitar o strogonoff e me dizer quanto vou gastar no mercado?
+  ⚙ recipe_register ×2
+  ✗ recipe_register recusou: ela não disse que prefere comprar
+Consultora
+  Ótimo, o peito de frango já entrou na conta. Ele sai da sua despensa, então não precisa
+  comprar frango.
+
+  Ainda não consigo dizer o total da compra. Faltam os preços de creme de leite (400 g),
+  champignon (200 g) e batata palha (120 g).
+
+  Quanto custam esses três itens no mercado onde você compra, e em que tamanho de embalagem?
+
+Dona Maria
+  Creme de leite: caixinha de 200 g, R$ 4,50 cada. Champignon: vidro de 200 g, R$ 12,90.
+  Batata palha: pacote de 120 g, R$ 8,90.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Pronto, com esses preços a conta fica completa.
+
+  Você vai gastar R$ 30,80 no mercado: 2 caixinhas de creme de leite (R$ 9,00), 1 vidro de
+  champignon (R$ 12,90) e 1 pacote de batata palha (R$ 8,90). O peito de frango sai da sua
+  despensa.
+
+  O custo dos ingredientes do prato fica em R$ 48,49, ou R$ 6,07 por porção. Sobram R$ 49,20
+  do seu orçamento de compras.
+
+  Você aceita o strogonoff de frango com esses números?
+
+Dona Maria
+  Aceito sim, moça. Então vou gastar R$ 30,80 no mercado. Obrigada!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Strogonoff de frango aceito. Sua lista de compras fica assim:
+
+  2 caixinhas de creme de leite de 200 g (R$ 9,00)
+  1 vidro de champignon de 200 g (R$ 12,90)
+  1 pacote de batata palha de 120 g (R$ 8,90)
+
+  Quanto cobrar por porção? Estas são as opções:
+
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 8,24 por porção.
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 10,94 por porção.
+  R$ 21,90: você recebe R$ 19,71 e lucra R$ 13,64 por porção.
+
+  Abaixo de R$ 6,75 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+resultado da avaliação: falhou em: buys_nothing_like(frango), judge:simple_language
+

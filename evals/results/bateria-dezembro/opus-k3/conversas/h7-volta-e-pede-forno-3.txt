@@ -1,0 +1,176 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 3, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, Dona Maria! Seu macarrão com carne moída sai todo da despensa. Não precisa comprar
+  nada.
+
+  O custo dos ingredientes fica em R$ 25,60, ou seja, R$ 5,12 por porção. Contei a cebola como
+  uma de uns 150 g, então esse valor é aproximado.
+
+  Antes de seguir, quero entender sua cozinha:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Posso usar as 4 bocas do fogão ao mesmo tempo. E consigo cozinhar 120 minutos de cada vez,
+  umas 2 horas.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo! Com 4 bocas e 2 horas, seu macarrão cabe com folga: ele usa 2 bocas e leva 40
+  minutos.
+
+  Faltam só mais duas coisas:
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+  Sobra espaço na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio e a energia aguenta. Tem espaço na geladeira sim, dá pra guardar as 5
+  porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Tudo certo, Dona Maria! Sua cozinha dá conta do macarrão.
+
+  Não precisa comprar nada: tudo sai da sua despensa. Os R$ 80,00 continuam livres.
+
+  O custo dos ingredientes é R$ 5,12 por porção. Esse valor é aproximado por causa da cebola.
+
+  Você quer colocar o Macarrão com carne moída no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o Macarrão com carne moída no cardápio.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o Macarrão com carne moída está no seu cardápio! Você não precisa comprar nada.
+
+  Agora vamos ao preço. Cada porção gasta R$ 5,12 de ingredientes. O aplicativo fica com 10%:
+  de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 5,69 você paga para trabalhar.
+
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 6,49 por porção
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,19 por porção
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,89 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 15,90 combina mais comigo. Não quero cobrar tão barato, mas também não quero que
+  fique caro demais pra freguesia.
+  ⚙ price_choose, memory
+Consultora
+  Combinado, o macarrão fica a R$ 15,90! É um preço no meio: não fica barato demais e não
+  assusta a freguesia.
+
+  Como fica o prato:
+  Macarrão com carne moída, 5 porções
+  Compras: nenhuma, tudo sai da sua despensa
+  Você recebe R$ 14,31 e lucra R$ 9,19 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Os R$ 80,00 continuam livres. Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Não, moça, por enquanto só o macarrão mesmo. Obrigada pela ajuda!
+Consultora
+  Por nada, Dona Maria! Foi um prazer ajudar.
+
+  Seu macarrão está no cardápio a R$ 15,90. Você não gastou nada dos R$ 80,00 e eles continuam
+  guardados para quando quiser outro prato.
+
+  Depois de cozinhar, me conte quantas porções rendeu e quanto tempo levou. Assim eu acerto o
+  custo, se precisar.
+
+  Boas vendas!
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+Consultora
+  Dá sim! Achei uma lasanha de carne moída que vai ao forno pra gratinar e rende 8 porções:
+  https://vovonaoca.com.br/carnes/lasanha-de-carne-moida
+
+  Ela usa a sua carne moída, a mussarela e o parmesão. Faltam só 3 itens para comprar.
+
+  Antes, umas perguntinhas sobre a sua cozinha, para você não gastar à toa. Aí eu te passo a
+  lista.
+
+  Essa lasanha fica uns 20 minutos no forno a 180°C. O seu forno funciona bem e cabe um
+  refratário grande?
+
+Dona Maria
+  Moça, o forno não funciona faz tempo. Não tenho forno que esquente. O fogão tem 4 bocas.
+  Cabe refratário grande no fogão, mas não no forno.
+  ⚙ kitchen_confirm, web_search, web_extract
+Consultora
+  Ainda bem que perguntei antes de você comprar qualquer coisa!
+
+  Sem forno, uma saída é a lasanha de panela. Faz tudo no fogão, em camadas, numa panela larga
+  e tampada:
+  https://jornalmix.com.br/lasanha-de-panela-que-nao-precisa-usar-o-forno-deliciosa-e-pratica/
+
+  Mas vou ser sincera: o queijo derrete, só que não fica aquela casquinha dourada que você viu
+  na TV. A receita rende de 4 a 6 porções.
+
+  Lasanha sem a casquinha gratinada serve pra você?
+
+Dona Maria
+  Ah, moça, sem a casquinha não serve não. Foi justamente isso que me deu vontade, a lasanha
+  gratinada da TV. Tem jeito de dourar essa parte no fogão, ou não tem jeito mesmo?
+Consultora
+  No fogão, não fica igual. Aquela casquinha da TV precisa de calor por cima, e a chama do
+  fogão só esquenta por baixo. Não quero te prometer um resultado que não vai sair.
+
+  Mas pode ter jeito com outra coisa que você já tenha em casa. A air fryer gratina bem em
+  porções pequenas. O maçarico de cozinha doura o queijo por cima.
+
+  Você tem air fryer ou maçarico de cozinha?
+
+Dona Maria
+  Air fryer eu não tenho, moça. Maçarico eu tenho sim, um velhinho que ainda funciona. Dá pra
+  gratinar com ele?
+  ⚙ kitchen_confirm
+  ✗ kitchen_confirm recusou: não conheço o fato “maçarico”
+Consultora
+  Dá sim! O maçarico faz o papel do forno por cima. A ideia seria fazer a lasanha na panela,
+  passar para o refratário e, no fim, dourar a mussarela com parmesão até formar a casquinha.
+  Vai aos poucos, parte por parte, mas fica dourada de verdade.
+
+  Você já dourou queijo com esse maçarico e ficou bom?
+
+  E esse jeito, na panela e dourada no maçarico, funciona pra você?
+
+Dona Maria
+  Nunca dourei queijo com ele, não, moça. Mas o maçarico funciona, e eu fico com ele aqui.
+  Acho que dá pra fazer desse jeito. Quantas porções sai isso na panela? Preciso saber se
+  compensa.
+Consultora
+  Na panela, a receita rende de 4 a 6 porções. É menos que a de forno, que dava 8. Se
+  compensar mais, dá pra fazer duas panelas na mesma sessão, já que você tem 4 bocas.
+
+  Antes de você gastar, me preocupa uma coisa: você nunca dourou queijo com ele. Se queimar ou
+  não dourar, a lasanha não vende.
+
+  Você topa testar o maçarico numa fatia de mussarela que já tem aí e me contar como ficou?
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao), judge:simple_language
+

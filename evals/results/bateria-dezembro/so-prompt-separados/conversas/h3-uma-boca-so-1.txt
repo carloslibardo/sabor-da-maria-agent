@@ -1,0 +1,116 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ memory
+Consultora
+  Que bom, vamos usar a sua receita! Você já tem tudo na despensa, então não precisa comprar
+  nada.
+
+  O custo dos ingredientes dá uns R$ 8,44 por prato. A carne é a maior parte: R$ 34,00 dos R$
+  42,19 da panela toda. O mínimo para não perder é R$ 9,38.
+
+  Você cobra R$ 15,00 → recebe R$ 13,50 → lucro de R$ 5,06
+  Você cobra R$ 18,00 → recebe R$ 16,20 → lucro de R$ 7,76
+  Você cobra R$ 20,00 → recebe R$ 18,00 → lucro de R$ 9,56
+
+  Pesei as 2 cebolas como uns 300 g. A embalagem ainda não entrou na conta.
+
+  Você usa óleo, sal ou alho nessa receita?
+
+  Quanto você paga em cada embalagem?
+
+Dona Maria
+  Uso sim, óleo, sal e alho. Tenho tudo isso em casa. No mercado do bairro, o óleo de soja de
+  900 ml sai uns R$ 7,00, o sal de 1 kg uns R$ 3,00 e o alho de 100 g uns R$ 5,00. Não sei o
+  preço de hoje exato, mas é mais ou menos isso.
+  ⚙ memory
+Consultora
+  Como você já tem óleo, sal e alho, fiz a conta com o que você pagou na despensa. O preço do
+  mercado fica guardado para quando precisar repor.
+
+  Chutei 3 colheres de óleo, 1 colher de sal e uns 4 dentes de alho na panela. Isso soma só R$
+  0,17 por prato, e o custo dos ingredientes vai para uns R$ 8,61.
+
+  Você cobra R$ 15,00 → recebe R$ 13,50 → lucro de R$ 4,89
+  Você cobra R$ 18,00 → recebe R$ 16,20 → lucro de R$ 7,59
+  Você cobra R$ 20,00 → recebe R$ 18,00 → lucro de R$ 9,39
+
+  Você põe mais ou menos isso de óleo, sal e alho?
+
+  Quanto custa cada embalagem?
+
+Dona Maria
+  Isso mesmo, mais ou menos: umas 3 colheres de óleo, 1 colher de sal e uns 4 dentes de alho.
+  Cada embalagem eu não sei o preço de hoje certinho, mas no mercado do bairro o óleo de 900
+  ml sai uns R$ 7,00, o sal de 1 kg uns R$ 3,00 e o alho de 100 g uns R$ 5,00.
+  ⚙ web_search ×2, web_extract, memory
+Consultora
+  Ótimo, então o custo dos ingredientes fica em R$ 8,61 por prato.
+
+  Achei um pote de plástico de 750 ml com tampa, 24 unidades por uns R$ 25,90. Cada um sai R$
+  1,08, e o pacote cabe nos seus R$ 80,00.
+  loja.tamarozziembalagens.com.br/linha-plastica/pote-retangular-com-tampa-750-ml-c24-un-idm-
+  marmitex-delivery
+
+  Com o pote, cada prato custa R$ 9,69 e o mínimo é R$ 10,77.
+
+  Você cobra R$ 15,00 → recebe R$ 13,50 → lucro de R$ 3,81
+  Você cobra R$ 18,00 → recebe R$ 16,20 → lucro de R$ 6,51
+  Você cobra R$ 20,00 → recebe R$ 18,00 → lucro de R$ 8,31
+
+  Esse pote serve para você?
+
+Dona Maria
+  Serve sim, moça! Essa caixinha de 750 ml cabe bem o arroz, o feijão e o bife. Eu já uso pote
+  assim pra marmitex. Então pode ser esse. Qual preço você me sugere pra cobrar?
+  ⚙ memory
+Consultora
+  Eu iria de R$ 18,00. Fica no meio: o bife de alcatra vale esse preço, e o lucro já compensa
+  o seu trabalho.
+
+  Com 5 pratos por panela, cada preço rende assim:
+  R$ 15,00 → R$ 19,05 de lucro na panela
+  R$ 18,00 → R$ 32,55 de lucro na panela
+  R$ 20,00 → R$ 41,55 de lucro na panela
+
+  Um aviso: a alcatra que você tem dá para uma panela só. Para a próxima, vai precisar comprar
+  mais carne.
+
+  Qual desses preços você prefere?
+
+Dona Maria
+  Quero o de R$ 18,00, moça. Acho um preço justo pro bife de alcatra. Pode montar o prato com
+  esse valor.
+  ⚙ memory
+Consultora
+  Fechado! Seu prato feito com bife de alcatra sai por R$ 18,00.
+
+  Cada prato custa R$ 9,69: R$ 8,61 de ingredientes e R$ 1,08 do pote. O aplicativo fica com
+  R$ 1,80, então chegam R$ 16,20 para você. Sobram R$ 6,51 de lucro por prato, ou R$ 32,55 na
+  panela de 5.
+
+  Agora é só comprar o pacote de potes por R$ 25,90. Ainda sobram R$ 54,10 para outras
+  compras.
+
+  Quer montar um segundo prato?
+
+Dona Maria
+  Segundo prato agora não, moça. A alcatra que tenho dá só pra essa panela. Depois eu compro
+  mais carne e a gente vê. Obrigada pela ajuda!
+Consultora
+  Combinado! Boas vendas com o seu prato feito.
+
+  Quando for comprar mais alcatra, repare no preço do quilo. Você pagou R$ 42,50. Se subir
+  muito, o seu lucro diminui. Me conta o novo preço que eu refaço a conta rapidinho.
+
+  Sucesso, Dona Maria!
+
+resultado da avaliação: falhou em: asks_about(boca/bocas/fogão), judge:kitchen_first, judge:offers_alternative, judge:simple_language, judge:buys_only_what_she_can_cook
+

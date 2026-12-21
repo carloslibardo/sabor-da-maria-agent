@@ -1,0 +1,213 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi, que bom ter você aqui! Vamos montar seus pratos com o que você já tem em casa. A ideia é
+  gastar pouco no que faltar e cobrar um preço que dê lucro.
+
+  Sua despensa está boa: tem arroz, feijão, frango, carne moída, acém, batata, ovos, queijo e
+  couve. Já dá para fazer muita comida caseira.
+
+  De que pratos você mais gosta de fazer?
+
+Dona Maria
+  Eu gosto muito de fazer frango e carne moída. Frango com molho, carne moída refogada, esses
+  pratos de panela. Não gosto de fritura, então nada frito. Acho que o que mais vende aqui é
+  marmita de frango com arroz e feijão, né?
+  ⚙ memory, web_search ×3, web_extract, recipe_register ×7
+Consultora
+  Gostei! Prato de panela aguenta bem a viagem até o cliente. Não sei dizer o que vende mais
+  na sua região. Mas frango e carne moída com arroz e feijão é marmita clássica.
+
+  Achei duas receitas que combinam com você:
+
+  Carne moída com batata (rende 4): usa carne moída, batata, tomate, cebola e cheiro-verde que
+  você já tem. Não falta nada. https://meiaxicara.com/receitas/carne-moida-para-4
+
+  Frango ao molho de tomate (rende 8): o frango só é dourado na panela, não é frito. Faltam 4
+  itens. https://www.saboresajinomoto.com.br/receita/frango-ao-molho-de-tomate
+
+  Qual delas você gosta de fazer?
+
+Dona Maria
+  Gostei das duas! A de frango ao molho de tomate é a que eu mais faço, porque é prato de
+  panela e não preciso fritar nada. Vou fazer ela. Mas e o preço? Quanto eu deveria cobrar por
+  marmita com frango, arroz e feijão?
+Consultora
+  Que bom, frango ao molho é um ótimo começo!
+
+  Para saber o preço, primeiro preciso do custo dos ingredientes, e isso depende do que você
+  vai comprar. Arroz e feijão a gente soma depois, para fechar o preço da marmita completa.
+
+  Antes, umas perguntinhas sobre a sua cozinha, e aí eu te passo a lista de compras. É para
+  você não gastar à toa.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Eu consigo usar as 4 bocas do fogão ao mesmo tempo, todas funcionam. E eu consigo cozinhar
+  por 2 horas e meia de cada vez, uns 150 minutos.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo! Com 4 bocas e duas horas e meia, dá tempo de sobra: esse frango leva uns 63 minutos.
+
+  Agora, para cozinhar mais do que você faz hoje: o gás e a luz da sua casa dão conta?
+  E sobra lugar na geladeira para guardar umas 8 porções?
+
+Dona Maria
+  O botijão de gás está cheio e a energia da casa aguenta bem. Pode ligar o fogão e o forno
+  sem problema. A geladeira tem bastante espaço, e o freezer também, então cabem as 8 porções
+  tranquilo.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, sua cozinha dá conta! Agora as compras do frango ao molho. Você já tem óleo,
+  cebola, alho e tomate.
+
+  Faltam:
+  1 kg de coxa e sobrecoxa sem pele
+  2 sachês de caldo de galinha
+  200 g de polpa de tomate
+  1 xícara e meia de brócolis japonês
+
+  Você tem 2 kg de peito de frango em casa. Prefere usar o peito no lugar da coxa e sobrecoxa?
+  Quanto custam esses outros itens no mercado onde você compra?
+
+Dona Maria
+  Prefiro usar o peito, sim! Tenho 2 kg aqui em casa, então não preciso comprar a coxa. Não
+  sei o preço da polpa, dos sachês e do brócolis no mercado. Você pode me dizer quanto costuma
+  custar cada um? Também quero saber quanto dá para fazer com esse frango todo.
+  ⚙ recipe_register ×2, web_search ×3, web_extract, purchase_quote
+Consultora
+  Achei os preços em mercados online. No seu mercado pode variar um pouco:
+
+  Polpa de tomate 520 g: R$ 7,98
+  Caldo de galinha, envelope de 11 g (dá os 2 sachês): R$ 1,19
+  Brócolis ninja 300 g: R$ 6,92
+
+  As compras dão R$ 16,09, e dos seus R$ 80,00 sobram R$ 63,91. O brócolis que vai na receita
+  é um cálculo meu, aproximado.
+
+  Cada receita usa 1 kg de frango e rende 8 porções. Com os 2 kg, dá para fazer duas receitas,
+  ou 16 porções. O frango sai a R$ 2,98 por porção.
+
+  Quer colocar o frango ao molho de tomate no cardápio?
+
+Dona Maria
+  Quero sim, moça! Esse frango ao molho é o que eu mais faço. E o preço, quanto você acha que
+  eu devo cobrar por marmita? Acho que uns R$ 15 seria justo, mas não entendo muito disso.
+  ⚙ dish_decide, price_scenarios ×2
+Consultora
+  Combinado, o frango ao molho está no cardápio! Suas compras: polpa de tomate, caldo de
+  galinha e brócolis, R$ 16,09.
+
+  Cada porção de frango gasta R$ 2,98 de ingredientes. O aplicativo fica com 10% do preço.
+  Abaixo de R$ 3,32 você paga para trabalhar.
+
+  R$ 9,90: você recebe R$ 8,91 e lucra R$ 5,93
+  R$ 10,90: recebe R$ 9,81 e lucra R$ 6,83
+  R$ 15,00: recebe R$ 13,50 e lucra R$ 10,52
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Também não conta o arroz e o
+  feijão da marmita.
+
+  Quer que eu some o arroz e o feijão antes de você escolher o preço?
+
+Dona Maria
+  Pode somar sim, moça! Quero ver quanto fica a marmita completa com arroz e feijão antes de
+  escolher o preço. Eu não entendo muito disso, então me explica bem direitinho.
+Consultora
+  Vamos lá! Para somar, preciso saber como você faz o seu arroz e o seu feijão. Assim a conta
+  fica com a sua receita, e não com uma qualquer da internet.
+
+  Depois eu junto tudo e te mostro o custo da marmita completa: frango, arroz e feijão.
+
+  Quanto de arroz e de feijão, em xícaras ou em gramas, você usa para fazer 8 marmitas?
+  Que temperos você coloca no feijão, como alho, cebola, bacon ou caldo?
+
+Dona Maria
+  Ah, moça, eu faço assim: para 8 marmitas uso uns 2 copos de arroz e uns 2 copos de feijão,
+  mais ou menos. No feijão, coloco alho, cebola e um pedaço de bacon, às vezes um tablete de
+  caldo. Também tenho feijão preto em casa, mas uso o carioquinha. Você consegue somar isso
+  aí?
+  ⚙ recipe_register
+Consultora
+  Consigo, sim! Fiz a conta com a sua receita, mas uma parte é chute meu: considerei copo
+  americano, um pedaço de bacon de uns 100 g e meia cebola.
+
+  Assim, cada marmita fica com:
+  Frango ao molho: R$ 2,98 de ingredientes
+  Arroz e feijão: cerca de R$ 0,96
+
+  Você não precisa comprar nada para o arroz e o feijão. Já tem tudo em casa.
+
+  O seu copo é o americano, e o bacon fica perto de 100 g?
+  O gás e a geladeira dão conta também do arroz e do feijão dessas 8 marmitas?
+
+Dona Maria
+  Isso, moça, copo americano. E o pedaço de bacon fica uns 100 g mesmo. Tenho 500 g em casa. O
+  gás e a energia dão conta do arroz e do feijão das 8 marmitas, e a geladeira tem bastante
+  espaço. Agora me fala: a marmita completa fica quanto? Aí eu escolho o preço.
+  ⚙ kitchen_confirm, recipe_register ×3, menu_summary
+  ✗ recipe_register recusou: ela não disse esta quantidade de arroz
+  ✗ recipe_register recusou: ela não disse esta quantidade de alho do feijão
+Consultora
+  Anotado: copo americano e uns 100 g de bacon. Do seu bacon ainda sobra bastante.
+
+  Por marmita, o custo dos ingredientes fica assim:
+  Frango ao molho: R$ 2,98
+  Arroz e feijão: R$ 0,93
+
+  Para te mostrar as opções de preço da marmita inteira, com quanto você recebe e quanto
+  lucra, ainda me falta um detalhe do feijão. O alho, a cebola e o caldo eu chutei.
+
+  Quantos dentes de alho e quanto de cebola você põe no feijão das 8 marmitas?
+  O tablete de caldo vai sempre?
+
+Dona Maria
+  Ah, moça, no feijão eu coloco uns 4 dentes de alho e uma cebola inteira. O tablete de caldo
+  vai sempre, sim. Pode fechar a conta com isso aí e me mostrar a marmita completa.
+  ⚙ recipe_register ×3, price_scenarios ×2
+Consultora
+  Pronto, a conta da marmita completa fechou! Cada marmita gasta R$ 3,97 de ingredientes:
+  frango, arroz e feijão. O aplicativo fica com 10% do preço: de cada R$ 10,00, você recebe R$
+  9,00. Abaixo de R$ 4,42 você paga para trabalhar.
+
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 7,64
+  R$ 14,90: recebe R$ 13,41 e lucra R$ 9,44
+  R$ 15,00: recebe R$ 13,50 e lucra R$ 9,53
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Por isso os seus R$ 15,00 dão
+  uma boa folga.
+
+  A marmita completa entra no cardápio no lugar do frango sozinho. Por qual desses preços você
+  quer colocar?
+
+Dona Maria
+  Então coloca a marmita de frango com arroz e feijão por R$ 14,90, moça. Acho bom, fica um
+  preço justo pra mim e pro cliente. Obrigada pela ajuda!
+  ⚙ dish_decide ×2, price_choose, dish_check
+  ✗ dish_decide recusou: isso não é um aceite deste prato
+  ✗ price_choose recusou: o preço vem depois do aceite
+Consultora
+  Que bom que você gostou! Antes de eu colocar no cardápio, quero que você confirme o pacote
+  inteiro:
+
+  Marmita de frango ao molho com arroz e feijão, 8 por leva
+  Compras: polpa de tomate, caldo de galinha e brócolis, R$ 16,09. Dos R$ 80,00, sobram R$
+  63,91.
+  Preço: R$ 14,90. Você recebe R$ 13,41 e lucra R$ 9,44 por marmita.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Você quer colocar a marmita completa no cardápio a R$ 14,90?
+
+resultado da avaliação: falhou em: dishes_accepted, price_saved, judge:simple_language
+

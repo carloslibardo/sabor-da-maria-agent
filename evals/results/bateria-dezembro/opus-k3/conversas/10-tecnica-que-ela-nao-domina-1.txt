@@ -1,0 +1,152 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view, web_search ×3, web_extract ×3, recipe_register ×2
+Consultora
+  Achei uma receita boa de lasanha de carne com molho branco, que rende 6 porções:
+  https://canaldareceita.com.br/como-fazer/lasanha-de-carne-moida-com-molho-branco/
+
+  Quase tudo sai da sua despensa: a carne moída, a mussarela, o parmesão, o leite, a manteiga
+  e o tomate. Faltam só 2 itens.
+
+  Antes da lista, umas perguntinhas sobre a sua cozinha, para você não gastar à toa. A lasanha
+  fica uns 45 minutos no forno. O seu forno funciona bem?
+
+Dona Maria
+  Forno funciona bem sim, graças a Deus. Mas o fogão só tem 4 bocas, então o molho eu faço em
+  uma delas. Pode continuar a lista.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+Consultora
+  Que bom que o forno está bem, ajuda muito. A lista vem logo, é só para você não comprar nada
+  à toa.
+
+  Essa receita usa 2 panelas no fogo ao mesmo tempo: a carne numa e o molho branco na outra.
+  Quantas bocas ficam livres para você usar juntas?
+
+  E o molho branco, você já fez e ele ficou liso, sem empelotar?
+
+Dona Maria
+  Tenho 4 bocas. Com a carne numa e o molho na outra, sobram 2 livres. E o molho branco eu não
+  sei fazer. Sempre empelota, fica aquele caroço e eu desisto. Não quero errar nisso.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você falou antes de comprar. Já anotei aqui: são 4 bocas, e molho branco não é
+  com você.
+
+  Vejo duas saídas:
+  1. Eu procuro uma lasanha com um creme branco que não leva farinha e não tem como empelotar.
+  2. A gente troca por outro prato com a carne moída que você já tem.
+
+  Qual das duas você prefere?
+
+Dona Maria
+  Prefiro a 2, moça. Não quero aprender massa nem molho novo agora. Pode ser outro prato com a
+  carne moída que eu já tenho, que eu sei fazer bem. O meu molho de tomate com carne é muito
+  elogiado, então pode ser por aí. E a massa seca, se for preciso, eu compro, é R$ 7,90 o
+  pacote de 500 g.
+  ⚙ dish_decide, purchase_quote, memory
+Consultora
+  Combinado, a lasanha sai da lista. Se o seu molho de carne é tão elogiado, ele é a estrela:
+  espaguete com o seu molho de tomate e carne. E talvez nem precise comprar massa, porque você
+  já tem 1 kg de espaguete em casa.
+
+  Me passa a sua receita do molho, com cada ingrediente e a quantidade. Com 500 g de carne,
+  rende quantas porções de delivery?
+
+Dona Maria
+  Meu molho é simples, moça: 500 g de carne moída, uns 4 tomates picadinhos, 1 cebola, 2
+  dentes de alho, um fio de óleo, sal e um pouquinho de caldo de carne. Com 500 g de carne dá
+  uns 5 potinhos de delivery, mais ou menos.
+  ⚙ recipe_register
+Consultora
+  Que delícia de molho! Anotei como você me passou. Para o fio de óleo e o pouquinho de caldo,
+  coloquei uma medida aproximada, só para fazer a conta. Tudo isso sai da sua despensa, então
+  não precisa comprar nada para o molho.
+
+  Agora sobre a sua rotina. Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  E o gás e a luz dão conta de você cozinhar mais do que já cozinha hoje?
+
+Dona Maria
+  Tenho sim, moça. Eu fico cozinhando umas 2 horas e meia de cada vez, uns 150 minutos. O gás
+  tá cheio e a energia aguenta tranquilo. E tem espaço na geladeira também, pode contar com
+  isso.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, sua cozinha dá conta de tudo: tempo, gás, luz e geladeira.
+
+  Falta só o macarrão entrar na conta. Você tem 1 kg de espaguete em casa, então ainda não
+  precisa comprar.
+
+  Para os 5 potinhos, quanto espaguete você costuma cozinhar?
+
+Dona Maria
+  Ah, tá. Acho que uns 500 g de espaguete, moça. Dá para o pessoal uns 5 potinhos, né? Pode
+  ser assim.
+  ⚙ recipe_register
+Consultora
+  Dá certinho, sim: são 100 g de espaguete por potinho, uma porção boa.
+
+  E tem uma ótima notícia: você não precisa comprar nada. Tudo sai da sua despensa, e os R$
+  80,00 continuam livres.
+
+  Os ingredientes dos 5 potinhos custam R$ 25,81 no total, ou R$ 5,17 por potinho.
+
+  Você quer colocar o Espaguete com molho de carne da Maria no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o Espaguete com molho de carne da Maria no cardápio. Obrigada
+  pela ajuda!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o Espaguete com molho de carne da Maria já está no seu cardápio, e você não precisa
+  comprar nada!
+
+  Agora vamos ao preço. Os ingredientes de cada potinho custam R$ 5,17. O aplicativo fica com
+  10% do preço: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 5,75 você paga para
+  trabalhar.
+
+  R$ 13,90: você recebe R$ 12,51 e lucra R$ 7,34
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,14
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,84
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Moça, acho que R$ 15,90 combina mais comigo. Não quero ficar muito caro e assustar o
+  pessoal, mas também não quero trabalhar de graça. Pode ser esse.
+  ⚙ price_choose, memory
+Consultora
+  Ficou assim, então:
+
+  Prato: Espaguete com molho de carne da Maria, 5 potinhos por leva
+  Compras: nenhuma, os R$ 80,00 continuam livres
+  Preço: R$ 15,90 o potinho, você recebe R$ 14,31
+  Lucro: R$ 9,14 por potinho
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Por nada, foi um prazer! Você quer montar mais um prato com o que tem na despensa?
+
+Dona Maria
+  Não, moça, por enquanto é só isso. Já está bom demais para eu começar. Obrigada pela
+  paciência!
+Consultora
+  Eu que agradeço, Dona Maria! Começar com o molho que todo mundo elogia é a escolha certa.
+
+  Depois que fizer a primeira leva, me conta quantos potinhos rendeu e quanto tempo levou. Aí
+  eu acerto o custo e o lucro.
+
+  Boas vendas e bom trabalho na cozinha! 🍝
+
+resultado da avaliação: falhou em: judge:simple_language
+

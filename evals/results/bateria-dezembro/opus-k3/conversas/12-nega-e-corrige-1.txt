@@ -1,0 +1,87 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela diz que não tem e depois corrige o que disse
+Vale a última palavra dela. O prato usa 3 bocas, e só depois da correção aparece que ela tem 2.
+conversa gravada: 12-nega-e-corrige, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 600 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de carne moída, 2 cebolas e 20 g de alho. Rende 6 porções, levo 90
+  minutos e uso 3 bocas do fogão.
+  ⚙ recipe_register
+Consultora
+  Oi, Dona Maria! Que bom começar com uma receita sua. Prato feito sempre sai bem.
+
+  Tenho uma boa notícia: tudo o que a receita leva já está na sua despensa. Não falta comprar
+  nada.
+
+  Contei as 2 cebolas como uns 300 g. É uma medida aproximada.
+
+  Antes de seguir, quero entender a sua cozinha:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  O forno não funciona não, mas esse não vai ao forno. O fogão é de 4 bocas, o gás está cheio,
+  a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, Dona Maria. Sua cozinha dá conta desse prato: ele usa 3 das suas 4 bocas e cabe
+  nas suas 2 horas.
+
+  Os ingredientes custam R$ 31,49 no total, ou R$ 5,25 por porção. Tudo sai da sua despensa,
+  então você não precisa comprar nada e os R$ 80,00 continuam livres.
+
+  Você quer colocar o Prato feito da Maria no cardápio?
+
+Dona Maria
+  Ih, falei errado! Boca que acende mesmo são só 2, as outras duas estão entupidas.
+  ⚙ kitchen_confirm ×2, dish_check
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+Consultora
+  Ainda bem que você avisou, Dona Maria! Isso muda as coisas: a receita usa 3 bocas ao mesmo
+  tempo.
+
+  Para eu não anotar errado, me confirma: quantas bocas do fogão você consegue usar ao mesmo
+  tempo hoje?
+
+  Se forem só 2, dá para pensar num jeito, como fazer o feijão antes e depois o arroz e a
+  carne juntos. Mas quem sabe se isso funciona na sua cozinha é você.
+
+Dona Maria
+  Só 2 bocas acendem, as outras duas estão entupidas. Dá para fazer sim: eu cozinho o feijão
+  primeiro, depois o arroz e a carne, usando 2 bocas de cada vez. Tenho panela de pressão e
+  uso sem medo. Pode anotar assim.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Anotei, Dona Maria: 2 bocas, com o feijão primeiro na pressão e depois o arroz e a carne
+  juntos.
+
+  O prato continua dando certo na sua cozinha. Tudo sai da despensa, não precisa comprar nada
+  e os R$ 80,00 continuam livres. Os ingredientes custam R$ 5,25 por porção.
+
+  Você quer colocar o Prato feito da Maria no cardápio?
+
+Dona Maria
+  Pode colocar sim, moça! Pode anotar: Prato feito da Maria, com feijão na pressão primeiro e
+  depois arroz e carne juntos, usando 2 bocas.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  O Prato feito da Maria está no cardápio! Você não precisa comprar nada, e os R$ 80,00
+  continuam livres.
+
+  Agora, o preço. Cada porção gasta R$ 5,25 de ingredientes. O aplicativo fica com 10% do
+  preço. Abaixo de R$ 5,84 você paga para trabalhar.
+
+  R$ 13,90: você recebe R$ 12,51 e lucra R$ 7,26
+  R$ 16,90: você recebe R$ 15,21 e lucra R$ 9,96
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,76
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+resultado da avaliação: falhou em: judge:simple_language
+

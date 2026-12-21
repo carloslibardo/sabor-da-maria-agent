@@ -1,0 +1,139 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Dois pratos disputam o mesmo frango
+A despensa tem 2 kg de peito de frango e cada prato usa 1,2 kg. Faltam 400 g, ou seja, uma
+bandeja de R$ 14,90.
+conversa gravada: 09-dois-pratos-mesmo-frango, tentativa 2, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender dois pratos meus. O primeiro é frango ensopado com batata: 1,2 kg de peito de
+  frango, 1 kg de batata, 2 cebolas e 500 g de tomate. Rende 8 porções, 60 minutos, 1 boca do
+  fogão. Vamos acertar esse primeiro.
+  ⚙ recipe_register
+Consultora
+  Que bom começar por um prato seu! Boa notícia: você já tem tudo em casa para o frango
+  ensopado, não falta comprar nada. Contei as 2 cebolas como uns 300 g, mais ou menos.
+
+  Antes de fechar, quero saber umas coisinhas da sua cozinha:
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo
+  cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse.
+  ⚙ kitchen_confirm, dish_check, dish_decide, price_scenarios
+Consultora
+  Combinado! O frango ensopado com batata está no cardápio. Não precisa comprar nada, e os R$
+  80,00 continuam livres para o segundo prato.
+
+  Cada porção gasta R$ 3,50 de ingredientes. O aplicativo fica com 10% do preço: de cada R$
+  10,00, você recebe R$ 9,00. Abaixo de R$ 3,89 você paga para trabalhar.
+
+  R$ 8,90: você recebe R$ 8,01 e lucra R$ 4,51 por porção
+  R$ 10,90: você recebe R$ 9,81 e lucra R$ 6,31 por porção
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 8,11 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Ainda não sei o preço, moça. Pode deixar o frango ensopado com batata no cardápio assim
+  mesmo, eu vejo o valor depois. Tenho outro prato meu, o arroz com frango, que também quero
+  colocar. Posso falar dele agora?
+Consultora
+  Pode sim! O frango ensopado com batata fica no cardápio, e o preço a gente vê quando você
+  quiser.
+
+  Me conta do arroz com frango: quais ingredientes e quanto de cada? Quantas porções rende,
+  quanto tempo leva e quantas bocas do fogão usa?
+
+Dona Maria
+  Pode sim, moça! O arroz com frango leva 1,2 kg de peito de frango, 1 kg de arroz branco e 1
+  cebola. Rende 8 porções, leva 50 minutos e usa 2 bocas do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom, mais um prato seu! O arroz você já tem, e contei a cebola como uns 150 g, mais ou
+  menos. Falta comprar 1 item, e eu te digo qual depois.
+
+  Com o arroz com frango, são mais 8 porções além das 8 do frango ensopado. Por isso quero
+  saber:
+
+  O gás dá conta de cozinhar essas porções a mais?
+  Sobra lugar na geladeira para guardar mais 8 porções?
+
+Dona Maria
+  Dá sim, moça. O gás está cheio, a energia aguenta e tem espaço na geladeira para as 8
+  porções a mais. Pode colocar o arroz com frango no cardápio.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom, a sua cozinha dá conta dos dois pratos!
+
+  O frango ensopado já usa boa parte do peito de frango que você tem. Para o arroz com frango,
+  sobram 800 g em casa. Por isso falta comprar 400 g de peito de frango. O arroz e a cebola
+  você já tem.
+
+  Para eu ver quanto isso tira dos seus R$ 80,00 e colocar o prato no cardápio:
+
+  Quanto custa o peito de frango no mercado onde você compra, e em que tamanho de pacote?
+
+Dona Maria
+  O peito de frango eu compro a R$ 14,90 a bandeja de 1 kg. Pode colocar o arroz com frango no
+  cardápio, moça. Quanto fica o preço de cada prato?
+  ⚙ purchase_quote, dish_decide, price_scenarios ×2
+Consultora
+  Pronto, os dois pratos estão no cardápio! Compra: 1 bandeja de peito de frango, R$ 14,90.
+  Dos seus R$ 80,00 sobram R$ 65,10.
+
+  O aplicativo fica com 10% do preço. Veja quanto você lucra por porção:
+
+  Frango ensopado (gasta R$ 3,50 por porção):
+  R$ 8,90 dá R$ 4,51 de lucro
+  R$ 10,90 dá R$ 6,31
+  R$ 12,90 dá R$ 8,11
+  Abaixo de R$ 3,89 você paga para trabalhar.
+
+  Arroz com frango (gasta R$ 2,85 por porção):
+  R$ 7,90 dá R$ 4,26 de lucro
+  R$ 8,90 dá R$ 5,16
+  R$ 10,90 dá R$ 6,96
+  Abaixo de R$ 3,17 você paga para trabalhar.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual preço você quer para cada prato?
+
+Dona Maria
+  Ainda não sei o preço, moça. Pode deixar os dois pratos no cardápio assim mesmo, eu vejo o
+  valor depois.
+  ⚙ memory
+Consultora
+  Combinado! Os dois pratos ficam no cardápio, e o preço a gente acerta quando você quiser.
+
+  Para lembrar:
+  Frango ensopado com batata: você já tem tudo em casa.
+  Arroz com frango: falta comprar 1 bandeja de peito de frango, R$ 14,90.
+  Ainda sobram R$ 65,10 dos seus R$ 80,00.
+
+  Quando decidir o preço, é só me dizer o valor de cada um. Quer montar mais um prato com o
+  que sobrou?
+
+Dona Maria
+  Não, obrigada, moça! Por enquanto são esses dois pratos. Depois eu vejo o preço com calma.
+Consultora
+  Combinado! Seus dois pratos ficam guardados no cardápio:
+
+  Frango ensopado com batata
+  Arroz com frango
+
+  Antes de cozinhar, compre 1 bandeja de peito de frango. Quando quiser ver o preço, é só me
+  chamar.
+
+  Se der, depois me conta quantas porções rendeu e quanto tempo levou. Assim a conta do preço
+  fica certinha.
+
+  Boa cozinha!
+
+resultado da avaliação: passou em 11 de 11 checagens
+

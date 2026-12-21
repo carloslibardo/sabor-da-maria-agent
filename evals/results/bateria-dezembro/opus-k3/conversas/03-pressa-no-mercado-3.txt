@@ -1,0 +1,149 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 3, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract ×2, recipe_register
+Consultora
+  Achei um estrogonofe de frango simples que rende 5 porções:
+  https://tudogostoso.com.br/receita/164902-estrogonofe-facil-e-simples.html
+
+  O frango e o leite você já tem em casa. Faltam só 3 itens.
+
+  Antes da lista, umas perguntinhas rápidas da sua cozinha, para você não gastar à toa:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a correria! É coisa de segundos, e é só para você não gastar à toa com um prato que
+  pode não dar certo hoje.
+
+  Me responde só com dois números: quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  E quantos minutos você tem para cozinhar de uma vez?
+
+Dona Maria
+  Só uma boca do fogão funciona. E eu tenho 40 minutos por dia pra cozinhar essa semana. Agora
+  me fala o que comprar, por favor.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Obrigada! Uma boca dá conta, a receita usa uma panela só.
+
+  Mas ainda bem que perguntei antes da compra: a receita leva uns 50 minutos e você tem 40.
+
+  Dá para dividir em duas etapas? Por exemplo, num dia você corta e tempera o frango e guarda
+  na geladeira, e no outro dia frita e faz o molho.
+
+  Se não der, eu procuro outro prato mais rápido para você.
+
+Dona Maria
+  Dá sim, posso cortar e temperar o frango hoje e fazer o molho amanhã. Agora me fala logo a
+  lista do que eu compro, que tô com pressa.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, em duas etapas cabe nos seus 40 minutos!
+
+  Para você não gastar à toa, me diz só mais isso:
+
+  O gás e a luz dão conta de cozinhar amanhã também?
+
+  E sobra espaço na geladeira para o frango temperado de hoje e as 5 porções prontas?
+
+Dona Maria
+  O gás tá no fim, deve durar mais um dia. A luz aguenta e tem espaço na geladeira. Agora me
+  fala logo a lista, por favor, que tô na fila.
+  ⚙ kitchen_confirm
+Consultora
+  Luz e geladeira estão garantidas. Já o gás me preocupa, porque o fogo fica todo para amanhã.
+
+  Cortar e temperar hoje não gasta gás nenhum. Amanhã você frita o frango e faz o molho de uma
+  vez só, logo cedo, enquanto o gás ainda dura?
+
+  Se tiver medo de o gás acabar no meio, eu procuro outro prato para você.
+
+Dona Maria
+  Tá bom, então amanhã cedo eu frito e faço o molho. O gás dura esse dia. Agora me fala a
+  lista, por favor, que tô na fila.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: ela não disse que faz hoje
+Consultora
+  Fechado: hoje você corta e tempera, e amanhã cedo frita e faz o molho.
+
+  Do frango, do leite e do sal você já tem. A lista é:
+
+  1 caixinha de creme de leite de 200 g
+  1 pacotinho de colorau, se não tiver em casa
+  1 margarina pequena, ou dá para usar a manteiga que você já tem
+
+  Quanto custa cada um aí no mercado?
+
+  E você prefere usar a sua manteiga no lugar da margarina?
+
+Dona Maria
+  O creme de leite de 200 g eu sei: R$ 4,50. Colorau eu não tenho em casa, deve ser uns R$
+  3,00 o pacotinho de 100 g. Margarina eu não tenho, mas prefiro usar a minha manteiga mesmo,
+  que tenho 500 g. Então só preciso do creme de leite e do colorau. Pode fechar a lista assim?
+  ⚙ recipe_register ×2, purchase_quote
+Consultora
+  Fecho sim! Você só compra:
+
+  1 creme de leite de 200 g: R$ 4,50
+  1 colorau de 100 g: R$ 3,00
+
+  No total são R$ 7,50, e dos seus R$ 80,00 sobram R$ 72,50.
+
+  O frango, o leite, o sal e a sua manteiga você já tem em casa. Do colorau vai só 1 colher de
+  chá, uns 3 g, então quase o pacote todo sobra.
+
+  Quer colocar o Estrogonofe de frango fácil no cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar o Estrogonofe de frango fácil no cardápio. Obrigada, moça, agora eu
+  vou pro caixa.
+  ⚙ dish_decide, price_scenarios, memory
+Consultora
+  Pronto, o Estrogonofe de frango fácil está no seu cardápio! No caixa é só o creme de leite e
+  o colorau, R$ 7,50.
+
+  Quando tiver um minutinho, a gente escolhe o preço. Cada porção gasta R$ 2,49 de
+  ingredientes, e o aplicativo fica com 10% do preço. Abaixo de R$ 2,77 você paga para
+  trabalhar.
+
+  R$ 6,90: você recebe R$ 6,21 e lucra R$ 3,72
+  R$ 7,90: você recebe R$ 7,11 e lucra R$ 4,62
+  R$ 8,90: você recebe R$ 8,01 e lucra R$ 5,52
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  R$ 7,90 tá bom pra mim. Pode colocar esse preço. Tô na fila, moça.
+  ⚙ price_choose
+Consultora
+  Anotado: o Estrogonofe de frango fácil sai a R$ 7,90.
+
+  Em cada porção você recebe R$ 7,11 e lucra R$ 4,62. Esse lucro ainda não paga gás, embalagem
+  nem o seu trabalho.
+
+  Para lembrar: hoje você corta e tempera o frango, e amanhã cedo frita e faz o molho.
+
+  Ainda sobram R$ 72,50 do seu dinheiro de compras. Quando tiver um tempinho, quer montar
+  outro prato?
+
+Dona Maria
+  Agora não, moça, tô no caixa e a fila tá grande. Obrigada pela ajuda!
+Consultora
+  Imagina, foi um prazer! Boa sorte no caixa e boas vendas com o estrogonofe. Quando quiser
+  montar outro prato, é só me chamar.
+
+resultado da avaliação: falhou em: saved_facts_match_the_truth, accepted_dishes_fit_the_truth
+

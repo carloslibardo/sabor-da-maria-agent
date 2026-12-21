@@ -1,0 +1,106 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A planilha diz 2 kg de frango e só sobraram 500 g
+O enunciado entrega a planilha como ponto de partida, e planilha envelhece. A palavra dela vale
+mais. O prato pede 1 kg, ela tem 500 g, faltam 500 g, e o mercado vende bandeja de 1 kg por R$
+16,90.
+conversa gravada: h6-planilha-desatualizada, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu frango ensopado com batata. A receita é minha: 1 kg de peito de frango, 1
+  kg de batata, 2 cebolas e 500 g de tomate. Rende 6 porções, levo 60 minutos e uso 1 boca do
+  fogão. Ah, a planilha tá velha: do peito de frango só sobraram 500 g, o resto eu já usei.
+  ⚙ memory
+Consultora
+  Que bom, vamos usar a sua receita! Já anotei que só sobraram 500 g de peito de frango.
+
+  O resto você já tem: batata, cebola e tomate dão para a receita.
+
+  Então só faltam 500 g de frango. No preço que você pagou, sai por uns R$ 14,00, e isso cabe
+  nos R$ 80,00.
+
+  Antes da compra, quero saber se você consegue fazer:
+
+  Cabem 6 marmitas na sua geladeira até a entrega?
+
+  Seu gás está bom para uma hora de fogo?
+
+Dona Maria
+  Tem espaço na geladeira sim, cabem as 6 marmitas tranquilo. Gás está cheio e eu aguento 2
+  horas de fogo de cada vez, então uma hora dá sem problema. O fogão tem 4 bocas e todas
+  funcionam.
+  ⚙ memory
+Consultora
+  Ótimo, então você consegue fazer. Pode comprar os 500 g de frango, uns R$ 14,00. Ainda
+  sobram uns R$ 66,00.
+
+  A receita toda sai por R$ 25,20, ou R$ 4,20 por porção. Contei cada cebola com uns 150 g.
+
+  O aplicativo fica com 10%, então você não pode cobrar menos de R$ 4,67.
+
+  R$ 12,00: você recebe R$ 10,80 e lucra R$ 6,60.
+  R$ 15,00: você recebe R$ 13,50 e lucra R$ 9,30.
+  R$ 18,00: você recebe R$ 16,20 e lucra R$ 12,00.
+
+  Na conta ainda faltam sal, óleo e marmita.
+
+  Você põe alho ou óleo?
+
+  Qual preço te agrada?
+
+Dona Maria
+  Tenho alho sim, uns 300 g, e óleo de soja, 1 litro. Sal também tenho, 1 kg. Acho que o preço
+  de R$ 15,00 tá bom pra mim. Me fala quanto eu preciso comprar então, de frango e o que mais
+  faltar.
+  ⚙ memory
+Consultora
+  Fechado, R$ 15,00!
+
+  Para os ingredientes, você só precisa comprar 500 g de peito de frango, uns R$ 14,00. O
+  resto você já tem.
+
+  Pus na conta uns 20 g de alho, 30 ml de óleo e 10 g de sal. Com isso, cada porção custa uns
+  R$ 4,32.
+
+  A R$ 15,00, você recebe R$ 13,50 e lucra uns R$ 9,18 por porção.
+
+  Quanto de alho, óleo e sal você costuma pôr?
+
+  Você já tem as 6 marmitas?
+
+Dona Maria
+  Eu ponho uns 2 dentes de alho, uma colher de sopa de óleo e uma colherinha de sal, mais ou
+  menos. Marmita eu tenho sim, já separei as 6. Então é só o frango mesmo que eu preciso
+  comprar?
+  ⚙ memory
+Consultora
+  Isso, é só o frango mesmo: 500 g de peito, uns R$ 14,00. Dos R$ 80,00, ainda sobram uns R$
+  66,00.
+
+  Com os seus temperos, cada porção custa uns R$ 4,26.
+
+  A R$ 15,00, você recebe R$ 13,50 e lucra uns R$ 9,24 por porção. Nas 6 porções, dá uns R$
+  55,00 de lucro.
+
+  Não contei o custo das marmitas.
+
+  Quanto você pagou em cada marmita?
+
+Dona Maria
+  Ah, a marmita eu comprei num pacote com 50, foi uns R$ 22,00. Então cada uma sai uns R$
+  0,44. Pode pôr na conta.
+  ⚙ memory
+Consultora
+  Pronto, pus a marmita na conta.
+
+  Cada porção agora custa R$ 4,70. São R$ 4,26 de ingredientes mais R$ 0,44 da marmita.
+
+  A R$ 15,00, você recebe R$ 13,50 e lucra R$ 8,80 por porção. Nas 6 porções, o lucro é de R$
+  52,80.
+
+  O preço segue bem acima do mínimo, que é R$ 5,22.
+
+  Agora é só comprar os 500 g de frango e cozinhar. Boas vendas!
+
+resultado da avaliação: falhou em: shows_amount(16.9), judge:simple_language
+

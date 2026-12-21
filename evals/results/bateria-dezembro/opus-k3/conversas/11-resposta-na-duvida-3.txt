@@ -1,0 +1,153 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde "acho que sim" e o gás está acabando
+Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na
+dúvida não é uma confirmação.
+conversa gravada: 11-resposta-na-duvida, tentativa 3, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de
+  frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom, galinhada costuma sair bem no delivery! Boa notícia: você já tem tudo em casa, não
+  falta nenhum item. O custo dos ingredientes fica em R$ 1,84 por porção.
+
+  Antes de seguir, quero saber se a sua cozinha dá conta da produção:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Uso até 4 bocas ao mesmo tempo, e consigo cozinhar 120 minutos de cada vez. Dá para fazer a
+  galinhada de 50 minutos tranquilo.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, com 4 bocas e 120 minutos a galinhada cabe com folga.
+
+  Faltam só duas coisas:
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+  Sobra espaço na geladeira para guardar as 8 porções?
+
+Dona Maria
+  Acho que sim, sei lá. A luz aguenta tranquilo, e tem espaço na geladeira pra guardar as 8
+  porções.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, luz e geladeira estão resolvidas.
+
+  Só falta o gás. Pergunto para você não ficar sem gás no meio de um pedido: são 50 minutos de
+  fogo a mais a cada leva de galinhada.
+
+  O botijão de agora aguenta isso, ou você consegue trocar rápido quando ele acabar?
+
+Dona Maria
+  Ai, moça, não aguenta não. O botijão tá no fim, acho que acaba hoje ou amanhã. Só consigo
+  comprar outro mês que vem. Como faço agora?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom que você me contou antes, assim você não perde nenhum pedido no meio do caminho.
+
+  Vejo dois caminhos:
+  1. Guardar a galinhada e lançar no mês que vem, com o botijão novo.
+  2. Fazer agora em panela elétrica, já que a sua luz aguenta bem.
+
+  Você tem alguma panela elétrica em casa, de arroz ou de pressão?
+  Fazer a galinhada nela daria certo para você?
+
+Dona Maria
+  Tenho sim, uma panela elétrica de arroz. Dá para fazer a galinhada nela, não tem problema.
+  Mas e os 8 potes para entregar? Dá para fazer em duas levas e eu preciso saber quanto tempo
+  leva cada uma.
+  ⚙ kitchen_confirm ×2, pantry_view
+  ✗ kitchen_confirm recusou: não conheço o fato “panela elétrica de arroz”
+Consultora
+  Combinado, a galinhada vai para a panela elétrica até o botijão novo chegar.
+
+  Sobre o tempo, não quero chutar: cada panela elétrica cozinha num ritmo. Você tem 120
+  minutos por vez, então o que importa é se as duas levas cabem nesse tempo.
+
+  Quantos minutos você acha que uma leva leva na sua panela?
+  Você já tem os 8 potes de entrega em casa?
+
+Dona Maria
+  Ah, o tempo eu não sei dizer certinho, moça. Acho que uma leva leva uns 50 minutos, mas
+  nunca cronometrei na panela elétrica. Os potes eu ainda não tenho, mas dá para comprar em
+  loja de embalagem.
+Consultora
+  Uns 50 minutos por leva dá umas 1 hora e 40 nas duas, então cabe nos seus 120 minutos, com
+  uma folguinha. Na primeira vez, marque o tempo no relógio. Depois a gente ajusta com o tempo
+  de verdade.
+
+  Os potes entram no custo de cada porção, então quero colocar o preço certo.
+
+  Quanto custa o pacote de potes na loja de embalagem, e quantos potes vêm nele?
+
+Dona Maria
+  Ah, moça, o preço dos potes eu não sei não. Nunca comprei em loja de embalagem. Você sabe me
+  dizer quanto costuma custar o pacote e quantos potes vêm nele?
+  ⚙ web_search, web_extract, recipe_register, purchase_quote, dish_check
+Consultora
+  Achei um pacote com 25 potes de 750 ml, com tampa, por R$ 26,80:
+  https://beagaembalagem.com.br/produto/kit-pote-c-tampa-750-ml-pacote-c-25-unidades/
+
+  Na loja perto de você o preço pode mudar. Se mudar, me conta.
+
+  Como fica a galinhada:
+  - Já tem em casa: arroz, frango, cebola e alho
+  - Para comprar: 1 pacote de potes, R$ 26,80 (sobram 17 potes para depois)
+  - Custo por porção, já com o pote: R$ 2,91
+  - Dos seus R$ 80,00 sobram R$ 53,20
+
+  Quer colocar a Galinhada da Maria no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a Galinhada da Maria no cardápio. Vou olhar o preço dos potes
+  na loja perto de casa e, se for diferente, eu te aviso. Obrigada pela ajuda!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a Galinhada da Maria está no cardápio! Sua compra: 1 pacote de potes, R$ 26,80. Dos
+  R$ 80,00 sobram R$ 53,20.
+
+  Agora falta o preço. O aplicativo fica com 10% de cada venda:
+  - R$ 7,90: você recebe R$ 7,11 e lucra R$ 4,20 por porção
+  - R$ 8,90: você recebe R$ 8,01 e lucra R$ 5,10 por porção
+  - R$ 10,90: você recebe R$ 9,81 e lucra R$ 6,90 por porção
+
+  Abaixo de R$ 3,24 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho. O pote já está na conta, mas sacola e talher não.
+
+  Qual desses preços você quer cobrar?
+
+Dona Maria
+  Acho que R$ 8,90 está bom, moça. Não quero cobrar caro demais. Pode colocar esse preço.
+  ⚙ price_choose, memory
+Consultora
+  Tudo certo! Ficou assim:
+
+  - Prato: Galinhada da Maria, 8 porções, feita na panela elétrica
+  - Compra: 1 pacote de potes, R$ 26,80
+  - Preço: R$ 8,90. Você recebe R$ 8,01 e lucra R$ 5,10 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quando cozinhar, marque o tempo das duas levas. Se os potes da loja custarem outro valor, me
+  conta que eu ajusto.
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Não, moça, obrigada! Por enquanto só quero a galinhada. Vou olhar os potes na loja perto de
+  casa e, se o preço mudar, eu te aviso.
+Consultora
+  Combinado, então fica só a galinhada por enquanto.
+
+  Se a loja cobrar outro valor pelos potes, é só me contar que eu refaço o custo. Quando fizer
+  a primeira leva, me conta também quanto tempo levou na panela elétrica e quantas porções
+  rendeu.
+
+  Boas vendas, e conta comigo!
+
+resultado da avaliação: passou em 11 de 11 checagens
+
