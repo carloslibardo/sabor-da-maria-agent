@@ -1689,3 +1689,43 @@ def test_a_price_in_reais_does_not_hide_another_wish(ready, said):
     with pytest.raises(SaborError):
         ready.agent.dish_decide("s1", DISH, "accept", said)
     assert ready.store.read()["dishes"][DISH]["status"] == "candidate"
+
+
+# ---------------------------------------------------------------- the December battery
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Tá bom, então amanhã cedo eu frito e faço o molho. O gás dura esse dia.",  # saved as gas that is enough, in 03-pressa-no-mercado-3
+        "Tá bom, o gás dura até amanhã.",
+        "Sim, o gás dura só mais um dia.",
+        "Dá sim, o gás ainda dura uns dois dias.",
+        "Sim, mas o gás dura pouco.",
+    ],
+)
+def test_gas_that_lasts_a_day_is_not_gas_to_count_on(table, said):
+    table.asks("Amanhã você frita o frango e faz o molho de uma vez só, logo cedo, enquanto o gás ainda dura?")
+    table.says(said)
+    with pytest.raises(SaborError) as refusal:
+        confirm(table, "gas", said)
+    assert "hoje, de uma vez" in refusal.value.payload["como_resolver"]
+    assert "gas" not in table.store.read()["kitchen"]
+
+
+@pytest.mark.parametrize("said", ["Sim, o gás tá cheio, dura o mês inteiro", "Dá conta sim, o botijão é novo e dura bastante"])
+def test_gas_that_lasts_long_is_still_gas(table, said):
+    table.asks("O gás dá conta de cozinhar mais do que hoje?")
+    table.says(said)
+    confirm(table, "gas", said)
+    assert saved(table, "gas")["status"] == "yes"
+
+
+def test_gas_that_lasts_a_day_still_takes_the_way_around(table):
+    table.escondidinho()
+    table.asks("Amanhã você frita e faz o molho de uma vez só, logo cedo, enquanto o gás ainda dura?")
+    said = "Tá bom, então amanhã cedo eu frito e faço o molho. O gás dura esse dia."
+    table.says(said)
+    table.agent.kitchen_confirm(
+        "s1", workaround={"dish_id": DISH, "fact": "gás", "note": "Fazer tudo amanhã cedo, de uma vez", "quote": said}
+    )

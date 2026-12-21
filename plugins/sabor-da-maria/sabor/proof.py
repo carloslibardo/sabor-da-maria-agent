@@ -32,6 +32,9 @@ _BROKEN = re.compile(
     r"\b(queimou|queimad[oa]s?|queimando|quebrou|quebrad[oa]s?|quebrando|estragou|estragad[oa]s?|pifou|pifad[oa]s?|parou|parad[oa]s?"
     r"|defeito|falhando|vazando|acabando|no fim|cai|caindo|oscila\w*)\b"
 )
+_RUNS_OUT = re.compile(  # "o gás dura esse dia", "dura até amanhã": what lasts a day is ending. It can still be a way around, never a yes
+    r"\bdura[rm]? (?:pouco|(?:(?:so|apenas|ainda|mais|por|ate|um|uns|uma|umas|esse|este|essa|esta|dois|duas|tres|\d+) )+(?:dias?|amanha|hoje|semana))\b"
+)
 _UNSURE = re.compile(
     r"\b(acho|talvez|nao sei|sei la|sera que|quem sabe|depende|mais ou menos|deve|queria|gostaria|se eu|e se|se der"
     r"|vou (ver|comprar|pedir)|preciso (ver|comprar|pedir))\b"
@@ -553,7 +556,7 @@ def _affirmed(
     if _negative(" ".join([*_governing(clauses, first), *(c.words for c in touched)])):
         return Refusal("nessa frase ela disse que não", f"se ela não tem {subject.label}, guarde status no")
     about = [c for c in [*sentence, *after] if subject.key in (names := catalog.mentioned(c.words)) or not names]
-    if any(_broken(c.words) or (not subject.technique and _poorly(c.words)) for c in about):
+    if any(_broken(c.words) or _RUNS_OUT.search(c.words) or (not subject.technique and _poorly(c.words)) for c in about):
         ending = "guarde status no, proponha cozinhar tudo hoje, de uma vez, e guarde o sim dela em workaround"
         way = ending if subject.key == "gas" else "confirme se está funcionando hoje"
         return Refusal(f"ela contou um problema com {subject.label}", way)

@@ -104,6 +104,7 @@ Cada um tem um teste que falhava antes da correção. O relato completo está em
 | Recusa de frase correta | "sim, fechado, a freguesia vai adorar" era recusado | Segunda leitura por modelo, em duas recusas. [Decisão 21](decisoes.md#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim) |
 | Aceite com condição passava | "quero, se o Zé deixar eu usar o forno dele" era aceite | As regras recusam o sim que espera alguma coisa |
 | Forno que queima a comida valia como forno bom | "Tenho, faço bolo e queima" confirmava o forno | "Queima" e "cru" contam como defeito |
+| Gás que dura um dia valia como gás que dá conta | Na bateria de dezembro, "Tá bom, amanhã cedo eu frito. O gás dura esse dia" gravou o gás como "sim" | "Dura esse dia", "dura até amanhã" e "dura pouco" recusam o sim. Continuam valendo para combinar um contorno, como cozinhar tudo de uma vez |
 
 ## Limites conhecidos
 
