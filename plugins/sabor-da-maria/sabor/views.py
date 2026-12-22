@@ -379,15 +379,18 @@ def context(books: Books, questions: dict[str, list[str]], alerts: list[str], no
         for d in dishes.values()
         if d.get("feedback", {}).get("portions")
     ]
+    learned += [
+        f"{d['name']}: levou {d['feedback']['minutes']} minutos" for d in dishes.values() if d.get("feedback", {}).get("minutes")
+    ]
     learned += [f"{d['name']}: {d['feedback']['note']}" for d in dishes.values() if d.get("feedback", {}).get("note")]
     rows = ([notice] if notice else []) + ([f"Alertas: {' '.join(alerts)}"] if alerts else [])
     rows += [
         f"Orçamento de compras: {b['limite']}; comprometido {b['comprometido']}; livre {b['livre']}",
         f"Aceitos: {', '.join(accepted) or 'nenhum'}",
-        f"Em conversa: {' | '.join(talking) or 'nenhum'}",
         f"Cozinha: {'; '.join(kitchen(books.state)) or 'nada confirmado ainda'}",
     ]
     rows += [f"Recusados: {', '.join(rejected)}"] if rejected else []
     rows += [f"Aprendizados: {'; '.join(learned)}"] if learned else []
+    rows += [f"Em conversa: {' | '.join(talking) or 'nenhum'}"]  # last, so it is what gets cut: menu_summary has the full list
     body = "\n".join(rows)[: CONTEXT_LIMIT - 60]
     return f"<estado_sabor_da_maria>\n{body}\n</estado_sabor_da_maria>"

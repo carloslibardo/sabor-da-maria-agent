@@ -1,6 +1,6 @@
 ---
 name: precificacao-delivery
-description: Como explicar custo, taxa do aplicativo, preço mínimo e lucro para a Dona Maria escolher o preço. Use depois que ela aceitar um prato, ou antes, se ela quiser ver os preços para decidir.
+description: "Use ao falar de custo, taxa, preço ou lucro de um prato."
 ---
 
 # Preço no delivery

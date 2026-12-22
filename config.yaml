@@ -33,7 +33,18 @@ tools:
 memory:
   memory_enabled: true
   user_profile_enabled: true
+  # The agent saves her taste while they talk. The review that Hermes runs alone every 10 messages stays off: it also reads
+  # recipe pages, and nobody would approve what it writes.
+  nudge_interval: 0
 
 # The agent may propose changes to its own procedures. A person approves them with /skills pending.
 skills:
   write_approval: true
+
+# She talks to a person, not to a system: no tool names and no "Memory updated" in her chat. The terminal still shows the tools.
+# The quotes matter: a bare off is false in YAML, and Hermes reads a false memory_notifications as on.
+display:
+  memory_notifications: "off"
+  platforms:
+    telegram: {tool_progress: "off"}
+    whatsapp: {tool_progress: "off"}

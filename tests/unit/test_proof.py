@@ -1729,3 +1729,59 @@ def test_gas_that_lasts_a_day_still_takes_the_way_around(table):
     table.agent.kitchen_confirm(
         "s1", workaround={"dish_id": DISH, "fact": "gás", "note": "Fazer tudo amanhã cedo, de uma vez", "quote": said}
     )
+
+
+# ------------------------------------------- her question about what she has
+
+
+@pytest.mark.parametrize("asked", ["", "O escondidinho vai ao forno. Seu forno funciona bem?"])
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Tenho forno?",
+        "Tenho que ter forno?",
+        "Eu tenho que ter forno, né?",
+        "Eu tenho forno bom?",
+        "Tenho forno e batedeira?",
+        "Dá pra fazer no forno que eu tenho?",
+        "Uso forno?",
+        "Uso o forno, é?",
+        "Uso forno, quanto tempo?",
+        "Faço no forno, como?",
+    ],
+)
+def test_what_she_asks_about_herself_is_not_an_answer(table, asked, said):
+    if asked:
+        table.asks(asked)
+    table.says(said)
+    refused(table, "forno", said, "pergunta dela")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Tenho forno, né?",
+        "Tenho forno né?",
+        "Tenho forno, tá bom?",
+        "Tenho forno, viu?",
+        "Tenho forno sim, serve?",
+        "Tenho forno sim?",
+        "Tenho forno, pode ser?",
+        "Tenho forno a gás, tudo bem?",
+        "Tenho forno, precisa de mais alguma coisa?",
+        "Tenho forno, o que mais você quer saber?",
+        "Tenho forno, quanto tempo leva?",
+        "Tenho forno, e aí?",
+    ],
+)
+def test_an_answer_that_ends_in_a_question_is_still_an_answer(table, said):
+    table.asks("O escondidinho vai ao forno. Seu forno funciona bem?")
+    table.says(said)
+    confirm(table, "forno", said)
+    assert saved(table, "forno")["status"] == "yes"
+
+
+@pytest.mark.parametrize("said", ["Tenho que ter batedeira?", "Tenho batedeira?"])
+def test_the_same_holds_for_other_equipment(table, said):
+    table.says(said)
+    refused(table, "batedeira", said, "pergunta dela")
