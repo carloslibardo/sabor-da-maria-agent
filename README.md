@@ -29,27 +29,30 @@ Você precisa do Hermes Agent e de uma chave da API da Anthropic.
 
 ```bash
 # 1. Hermes Agent, se ainda não tiver
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash -s -- --commit e4daf7dec4451ed4ad8b5b507a1a413764a4c5f2
 
 # 2. Este perfil, separado de qualquer outro uso do Hermes na máquina
 git clone https://github.com/carloslibardo/sabor-da-maria-agent
-hermes profile install ./sabor-da-maria-agent --name sabor --alias
+hermes profile install ./sabor-da-maria-agent --name sabor --alias -y
 
 # 3. A chave, em ~/.hermes/profiles/sabor/.env
 cp ~/.hermes/profiles/sabor/.env.EXAMPLE ~/.hermes/profiles/sabor/.env
+# abra esse .env e escreva a chave depois de ANTHROPIC_API_KEY=
 
 # 4. Conversar
 sabor chat
 ```
 
-Para teste pessoal, dá para usar a sua assinatura do Claude no lugar da chave. O caminho é o plugin que os autores do Hermes publicam, que conversa
-com o Claude Code oficial: `hermes -p sabor plugins install claude-subscription-directsdk`, o token de `claude setup-token` em
-`CLAUDE_CODE_OAUTH_TOKEN` no `.env`, e `provider: claude-subscription-directsdk-experimental` no `config.yaml` do perfil.
+Para teste pessoal, dá para usar a sua assinatura do Claude no lugar da chave. Precisa do comando `claude` instalado e com login feito. O caminho é
+o plugin que os autores do Hermes publicam, que conversa com o Claude Code oficial: `hermes -p sabor plugins install claude-subscription-directsdk`, e
+depois `model.provider: claude-subscription-directsdk-experimental` no `config.yaml` do perfil. Numa máquina sem login, ponha o token de
+`claude setup-token` em `CLAUDE_CODE_OAUTH_TOKEN` no `.env`.
 
 A busca na internet funciona sem outra chave. Para usar outra planilha, aponte `SABOR_DESPENSA` para ela no mesmo `.env`. Na conversa,
 `/cardapio` mostra pratos, compras e preços sem chamar o modelo.
 
-Testado no Hermes `e4daf7d` (v1.0.4).
+Testado no Hermes `e4daf7d`, que vem 1.156 commits depois da v1.0.4. Sem o `--commit`, o instalador traz a versão estável mais nova, que não foi
+testada. O perfil recusa um Hermes anterior à 1.0.4.
 
 ## Como funciona
 
@@ -95,12 +98,12 @@ as duas decisões passam por código.
 | Extensão | Um plugin do Hermes, não um servidor MCP | Só o plugin vê as mensagens dela e as páginas abertas, e sem isso não dá para conferir uma confirmação |
 | Trava | No aceite, e não na ordem da conversa | Ela pergunta o preço antes da cozinha, muda de prato, volta outro dia. O modelo acompanha, e a ferramenta recusa o que ainda não pode ser gravado |
 | Prova | Trecho literal de uma mensagem dela, lido por regras | O modelo quer fechar o prato, e é ele quem chama a ferramenta. A palavra dele não basta |
-| Conta | Python com `Decimal`, a partir da planilha | Modelo erra soma. Em 7 de 7 conversas, custo e preço mínimo bateram com a conta feita à mão |
+| Conta | Python com `Decimal`, a partir da planilha | Modelo erra soma. Em 27 de 27 conversas, custo e preço mínimo bateram com a conta feita à mão |
 | Contexto | `SOUL.md` curto, e o estado vivo a cada mensagem | Regra fixa fica no prompt. Saldo e pendência mudam, então chegam frescos e não dependem da memória do modelo |
 | Memória | Quatro camadas, cada uma com um dono | Fato que custa dinheiro fica em arquivo conferido. Gosto e jeito dela ficam na memória do Hermes |
 | Aprendizado | Fatos sozinho, regras com aprovação | Rendimento real e despensa são conferidos e entram na hora. Mudança em skill ou em regra de prova vale para todas as conversas, então passa por uma pessoa |
 | Ferramentas | Lista fechada, em todos os canais | Sem terminal, arquivos, navegador ou mensagens. Uma página maliciosa não tem o que acionar |
-| Modelo | `claude-opus-5-5`, esforço médio | Conversa longa, muitas ferramentas e português natural. Os menores ainda não foram medidos |
+| Modelo | `claude-opus-5-5`, esforço médio | Conversa longa, muitas ferramentas e português natural. O Sonnet ficou perto por 40% do custo, mas com uma conversa por cenário: ainda não dá para trocar |
 | Avaliação | Cliente simulada com fatos escondidos, e verdade fora do agente | Quem não pergunta não descobre. A correção compara com a cozinha real do cenário, e não com o que o agente anotou |
 
 Cada escolha, com a alternativa descartada e o que me faria mudar de ideia, está em [docs/decisoes.md](docs/decisoes.md). O que mais poderia ter
@@ -177,7 +180,7 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.144 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.189 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade | 14 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3` |
@@ -198,7 +201,6 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   [docs/guardrails.md](docs/guardrails.md#como-a-prova-funciona).
 - **A segunda leitura não é determinística.** Foi medida em 48 frases, e não levantou nenhuma recusa que devia ficar, mas é um modelo.
 - **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um.
-- **O aviso de valor olha a resposta final.** Um recado que o modelo escreva entre uma ferramenta e outra não passa por ele.
 - **Medidas caseiras viram gramas por uma tabela média.** O valor aparece como estimado.
 - **O perfil atende uma cozinha.** Duas pessoas no mesmo perfil dividem a mesma despensa.
 - **A pergunta da linguagem simples não é medida com firmeza.** O avaliador de hoje reprova conversas que aprovou uma semana antes, e a
@@ -213,6 +215,7 @@ A lista inteira, com o que não foi corrigido e em que ordem eu corrigiria, est�
 
 | Documento | O que responde |
 |---|---|
+| [boas-praticas.md](docs/boas-praticas.md) | Cada decisão comparada com as boas práticas do Hermes, e o que mudou por causa disso |
 | [arquitetura.md](docs/arquitetura.md) | Como as peças se encaixam e o que acontece em cada mensagem |
 | [decisoes.md](docs/decisoes.md) | Por que cada escolha, o que foi descartado e o que me faria mudar |
 | [memoria-e-aprendizado.md](docs/memoria-e-aprendizado.md) | As quatro camadas de memória, o que tem validade e os três ciclos de aprendizado |

@@ -2,11 +2,11 @@
 
 Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá para confiar neles.
 
-## As quatro camadas
+## As cinco camadas
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.144 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.189 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 14 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3` |
@@ -19,7 +19,7 @@ As três primeiras são determinísticas. A de unidade roda a cada push em [`.gi
 
 | Arquivo | Casos | Assunto |
 |---|---|---|
-| `test_proof.py` | 543 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
+| `test_proof.py` | 577 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
 | `test_evals.py` | 163 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
 | `test_grounding.py` | 73 | Receita comparada com a página aberta |
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
@@ -89,8 +89,9 @@ flowchart LR
    preço mínimo iguais à conta feita à mão, no máximo duas perguntas por mensagem.
 4. **Avaliador.** Um modelo responde perguntas de sim ou não sobre o que não cabe em código: explicou a taxa? ela decidiu? foi honesto sobre o que
    não sabe?
-5. **Calibração.** Antes de cada bateria, o avaliador responde [63 casos rotulados](../evals/calibration/cases.yaml), 25 deles difíceis. Se
-   concordar com menos de 90% ou chamar de boa uma única resposta ruim, a bateria não roda.
+5. **Calibração.** Antes de uma bateria, o avaliador precisa ter passado em [63 casos rotulados](../evals/calibration/cases.yaml), 25 deles
+   difíceis. Se concordar com menos de 90% ou chamar de boa uma única resposta ruim, a bateria não roda. A medida fica guardada e é refeita quando o
+   modelo, as perguntas ou os casos mudam. Se o fornecedor mudar o modelo sem mudar o nome, só `--calibrate` percebe.
 6. **Comparação.** A mesma bateria roda numa [versão só com prompt](../evals/baseline/). O placar lado a lado usa só as checagens que valem para as
    duas.
 

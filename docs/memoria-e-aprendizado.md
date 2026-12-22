@@ -54,12 +54,15 @@ O modelo nunca trabalha de memória. Antes de cada resposta, o plugin anexa à m
 <estado_sabor_da_maria>
 Orçamento de compras: R$ 80,00; comprometido R$ 4,50; livre R$ 75,50
 Aceitos: Escondidinho de frango (preço R$ 10,90)
-Em conversa: Torta de frango [id torta-de-frango] (falta: Você tem forno que funcione bem?)
 Cozinha: bocas do fogão: sim (4); gás: sim; forno: não
 Recusados: Feijoada (dá muito trabalho)
-Aprendizados: Escondidinho de frango: rendeu 5 porções
+Aprendizados: Escondidinho de frango: rendeu 5 porções; Escondidinho de frango: levou 100 minutos
+Em conversa: Torta de frango [id torta-de-frango] (falta: Você tem forno que funcione bem?)
 </estado_sabor_da_maria>
 ```
+
+O bloco tem no máximo 2.500 caracteres. Os pratos em conversa vêm por último, porque são o que pode ser cortado: `menu_summary` traz a lista
+inteira. A cozinha, os recusados e os aprendizados só seriam cortados depois deles.
 
 Por isso a segunda conversa começa de onde a primeira parou, sem perguntar de novo. O cenário `08-segunda-conversa` mede exatamente isso.
 
@@ -119,7 +122,14 @@ corrigida no código.
 
 ## Limites conhecidos
 
-- A memória livre do Hermes não pede aprovação. Uma página maliciosa poderia induzir o agente a guardar uma frase ali. Ela não muda preço nem
+- **O que ainda não foi medido.** `dish_feedback` e o gosto lembrado em outro dia têm teste de unidade, e nenhuma conversa real das baterias. O
+  cenário 08 mede a cozinha e o preço lembrados.
+- Uma skill aprovada muda só o perfil instalado. Leve o texto para `skills/` no repositório, ou o próximo `hermes profile update` apaga. Ninguém é
+  avisado de uma proposta nova: olhe `/skills pending` de tempos em tempos.
+- O gosto fica só na memória livre quando ela diz "não gosto de fritura" sem haver um prato registrado. A memória tem limite de tamanho, e o
+  Hermes decide o que resumir.
+- A memória livre do Hermes não pede aprovação, porque a pergunta cairia na própria Dona Maria. O agente só escreve ali durante a conversa: a
+  revisão que o Hermes faria sozinho a cada 10 mensagens está desligada (`memory.nudge_interval: 0`), porque ela também lê páginas. Uma página maliciosa poderia induzir o agente a guardar uma frase ali. Ela não muda preço nem
   aceite, porque nenhuma ferramenta lê a memória, mas pode piorar uma sugestão.
 - `refusals.jsonl` guarda frases dela. Fica na pasta do perfil, na máquina de quem roda, e perde a metade mais antiga ao passar de 1 MB.
 - Não há promoção automática de recusa para teste. É de propósito: quem decide se uma recusa foi errada é uma pessoa.

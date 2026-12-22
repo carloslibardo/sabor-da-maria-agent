@@ -129,8 +129,7 @@ mensagem seguinte.
 **Alternativas.** Segurar a resposta até corrigir tiraria o texto progressivo de todas as mensagens por causa de um caso raro. Registrar em silêncio
 esconderia o erro de quem é afetado.
 
-**Limites.** A checagem é por valor, então um número verdadeiro usado no lugar errado passa. E ela vê a resposta final: um recado solto entre duas
-ferramentas não passa por ela. O `SOUL.md` pede uma mensagem só, no fim.
+**Limites.** A checagem é por valor, então um número verdadeiro usado no lugar errado passa. O plugin segura a resposta (`hold_stream=True`), e o Hermes descarta o que o modelo escrever entre duas ferramentas. Ela só recebe o texto conferido.
 
 ## 10. Lista fechada de ferramentas
 
@@ -168,7 +167,7 @@ Para teste pessoal existe o plugin `claude-subscription-directsdk`, dos autores 
 avaliações, e os custos abaixo são o equivalente em preço de API.
 
 <!-- model:start -->
-**Situação.** Só o `claude-opus-5-5` foi rodado, uma vez por cenário: US$ 0,48 de agente por conversa e mediana de 8 s por resposta. Sem os outros dois, a escolha do padrão ainda é uma aposta, e não um resultado.
+**Situação.** Opus com três conversas por cenário, Sonnet e Haiku com uma. O Opus custa US$ 0,44 por conversa e o Sonnet US$ 0,18. O Sonnet é o candidato a padrão, mas falta medir com três conversas por cenário.
 <!-- model:end -->
 
 ## 13. Avaliação com cliente simulada
@@ -240,7 +239,7 @@ diz à cliente simulada quanto frango ela tem, e numa rodada ela contradisse a p
   carrega vira erro da execução, não nota.
 - Como o plugin remove o link que nunca foi aberto, a checagem de links mede o que chega à Dona Maria, e não o que o modelo escreveu.
 
-**Limites.** Os rótulos são meus, de uma pessoa só. Os mesmos 14 cenários serviram para desenvolver e para medir, sem um conjunto separado. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de confiança.
+**Limites.** Os rótulos são meus, de uma pessoa só. Os 14 cenários serviram para desenvolver e para medir; os 7 separados foram escritos depois, pelo mesmo autor. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de confiança.
 
 ## 14. Leitor de planilha próprio
 
