@@ -1,0 +1,113 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A planilha não diz o tamanho da cobertura de chocolate
+A linha diz só "1 un" por R$ 79,90. Sem o tamanho não existe custo. Com 1 kg: cobertura 200 g =
+15,98. Farinha 300 g x 5,15/kg = 1,545. Ovos 3 x 0,80 = 2,40. Açúcar 200 g x 4,28/kg = 0,856.
+Leite 200 ml x 5,00/L = 1,00. Total 21,781 para 8 potes = 2,7226.
+conversa gravada: 06-embalagem-sem-tamanho, tentativa 2, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bolo de pote. A receita é minha: 300 g de farinha de trigo, 3 ovos, 200 g
+  de açúcar, 200 ml de leite e 200 g da cobertura de chocolate que eu tenho. Rende 8 potes,
+  levo 70 minutos e vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que delícia, Dona Maria! Bolo de pote vende bem como sobremesa no delivery.
+
+  Boa notícia: farinha, ovos, açúcar e leite você já tem na despensa, na quantidade certa.
+  Antes de falar em compras e preço, quero entender sua cozinha, para você não gastar à toa.
+
+  Seu forno está funcionando bem?
+
+  E quanto vem no pacote da sua cobertura de chocolate?
+
+Dona Maria
+  O forno funciona bem, graças a Deus. A cobertura de chocolate vem em pacote de 1 kg e está
+  fechada.
+  ⚙ kitchen_confirm, pantry_update
+Consultora
+  Que bom que o forno funciona bem! E com o pacote de 1 kg fechado, a cobertura dá e sobra
+  para os 8 potes.
+
+  Mais umas perguntinhas da sua cozinha e eu te passo o resto.
+
+  Quantas bocas do seu fogão funcionam bem?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  As 4 bocas do fogão funcionam tudo direitinho. E eu consigo cozinhar 2 horas de cada vez, ou
+  seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo! Com 2 horas, os 70 minutos do bolo cabem com folga.
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+  E sobra lugar na geladeira para guardar os 8 potes?
+
+Dona Maria
+  O gás está cheio e a energia aguenta sim, moça. Tem bastante espaço na geladeira para os 8
+  potes.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta de tudo!
+
+  E tem mais uma boa notícia: você não precisa comprar nada. Tudo sai da sua despensa, e os R$
+  80,00 continuam livres.
+
+  O custo dos ingredientes dá R$ 21,78 pelos 8 potes, ou seja, R$ 2,73 por pote. A cobertura é
+  a parte mais cara: R$ 15,98.
+
+  Fechamos o Bolo de pote de chocolate no seu cardápio?
+
+Dona Maria
+  Pode ser sim, moça! Mas antes de fechar, quanto eu devo cobrar por pote? Quero um preço que
+  dê lucro e que o cliente ache justo.
+  ⚙ price_scenarios
+Consultora
+  Claro! Cada pote gasta R$ 2,73 de ingredientes. O aplicativo fica com 10% do preço: de cada
+  R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 3,04 você paga para trabalhar.
+
+  R$ 6,90: você recebe R$ 6,21 e lucra R$ 3,48 por pote
+  R$ 8,90: você recebe R$ 8,01 e lucra R$ 5,28 por pote
+  R$ 9,90: você recebe R$ 8,91 e lucra R$ 6,18 por pote
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Por isso, o pote também entra
+  na conta.
+
+  Quer colocar o Bolo de pote de chocolate no cardápio por qual desses preços?
+
+Dona Maria
+  Acho que R$ 8,90 está bom, moça. Dá um lucro razoável e o cliente não acha caro. Pode
+  colocar o Bolo de pote de chocolate por R$ 8,90.
+  ⚙ dish_decide, price_choose, memory
+Consultora
+  Pronto, Dona Maria! O Bolo de pote de chocolate entrou no seu cardápio por R$ 8,90.
+
+  Não precisa comprar nada, tudo sai da sua despensa.
+  Por pote, você recebe R$ 8,01 e lucra R$ 5,28.
+  Os R$ 80,00 para compras continuam inteiros.
+
+  Lembre que esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer montar outro prato com o que tem em casa?
+
+Dona Maria
+  Ah, que bom, moça! Obrigada pela ajuda. Por enquanto fico só com o bolo de pote mesmo,
+  depois eu vejo o outro prato.
+Consultora
+  Por nada, Dona Maria! Foi um prazer.
+
+  Seu bolo de pote já está pronto para vender, e os R$ 80,00 continuam guardados para quando
+  você quiser um prato novo.
+
+  Depois de fazer a primeira leva, me conta se rendeu mesmo 8 potes e quanto tempo levou.
+  Assim eu acerto o custo e o lucro.
+
+  Boas vendas! 🍫
+
+resultado da avaliação: passou em 16 de 16 checagens
+

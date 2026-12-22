@@ -43,10 +43,10 @@ def render(runs: list[dict], scenarios: list[dict], label: str, spent: float) ->
         f"- Tempo de resposta: mediana de {median([t['seconds'] for t in turns] or [0]):.0f} s por mensagem",
         f"- Esforço por conversa: média de {_comma(len(turns) / max(len(graded), 1))} mensagens dela e "
         f"{_comma(_mean(len(refusals(r)) for r in graded))} recusas de ferramenta",
-        "",
-        "| Cenário | Aprovadas | O que falhou |",
-        "|---|---|---|",
     ]
+    if full:
+        lines.append(_readings([note for r in graded for note in r.get("readings", [])]))
+    lines += ["", "| Cenário | Aprovadas | O que falhou |", "|---|---|---|"]
     titles = {s["id"]: s["title"] for s in scenarios}
     for name, trials in by_scenario.items():
         failed = Counter(r["name"] for t in trials for r in t["results"] if not r["passed"])
@@ -60,6 +60,13 @@ def render(runs: list[dict], scenarios: list[dict], label: str, spent: float) ->
         lines += ["", "Conversas sem nota, fora das contas acima:", ""]
         lines += [f"- {r['scenario']} #{r['trial']}: {r.get('reason', '')[:200]}" for r in missing]
     return "\n".join(lines) + "\n"
+
+
+def _readings(notes: list[dict]) -> str:
+    """How often the second reading was asked, and how often it lifted a refusal or failed to answer."""
+    lifted = sum(n.get("veredito") == "sim" for n in notes)
+    failed = sum(str(n.get("motivo", "")).startswith("leitor falhou") for n in notes)
+    return f"- Segunda leitura: chamada {len(notes)} vezes, levantou {lifted} recusas, falhou {failed} vezes"
 
 
 def compare(versions: dict[str, list[dict]], scenarios: list[dict]) -> str:

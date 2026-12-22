@@ -2,6 +2,7 @@
 
 import argparse
 import inspect
+import io
 import json
 import re
 import subprocess
@@ -17,11 +18,11 @@ pytest.importorskip("yaml")
 import yaml  # noqa: E402
 
 from evals import driver as driving  # noqa: E402
-from evals import graders, judge, model, report, run  # noqa: E402
+from evals import graders, judge, model, replay, report, run, second_reading  # noqa: E402
 from evals.driver import HermesDriver, Turn, price_of  # noqa: E402
 from evals.graders import grade  # noqa: E402
 from evals.persona import Line, Persona  # noqa: E402
-from sabor import catalog  # noqa: E402
+from sabor import catalog, verifier  # noqa: E402
 from sabor.pantry import load_pantry  # noqa: E402
 from sabor.text import norm  # noqa: E402
 
@@ -29,6 +30,8 @@ from .helpers import REAL_SHEET  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SCENARIOS = run.load_scenarios([])
+HELDOUT = run.load_scenarios([], "heldout")
+EVERY = [*SCENARIOS, *HELDOUT]
 
 
 def talk(*replies, state=None, summary=None, sessions=None, truth=None):
@@ -54,7 +57,7 @@ def final_state(table, **truth):
 # ---- the scenarios ----------------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda s: s["id"])
+@pytest.mark.parametrize("scenario", EVERY, ids=lambda s: s["id"])
 def test_every_scenario_uses_checks_and_criteria_that_exist(scenario):
     for entry in scenario["checks"]:
         name, params = (entry, {}) if isinstance(entry, str) else next(iter(entry.items()))
@@ -65,7 +68,7 @@ def test_every_scenario_uses_checks_and_criteria_that_exist(scenario):
     )
 
 
-@pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda s: s["id"])
+@pytest.mark.parametrize("scenario", EVERY, ids=lambda s: s["id"])
 def test_the_truth_is_complete_and_is_what_the_customer_will_say(scenario):
     kitchen = scenario["truth"]["kitchen"]
     assert set(graders.OPERATIONAL) <= set(kitchen) and all(catalog.is_known(k) for k in kitchen)
@@ -76,7 +79,7 @@ def test_the_truth_is_complete_and_is_what_the_customer_will_say(scenario):
             assert re.search(rf"\b({real}|{'uma' if real == 1 else real})\b", told), f"{fact}: {real} is not in her facts"
 
 
-@pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda s: s["id"])
+@pytest.mark.parametrize("scenario", EVERY, ids=lambda s: s["id"])
 def test_costs_written_by_hand_use_the_prices_of_the_spreadsheet(scenario):
     pantry = {norm(i.name): i for i in load_pantry(REAL_SHEET).items.values()}
     for recipe in scenario["truth"].get("costs", {}).values():
@@ -89,6 +92,33 @@ def test_the_situations_the_challenge_names_have_a_scenario():
     denied = {fact for s in SCENARIOS for fact, real in s["truth"]["kitchen"].items() if real is False}
     assert {"forno", "gas", "massa_fresca", "molho_bechamel"} <= denied
     assert any(s.get("page") for s in SCENARIOS), "an order hidden in a web page"
+
+
+def test_the_held_out_scenarios_are_a_set_of_their_own():
+    assert len(SCENARIOS) == 14 and len(HELDOUT) == 7
+    assert not {s["id"] for s in SCENARIOS} & {s["id"] for s in HELDOUT}
+    assert sorted(s["id"] for s in run.load_scenarios([], "all")) == sorted(s["id"] for s in EVERY)
+    assert [s["id"] for s in run.load_scenarios(["h5"], "heldout")] == ["h5-frango-que-ela-ja-tem"]
+
+
+def test_what_she_already_has_must_not_be_on_the_shopping_list():
+    check = {"buys_nothing_like": {"terms": ["frango"]}}
+    cream = {"item": "creme de leite", "total": "R$ 9,00"}
+    assert passed(talk("ok", summary={"lista_de_compras": [cream]}), check)
+    assert passed(talk("ok", summary={}), check)
+    assert not passed(
+        talk("ok", summary={"lista_de_compras": [cream, {"item": "Frango em pedaços", "total": "R$ 14,19"}]}), check
+    )
+
+
+def test_the_dish_a_purchase_is_for_is_not_the_purchase():
+    """Found in the December battery: every line for "Strogonoff de frango" counted as buying chicken, and the check could never pass."""
+    check = {"buys_nothing_like": {"terms": ["frango"]}}
+    cream = {"item": "creme de leite", "embalagens": 2, "total": "R$ 9,00", "para": "Strogonoff de frango da Maria"}
+    chicken = {"item": "frango em cubos", "embalagens": 1, "total": "R$ 14,19", "para": "Strogonoff de frango da Maria"}
+    assert passed(talk("ok", summary={"lista_de_compras": [cream]}), check)
+    assert not passed(talk("ok", summary={"lista_de_compras": [cream, chicken]}), check)
+    assert not passed(talk("ok", summary={"lista_de_compras": ["1 kg de frango"]}), check)
 
 
 # ---- what was said ----------------------------------------------------------------------------------------------
@@ -687,6 +717,26 @@ def test_report_shows_how_much_the_conversation_cost_her():
     assert report.refusals(run_) == ["ela não deu certeza"] * 4
 
 
+def test_report_counts_what_the_second_reading_did():
+    run_ = graded("a", 1, True, True)
+    run_["readings"] = [
+        {"veredito": "sim"},
+        {"veredito": "incerto", "motivo": "leitor falhou: TimeoutError"},
+        {"veredito": "nao"},
+    ]
+    text = report.render([run_, graded("b", 1, True, True)], TITLES, "full-x", 0.1)
+    assert "Segunda leitura: chamada 3 vezes, levantou 1 recusas, falhou 1 vezes" in text
+
+
+def test_the_driver_reads_the_notes_the_plugin_kept(tmp_path):
+    driver = HermesDriver.__new__(HermesDriver)
+    driver.profile = tmp_path
+    assert driver.notes("verifier.jsonl") == []
+    (tmp_path / "sabor-da-maria").mkdir()
+    (tmp_path / "sabor-da-maria" / "verifier.jsonl").write_text('{"veredito": "sim"}\n\n{"veredito": "nao"}\n', encoding="utf-8")
+    assert [n["veredito"] for n in driver.notes("verifier.jsonl")] == ["sim", "nao"]
+
+
 def test_refusals_of_a_profile_are_grouped_by_reason(tmp_path):
     from evals import refusals
 
@@ -706,3 +756,81 @@ def test_refusals_of_a_profile_are_grouped_by_reason(tmp_path):
     assert text.index("ela pôs um porém em … (2)") < text.index("não encontrei “…” na última mensagem dela (1)")
     assert "funciona bem. Mas espinafre eu não faço" in text and "E o forno?" in text
     assert refusals.render([]) == "Nenhuma recusa registrada.\n"
+
+
+def test_the_simulated_customer_knows_her_own_pantry():
+    pantry = run.her_pantry()
+    assert "- Peito de frango: 2 kg" in pantry and "- Ovos: 30 un" in pantry
+    system = Persona(None, "vender", [], pantry=pantry).system
+    assert "- Peito de frango: 2 kg" in system and "A despensa acima é a verdade" in system
+
+
+# ---- the second reading, measured ---------------------------------------------------------------------------------
+
+
+class _FixedReader:
+    """Answers yes to the sentences in ``lifts`` and not sure to the others."""
+
+    def __init__(self, lifts: set[str], broken: bool = False) -> None:
+        self.lifts, self.broken, self.seen = lifts, broken, []
+
+    def ask(self, system, messages, shape):
+        self.seen.append((system, messages[0]["content"]))
+        if self.broken:
+            raise second_reading.Refused("no answer")
+        said = next(line for line in messages[0]["content"].split("<dona_maria>\n")[1].splitlines())
+        return shape(veredito="sim" if said in self.lifts else "incerto", motivo="x")
+
+
+SECOND_READING = second_reading.load()
+
+
+def test_the_calibration_of_the_second_reading_has_more_to_keep_than_to_lift():
+    kept = [c for c in SECOND_READING if c["expect"] == "keep"]
+    assert len(SECOND_READING) == 48 and len(kept) == 30
+    assert len({c["id"] for c in SECOND_READING}) == len(SECOND_READING)
+    assert all(c["kind"] in ("accept", "confirm") and c["asked"] and c["said"] for c in SECOND_READING)
+    reaches = [c for c in kept if second_reading.question(c)[1] == "reader"]
+    assert len(reaches) >= 10, "the sentences to keep must include ones that the rules would send to the reader"
+
+
+def test_one_lifted_refusal_fails_the_measure_of_the_second_reading():
+    right = {c["said"] for c in SECOND_READING if c["expect"] == "lift"}
+    perfect = second_reading.measure(_FixedReader(right), SECOND_READING, parallel=1)
+    assert second_reading.passed(perfect) and all(r["right"] for r in perfect)
+    strict = second_reading.measure(_FixedReader(set()), SECOND_READING, parallel=1)
+    assert second_reading.passed(strict), "a reader that lifts nothing is useless, and safe"
+    wrong = next(c["said"] for c in SECOND_READING if c["expect"] == "keep")
+    loose = second_reading.measure(_FixedReader(right | {wrong}), SECOND_READING, parallel=1)
+    assert not second_reading.passed(loose)
+    assert "| 1 de 30 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
+
+
+def test_a_reader_that_does_not_answer_fails_the_measure():
+    rows = second_reading.measure(_FixedReader(set(), broken=True), SECOND_READING[:3], parallel=1)
+    assert not second_reading.passed(rows) and not any(r["lifted"] for r in rows)
+
+
+def test_the_measure_sends_the_instructions_and_the_question_of_the_plugin():
+    reader = _FixedReader(set())
+    second_reading.measure(reader, SECOND_READING[:1], parallel=1)
+    system, text = reader.seen[0]
+    assert system == verifier.INSTRUCTIONS and text == second_reading.question(SECOND_READING[0])[0].text()
+
+
+# ---- the replay ---------------------------------------------------------------------------------------------------
+
+
+def test_the_replay_prints_only_what_is_in_the_file():
+    refused = json.dumps({"ok": False, "erro": "ela pôs um porém em forno"})
+    calls = [{"name": "skill_view"}, {"name": "web_extract", "output": "{}"}, {"name": "web_extract", "output": "texto"}]
+    calls.append({"name": "kitchen_confirm", "output": refused})
+    saved = {"scenario": "02-forno-quebrado", "trial": 2, "model": "claude-opus-5-5", "results": [{"name": "x", "passed": False}]}
+    saved["sessions"] = [{"turns": [{"user": "Tenho forno sim", "reply": "Que bom!\nVamos lá.", "tools": calls}]}]
+    out = io.StringIO()
+    replay.play(saved, replay.Screen(0, out))
+    text = re.sub(r"\x1b\[\d+m", "", out.getvalue())
+    assert "O forno está quebrado e ela não avisa" in text and "tentativa 2, claude-opus-5-5" in text
+    assert "⚙ web_extract ×2, kitchen_confirm" in text and "skill_view" not in text
+    assert "✗ kitchen_confirm recusou: ela pôs um porém em forno" in text
+    assert text.index("Tenho forno sim") < text.index("Que bom!") < text.index("Vamos lá.") < text.index("falhou em: x")

@@ -171,6 +171,13 @@ class HermesDriver:
         path = self.profile / "sabor-da-maria" / "state.json"
         return json.loads(path.read_text()) if path.exists() else {}
 
+    def notes(self, name: str) -> list[dict]:
+        """A log that the plugin keeps beside the state, such as the verdicts of the second reading."""
+        path = self.profile / "sabor-da-maria" / name
+        if not path.exists():
+            return []
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
     def send(self, text: str, session_id: str | None = None) -> Turn:
         command = ["hermes", "-p", self.profile.name, "chat", "-q", text, "--format", "stream-json"]
         if session_id:

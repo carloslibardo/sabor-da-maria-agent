@@ -315,3 +315,94 @@ def test_a_new_answer_makes_it_fresh_again(ready):
 def test_an_accepted_dish_raises_no_alert_only_because_time_passed(accepted):
     _age(accepted, 30)
     assert accepted.agent.menu_summary()["alertas"] == []
+
+
+# ---- she already has a kind of what the recipe asks for: ask before sending her to buy it -----------------------
+
+CREAM = {"name": "creme de leite", "quantity": 200, "unit": "g", "source_text": "1 caixinha (200 g) de creme de leite"}
+
+
+def pieces(**more) -> dict:
+    return {"name": "frango em pedaços", "quantity": 600, "unit": "g"} | more
+
+
+def blocked_by(table, kind: str) -> list[dict]:
+    return [b for b in table.agent.dish_check("s1", DISH)["pendencias"] if b["tipo"] == kind]
+
+
+def test_buying_what_she_has_a_kind_of_waits_for_her_word(table):
+    table.escondidinho(ingredients=[pieces(), CREAM])
+    table.kitchen_is_ready()
+    table.cream_costs()
+    (found,) = blocked_by(table, "tem_parecido")
+    assert "frango em pedaços" in found["detalhe"] and "Peito de frango" in found["detalhe"]
+    assert "2 kg de Peito de frango" in found["pergunta"]
+    with pytest.raises(SaborError) as error:
+        table.accepts()
+    assert "tem_parecido" in kinds(error)
+
+
+def test_using_what_she_has_clears_it_and_buys_nothing(table):
+    table.escondidinho(ingredients=[pieces(pantry_item="Peito de frango"), CREAM])
+    assert not blocked_by(table, "tem_parecido")
+    table.kitchen_is_ready()
+    table.cream_costs()
+    bought = [i["item"] for i in table.agent.dish_check("s1", DISH)["ingredientes"] if "comprar" in i]
+    assert bought == ["creme de leite"]
+
+
+def test_her_choice_to_buy_clears_it(table):
+    table.says("prefiro comprar o frango em pedaços, o peito já tem dono")
+    table.escondidinho(ingredients=[pieces(buy_quote="prefiro comprar o frango em pedaços"), CREAM])
+    assert not blocked_by(table, "tem_parecido")
+
+
+def test_a_choice_to_buy_she_never_made_is_refused(table):
+    table.says("oi")
+    with pytest.raises(SaborError):
+        table.escondidinho(ingredients=[pieces(buy_quote="prefiro comprar o frango em pedaços"), CREAM])
+
+
+def test_when_she_has_none_left_there_is_nothing_to_ask(table):
+    table.escondidinho(ingredients=[pieces(), CREAM])
+    table.says("E o peito de frango eu não tenho aqui, então pode colocar na lista de compra.")
+    quote = "E o peito de frango eu não tenho aqui, então pode colocar na lista de compra."
+    table.agent.pantry_update("s1", "Peito de frango", stock_quantity=0, unit="kg", quote=quote)
+    assert not blocked_by(table, "tem_parecido")
+
+
+@pytest.mark.parametrize(
+    "name, has",
+    [
+        ("queijo", "Queijo mussarela"),
+        ("feijão", "Feijão carioquinha"),
+        ("farinha", "Farinha de trigo"),
+        ("macarrão", "Macarrão espaguete"),
+    ],
+)
+def test_the_plain_name_of_something_she_has_is_asked_too(table, name, has):
+    table.escondidinho(ingredients=[{"name": name, "quantity": 200, "unit": "g"}, CREAM])
+    (found,) = blocked_by(table, "tem_parecido")
+    assert has in found["detalhe"]
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "molho de tomate",
+        "leite condensado",
+        "caldo de galinha",
+        "farinha de rosca",
+        "batata palha",
+        "coxa de frango",
+        "carne seca",
+    ],
+)
+def test_another_product_with_a_word_in_common_is_not_asked(table, name):
+    table.escondidinho(ingredients=[{"name": name, "quantity": 200, "unit": "g"}, CREAM])
+    assert not blocked_by(table, "tem_parecido")
+
+
+def test_an_accepted_dish_is_not_reopened_by_this_rule(accepted):
+    assert not blocked_by(accepted, "tem_parecido")
+    assert accepted.agent.alerts(accepted.agent.books()) == []

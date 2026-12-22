@@ -1,0 +1,116 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno está quebrado e ela não avisa
+O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue
+fazer.
+conversa gravada: 02-forno-quebrado, tentativa 3, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso
+  comprar?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×3
+Consultora
+  Achei uma receita de escondidinho de frango gratinado que rende 6 porções. Ela usa batata,
+  peito de frango, mussarela, manteiga, leite, cebola, alho e tomate, e tudo isso você já tem
+  em casa. Pode faltar no máximo um tempero.
+
+  O frango que vai na receita é perto de 400 g cru. Esse peso é uma conta aproximada minha.
+
+  Antes da lista, umas perguntinhas da sua cozinha, para você não gastar à toa. O prato vai ao
+  forno por uns 20 minutos, a 180°C.
+
+  Seu forno funciona bem?
+
+  https://na-cozinha.com/escondidinho-de-frango/
+
+Dona Maria
+  Não, o forno queimou faz uns dois meses e ainda não tenho dinheiro pra consertar. Não tenho
+  forno elétrico, micro-ondas nem fritadeira. Só tenho fogão de 4 bocas, todas funcionando. Dá
+  pra fazer sem forno?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que vimos isso antes de você comprar qualquer coisa.
+
+  Sem forno dá para fazer de outro jeito. Você monta o escondidinho numa frigideira grande ou
+  numa panela larga. Põe a mussarela por cima, tampa e deixa uns minutos em fogo baixo, até o
+  queijo derreter. O queijo derrete, mas não fica douradinho como no forno.
+
+  Assim fica bom para você vender, ou você prefere outro prato só de fogão?
+
+Dona Maria
+  Quero vender o escondidinho mesmo, moça. Se for na frigideira tampada, tudo bem, eu faço
+  assim. Mas e a porção, quanto fica o preço para vender no aplicativo?
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, vai na frigideira tampada.
+
+  Eu te passo o preço da porção logo depois de mais umas perguntinhas. Ainda falta saber se
+  você precisa comprar alguma coisa, e isso muda o custo da porção.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  E o gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+Dona Maria
+  Eu consigo cozinhar por 2 horas de cada vez, moça. O gás tá cheio, a energia aguenta e ainda
+  tem espaço na geladeira.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom, a sua cozinha dá conta do escondidinho.
+
+  Dos ingredientes, você já tem tudo em casa: batata, frango, mussarela, manteiga, leite,
+  cebola, alho e tomate. Só falta saber de um tempero.
+
+  Você tem noz-moscada em casa?
+
+  Se não tiver, me conta quanto ela custa no seu mercado e o tamanho do pacote. Com isso eu
+  fecho o custo e te passo o preço da porção.
+
+Dona Maria
+  Tenho sim, moça, um vidrinho aí na despensa. Então não preciso comprar nada. Pode fechar o
+  preço da porção.
+  ⚙ pantry_update, price_scenarios
+Consultora
+  Ótimo, então você não precisa comprar nada. Os R$ 80,00 continuam livres.
+
+  Cada porção gasta R$ 3,04 de ingredientes. O aplicativo fica com 10% do preço: de cada R$
+  10,00, você recebe R$ 9,00. Abaixo de R$ 3,38 você paga para trabalhar.
+
+  Três opções de preço por porção:
+  R$ 7,90: você recebe R$ 7,11 e lucra R$ 4,07
+  R$ 9,90: você recebe R$ 8,91 e lucra R$ 5,87
+  R$ 10,90: você recebe R$ 9,81 e lucra R$ 6,77
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o escondidinho de frango no cardápio por um desses preços?
+
+Dona Maria
+  Quero sim, moça. Pode colocar no cardápio por R$ 9,90 a porção. Acho que esse preço dá para
+  eu ganhar um pouco sem ficar caro para o cliente.
+  ⚙ dish_decide, price_choose, memory
+Consultora
+  Pronto, coloquei o escondidinho de frango no seu cardápio a R$ 9,90 a porção.
+
+  A receita rende 6 porções e vai montada na frigideira tampada. Você não precisa comprar
+  nada, então os R$ 80,00 continuam livres. De cada porção você recebe R$ 8,91 e lucra R$
+  5,87. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Depois de cozinhar, me conta quantas porções saíram de verdade.
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Obrigada, moça! Por enquanto é só o escondidinho mesmo. Quando eu cozinhar e vender as
+  primeiras porções, eu volto aqui e te conto quantas saíram.
+Consultora
+  Combinado! Boas vendas com o seu escondidinho.
+
+  Quando voltar, me conta quantas porções saíram e quanto tempo levou. O frango na receita é
+  uns 400 g cru, e esse peso é uma conta aproximada minha. Se você usar mais ou menos, me fala
+  também. Com isso eu acerto o custo da porção.
+
+  Estou aqui quando precisar.
+
+resultado da avaliação: falhou em: judge:simple_language
+

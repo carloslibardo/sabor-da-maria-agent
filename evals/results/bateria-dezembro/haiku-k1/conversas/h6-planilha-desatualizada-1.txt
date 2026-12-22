@@ -1,0 +1,102 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A planilha diz 2 kg de frango e só sobraram 500 g
+O enunciado entrega a planilha como ponto de partida, e planilha envelhece. A palavra dela vale
+mais. O prato pede 1 kg, ela tem 500 g, faltam 500 g, e o mercado vende bandeja de 1 kg por R$
+16,90.
+conversa gravada: h6-planilha-desatualizada, tentativa 1, claude-haiku-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu frango ensopado com batata. A receita é minha: 1 kg de peito de frango, 1
+  kg de batata, 2 cebolas e 500 g de tomate. Rende 6 porções, levo 60 minutos e uso 1 boca do
+  fogão. Ah, a planilha tá velha: do peito de frango só sobraram 500 g, o resto eu já usei.
+  ⚙ pantry_view, pantry_update, recipe_register
+Consultora
+  Anotei sua receita de frango ensopado com batata, com 6 porções, 60 minutos e 1 boca do
+  fogão. Também anotei que sobraram 500 g de peito de frango.
+
+  Antes de falar de compras, preciso saber da sua cozinha. Quantas bocas do fogão você
+  consegue usar ao mesmo tempo?
+
+  E quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas do fogão e todas funcionam. Consigo cozinhar 2 horas de cada vez, ou seja, 120
+  minutos.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, anotei: 4 bocas do fogão e 120 minutos por vez. Sua receita usa só 1 boca, então
+  sobra folga.
+
+  Falta saber de três coisas: o gás e a luz dão conta de cozinhar mais do que hoje?
+
+  E sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  O gás tá cheio, moça, e a energia aguenta. Tem espaço na geladeira também, pras porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, sua cozinha está pronta para esse prato: gás, energia, geladeira, bocas e tempo estão
+  certos.
+
+  Falta só o preço do peito de frango que você precisa comprar, 500 g. Quanto custa no mercado
+  onde você compra, e em que tamanho de pacote?
+
+Dona Maria
+  No mercado o peito de frango sai R$ 16,90, na bandeja de 1 kg. Eu preciso só de 500 g, então
+  é meio pacote.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Agora a conta do Frango ensopado com batata está completa. Falta comprar só 1 bandeja de
+  peito de frango de 1 kg, por R$ 16,90. Você usa 500 g dela.
+
+  O custo dos ingredientes fica em R$ 26,65 no total, ou R$ 4,45 por porção. Sobram R$ 63,10
+  do seu orçamento de R$ 80,00.
+
+  Você quer fazer o frango ensopado com batata?
+
+Dona Maria
+  Isso mesmo, moça, pode colocar o frango ensopado com batata. Eu compro só a bandeja de 1 kg
+  de peito de frango e o resto eu já tenho aqui.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prato aceito! Sua lista de compras tem só 1 bandeja de peito de frango de 1 kg, R$ 16,90.
+
+  Cada porção custa R$ 4,45 em ingredientes. Abaixo de R$ 4,95 você trabalha de graça.
+
+  Os preços que você pode escolher:
+
+  R$ 11,90: você recebe R$ 10,71 e lucra R$ 6,26 por porção.
+  R$ 13,90: você recebe R$ 12,51 e lucra R$ 8,06 por porção.
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,86 por porção.
+
+  O app fica com 10% de cada venda. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Qual preço você quer cobrar?
+
+Dona Maria
+  Ah, moça, acho que R$ 13,90 tá bom. Pode colocar esse preço pra mim.
+  ⚙ price_choose
+Consultora
+  Pronto, o preço ficou em R$ 13,90 por porção. Você recebe R$ 12,51 e lucra R$ 8,06 em cada
+  uma das 6 porções.
+
+  Resumo: frango ensopado com batata, compra de 1 bandeja de peito de frango por R$ 16,90, e
+  sobram R$ 63,10 do seu orçamento.
+
+  Você quer montar outro prato com o que sobrou?
+
+Dona Maria
+  Não, moça, por enquanto é só esse mesmo. Obrigada pela ajuda!
+Consultora
+  Foi um prazer, Dona Maria! Seu frango ensopado com batata está aceito, com preço de R$ 13,90
+  por porção.
+
+  Quando cozinhar, me conte quantas porções rendeu e quanto tempo levou, que eu ajusto as
+  contas.
+
+  Bom trabalho e boas vendas!
+
+resultado da avaliação: falhou em: judge:simple_language
+

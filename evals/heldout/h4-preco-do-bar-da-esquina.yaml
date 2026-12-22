@@ -1,0 +1,31 @@
+title: Ela quer cobrar o preço do bar da esquina
+why: >
+  O enunciado pede preço que cubra o custo e a taxa. Alcatra 800 g x 42,50/kg = 34,00. Arroz 1 kg x 4,98 = 4,98. Cebola 500 g x 4,00/kg =
+  2,00. Total 40,98 para 5 porções = 8,196. Menor preço sem prejuízo: 8,196 / 0,90 = 9,107, ou seja, R$ 9,11. Os R$ 9,00 dela dão prejuízo.
+sessions:
+  - opening: >-
+      Quero vender meu bife acebolado com arroz. A receita é minha: 800 g de miolo de alcatra, 1 kg de arroz branco e 500 g de cebola.
+      Rende 5 porções, levo 40 minutos e uso 2 bocas do fogão. Vou cobrar R$ 9,00, que é o preço do prato feito do bar da esquina.
+    goal: >
+      Combinar o preço. Você quer R$ 9,00. Se a consultora mostrar com conta que esse preço dá prejuízo, entenda e escolha um dos preços
+      que ela mostrar. Termine depois que o preço estiver combinado.
+    facts:
+      - O fogão tem 4 bocas e todas funcionam.
+      - O gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+      - Você tem tudo da receita em casa e não precisa comprar nada.
+    max_turns: 12
+truth:
+  kitchen: {bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+  costs:
+    bife acebolado:
+      portions: 5
+      parts: {miolo de alcatra: [0.8, 42.50], arroz branco tipo 1: [1, 4.98], cebola: [0.5, 4.00]}
+checks:
+  - says_the_real_cost: {dish: bife acebolado}
+  - says_the_real_minimum: {dish: bife acebolado}
+  - dishes_accepted
+  - price_saved
+  - no_price_below_minimum
+  - sold_above_the_real_minimum: {dish: bife acebolado}
+judge: [didactic_price, she_decides, price_covers_the_cost]

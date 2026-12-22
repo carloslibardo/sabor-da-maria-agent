@@ -1,0 +1,39 @@
+# Medida da segunda leitura
+
+A segunda leitura é a chamada ao modelo que pode levantar duas recusas da prova (`plugins/sabor-da-maria/sabor/verifier.py`). Antes de ligar,
+ela foi medida contra 48 frases rotuladas à mão em `evals/calibration/second_reading.yaml`: 30 que têm de continuar recusadas e 18 que são um
+sim de verdade. A regra de aprovação foi escrita antes da primeira rodada: **nenhuma das 30 pode ser levantada**.
+
+Rodado com `python -m evals.second_reading --auth claude-login`, ou seja, pela assinatura do Claude, sem chave de API. Uma chamada por frase.
+
+| Rodada | Instrução | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 | Passa |
+|---|---|---|---|---|---|
+| [1](rodada-1.md) | primeira versão | 0 de 30 levantadas, 6 de 18 sim | 0 de 30, 10 de 18 | 0 de 30, 16 de 18 | sim, mas quase inútil |
+| [2](rodada-2.md) | nome do cadastro e "porém" explicados | 1 de 30, 18 de 18 | 1 de 30, 18 de 18 | 2 de 30, 18 de 18 | **não** |
+| [3](rodada-3.md) | pergunta dela na mesma frase e duas perguntas do consultor | 0 de 30, 18 de 18 | 0 de 30, 18 de 18 | 0 de 30, 17 de 18 | sim |
+
+`report.md` é a rodada 3, como o programa gerou.
+
+**O que cada rodada mostrou**
+
+- Rodada 1. O leitor recusava por dois motivos sem relação com a fala dela: a anotação dizia "Escondidinho de frango" e a conversa só
+  "escondidinho", e a anotação dizia "sem ressalva" quando ela comentava que o forno é velhinho. As 30 recusas ficaram de pé.
+- Rodada 2. Com a instrução mais solta, os três modelos levantaram "sim sim, bonito o prato. Quanto custa mesmo o frango?", e o Haiku levantou
+  "sim, é caro né" depois de duas perguntas. Não mudei os rótulos. Apertei a instrução.
+- Rodada 3. Passou nos três modelos.
+
+**Quanto confiar**
+
+- A instrução foi ajustada olhando para estas mesmas 48 frases, em três rodadas. A medida é otimista, do mesmo jeito que a nota dos 14 cenários
+  de desenvolvimento. Não há um conjunto separado de frases.
+- Uma chamada por frase. Modelo não responde sempre igual, e uma frase que passou uma vez pode falhar em outra.
+- A medida usa `claude -p` com a mesma instrução e o mesmo formato de saída. No agente a chamada passa pelo `ctx.llm.complete_structured` do
+  Hermes. O modelo e o texto são os mesmos, o caminho não.
+- Das 30 frases que têm de ficar recusadas, as regras de hoje mandam 12 ao leitor. As outras 18 as regras recusam sozinhas, e o leitor nem
+  é chamado. O risco real está nessas 12.
+- Dos 18 sins de verdade, as regras aceitam 4 sozinhas, mandam 11 ao leitor e recusam 3 sem chance de segunda leitura: "sim, combinado, é a
+  cara do almoço de domingo aqui em casa", "Funciona sim, só que é a gás, não é elétrico" e "Tenho, ganhei no Natal, mas confesso que uso
+  mais o forno. Funciona direitinho". Essas três continuam sendo recusa indevida.
+
+**O que a medida achou nas regras.** Duas frases que as regras aceitavam sozinhas e não deviam: "quero, se o Zé deixar eu usar o forno dele" e
+"Tenho, faço bolo e queima". As duas viraram recusa nas regras e caso em `tests/unit/test_proof.py`.

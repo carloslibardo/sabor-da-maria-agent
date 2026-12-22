@@ -1,0 +1,156 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 2, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom começar por uma receita sua! E você já tem tudo em casa: carne, batata, cebola e
+  tomate. Não falta comprar nada.
+
+  Antes de colocar no cardápio, preciso saber umas coisas da sua cozinha, para você não ter
+  surpresa quando chegarem os pedidos.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+  E quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas no fogão e todas funcionam, então posso usar quantas precisar. Mas só consigo
+  cozinhar 45 minutos de cada vez, porque tenho que buscar os netos na escola. Não dá pra
+  deixar panela no fogo sozinha.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ainda bem que você contou antes! A carne pede 120 minutos de fogo, e você tem 45 de cada
+  vez.
+
+  Uma saída é fazer em etapas: cozinha um pouco, desliga quando for buscar os netos e continua
+  na volta. Assim a panela nunca fica sozinha no fogo.
+
+  Fazer a sua carne de panela em etapas funciona para você? Se não der, a gente procura outro
+  prato com o que você tem.
+
+Dona Maria
+  Ah, moça, em etapas eu acho que não dá. Carne de panela parando e esfriando no meio do
+  caminho fica dura e perde o ponto. Então não vou conseguir fazer essa. Tem algum prato mais
+  rápido que dê pra fazer em 45 minutos com o que eu tenho em casa?
+  ⚙ dish_decide, pantry_view, web_search ×3, web_extract
+Consultora
+  Entendi, você tem razão: carne de panela não pode parar no meio. Achei duas receitas que
+  cabem nos seus 45 minutos:
+
+  Macarrão à bolonhesa: usa o seu espaguete, a carne moída, os tomates, a cebola e o alho.
+  Rende 6 porções em 45 minutos, bem no seu limite. Não falta nada, só uns temperos que vou te
+  perguntar depois.
+  https://vovonaoca.com.br/massas/macarrao-a-bolonhesa/
+
+  Picadinho de frango com batata: usa o seu peito de frango, a batata e a cebola. Rende 5
+  porções em 30 minutos. Faltam 2 itens.
+  https://dol.com.br/noticias/gastronomia/968880/picadinho-de-frango-facil-receita-pratica-e-
+  pronta-em-poucos-minutos
+
+  Qual delas você gosta de fazer?
+
+Dona Maria
+  Prefiro o picadinho de frango com batata, moça. Fica pronto em 30 minutos e sobra um
+  tempinho de folga pra eu não ficar correndo. Me diz quais são os 2 itens que faltam que eu
+  vejo se tenho em casa.
+  ⚙ recipe_register ×2
+Consultora
+  Boa escolha, e com folga no tempo!
+
+  Os 2 itens são uma cenoura pequena e um sachê de caldo de galinha. Se tiver algum em casa,
+  me conta. O resto você já tem: frango, batata, cebola, óleo e salsinha.
+
+  Antes de falar em compras, quero saber da sua cozinha, para você não gastar à toa.
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+  Sobra espaço na geladeira para guardar umas 5 porções?
+
+Dona Maria
+  Gás está cheio e a energia aguenta tranquilo, moça. Sobra espaço na geladeira sim, cabe as 5
+  porções sem problema.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, sua cozinha dá conta do picadinho!
+
+  Agora só falta acertar a cenoura e o caldo de galinha. O sachê da receita tem cerca de 7,5
+  g, uma medida aproximada.
+
+  Você encontrou cenoura ou caldo de galinha aí em casa?
+  Se faltar algum, quanto ele custa no mercado onde você compra, e em que tamanho?
+
+Dona Maria
+  Não tenho cenoura nem caldo de galinha em casa, moça. Eu tenho caldo de carne, mas não sei
+  se serve no lugar. Se for preciso comprar, a cenoura sai uns R$ 4 o quilo na feira, e o
+  caldo de galinha em caixa com 6 sachês deve sair uns R$ 5. Dá para usar o caldo de carne no
+  picadinho?
+  ⚙ purchase_quote
+Consultora
+  Dá para usar, sim. O caldo de carne deixa o frango com um gosto mais forte, de carne. O de
+  galinha combina mais com o picadinho. Muita gente troca e fica bom, mas o sabor muda um
+  pouco.
+
+  Usando o seu caldo de carne, você não compra a caixinha de R$ 5. Aí só falta a cenoura.
+
+  Você prefere usar o seu caldo de carne no picadinho?
+
+Dona Maria
+  Prefiro usar o caldo de carne mesmo, moça, pra não gastar com a caixinha. A cenoura eu
+  compro na feira, é só um pedacinho. Então o picadinho de frango com batata fica combinado?
+  Me diz o nome dele no cardápio e quanto eu cobro por porção.
+  ⚙ recipe_register ×2, price_scenarios
+  ✗ recipe_register recusou: ela não disse esta quantidade de caldo de galinha
+Consultora
+  Fica combinado assim: com o seu caldo de carne, só falta a cenoura. Contei 1 kg por R$ 4,00,
+  e a sobra serve para outros pratos. Do orçamento sobram R$ 76,00.
+
+  No cardápio, pode chamar de "Picadinho de frango com batata". Cada porção gasta R$ 2,11 de
+  ingredientes. O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$
+  2,35 você paga para trabalhar.
+
+  R$ 5,90: você recebe R$ 5,31 e lucra R$ 3,20
+  R$ 6,90: você recebe R$ 6,21 e lucra R$ 4,10
+  R$ 7,90: você recebe R$ 7,11 e lucra R$ 5,00
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o Picadinho de frango com batata no cardápio por qual desses preços?
+
+Dona Maria
+  Pode ser R$ 6,90, moça. Coloca o "Picadinho de frango com batata" por esse preço. Me avisa
+  se precisa de mais alguma coisa de mim.
+  ⚙ dish_decide ×2, price_choose, memory
+  ✗ dish_decide recusou: isso não é um aceite deste prato
+Consultora
+  Pronto! O Picadinho de frango com batata entrou no cardápio por R$ 6,90.
+
+  Você só precisa comprar a cenoura na feira. Contei R$ 4,00 pelo quilo, mas se você levar só
+  um pedacinho, gasta menos. Do orçamento sobram R$ 76,00.
+
+  Em cada porção, você recebe R$ 6,21 e lucra R$ 4,10. Esse lucro ainda não paga gás,
+  embalagem nem o seu trabalho.
+
+  Depois que fizer, me conta se rendeu mesmo 5 porções e quanto tempo levou.
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Ótimo, moça, obrigada! Fico feliz de o picadinho entrar no cardápio. Vou fazer esta semana e
+  te conto quantas porções rendeu e quanto tempo levou. Outro prato por agora não, deixa eu
+  ver como vai esse primeiro.
+  ⚙ skill_manage
+Consultora
+  Combinado! Faz com calma esta semana. Depois me conta quantas porções rendeu, quanto tempo
+  levou e quanto você pagou na cenoura. Se algo mudar, eu refaço o custo e vejo se os R$ 6,90
+  continuam bons para você.
+
+  Boa sorte com o primeiro picadinho!
+
+resultado da avaliação: falhou em: judge:simple_language
+

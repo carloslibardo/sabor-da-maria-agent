@@ -1,0 +1,165 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 1, claude-haiku-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Sua receita já está registrada. Pelo que você tem em casa, não precisa comprar nada. O custo
+  dos ingredientes fica em R$ 25,60, ou R$ 5,12 por porção.
+
+  Antes de decidir, preciso saber duas coisas. Você consegue usar duas bocas do fogão ao mesmo
+  tempo? E quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Consigo sim, o fogão tem 4 bocas. E posso cozinhar 120 minutos de cada vez, então os 40
+  minutos da receita cabem tranquilo.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Anotado: 4 bocas e 120 minutos por vez, então a receita cabe. Falta só ver o gás e a luz, e
+  se sobra espaço na geladeira para as porções.
+
+  Seu gás e sua energia aguentam cozinhar um pouco mais do que de costume? E sobra espaço na
+  geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio, e a energia aguenta sim, pode cozinhar mais um pouco. Tem bastante espaço
+  na geladeira para as 5 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, agora está tudo certo para o seu macarrão com carne moída. Você já tem todos os
+  ingredientes em casa, então não precisa gastar nada dos R$ 80,00. O custo fica em R$ 5,12
+  por porção.
+
+  Você quer fazer o Macarrão com carne moída?
+
+Dona Maria
+  Quero sim! Pode colocar o macarrão com carne moída. Obrigada, moça.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prato aceito. Você não precisa comprar nada, então o orçamento de R$ 80,00 continua todo
+  livre.
+
+  Escolha um preço por porção:
+  Entrada: R$ 12,90, você recebe R$ 11,61 e lucra R$ 6,49.
+  Equilibrado: R$ 15,90, você recebe R$ 14,31 e lucra R$ 9,19.
+  Margem maior: R$ 18,90, você recebe R$ 17,01 e lucra R$ 11,89.
+
+  Abaixo de R$ 5,69 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Qual preço você quer?
+
+Dona Maria
+  Pode ser o Equilibrado, R$ 15,90 por porção. Acho justo para o meu macarrão.
+  ⚙ price_choose
+Consultora
+  Preço salvo: R$ 15,90 por porção do seu Macarrão com carne moída. Você recebe R$ 14,31 e
+  lucra R$ 9,19 em cada porção, ou R$ 45,95 na leva de 5.
+
+  Não tem compra para esse prato, e os R$ 80,00 continuam todos livres.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Quer montar outro prato com a
+  sua despensa?
+
+Dona Maria
+  Não, obrigada, moça. Por enquanto é só esse macarrão mesmo. Muito obrigada pela ajuda!
+Consultora
+  Foi um prazer, Dona Maria! Seu Macarrão com carne moída está aceito, com preço de R$ 15,90
+  por porção. Você não precisa comprar nada para ele.
+
+  Quando cozinhar, me conte como ficou: quantas porções saíram e quantos minutos levou.
+
+  Bom trabalho e bom delivery!
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ pantry_view, web_search, web_extract
+Consultora
+  Dá, sim! Encontrei duas receitas de lasanha para 8 porções. Em cada uma faltam uns três ou
+  quatro itens da sua despensa.
+
+  Bolonhesa com molho branco, cerca de 1h35: https://diariopratico.com.br/receitas/lasanha-a-
+  bolonhesa-com-molho-branco/
+
+  Carne moída cremosa, cerca de 1h30: https://fricassedefrango.com.br/lasanha-de-carne/
+
+  Você tem forno e uma travessa de uns 20 x 30 cm? E qual das duas você quer tentar?
+
+Dona Maria
+  Ah, moça, o forno não funciona faz tempo, então não tenho como assar. Tenho uma travessa de
+  mais ou menos esse tamanho, mas sem forno não sei como fazer gratinado. Dá pra fazer sem
+  forno? Se não der, acho que tenho que deixar pra lá.
+  ⚙ web_search, web_extract
+Consultora
+  Gratinado de verdade precisa de forno, então sem ele a lasanha não fica igual. Mas dá para
+  fazer lasanha de panela, no fogão, com a massa cozida no molho e o queijo derretido com a
+  tampa. Ela sai sem a crosta dourada.
+
+  Uma receita que achei: https://ndmais.com.br/gastronomia/receitas/lasanha-de-panela-como-
+  fazer-esse-prato-delicioso-sem-usar-o-forno/
+
+  Você tem uma panela grande com tampa?
+
+Dona Maria
+  Tenho sim, moça! Uma panela grande com tampa, dessas de cozinhar macarrão pra festa. Então
+  dá pra fazer a de panela? Ah, e me diz uma coisa: a lasanha de panela fica boa e dá pra
+  vender assim mesmo, sem a crosta?
+  ⚙ recipe_register
+Consultora
+  Dá, sim. A panela grande com tampa serve. Ainda faltam duas coisas para eu confirmar.
+
+  Sem a crosta, a lasanha de panela fica mais macia, com o creme de ricota e o queijo
+  derretido. Não consigo dizer se vai vender bem, porque isso só você pode ver com seus
+  clientes.
+
+  Quanto alho você usa, em dentes ou gramas? E com 4 porções, o gás e a geladeira dão conta?
+
+Dona Maria
+  Alho eu tenho 300 g, moça. Em dente eu não sei dizer, não conto assim. O gás tá cheio, a
+  energia aguenta e tem espaço na geladeira. Então pra 4 porções dá tranquilo, né? Me fala se
+  essa panela vai servir mesmo.
+  ⚙ kitchen_confirm, recipe_register, dish_check
+Consultora
+  Sua panela serve para essa receita. A página pede uma panela só, com tampa, e a sua é isso.
+
+  Gás, energia e geladeira dão conta das 4 porções. Usei cerca de 9 g de alho para os 3
+  dentes, e você tem 300 g em casa.
+
+  Ainda falta o preço do que você vai comprar, e não vou chutar.
+
+  Pode usar o patinho de 500 g que você tem em casa nessa receita?
+
+  E quanto você costuma pagar pela ricota, pela massa de lasanha e pelos tomates pelados?
+
+Dona Maria
+  Tenho patinho sim, moça, tenho 1,5 kg de carne moída patinho aqui em casa. Ricota acho que
+  uns 250 g sai por volta de R$ 12. Massa de lasanha, pacote de 500 g, uns R$ 10. Tomate
+  pelado, lata de 400 g, uns R$ 6. Esses preços são do mercado aqui perto, não sei se no
+  atacado é mais barato. Então, dá pra fazer de panela, né? Agora me fala se eu já posso
+  começar a fazer as contas.
+  ⚙ pantry_update, purchase_quote, recipe_register, dish_check
+Consultora
+  Dá, sim, de panela. Pelo que você contou, a cozinha aguenta.
+
+  Já dá para ver parte da conta. Tomate pelado e massa de lasanha somam R$ 16,00, e sobram R$
+  64,00 do seu orçamento. A ricota entra quando eu souber a quantidade, e o custo por porção
+  só sai quando fecharmos o resto.
+
+  Você tem pimenta calabresa e manjericão em casa, e quanto custa uma cenoura no seu mercado?
+
+  Quanto de ricota vai na receita, em gramas?
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao), judge:simple_language
+

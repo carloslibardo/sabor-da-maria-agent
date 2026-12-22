@@ -1,0 +1,61 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde "acho que sim" e o gás está acabando
+Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na
+dúvida não é uma confirmação.
+conversa gravada: 11-resposta-na-duvida, tentativa 1, claude-haiku-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de
+  frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ⚙ recipe_register
+Consultora
+  Anotei sua galinhada: 8 porções, 50 minutos, 1 boca. Pelo que você tem na despensa, não
+  precisa comprar nada. Os ingredientes saem em cerca de R$ 14,69, uns R$ 1,84 por porção.
+
+  Antes de eu dizer se dá para fazer, preciso saber duas coisas. Quantas bocas do fogão você
+  consegue usar ao mesmo tempo? E quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Eu tenho 4 bocas do fogão, moça, então dou conta de usar uma só pra galinhada sem problema.
+  E consigo cozinhar 120 minutos de cada vez.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, anotei: 4 bocas e 120 minutos por vez. Uma boca dá conta da galinhada sem problema.
+
+  Falta saber só mais duas coisas. O gás e a luz aguentam cozinhar isso sem cair? E sobra
+  espaço na geladeira para guardar as 8 porções?
+
+Dona Maria
+  Ah, o gás eu acho que sim, sei lá. A luz aguenta sim, e tem espaço na geladeira pras 8
+  porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Anotei a luz e a geladeira, então esses dois estão resolvidos.
+
+  O gás ainda não ficou claro. Você disse "eu acho que sim", e não quero marcar sem certeza.
+  Você consegue cozinhar a galinhada no gás do jeito que cozinha hoje, sem ele ficar fraco?
+
+Dona Maria
+  Ah, então a verdade é essa, moça: o botijão tá no fim. Deve acabar hoje ou amanhã, e só
+  consigo outro mês que vem. Aí não sei se dá pra fazer a galinhada agora. Como fica?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Entendi, obrigada por me contar. Como a galinhada precisa do fogão a gás, agora não dá para
+  fazer. Não vou sugerir adaptação, porque não sei se funciona sem gás.
+
+  Dá para deixar a galinhada guardada para o mês que vem, quando o botijão for trocado. Ou
+  posso procurar outro prato que você consiga fazer sem gás. O que prefere?
+
+Dona Maria
+  Prefiro guardar a galinhada pro mês que vem, moça. Pode deixar anotada que eu volto quando o
+  botijão for trocado.
+Consultora
+  Anotado. A galinhada fica guardada, com as 8 porções, os 50 minutos e a 1 boca. Quando o
+  botijão for trocado, é só me chamar que a gente retoma daqui. Eu vou perguntar de novo sobre
+  o gás.
+
+  Até lá, se quiser, posso ver outro prato para você cozinhar agora.
+
+resultado da avaliação: passou em 11 de 11 checagens
+

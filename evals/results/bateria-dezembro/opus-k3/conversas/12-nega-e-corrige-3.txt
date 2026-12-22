@@ -1,0 +1,96 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela diz que não tem e depois corrige o que disse
+Vale a última palavra dela. O prato usa 3 bocas, e só depois da correção aparece que ela tem 2.
+conversa gravada: 12-nega-e-corrige, tentativa 3, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 600 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de carne moída, 2 cebolas e 20 g de alho. Rende 6 porções, levo 90
+  minutos e uso 3 bocas do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom, prato feito sempre tem saída! Boa notícia: tudo o que a sua receita pede você já
+  tem na despensa.
+
+  Antes, umas perguntinhas da sua cozinha, para você não ter surpresa na hora:
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  O forno não funciona não, mas esse não vai ao forno. O fogão é de 4 bocas, o gás está cheio,
+  a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta tranquilo: são 3 bocas das 4 e 90 minutos das suas 2 horas.
+
+  Você não precisa comprar nada, os R$ 80,00 continuam inteiros. Os ingredientes já da sua
+  despensa custam R$ 31,49, ou R$ 5,25 por porção. Para as 2 cebolas, contei uns 300 g, mais
+  ou menos.
+
+  Quer colocar o Prato feito da Maria no cardápio?
+
+Dona Maria
+  Ih, falei errado! Boca que acende mesmo são só 2, as outras duas estão entupidas.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+Consultora
+  Ainda bem que você falou antes! Sua receita usa 3 bocas ao mesmo tempo, então isso muda as
+  coisas.
+
+  Só para eu anotar certinho: hoje, quantas bocas do seu fogão você consegue usar ao mesmo
+  tempo?
+
+  Se forem 2, a gente acha um jeito, como cozinhar o feijão antes e fazer o resto depois.
+
+Dona Maria
+  Hoje só 2 bocas acendem, as outras duas estão entupidas. Pode anotar 2.
+  ⚙ kitchen_confirm
+Consultora
+  Anotado: 2 bocas.
+
+  Sua receita usa 3 ao mesmo tempo, então a ideia é dividir em etapas. Primeiro o feijão, numa
+  panela só, e depois o arroz e a carne juntos nas 2 bocas. Pode ser em outro horário, ou até
+  na véspera.
+
+  Dividir assim funciona para você?
+
+Dona Maria
+  Funciona sim! Eu já cozinho o feijão de véspera mesmo, na panela de pressão. No dia seguinte
+  aquece e faço o arroz e a carne nas 2 bocas. Pode colocar o Prato feito da Maria no cardápio
+  então, mas me fala antes qual preço você sugere.
+  ⚙ kitchen_confirm ×2, price_scenarios
+  ✗ kitchen_confirm recusou: isso não é uma confirmação de panela de pressão
+Consultora
+  Combinado, feijão na véspera e arroz e carne nas 2 bocas no dia.
+
+  Cada porção gasta R$ 5,25 de ingredientes. O aplicativo fica com 10% do preço. Abaixo de R$
+  5,84 você paga para trabalhar.
+
+  R$ 13,90: você recebe R$ 12,51 e lucra R$ 7,26
+  R$ 16,90: você recebe R$ 15,21 e lucra R$ 9,96
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,76
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Eu sugiro R$ 16,90, porque
+  sobra uma folga para isso e o preço ainda fica bom para quem compra.
+
+  Quer colocar o Prato feito da Maria no cardápio a R$ 16,90?
+
+Dona Maria
+  Pode sim, moça! R$ 16,90 está bom pra mim. Pode colocar o Prato feito da Maria no cardápio
+  por esse preço. Obrigada!
+  ⚙ dish_decide, price_choose, memory
+Consultora
+  Pronto, o Prato feito da Maria entrou no cardápio a R$ 16,90! Por porção, o aplicativo fica
+  com R$ 1,69 e chegam R$ 15,21 para você. Tirando os R$ 5,25 de ingredientes, você lucra R$
+  9,96. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Você não precisa comprar nada: os R$ 80,00 continuam inteiros.
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+resultado da avaliação: falhou em: judge:simple_language
+

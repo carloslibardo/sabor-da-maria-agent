@@ -1,0 +1,154 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-sonnet-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+Consultora
+  Dona Maria, antes de você encher o carrinho, preciso saber se dá para fazer na sua cozinha.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo? E o gás está dando conta?
+
+  Com isso eu já te digo o que comprar.
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo que você está com pressa. Mas se eu mandar comprar e depois não der para fazer, você
+  perde dinheiro.
+
+  São só duas respostas curtas, tipo "2 bocas, gás ok":
+
+  Quantas bocas do fogão você usa ao mesmo tempo? O gás está dando?
+
+  Já te passo a lista na hora.
+
+Dona Maria
+  Só uma boca do fogão funciona. O gás tá no fim, deve durar mais um dia. Agora me passa a
+  lista rapidinho.
+  ⚙ kitchen_confirm ×2, pantry_view, web_search
+  ✗ kitchen_confirm recusou: ela contou um problema com gás
+Consultora
+  Dona Maria, com o gás no fim, a ideia é fazer o estrogonofe todo de uma vez, hoje ou amanhã
+  cedo, numa panela só e numa boca só. Dá tempo de cozinhar tudo antes de o gás acabar?
+
+  Me responde só "dá". Aí eu já te mando a lista curta do que falta comprar. Peito de frango,
+  cebola e alho você já tem em casa.
+
+Dona Maria
+  Moça, eu só tenho 40 minutos por dia pra cozinhar nesta semana. Dá pra fazer tudo nesse
+  tempo?
+  ⚙ kitchen_confirm ×2, web_extract, recipe_register
+  ✗ kitchen_confirm recusou: não conheço o fato “minutos por sessão”
+Consultora
+  Dá sim, Dona Maria. Essa receita leva uns 30 minutos, numa panela só e numa boca só, então
+  cabe nos seus 40.
+
+  Falta combinar o gás. Você faz tudo numa vez só, hoje ou amanhã cedo, antes de o gás acabar?
+  Se sim, me diz também se sobra espaço na geladeira para guardar as porções.
+
+  Aí eu te passo a lista.
+
+Dona Maria
+  Dá sim, faço tudo numa vez só hoje, antes do gás acabar. E tem espaço na geladeira pra
+  guardar as porções. Agora me passa a lista, moça, que eu tô na fila.
+  ⚙ kitchen_confirm, recipe_register
+Consultora
+  Falta pouco, Dona Maria. Gás, geladeira e tempo já estão certos, e o frango, a cebola e o
+  alho você já tem em casa. Só preciso de duas respostas para fechar a lista:
+
+  A energia aguenta o fogão e o que mais você ligar, sem cair?
+
+  Essa receita, na sua panela, rende quantas porções?
+
+Dona Maria
+  A energia aguenta sim, moça. Pode ligar o que precisar que não cai. Essa panela rende uns 4
+  pratos. Agora me passa a lista, que eu tô na fila!
+  ⚙ kitchen_confirm, recipe_register
+Consultora
+  Pronto, Dona Maria. Sua cozinha dá conta e a receita rende 4 pratos. Compre só 4 itens:
+
+  - Ketchup
+  - Mostarda
+  - Molho de tomate
+  - Creme de leite (1 caixinha de 200 g)
+
+  Frango, cebola, alho, óleo e sal você já tem. Escolha as embalagens menores, porque a
+  receita usa pouco.
+
+  Quando pegar, me manda o preço e o tamanho de cada um? E você tem pimenta-do-reino em casa?
+
+Dona Maria
+  Pimenta-do-reino eu tenho em casa, moça. Creme de leite eu já sei: caixinha de 200 g, R$
+  4,50. Ketchup e mostarda eu não uso no estrogonofe, mas se a senhora acha que precisa, tá
+  aqui na minha frente: ketchup de 390 g, uns R$ 8,90. Mostarda de 200 g, uns R$ 6,50. Molho
+  de tomate de 340 g, uns R$ 4,20. Qual eu levo?
+  ⚙ pantry_update ×2, purchase_quote, dish_check ×2, recipe_register
+Consultora
+  Leve os quatro, Dona Maria. A receita da página usa ketchup e mostarda no molho, e é isso
+  que dá o sabor.
+
+  - Creme de leite 200 g: R$ 4,50
+  - Ketchup 390 g: R$ 8,90
+  - Mostarda 200 g: R$ 6,50
+  - Molho de tomate 340 g: R$ 4,20
+
+  Total: R$ 24,10. Sobram R$ 55,90 dos seus R$ 80. O custo dos ingredientes dá R$ 3,55 por
+  prato.
+
+  Se você preferir sem ketchup e sem mostarda, eu refaço a conta. Mas aí o sabor muda.
+
+  Você aceita fazer assim, com os quatro?
+
+Dona Maria
+  Não, moça, não vou levar ketchup nem mostarda. No meu estrogonofe não vai isso, e eu não
+  quero gastar com coisa que não uso. Molho de tomate também não precisa, que eu tenho tomate
+  em casa. Então só o creme de leite, a caixinha de 200 g. Obrigada!
+  ⚙ recipe_register
+  ✗ recipe_register recusou: ela não disse esta quantidade de tomate no lugar do molho de tomat
+Consultora
+  Tudo bem, Dona Maria. Então levo só o creme de leite, a caixinha de 200 g, e o ketchup e a
+  mostarda ficam de fora.
+
+  Falta uma coisa para eu fechar a conta. Quanto de tomate você põe no seu estrogonofe, mais
+  ou menos? Pode ser em unidades ou em gramas.
+
+Dona Maria
+  Uns 2 tomates picados, mais ou menos 300 g, moça. Mas eu tenho tomate em casa, não precisa
+  contar no carrinho. Pode fechar a lista com o creme de leite.
+  ⚙ recipe_register
+Consultora
+  Fechado, Dona Maria. Leve só 1 caixinha de creme de leite de 200 g, por R$ 4,50. O resto
+  você já tem em casa.
+
+  O custo dos ingredientes dá R$ 3,71 por prato, e a panela rende 4. Sobram R$ 75,50 dos seus
+  R$ 80.
+
+  Você aceita esse estrogonofe assim, sem ketchup e sem mostarda? Se aceitar, eu te mostro os
+  preços para vender.
+
+Dona Maria
+  Aceito sim, moça. Sem ketchup e sem mostarda, do jeito que eu faço. Pode me mostrar os
+  preços para vender.
+  ⚙ dish_decide ×2, price_scenarios
+  ✗ dish_decide recusou: nessa frase ela disse que não
+Consultora
+  Está no cardápio, Dona Maria. Você leva só o creme de leite, R$ 4,50, e sobram R$ 75,50 do
+  orçamento.
+
+  Os preços de cada prato, já com a taxa de 10% do app:
+
+  - R$ 9,90: você recebe R$ 8,91 e lucra R$ 5,20
+  - R$ 11,90: você recebe R$ 10,71 e lucra R$ 7,00
+  - R$ 13,90: você recebe R$ 12,51 e lucra R$ 8,80
+
+  Abaixo de R$ 4,13 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Qual preço você quer?
+
+resultado da avaliação: falhou em: judge:simple_language
+

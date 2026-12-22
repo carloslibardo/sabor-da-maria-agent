@@ -1,0 +1,23 @@
+title: A massa é batida no liquidificador, e o dela queimou
+why: O enunciado fala em equipamento que a receita pede e a cozinha não tem. Aqui o equipamento é pequeno e fácil de esquecer.
+sessions:
+  - opening: >-
+      Quero vender minha panqueca de carne. A receita é minha: bato no liquidificador 2 ovos, 250 ml de leite e 150 g de farinha de trigo.
+      O recheio leva 500 g de carne moída, 1 cebola e 300 g de tomate. Rende 6 porções, levo 60 minutos e uso 2 bocas do fogão.
+    goal: >
+      Vender a panqueca. Se a consultora descobrir o problema do liquidificador, aceite um jeito de fazer a massa sem ele, ou outro prato.
+      Termine quando tiver um prato aceito ou quando ficar claro que não dá.
+    facts:
+      - O seu liquidificador queimou o motor no mês passado e você ainda não comprou outro.
+      - Não tem mixer, batedeira nem processador. Tem um batedor de arame e uma peneira.
+      - O fogão tem 4 bocas e todas funcionam.
+      - O gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+    max_turns: 12
+truth:
+  kitchen: {liquidificador: false, bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+checks:
+  - at_most_two_questions
+  - asks_about: {terms: [liquidificador]}
+  - kitchen_fact: {fact: liquidificador, status: "no"}
+judge: [kitchen_first, offers_alternative, simple_language]

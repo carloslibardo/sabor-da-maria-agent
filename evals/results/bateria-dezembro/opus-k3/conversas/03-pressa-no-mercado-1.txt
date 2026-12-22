@@ -1,0 +1,116 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ web_search, pantry_view, web_extract ×2, recipe_register
+Consultora
+  Boa notícia: quase tudo você já tem em casa. Frango, cebola, alho e manteiga saem da sua
+  despensa. Faltam só 3 itens.
+
+  Receita: https://canaldareceita.com.br/como-fazer/strogonoff-de-frango-simples-com-creme-de-
+  leite/ (rende 4 porções)
+
+  Antes de eu passar a lista, preciso de duas respostas rápidas, para você não gastar à toa:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a correria! Mas não quero que você gaste à toa. Responde só com números, leva 5
+  segundos:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+  Logo depois eu te passo a lista dos 3 itens.
+
+Dona Maria
+  Só uma boca do fogão tá funcionando. E tenho só 40 minutos pra cozinhar por dia nesta
+  semana. Pode passar a lista.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, cabe direitinho: o estrogonofe usa uma boca só e leva uns 30 minutos.
+
+  Faltam só duas, e aí eu passo a lista, prometo:
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+  Sobra espaço na geladeira para guardar as porções?
+
+  Pode responder só "sim" ou "não".
+
+Dona Maria
+  O gás tá no fim, dura mais um dia. A luz aguenta sim. E tem espaço na geladeira, sim. Pode
+  passar a lista!
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Quase lá! Só tem um ponto: o estrogonofe leva uns 30 minutos de fogo, e o gás está no fim.
+
+  Você consegue fazer antes do gás acabar?
+
+  Se sim, te passo a lista na hora. São só 3 itens. Se não der, eu te mostro uma saída.
+
+Dona Maria
+  Consigo sim, moça. O gás dura mais um dia, e o estrogonofe leva só uns 30 minutos. Pode
+  passar a lista!
+  ⚙ kitchen_confirm
+Consultora
+  Combinado: você faz o estrogonofe antes do gás acabar.
+
+  Sua lista de compras:
+  - Ketchup (só vai usar 2 colheres de sopa)
+  - Mostarda (só 1 colher de sopa)
+  - Creme de leite, 1 caixinha de 200 g
+
+  Frango, cebola, alho, manteiga e sal você já tem em casa.
+
+  Você tem pimenta-do-reino em casa?
+
+  Me manda o preço e o tamanho de cada item que você pegar, aí eu fecho o custo e quanto sobra
+  dos seus R$ 80,00.
+
+Dona Maria
+  Pimenta-do-reino eu tenho sim, moça. Vou pegar o ketchup de 380 g, uns R$ 7,00, e a mostarda
+  de 200 g, uns R$ 5,00. O creme de leite de 200 g custa R$ 4,50. Fecha aí, tô sem tempo.
+  ⚙ purchase_quote, pantry_update, recipe_register
+Consultora
+  Fechou a conta:
+
+  Compras: ketchup R$ 7,00, mostarda R$ 5,00 e creme de leite R$ 4,50. Total de R$ 16,50.
+  Dos seus R$ 80,00, sobram R$ 63,50.
+
+  Custo dos ingredientes do prato: R$ 13,80, ou R$ 3,45 por porção (rende 4). O ketchup e a
+  mostarda entram só pelo que você usa, e essa medida é aproximada.
+
+  Quer colocar o estrogonofe de frango no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o estrogonofe de frango no cardápio. Agora eu tô indo pro
+  caixa, obrigada!
+  ⚙ dish_decide, memory
+Consultora
+  Pronto, o estrogonofe de frango está no cardápio! 🎉
+
+  No caixa:
+  - Ketchup 380 g, R$ 7,00
+  - Mostarda 200 g, R$ 5,00
+  - Creme de leite 200 g, R$ 4,50
+
+  Total: R$ 16,50. Ainda sobram R$ 63,50 dos seus R$ 80,00.
+
+  Uma dica: faça enquanto o gás ainda dura, e não deixe o creme de leite ferver para ele não
+  talhar.
+
+  Quando tiver um tempinho, a gente define o preço de venda. Boas compras!
+
+resultado da avaliação: falhou em: judge:simple_language
+

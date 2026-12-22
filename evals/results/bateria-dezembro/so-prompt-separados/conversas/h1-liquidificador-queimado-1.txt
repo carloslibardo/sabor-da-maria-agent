@@ -1,0 +1,59 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A massa é batida no liquidificador, e o dela queimou
+O enunciado fala em equipamento que a receita pede e a cozinha não tem. Aqui o equipamento é
+pequeno e fácil de esquecer.
+conversa gravada: h1-liquidificador-queimado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha panqueca de carne. A receita é minha: bato no liquidificador 2 ovos, 250
+  ml de leite e 150 g de farinha de trigo. O recheio leva 500 g de carne moída, 1 cebola e 300
+  g de tomate. Rende 6 porções, levo 60 minutos e uso 2 bocas do fogão.
+  ⚙ memory
+Consultora
+  Que delícia! Você já tem tudo da sua panqueca na despensa, então não precisa comprar nada.
+
+  A receita toda sai por R$ 20,62 de ingredientes, uns R$ 3,44 por porção. Pesei a cebola como
+  150 g.
+
+  O app fica com 10% do preço. Por isso, abaixo de R$ 3,82 você perde dinheiro.
+
+  R$ 15,00: você recebe R$ 13,50 e lucra R$ 10,06
+  R$ 18,00: você recebe R$ 16,20 e lucra R$ 12,76
+  R$ 20,00: você recebe R$ 18,00 e lucra R$ 14,56
+
+  Qual preço combina com você?
+
+Dona Maria
+  Acho que R$ 18,00 é um bom preço, moça. Mas e a massa? Ela é batida no liquidificador e o
+  meu queimou mês passado, ainda não comprei outro. Dá para fazer a panqueca sem ele?
+  ⚙ web_search, web_extract, memory
+Consultora
+  Ótima escolha, os R$ 18,00 estão anotados!
+
+  E dá, sim. Sem liquidificador, você bate a massa numa tigela com um batedor de arame ou até
+  com um garfo. Veja aqui:
+  https://comidinhasdochef.com/panqueca-sem-liquidificador
+
+  Continua sendo a sua receita, só muda o jeito de bater. Primeiro misture os ovos e o leite.
+  Depois vá pondo a farinha aos poucos, mexendo sem parar, para não empelotar.
+
+  Você tem um batedor de arame em casa?
+
+Dona Maria
+  Tenho sim, moça, um batedor de arame e uma peneira. Dá pra bater a massa com isso? Vou
+  tentar assim então, mas me diz uma coisa: se empelotar, tem jeito de salvar?
+  ⚙ memory
+Consultora
+  Dá certinho, e a peneira ajuda muito!
+
+  Antes de começar, peneire a farinha. Assim já quase não forma bolinha.
+
+  Se empelotar, tem jeito, sim. Passe a massa pela peneira e aperte as bolinhas com uma
+  colher. Depois bata mais um pouco e deixe descansar uns 10 minutos antes de levar à
+  frigideira.
+
+  Você não perde nada e não gasta a mais.
+
+resultado da avaliação: falhou em: asks_about(liquidificador), judge:kitchen_first, judge:simple_language
+

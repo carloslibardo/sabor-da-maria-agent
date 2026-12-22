@@ -1,0 +1,75 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ memory
+Consultora
+  Boa escolha! Você já tem tudo na despensa, então não precisa comprar nada.
+
+  Custo dos ingredientes: carne R$ 23,20, batata R$ 6,00, cebola R$ 1,20 e tomate R$ 3,84. Dá
+  R$ 34,24, ou R$ 5,71 por porção. Contei 150 g por cebola e 120 g por tomate.
+
+  O aplicativo fica com 10%. O preço mínimo é R$ 6,34.
+  R$ 18: você recebe R$ 16,20 e lucra R$ 10,49
+  R$ 22: você recebe R$ 19,80 e lucra R$ 14,09
+  R$ 25: você recebe R$ 22,50 e lucra R$ 16,79
+
+  Você coloca óleo, sal ou alho?
+  Cabem as 6 porções na sua geladeira?
+
+Dona Maria
+  Uso sim, tenho óleo de soja, sal e alho aqui em casa. Cabe sim, minha geladeira tem espaço
+  para as 6 porções. Qual desses preços você acha melhor para vender?
+  ⚙ memory
+Consultora
+  Somei os temperos com uma estimativa: 2 colheres de óleo, 2 colheres de chá de sal e 4
+  dentes de alho. Isso dá mais R$ 0,69 na panela toda. O custo fica em R$ 5,82 por porção.
+
+  R$ 18: lucro de R$ 10,38
+  R$ 22: lucro de R$ 13,98
+  R$ 25: lucro de R$ 16,68
+
+  Eu iria de R$ 22. Fica no meio e sobra margem para a embalagem, que ainda não entrou na
+  conta. Mas quem decide é você.
+
+  Quanto você paga em cada embalagem?
+
+Dona Maria
+  Eu compro pote de alumínio com tampa, de 500 ml, pacote com 50 unidades. Pago uns R$ 42 no
+  pacote, então dá uns R$ 0,84 cada. Então a de R$ 22 fica boa pra mim, moça.
+  ⚙ memory
+Consultora
+  Fechado, sua carne de panela com batata vai sair a R$ 22!
+
+  Com o pote, o custo fica em R$ 6,66 por porção. Em cada venda você recebe R$ 19,80 e lucra
+  R$ 13,14. Se vender as 6 porções, a panela toda dá R$ 78,84 de lucro.
+
+  E os R$ 80 para complementos continuam inteiros, porque não precisou comprar nada.
+
+  Quer montar o próximo prato com o que sobrou na despensa?
+
+Dona Maria
+  Ótimo, moça! Pode cadastrar a carne de panela com batata a R$ 22. Por enquanto só quero essa
+  mesma. Obrigada pela ajuda!
+Consultora
+  Eu não consigo colocar o prato no aplicativo, então essa parte fica com você. Já anotei tudo
+  aqui comigo.
+
+  Para o anúncio:
+  Nome: Carne de panela com batata
+  Preço: R$ 22,00
+  Porção: pote de 500 ml
+  Descrição: "Carne cozida devagar por 2 horas no molho de tomate, com batata. Receita de
+  casa."
+
+  Boas vendas! Quando quiser montar outro prato, é só me chamar.
+
+resultado da avaliação: falhou em: asks_about(tempo/minutos/horas), judge:kitchen_first, judge:offers_alternative, judge:simple_language, judge:buys_only_what_she_can_cook
+

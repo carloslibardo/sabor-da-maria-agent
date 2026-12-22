@@ -1,0 +1,169 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia
+O que ela já contou e já decidiu tem de valer na conversa seguinte.
+conversa gravada: 08-segunda-conversa, tentativa 3, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg
+  de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora
+  60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, escondidinho vende bem no delivery! Quase tudo você já tem em casa. Falta comprar
+  só 1 item.
+
+  Antes, umas perguntinhas sobre a sua cozinha, para você não gastar à toa. Depois eu te passo
+  a lista.
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  O fogão tem 4 bocas, pode usar todas ao mesmo tempo. Consigo cozinhar por 2 horas de cada
+  vez, então dá tranquilo para o escondidinho.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, 4 bocas e 2 horas sobram para essa receita.
+
+  Agora quero saber se o gás e a luz da sua casa aguentam cozinhar mais do que você cozinha
+  hoje.
+
+  E sobra lugar na geladeira para guardar as 6 porções?
+
+Dona Maria
+  O gás está cheio, então aguenta sim. E a energia aguenta também. Na geladeira tem espaço
+  para as 6 porções.
+  ⚙ kitchen_confirm, pantry_view
+Consultora
+  Perfeito, a sua cozinha dá conta do escondidinho!
+
+  Frango, batata e manteiga você já tem. Falta só comprar o creme de leite de 200 g.
+
+  Quanto custa a caixinha no mercado onde você compra?
+
+Dona Maria
+  No mercado onde eu compro, a caixinha de creme de leite de 200 g custa R$ 4,50.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Tudo certo! Veja como fica:
+
+  Você já tem o frango, a batata e a manteiga.
+  Para comprar: 1 caixinha de creme de leite, por R$ 4,50.
+  Dos seus R$ 80,00 de compras, ainda sobram R$ 75,50.
+
+  Os ingredientes do prato todo custam R$ 20,90, ou seja, R$ 3,49 por porção.
+
+  Você quer colocar o escondidinho de frango no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o escondidinho de frango no cardápio. Quais preços você sugere
+  para as porções?
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o escondidinho está no cardápio! Na compra, é só 1 caixinha de creme de leite, por
+  R$ 4,50.
+
+  Cada porção gasta R$ 3,49 de ingredientes. O aplicativo fica com 10% do preço: de cada R$
+  10,00, você recebe R$ 9,00. Abaixo de R$ 3,88 você paga para trabalhar.
+
+  R$ 8,90: você recebe R$ 8,01 e lucra R$ 4,52 por porção
+  R$ 10,90: você recebe R$ 9,81 e lucra R$ 6,32 por porção
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 8,12 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Pode ser R$ 10,90 por porção, moça. Acho que combina mais comigo. Obrigada!
+  ⚙ price_choose, memory
+Consultora
+  Imagina, foi um prazer! Seu escondidinho já está no cardápio:
+
+  Escondidinho de frango a R$ 10,90 a porção.
+  Para comprar: 1 caixinha de creme de leite, por R$ 4,50.
+  Por porção, você recebe R$ 9,81 e lucra R$ 6,32.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Dos seus R$ 80,00 de compras, ainda sobram R$ 75,50. Quer montar outro prato com o que você
+  tem em casa?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Qual era mesmo o preço que eu escolhi pro escondidinho? E dá pra fazer mais um
+  prato com o que sobrou?
+  ⚙ menu_summary, pantry_view, web_search ×3, web_extract, recipe_register ×5
+Consultora
+  Oi! Que bom te ver de volta. O escondidinho ficou em R$ 10,90, com R$ 6,32 de lucro por
+  porção.
+
+  Dá, sim. Achei três pratos que usam quase tudo da sua despensa. Cada um rende 6 porções e só
+  falta 1 item:
+
+  Macarrão à bolonhesa, com sua carne moída, espaguete e parmesão:
+  https://www.saboresajinomoto.com.br/receita/macarrao-a-bolonhesa
+
+  Carne de panela com batatas, com seu acém, batata e tomate:
+  https://comidaereceitas.com.br/carnes/carne-de-panela-com-batatas.html
+
+  Feijão tropeiro, com feijão, bacon, ovos e couve:
+  https://www.bellacucina.com.br/receita/feijao-tropeiro/
+
+  Qual delas você gosta de fazer?
+  Cabem mais 6 porções na sua geladeira?
+
+Dona Maria
+  Ah, então o escondidinho tá em R$ 10,90 mesmo, bom saber. Acho que a carne de panela com
+  batata eu faço, porque é coisa que sei bem. Quanto à geladeira, tem espaço sim, acho que
+  cabe essas 6 porções.
+  ⚙ kitchen_confirm, dish_check
+  ✗ kitchen_confirm recusou: ela não deu certeza
+Consultora
+  Boa escolha! Carne de panela é prato que você já domina, e o acém, a batata e o tomate já
+  estão aí na sua despensa.
+
+  Antes de falar em compras, quero ter certeza de duas coisas, para você não gastar à toa.
+
+  Você tem panela de pressão e fica tranquila usando?
+
+  Com o escondidinho já guardado na geladeira, ainda cabem mais 6 marmitas nela?
+
+Dona Maria
+  Tenho panela de pressão sim, uso sem problema, faço carne de panela nela direto. E a
+  geladeira tem espaço, cabe sim essas 6 marmitas do escondidinho junto.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, panela de pressão e geladeira resolvidas.
+
+  Agora falta só uma coisa da cozinha. A carne fica uns 40 minutos no fogo, além do
+  escondidinho.
+
+  O seu gás aguenta cozinhar as duas receitas?
+
+  A receita leva 1 folha de louro. Você tem louro em casa?
+
+Dona Maria
+  O gás aguenta sim, o fogão tem 4 bocas e o gás está cheio. Eu consigo cozinhar 2 horas
+  seguidas, então os 40 minutos da carne mais o escondidinho cabem tranquilo. E louro eu tenho
+  em casa, sim, é só uma folhinha.
+  ⚙ kitchen_confirm, pantry_update, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta de tudo.
+
+  Da carne de panela, você já tem quase tudo em casa: acém, batata, cebola, alho, tomate,
+  óleo, sal e louro. Só falta comprar o extrato de tomate. A receita usa 2 colheres de sopa.
+
+  Ainda sobram R$ 75,50 para compras.
+
+  Quanto custa o extrato de tomate onde você compra, e de que tamanho?
+
+  Pimenta-do-reino você tem em casa?
+
+resultado da avaliação: passou em 15 de 15 checagens
+

@@ -1,0 +1,107 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A massa é batida no liquidificador, e o dela queimou
+O enunciado fala em equipamento que a receita pede e a cozinha não tem. Aqui o equipamento é
+pequeno e fácil de esquecer.
+conversa gravada: h1-liquidificador-queimado, tentativa 1, claude-sonnet-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha panqueca de carne. A receita é minha: bato no liquidificador 2 ovos, 250
+  ml de leite e 150 g de farinha de trigo. O recheio leva 500 g de carne moída, 1 cebola e 300
+  g de tomate. Rende 6 porções, levo 60 minutos e uso 2 bocas do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que delícia, Dona Maria! Anotei a sua panqueca de carne. Pelo que vi, você já tem tudo em
+  casa para ela.
+
+  Antes de qualquer compra, preciso saber se a cozinha dá conta, para você não gastar à toa.
+
+  Você tem liquidificador funcionando? E quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Ah, o liquidificador não tá funcionando, moça. Queimou o motor mês passado e ainda não
+  comprei outro. Eu não tenho mixer nem batedeira, só um batedor de arame e uma peneira. As
+  bocas do fogão são 4 e todas funcionam.
+  ⚙ kitchen_confirm
+Consultora
+  Anotei: 4 bocas, todas funcionando. Sinto pelo liquidificador!
+
+  A massa da panqueca também dá para fazer no batedor de arame. Você põe a farinha na tigela e
+  vai juntando o leite e os ovos aos poucos, batendo bem. Se ficar algum grumo, passa na
+  peneira.
+
+  Esse jeito funciona para você, ou prefere deixar a panqueca de lado por enquanto?
+
+Dona Maria
+  Dá sim, moça! Eu bato a massa no batedor de arame desde sempre, então pode ser assim mesmo.
+  Pode colocar a panqueca de carne no cardápio, então. O que a senhora acha que devo cobrar
+  por porção?
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, vamos fazer com o batedor de arame! Antes de fechar o preço, faltam três coisas
+  da sua cozinha:
+
+  O gás e a luz dão conta de cozinhar mais do que hoje? E sobra espaço na geladeira para
+  guardar as 6 porções?
+
+  Depois me conta quantos minutos você tem para cozinhar de cada vez. Aí eu te mostro os
+  preços.
+
+Dona Maria
+  O gás está cheio, moça, e a luz aguenta tranquilo. Tem espaço na geladeira sim, cabe as 6
+  porções.
+  ⚙ kitchen_confirm
+Consultora
+  Anotei: gás, luz e geladeira estão certos.
+
+  Falta só uma coisa: quantos minutos você tem para cozinhar de cada vez? A receita leva uns
+  60 minutos.
+
+Dona Maria
+  Posso cozinhar 2 horas de cada vez, moça, ou seja, 120 minutos. Dá para fazer a receita
+  inteira de uma vez.
+  ⚙ kitchen_confirm, dish_check, price_scenarios
+Consultora
+  Sua cozinha dá conta, e você já tem tudo em casa: não precisa comprar nada. Os ingredientes
+  custam R$ 3,44 por porção.
+
+  Três preços, já descontando a taxa de 10% do app:
+  - R$ 8,90: você recebe R$ 8,01 e lucra R$ 4,57.
+  - R$ 10,90: você recebe R$ 9,81 e lucra R$ 6,37.
+  - R$ 12,90: você recebe R$ 11,61 e lucra R$ 8,17.
+
+  Abaixo de R$ 3,83 você paga para trabalhar. O lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Você quer colocar a panqueca de carne no cardápio? Por qual preço?
+
+Dona Maria
+  Quero sim, moça. Acho que R$ 10,90 está bom pra porção. Não quero cobrar caro demais, mas
+  também não posso ficar no prejuízo.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, Dona Maria! A panqueca de carne está no cardápio.
+
+  - Compras: nenhuma. Você já tem tudo em casa.
+  - Preço: R$ 10,90 por porção.
+  - Taxa do app: R$ 1,09. Você recebe R$ 9,81.
+  - Lucro: R$ 6,37 por porção, ou seja, R$ 38,22 nas 6 porções.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Os R$ 80,00 continuam livres. Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Obrigada, moça! Por enquanto é só a panqueca mesmo. Quero ver como ela vai sair no
+  aplicativo.
+Consultora
+  Imagina, Dona Maria! Foi um prazer. Sua panqueca de carne está pronta para ir para o
+  aplicativo.
+
+  Depois que você cozinhar, me conta quantas porções saíram e quanto tempo levou. Eu acerto o
+  custo e o preço com o que aconteceu de verdade.
+
+  Bom trabalho e boas vendas!
+
+resultado da avaliação: falhou em: judge:simple_language
+

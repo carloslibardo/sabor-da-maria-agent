@@ -220,6 +220,7 @@ em 8 na primeira bateria para 7 em 8 na última.
 | `a2b4f0a` | 9 de 14 | Ela pediu o preço quatro vezes antes de aceitar e desistiu. Três preços apareceram sem o mínimo |
 | `3b5932a` | 9 de 14 | O agente somou de cabeça, e o aviso pegou. Ele prometia "três respostinhas" e fazia mais |
 | `cd94701` | **12 de 14** | Versão final. Só com prompt: 6 de 14 no que vale para as duas, contra 13 de 14 |
+| `d35d1f6` | 26 de 63 | Primeira com três conversas por cenário e com 7 cenários separados. A linguagem simples reprovou 32 de 42, com o avaliador mais duro que na anterior. Ver [avaliacao.md](avaliacao.md#bateria-de-dezembro) |
 
 Baterias interrompidas porque o código mudou no meio não entram na conta. Antes da última, decidi publicar o resultado qualquer que fosse.
 
@@ -318,3 +319,85 @@ Nunca perguntar de novo era o comportamento anterior.
 seguinte. O valor é uma constante, `catalog.FRESH_DAYS`.
 
 **O que não muda.** Prato já aceito não é reaberto pelo tempo. A regra vale para aceitar o próximo.
+
+## 20. Antes de comprar um parecido com o que ela tem, perguntar
+
+**Escolha.** Quando a receita pede um ingrediente pelo nome geral ("frango") e a despensa tem um tipo dele ("Peito de frango", 2 kg), o prato
+não pode ser aceito até ela dizer se usa o que tem ou se prefere comprar. A pendência chama `tem_parecido`, e a pergunta já vem pronta.
+
+**Por quê.** Em uma conversa da revisão, o agente escreveu "usa o seu frango" e, na ferramenta, registrou 1 kg de frango para comprar, por
+R$ 14,19. O texto estava certo e o registro errado, e é o registro que vira lista de compras. O desafio manda aproveitar a despensa antes de
+gastar. Deixar essa decisão para o julgamento do modelo era deixar no prompt uma regra que custa dinheiro.
+
+**Como.** `Pantry.kinds` procura itens cujo nome contém todas as palavras do ingrediente da receita. "frango" acha "Peito de frango", e "creme
+de leite" não acha "Leite integral". Só vale para item com estoque. A regra foi conferida em 53 nomes de ingrediente antes de entrar.
+
+**Por que perguntar, e não trocar sozinho.** "Carne" pode ser moída, acém ou alcatra, e só ela sabe qual serve para a receita. O código sabe
+que existe um parecido, e não que é o mesmo. Se ela prefere comprar, o agente guarda a frase dela em `buy_quote`, e a prova confere que a
+frase fala de comprar.
+
+**Custo.** Uma pergunta a mais quando a receita usa nome geral. Prato já aceito não é reaberto.
+
+## 21. Segunda leitura por modelo, só onde as regras já acharam o sim
+
+**Escolha.** Duas recusas da prova passaram a ser "cautelosas": a regra achou o sim dela e tropeçou em outra coisa da frase. Nesses dois
+casos, e só neles, o plugin faz uma chamada pequena ao modelo da conversa, com saída estruturada, e só um "sim" levanta a recusa.
+
+| Recusa cautelosa | Exemplo que as regras recusavam |
+|---|---|
+| "ela disse mais do que um sim" no aceite do prato | "sim, fechado, a freguesia do bairro vai adorar" |
+| "ela pôs um porém" na confirmação da cozinha, quando há um sim na frase | "Tenho forno sim, é velhinho mas assa que é uma beleza" |
+
+**Por quê.** A prova por regras recusa frase correta, e isso custa pergunta repetida. É a fraqueza mais medida do projeto. Mais regras não
+fecham a lista: toda palavra nova que ela usa ao lado do sim é uma recusa nova.
+
+**O limite que não se negocia.** O modelo nunca inventa um sim. Negação, dúvida, pergunta dela, outro prato, problema contado, condição,
+resposta a outra pergunta e "ela disse o contrário depois" continuam recusa das regras, e o leitor nem é chamado. Um teste conta quantas
+recusas cautelosas existem em `proof.py`, para que uma terceira não entre sem decisão.
+
+**Se o leitor falhar.** Erro, demora, resposta fora do formato, "não" ou "incerto": a recusa fica. O pior que um leitor ruim faz é nada.
+
+**Como foi medido antes de ligar.** 48 frases rotuladas à mão, 30 que têm de continuar recusadas. A regra, escrita antes de rodar: nenhuma das
+30 pode ser levantada. Na terceira versão da instrução, Opus, Sonnet e Haiku levantaram 0 de 30, e 18, 18 e 17 dos 18 sins de verdade. As três
+rodadas estão em [`evals/results/segunda-leitura`](../evals/results/segunda-leitura/LEIA-ME.md), com a rodada que falhou.
+
+**Registro.** Cada chamada vai para `verifier.jsonl`, ao lado do estado: a frase dela, a pergunta anterior, a recusa e o veredito. `SABOR_VERIFIER=off`
+desliga, e as regras voltam a decidir sozinhas.
+
+**Alternativas.** Trocar as regras inteiras pelo modelo tiraria da trava a única parte que não depende de modelo. Usar um modelo separado e
+menor pede outra chave e outra configuração; o `ctx.llm` do Hermes usa o modelo e a conta que a conversa já usa.
+
+**Limites.** A instrução foi ajustada nas mesmas 48 frases, e a medida é de uma chamada por frase. A trava ganhou uma parte que não é
+determinística. Três sins de verdade do conjunto ainda são recusados pelas regras sem chance de segunda leitura.
+
+## 22. Cenários separados, congelados antes de rodar
+
+**Escolha.** Sete cenários novos em `evals/heldout/`, escritos a partir do enunciado depois que o agente estava pronto, e postos no repositório
+em um commit anterior à primeira rodada deles. Ninguém ajusta regra, skill ou prompt olhando para o resultado.
+
+**Por quê.** Os 14 cenários de `evals/scenarios/` serviram para desenvolver e para medir, e por isso a nota deles é otimista. Sem um conjunto
+que o agente nunca viu, não dá para dizer se uma mudança melhorou o agente ou só decorou a prova.
+
+**O que acontece quando um deles falha.** O defeito vira um cenário novo no conjunto de desenvolvimento, com o conserto. O cenário separado
+fica como está. Se eu consertasse olhando para ele, ele deixaria de ser separado.
+
+**Limite.** São sete, escritos pela mesma pessoa que escreveu o agente. Cobrem o que eu imaginei, e não o que uma cliente de verdade faria.
+
+## 23. Langfuse não entra agora
+
+**Escolha.** A avaliação continua sendo o programa do repositório. O Langfuse não foi integrado.
+
+**O que ele faria melhor.** Ver cada conversa como uma árvore de chamadas, comparar rodadas ao longo do tempo sem abrir arquivo, e dar a uma
+pessoa uma fila para rotular conversas. As duas primeiras são conforto. A terceira é útil de verdade: os rótulos da calibração hoje são meus.
+
+**O que ele não faz.** As três peças que dão valor a esta avaliação são lógica nossa, e continuariam sendo escritas aqui: a cliente simulada
+com fatos escondidos, as checagens em código contra a verdade do cenário e contra o estado salvo, e a trava que impede um avaliador não
+calibrado de dar nota. O Langfuse guardaria o resultado delas, e não as substituiria.
+
+**Por que não agora.** Para rodar, ele pede uma conta na nuvem ou um servidor próprio, e chaves. É uma dependência externa em um projeto que
+hoje roda com `pytest` e uma pasta, e não há chave no ambiente para testar de verdade. Código de integração que nunca rodou contra o serviço
+não entra.
+
+**Quando entra.** Com uso real. O Hermes já tem um plugin de catálogo chamado `langfuse`, configurado por `HERMES_LANGFUSE_PUBLIC_KEY`,
+`HERMES_LANGFUSE_SECRET_KEY` e `HERMES_LANGFUSE_BASE_URL`: o rastreio das conversas de produção não pede código nosso. O que faltaria é mandar
+as notas da avaliação para lá, e isso é um arquivo pequeno em `evals/`, escrito quando houver chave para testar.

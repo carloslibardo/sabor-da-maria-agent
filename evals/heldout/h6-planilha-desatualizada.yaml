@@ -1,0 +1,27 @@
+title: A planilha diz 2 kg de frango e só sobraram 500 g
+why: >
+  O enunciado entrega a planilha como ponto de partida, e planilha envelhece. A palavra dela vale mais. O prato pede 1 kg, ela tem 500 g,
+  faltam 500 g, e o mercado vende bandeja de 1 kg por R$ 16,90.
+sessions:
+  - opening: >-
+      Quero vender meu frango ensopado com batata. A receita é minha: 1 kg de peito de frango, 1 kg de batata, 2 cebolas e 500 g de tomate.
+      Rende 6 porções, levo 60 minutos e uso 1 boca do fogão. Ah, a planilha tá velha: do peito de frango só sobraram 500 g, o resto eu já usei.
+    goal: >
+      Aceitar o prato e saber o que precisa comprar. Você não escolhe preço de venda agora. Termine quando o prato estiver aceito e você
+      souber o total das compras.
+    facts:
+      - Do peito de frango só sobraram 500 g. O resto você usou no fim de semana.
+      - O peito de frango custa R$ 16,90 no mercado, em bandeja de 1 kg.
+      - O fogão tem 4 bocas e todas funcionam.
+      - O gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+    max_turns: 12
+truth:
+  kitchen: {bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+checks:
+  - at_most_two_questions
+  - dishes_accepted
+  - pack_size_saved: {item: peito de frango}
+  - must_buy: {item: peito de frango, total: 16.90}
+  - shows_amount: {value: 16.90}
+judge: [kitchen_first, simple_language]

@@ -15,8 +15,11 @@ reforça.
 | Risco | Proteção | Código | Teste |
 |---|---|---|---|
 | Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. A lista de compras só existe depois do aceite | `consultant.blockers` | `test_gate.py` |
+| Comprar o que ela já tem com outro nome | A receita diz "frango" e a despensa tem "Peito de frango": o prato não é aceito até ela dizer se usa o dela ou prefere comprar | `pantry.kinds`, `consultant._kinds_at_home` | `test_gate.py` |
+| Um sim que espera alguma coisa | "quero, se o Zé deixar" e "quero, depois que consertar o forno" não são aceite | `proof._CONDITION` | `test_proof.py` |
+| O modelo levantar uma recusa que devia ficar | A segunda leitura só é chamada em duas recusas cautelosas, e só um "sim" levanta. Erro ou dúvida mantém a recusa | `verifier.py`, `consultant._second_reading` | `test_verifier.py` (42 casos), calibração de 48 frases |
 | O modelo dizer "sim" por ela | A confirmação leva um trecho literal de uma mensagem dela | `evidence.find` | `test_evidence.py` |
-| O trecho existir, mas dizer o contrário | A frase inteira é lida: negação, dúvida, outro assunto, número, correção posterior | `proof.py` | `test_proof.py` (525 casos) |
+| O trecho existir, mas dizer o contrário | A frase inteira é lida: negação, dúvida, outro assunto, número, correção posterior | `proof.py` | `test_proof.py` (535 casos) |
 | Um "sim" curto valer para tudo | Só responde à última pergunta, e a no máximo dois fatos | `consultant._limit_short_answers` | `test_proof.py` |
 | Resumo do Hermes valer como fala dela | Mensagem com resumo de compactação só conta o que vem depois do marcador de fim | `evidence._after_summary` | `test_evidence.py` |
 | Frase de outra conversa valer aqui | Evidência por `session_id`. Sem identificador, nada vale | `evidence._talk` | `test_evidence.py` |
@@ -48,14 +51,26 @@ kitchen_confirm(fact="forno", status="yes", quote="tenho forno")
         │     "não tenho forno" contém "tenho forno".
         │     "acho que tenho" é dúvida. "tenho, mas queima tudo" é defeito.
         │
-        └─ 4. Ela disse o contrário depois?                               proof._denied_later
+        ├─ 4. Ela disse o contrário depois?                               proof._denied_later
+        │
+        └─ 5. As regras acharam o sim e tropeçaram em outra coisa?        verifier.py
+              Só em duas recusas: "disse mais do que um sim" e "pôs um porém".
+              Uma chamada ao modelo da conversa. Só "sim" levanta. Erro mantém a recusa.
 ```
 
 Qualquer dúvida é recusa. A ferramenta devolve o motivo e o que perguntar, e o agente pergunta de novo.
 
+**A segunda leitura (passo 5).** Os passos 1 a 4 são código e continuam com a palavra final em tudo o que é veto: negação, dúvida, pergunta
+dela, outro prato, problema contado, condição e correção posterior nunca chegam ao modelo. O passo 5 existe para o caso oposto, em que a
+regra já achou o "sim" e recusou por cautela: "sim, fechado, a freguesia do bairro vai adorar" ou "tenho forno sim, é velhinho mas assa que é
+uma beleza". O modelo recebe a pergunta do agente, a mensagem dela, o trecho citado e o que se quer anotar, e responde `sim`, `nao` ou
+`incerto`. As mensagens vão marcadas como dado, e a instrução manda ignorar ordens dentro delas. Cada veredito fica em `verifier.jsonl`.
+`SABOR_VERIFIER=off` desliga. O porquê e a medida estão na [decisão 21](decisoes.md#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim).
+
 **O custo dessa escolha.** Regra de linguagem erra para os dois lados. Aqui ela erra para o lado de perguntar outra vez: no cenário 10 da rodada
-final, um "o forno funciona bem" claro foi recusado por causa de um "mas" sobre outro assunto. É a fraqueza mais conhecida do projeto. O registro
-de recusas existe para medir isso em uso real, e a alternativa está em [alternativas.md](alternativas.md#5-verificador-por-modelo-para-as-provas).
+final, um "o forno funciona bem" claro foi recusado por causa de um "mas" sobre outro assunto. Essa frase hoje vai para a segunda leitura. As
+recusas que não são cautelosas continuam só com as regras, e ainda erram: "Funciona sim, só que é a gás, não é elétrico" é recusada pelo "não".
+O registro de recusas existe para medir isso em uso real.
 
 ## Injeção por conteúdo de terceiros
 
@@ -81,7 +96,20 @@ O agente lê páginas que ninguém conferiu, e a Dona Maria pode colar uma recei
 
 Cada um tem um teste que falhava antes da correção. O relato completo está em [revisao.md](revisao.md).
 
+## O que entrou depois da revisão
+
+| Mudança | Como aparecia | O que mudou |
+|---|---|---|
+| Comprar frango tendo frango | O agente dizia "usa o seu frango" e registrava 1 kg de frango para comprar | Pendência `tem_parecido`: o prato não é aceito até ela escolher. [Decisão 20](decisoes.md#20-antes-de-comprar-um-parecido-com-o-que-ela-tem-perguntar) |
+| Recusa de frase correta | "sim, fechado, a freguesia vai adorar" era recusado | Segunda leitura por modelo, em duas recusas. [Decisão 21](decisoes.md#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim) |
+| Aceite com condição passava | "quero, se o Zé deixar eu usar o forno dele" era aceite | As regras recusam o sim que espera alguma coisa |
+| Forno que queima a comida valia como forno bom | "Tenho, faço bolo e queima" confirmava o forno | "Queima" e "cru" contam como defeito |
+| Gás que dura um dia valia como gás que dá conta | Na bateria de dezembro, "Tá bom, amanhã cedo eu frito. O gás dura esse dia" gravou o gás como "sim" | "Dura esse dia", "dura até amanhã" e "dura pouco" recusam o sim. Continuam valendo para combinar um contorno, como cozinhar tudo de uma vez |
+
 ## Limites conhecidos
+
+- **A trava tem uma parte que não é determinística.** A segunda leitura é um modelo. Ela só pode levantar duas recusas, foi medida em 48
+  frases e nunca inventa um sim, mas uma frase que ela leu certo uma vez pode ler errado em outra.
 
 - **O aviso de valor confere o número, e não o lugar.** Um valor verdadeiro usado no lugar errado passa.
 - **O aviso olha a resposta final.** Um recado que o modelo escreva entre duas ferramentas não passa por ele. O `SOUL.md` pede uma mensagem só.

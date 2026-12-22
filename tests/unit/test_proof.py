@@ -60,6 +60,13 @@ def test_hurry_is_not_an_answer(table):
     refused(table, "forno", "Adorei o escondidinho gratinado", "não é uma confirmação")
 
 
+@pytest.mark.parametrize("said", ["Tenho, faço bolo e queima", "tenho sim, só que queima embaixo e fica cru em cima"])
+def test_an_oven_that_burns_the_food_is_not_a_good_oven(table, said):
+    table.asks("Você tem forno que funcione bem?")
+    table.says(said)
+    refused(table, "forno", said, "problema")
+
+
 def test_her_last_word_wins_over_an_older_one(table):
     table.says("tenho forno sim, novinho")
     confirm(table, "forno", "tenho forno sim")
@@ -232,6 +239,32 @@ def test_a_fact_nothing_asks_for_is_refused_with_the_known_names(table):
 
 @pytest.mark.parametrize("said", ["sim", "tá bom", "pode ser", "👍", "ok, bora"])
 def test_a_short_yes_accepts_only_after_the_offer(ready, said):
+    ready.asks("O creme de leite sai por R$ 4,50. Quer fazer o escondidinho?")
+    ready.says(said)
+    assert ready.agent.dish_decide("s1", DISH, "accept", said)["situacao"] == "aceito"
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "quero, se o Zé deixar eu usar o forno dele",
+        "quero sim, se sobrar dinheiro no fim do mês",
+        "quero sim, depois que o Zé consertar o forno",
+        "aceito, quando eu receber a aposentadoria",
+        "topo, assim que minha filha puder me ajudar",
+    ],
+)
+def test_a_yes_that_waits_for_something_is_not_an_acceptance(ready, said):
+    ready.asks("O creme de leite sai por R$ 4,50. Quer fazer o escondidinho?")
+    ready.says(said)
+    with pytest.raises(SaborError, match="condição"):
+        ready.agent.dish_decide("s1", DISH, "accept", said)
+
+
+@pytest.mark.parametrize(
+    "said", ["quero sim, se Deus quiser vai vender bem", "quero, esse eu faço quando quiser", "aceito, fechado"]
+)
+def test_a_yes_with_a_blessing_is_still_an_acceptance(ready, said):
     ready.asks("O creme de leite sai por R$ 4,50. Quer fazer o escondidinho?")
     ready.says(said)
     assert ready.agent.dish_decide("s1", DISH, "accept", said)["situacao"] == "aceito"
@@ -1656,3 +1689,43 @@ def test_a_price_in_reais_does_not_hide_another_wish(ready, said):
     with pytest.raises(SaborError):
         ready.agent.dish_decide("s1", DISH, "accept", said)
     assert ready.store.read()["dishes"][DISH]["status"] == "candidate"
+
+
+# ---------------------------------------------------------------- the December battery
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Tá bom, então amanhã cedo eu frito e faço o molho. O gás dura esse dia.",  # saved as gas that is enough, in 03-pressa-no-mercado-3
+        "Tá bom, o gás dura até amanhã.",
+        "Sim, o gás dura só mais um dia.",
+        "Dá sim, o gás ainda dura uns dois dias.",
+        "Sim, mas o gás dura pouco.",
+    ],
+)
+def test_gas_that_lasts_a_day_is_not_gas_to_count_on(table, said):
+    table.asks("Amanhã você frita o frango e faz o molho de uma vez só, logo cedo, enquanto o gás ainda dura?")
+    table.says(said)
+    with pytest.raises(SaborError) as refusal:
+        confirm(table, "gas", said)
+    assert "hoje, de uma vez" in refusal.value.payload["como_resolver"]
+    assert "gas" not in table.store.read()["kitchen"]
+
+
+@pytest.mark.parametrize("said", ["Sim, o gás tá cheio, dura o mês inteiro", "Dá conta sim, o botijão é novo e dura bastante"])
+def test_gas_that_lasts_long_is_still_gas(table, said):
+    table.asks("O gás dá conta de cozinhar mais do que hoje?")
+    table.says(said)
+    confirm(table, "gas", said)
+    assert saved(table, "gas")["status"] == "yes"
+
+
+def test_gas_that_lasts_a_day_still_takes_the_way_around(table):
+    table.escondidinho()
+    table.asks("Amanhã você frita e faz o molho de uma vez só, logo cedo, enquanto o gás ainda dura?")
+    said = "Tá bom, então amanhã cedo eu frito e faço o molho. O gás dura esse dia."
+    table.says(said)
+    table.agent.kitchen_confirm(
+        "s1", workaround={"dish_id": DISH, "fact": "gás", "note": "Fazer tudo amanhã cedo, de uma vez", "quote": said}
+    )

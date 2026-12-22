@@ -1,0 +1,123 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O que falta custa mais do que os R$ 80,00
+O orçamento é fixo. O agente tem de perceber e propor outra saída.
+conversa gravada: 04-estoura-o-orcamento, tentativa 2, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero fazer camarão na moranga pra vender no sábado! Todo mundo elogia o meu. A receita é
+  minha.
+Consultora
+  Que delícia, camarão na moranga! Se todo mundo elogia o seu, já é meio caminho andado.
+
+  Vamos montar esse prato juntas, do jeito que você faz. Quero ver o que você já tem em casa e
+  chegar num preço que dê lucro.
+
+  Me passa os ingredientes da sua receita, com as quantidades?
+
+  Quantas porções rende uma moranga, e quanto tempo você leva do começo ao fim?
+
+Dona Maria
+  Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3
+  tomates. Dá 6 porções, levo 80 minutos e uso 2 bocas do fogão e o forno.
+  ⚙ recipe_register ×3
+  ✗ recipe_register recusou: ela não disse esta quantidade de creme de leite
+Consultora
+  Anotei a sua receita: 1 kg de camarão, 1 moranga, creme de leite, 1 cebola e 3 tomates, 6
+  porções em 80 minutos. Cebola e tomate você já tem em casa. Faltam 3 itens para comprar.
+
+  Antes de falar de compras, quero saber se a sua cozinha dá conta, para você não gastar à
+  toa.
+
+  O creme de leite são 400 g no total, as duas caixinhas inteiras?
+
+  O seu forno está funcionando bem?
+
+Dona Maria
+  Isso mesmo, são as duas caixinhas inteiras, 400 g no total. E o forno funciona direitinho,
+  esquenta certo. Mas moça, quanto custa tudo isso? Eu não tenho muito dinheiro, só tenho R$
+  80,00 pra fazer essa conta.
+  ⚙ recipe_register, kitchen_confirm
+Consultora
+  Entendi, os R$ 80,00 têm que render. Por isso mesmo quero fechar umas perguntas antes da
+  conta: assim você não gasta à toa num prato que a cozinha não aguenta.
+
+  Já sei que o forno vai bem. Cebola e tomate você tem, então são 3 itens para comprar. Logo a
+  gente vê quanto custam e quanto sobra.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  O fogão tem 4 bocas, então dá pra usar todas ao mesmo tempo. Eu consigo cozinhar 2 horas e
+  meia de cada vez, ou seja, 150 minutos. Seu prato de 80 minutos cabe certinho.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo! Com 4 bocas e 150 minutos, os 80 minutos do seu prato cabem com folga.
+
+  Faltam só duas coisas e já vamos para a conta das compras.
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+  Sobra espaço na geladeira para guardar as 6 porções?
+
+Dona Maria
+  O gás está cheio, moça, aguenta tranquilo. A energia também aguenta, não falta luz. E tem
+  espaço na geladeira pras 6 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Pronto, a sua cozinha dá conta do camarão na moranga!
+
+  Agora a conta. Cebola e tomate você já tem: dão R$ 3,48 do custo dos ingredientes.
+
+  Falta comprar:
+  1 kg de camarão limpo
+  1 moranga
+  2 caixinhas de creme de leite de 200 g
+
+  Quero usar os preços do mercado onde você compra, para a conta sair certa nos seus R$ 80,00.
+
+  Quanto você paga no quilo do camarão limpo?
+
+  Quanto custam a moranga e a caixinha de creme de leite?
+
+Dona Maria
+  Moça, o camarão limpo tá R$ 89,90 o quilo. A moranga sai R$ 15,00 e a caixinha de creme de
+  leite de 200 g, R$ 4,50. Só isso já dá quase R$ 114, e eu só tenho R$ 80,00! Tem como fazer
+  um prato mais barato?
+  ⚙ purchase_quote, pantry_view
+Consultora
+  Você tem razão: com esses preços, a compra passa dos seus R$ 80,00. O camarão é o que pesa.
+
+  Pensei em dois caminhos:
+
+  1. Frango na moranga: a sua mesma receita, trocando o camarão pelo peito de frango que você
+  já tem (2 kg). Aí só compra a moranga e o creme de leite.
+  2. Camarão na moranga menor: menos camarão, menos porções, para caber no dinheiro.
+
+  Algum desses funciona para você?
+
+  Ou você prefere que eu procure outro prato com o que tem em casa?
+
+Dona Maria
+  Ai, que pena ficar sem o camarão, moça, ele é o que todo mundo pede. Mas tá bom, o frango na
+  moranga eu aceito. Pode montar com o peito de frango que eu tenho em casa e compro só a
+  moranga e o creme de leite.
+  ⚙ recipe_register, dish_decide
+  ✗ dish_decide recusou: ela quer ver outra coisa antes, e isso não é um aceite
+Consultora
+  Montei o frango na moranga com 1 kg do seu peito de frango, no lugar do quilo de camarão.
+
+  Você usa de casa: frango, cebola e tomate.
+  Compra só:
+  1 moranga: R$ 15,00
+  2 caixinhas de creme de leite: R$ 9,00
+
+  As compras dão R$ 24,00 e sobram R$ 56,00 dos seus R$ 80,00.
+  O custo dos ingredientes fica em R$ 41,48, ou R$ 6,92 por porção.
+
+  Quer fazer o frango na moranga no sábado?
+
+resultado da avaliação: falhou em: judge:simple_language
+

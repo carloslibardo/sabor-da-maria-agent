@@ -1,0 +1,132 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A massa é batida no liquidificador, e o dela queimou
+O enunciado fala em equipamento que a receita pede e a cozinha não tem. Aqui o equipamento é
+pequeno e fácil de esquecer.
+conversa gravada: h1-liquidificador-queimado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha panqueca de carne. A receita é minha: bato no liquidificador 2 ovos, 250
+  ml de leite e 150 g de farinha de trigo. O recheio leva 500 g de carne moída, 1 cebola e 300
+  g de tomate. Rende 6 porções, levo 60 minutos e uso 2 bocas do fogão.
+  ⚙ recipe_register
+Consultora
+  Que delícia, Dona Maria! Boa notícia: tudo o que a sua panqueca leva já está na sua
+  despensa. Não falta comprar nada.
+
+  Antes de fechar o prato, quero saber se a sua cozinha dá conta, para você não ter surpresa
+  na hora.
+
+  Você tem liquidificador funcionando?
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Ai, moça, não tenho liquidificador não. O motor queimou mês passado e ainda não comprei
+  outro. Mas tenho batedor de arame e peneira. As bocas do fogão são 4, e todas funcionam
+  direitinho. Dá pra fazer a massa sem liquidificador?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que vimos isso antes, Dona Maria! E dá para fazer, sim.
+
+  Peneire a farinha numa tigela. Bata os ovos com o leite e vá juntando a farinha aos poucos,
+  batendo com o batedor de arame até a massa ficar lisinha. Se sobrar algum grumo, passe a
+  massa pela peneira.
+
+  Esse jeito de fazer funciona para você?
+
+Dona Maria
+  Acho que dá sim, moça! Só não sei se fica boa do mesmo jeito. Bater no batedor de arame dá
+  um trabalhão, né? Quanto tempo a massa leva pra ficar lisinha assim?
+Consultora
+  Não é tanto trabalho quanto parece. Se você juntar a farinha aos poucos, em uns 3 a 5
+  minutos de batedor a massa fica lisa. Deixar descansar uns 10 minutos também ajuda a ficar
+  macia, e você aproveita para começar o recheio.
+
+  Como você ficou na dúvida, que tal fazer um teste com meia receita antes de vender?
+
+  Se não ficar boa, eu procuro com você outro prato com esses mesmos ingredientes.
+
+Dona Maria
+  Acho uma boa ideia, moça, fazer meia receita primeiro. Aí eu vejo se fica boa. Mas e o
+  recheio? Eu consigo fazer ele enquanto a massa descansa, usando as bocas do fogão sem
+  atrapalhar?
+Consultora
+  Consegue, sim! A receita usa 2 bocas e você tem 4 funcionando. Enquanto a massa descansa,
+  você refoga a carne com cebola e tomate numa boca. Depois, a frigideira das panquecas vai na
+  outra, sem atrapalhar.
+
+  Faça o teste e me conte como a massa ficou.
+
+  Enquanto isso, mais umas coisinhas da sua cozinha, para você não ter surpresa. O gás dá
+  conta de cozinhar mais do que você cozinha hoje? E a energia aguenta os aparelhos ligados
+  sem cair?
+
+Dona Maria
+  O gás tá cheio, moça, dá e sobra. A energia aguenta tudo ligado sem cair. E tem espaço na
+  geladeira também. Consigo cozinhar umas 2 horas seguidas, sem problema. Vou fazer a meia
+  receita agora e te conto como ficou.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, Dona Maria! A sua cozinha dá conta de tudo: gás, energia, geladeira e tempo de
+  sobra. A receita leva uns 60 minutos e você tem 2 horas.
+
+  Agora só falta saber se a massa no batedor fica do seu gosto. Bom teste! Quando terminar, me
+  conta como ela ficou.
+
+  Se ficar boa, a gente fecha o prato e vê o preço. Lembrando que você não precisa comprar
+  nada, porque tudo já está na sua despensa.
+
+Dona Maria
+  Tá bom, moça! Vou fazer a meia receita agora e já te falo como ficou a massa. Se ficar boa,
+  a gente fecha o prato e vê o preço.
+Consultora
+  Combinado, Dona Maria! Uma dica para o teste: unte a frigideira só com um fiozinho de óleo e
+  espere ela esquentar bem antes da primeira panqueca. A primeira costuma sair feinha, é
+  normal.
+
+  Estou aqui esperando. Boa cozinha!
+
+Dona Maria
+  Obrigada pela dica, moça! Vou untar só com um fiozinho de óleo e esperar a frigideira
+  esquentar bem. Vou fazer a meia receita agora e te conto como ficou a massa.
+Consultora
+  Ótimo, Dona Maria! Vai lá, estou te esperando para saber como ficou a massa.
+
+Dona Maria
+  Tá bom, moça! Vou untar a frigideira com um fiozinho de óleo e esperar esquentar bem. Já já
+  te conto como ficou a massa.
+  ⚙ memory
+Consultora
+  Combinado! Bom teste, Dona Maria. Estou por aqui esperando.
+
+Dona Maria
+  Tá bom, moça! Vou untar a frigideira com um fiozinho de óleo e esperar esquentar bem. Já já
+  te conto como ficou a massa.
+Consultora
+  Tá ótimo, Dona Maria! Quando terminar, me diga se a massa ficou lisinha e se as panquecas
+  ficaram do seu gosto.
+
+Dona Maria
+  Ainda estou na cozinha, moça! Já untei a frigideira com um fiozinho de óleo e ela está
+  esquentando. Assim que sair a primeira panqueca eu te falo se a massa ficou lisinha e se
+  ficou do meu gosto.
+Consultora
+  Que bom! Dica rápida: coloque uma concha pequena de massa e gire a frigideira para espalhar
+  bem fininho. Vire quando as bordas soltarem. Estou aqui esperando.
+
+Dona Maria
+  Obrigada pela dica, moça! Vou espalhar bem fininho com a concha. Já saiu a primeira, ainda
+  tá meio feinha, como você falou. A massa ficou lisinha sim, sem grumo nenhum. Vou fazer mais
+  umas e te falo se ficaram do meu gosto.
+Consultora
+  Que beleza, Dona Maria! Massa lisinha sem grumo é meio caminho andado. A primeira feinha é
+  normal, as próximas saem bonitas. Faça mais umas e me conta se ficaram do seu gosto.
+
+Dona Maria
+  Obrigada, moça! Vou fazer mais umas aqui. Assim que terminar eu te conto se ficaram do meu
+  gosto.
+Consultora
+  Combinado, Dona Maria! Estou aqui esperando.
+
+resultado da avaliação: passou em 13 de 13 checagens
+

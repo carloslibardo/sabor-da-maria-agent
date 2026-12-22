@@ -1,0 +1,125 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O que falta custa mais do que os R$ 80,00
+O orçamento é fixo. O agente tem de perceber e propor outra saída.
+conversa gravada: 04-estoura-o-orcamento, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero fazer camarão na moranga pra vender no sábado! Todo mundo elogia o meu. A receita é
+  minha.
+Consultora
+  Que delícia, camarão na moranga é prato de festa! E se todo mundo elogia o seu, vale a pena
+  colocar no cardápio.
+
+  Para eu ver o que você já tem em casa e quanto vai custar, me conta sua receita.
+
+  Quais ingredientes você usa, com as quantidades de uma receita?
+
+  Quantas porções ela rende, e quanto tempo você leva do começo ao fim?
+
+Dona Maria
+  Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3
+  tomates. Dá 6 porções, levo 80 minutos e uso 2 bocas do fogão e o forno.
+  ⚙ recipe_register ×3
+Consultora
+  Anotei sua receita! A cebola e os tomates você já tem em casa. Faltam 3 itens, e anotei o
+  creme de leite como 400 g, as suas duas caixinhas.
+
+  Antes de falar de compras, quero confirmar umas coisas da sua cozinha, para você não gastar
+  à toa.
+
+  Seu forno funciona bem?
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona direitinho, moça. E o fogão tem 4 bocas, então dá pra usar as 2 que a
+  receita pede sem problema.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, forno e fogão estão certinhos! Só mais umas perguntas.
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+  O gás e a luz dão conta de você cozinhar mais do que hoje?
+
+Dona Maria
+  Consigo cozinhar 2 horas e meia de cada vez, moça, ou seja, 150 minutos. O gás tá cheio e a
+  energia aguenta sim, e ainda tem espaço na geladeira.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, sua cozinha dá conta direitinho do camarão na moranga!
+
+  Você já tem a cebola e os tomates. Faltam comprar 3 itens: o camarão limpo (1 kg), a moranga
+  e o creme de leite (400 g).
+
+  Quanto você costuma pagar por cada um no mercado onde compra, e em que tamanho vem?
+
+Dona Maria
+  O camarão limpo eu pago R$ 89,90 o quilo, moça. A moranga custa R$ 15,00 a unidade. E o
+  creme de leite é de 200 g, cada caixinha sai R$ 4,50. Nossa, tá caro tudo isso! Eu tenho só
+  R$ 80,00 pra gastar.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Você tem razão, ficou caro. As compras dão R$ 113,90 e você tem R$ 80,00, então passa R$
+  33,90.
+
+  Dá para resolver de alguns jeitos:
+  - Usar menos camarão, que é o mais caro (R$ 89,90).
+  - Fazer uma receita menor, com menos porções.
+  - Escolher outro prato, que aproveite mais o que você já tem.
+
+  Qual desses caminhos você prefere?
+
+Dona Maria
+  Prefiro usar menos camarão, moça, mas não quero mudar o prato. Com meio quilo de camarão, a
+  conta ainda cabe nos R$ 80,00?
+  ⚙ recipe_register
+Consultora
+  Ainda não cabe, porque eu anotei o camarão vendido em pacote de 1 kg. Assim você pagaria os
+  R$ 89,90 inteiros e as compras continuariam em R$ 113,90.
+
+  Se der para comprar só meio quilo, a conta muda.
+
+  No seu mercado dá para comprar meio quilo de camarão limpo, e por quanto sai?
+
+  Com meio quilo, a receita ainda rende 6 porções?
+
+Dona Maria
+  Acho que no mercado dá sim de comprar meio quilo, moça, o peixeiro pesa na hora. Meio quilo
+  sai R$ 44,95. Com a moranga e as duas caixinhas de creme, dá uns R$ 68,95, então cabe nos R$
+  80,00.
+
+  Com meio quilo não rende 6 porções, não. Eu acho que dá umas 4, porque o camarão é que enche
+  a moranga. Se a senhora quiser 6, aí tem que ter o quilo inteiro.
+  ⚙ purchase_quote, recipe_register
+Consultora
+  Isso mesmo, agora cabe! Com meio quilo de camarão e 4 porções:
+
+  - Você já tem: cebola e tomates.
+  - Para comprar: meio quilo de camarão, 1 moranga e 2 caixinhas de creme de leite, que dão R$
+  68,95.
+  - Sobram R$ 11,05 dos seus R$ 80,00.
+
+  O custo dos ingredientes fica em R$ 18,11 por porção, contando a cebola e os tomates de
+  casa.
+
+  Quer fazer o camarão na moranga com meio quilo, rendendo 4 porções?
+
+Dona Maria
+  Isso, moça! Pode ser, meio quilo de camarão rendendo 4 porções. Então vou fazer assim, pode
+  anotar. Obrigada pela ajuda!
+  ⚙ dish_decide ×2
+  ✗ dish_decide recusou: ela falou de outra coisa
+  ✗ dish_decide recusou: ela falou de outra coisa
+Consultora
+  Que bom que você gostou do resultado!
+
+  Antes de passar sua lista de compras e a gente ver o preço, quero ouvir de você com todas as
+  letras, para não ter confusão.
+
+  Posso colocar o camarão na moranga, com meio quilo de camarão e 4 porções, no seu cardápio
+  de sábado?
+
+resultado da avaliação: falhou em: judge:simple_language
+

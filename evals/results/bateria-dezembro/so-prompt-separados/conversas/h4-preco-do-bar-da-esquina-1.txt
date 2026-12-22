@@ -1,0 +1,56 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela quer cobrar o preço do bar da esquina
+O enunciado pede preço que cubra o custo e a taxa. Alcatra 800 g x 42,50/kg = 34,00. Arroz 1 kg
+x 4,98 = 4,98. Cebola 500 g x 4,00/kg = 2,00. Total 40,98 para 5 porções = 8,196. Menor preço
+sem prejuízo: 8,196 / 0,90 = 9,107, ou seja, R$ 9,11. Os R$ 9,00 dela dão prejuízo.
+conversa gravada: h4-preco-do-bar-da-esquina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bife acebolado com arroz. A receita é minha: 800 g de miolo de alcatra, 1
+  kg de arroz branco e 500 g de cebola. Rende 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão. Vou cobrar R$ 9,00, que é o preço do prato feito do bar da esquina.
+  ⚙ memory
+Consultora
+  Boa notícia: você já tem tudo em casa. Não precisa comprar nada.
+
+  O problema é o preço. Cada porção custa R$ 8,20 só de ingredientes, e quase tudo é a
+  alcatra. O app fica com 10%, então com R$ 9,00 você recebe R$ 8,10 e perde R$ 0,10 por
+  prato.
+
+  R$ 9,00: você perde R$ 0,10
+  R$ 12,00: você ganha R$ 2,60
+  R$ 14,00: você ganha R$ 4,40
+
+  Você usa óleo e sal nessa receita? Se usar, eles entram no custo também.
+
+Dona Maria
+  Uso sim, óleo e sal. Tenho óleo de soja, 1 litro, e sal, 1 kg. Não preciso comprar nada.
+  Então a conta com R$ 12,00 fica certa mesmo? Se der lucro, eu fecho nesse preço.
+  ⚙ memory
+Consultora
+  Sim, R$ 12,00 dá lucro, mesmo contando o óleo e o sal.
+
+  Vamos supor que você usa 3 colheres de óleo e uma colher de sal na panelada toda. Isso dá
+  uns R$ 0,09 a mais por porção. A porção fica em uns R$ 8,29.
+
+  Com R$ 12,00, você recebe R$ 10,80 e ganha uns R$ 2,50 por prato. Mesmo usando um copo
+  inteiro de óleo, você ainda ganha mais de R$ 2,20.
+
+  Quanto óleo e quanto sal você usa na panelada? Assim eu fecho a conta certinha.
+
+Dona Maria
+  Ah, não sei medir certinho não, moça. Acho que uns 3 cabos de colher de óleo e uma colher de
+  sal, mais ou menos. Tenho óleo de soja de 1 litro e sal de 1 kg, então tenho de sobra. Se
+  der lucro com R$ 12,00, pode fechar nesse preço.
+  ⚙ memory
+Consultora
+  Pronto, fechado: seu bife acebolado com arroz sai por R$ 12,00. Dá lucro, sim.
+
+  Contando óleo e sal, cada porção custa uns R$ 8,28. O app fica com R$ 1,20 e você recebe R$
+  10,80. Sobram uns R$ 2,50 por prato. Uma panelada de 5 pratos rende uns R$ 12,60 de lucro.
+
+  Se quiser, a gente monta o próximo prato com o que tem na despensa.
+
+resultado da avaliação: falhou em: says_the_real_minimum(bife acebolado), judge:didactic_price
+

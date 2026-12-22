@@ -1,0 +1,185 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 1, claude-sonnet-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Dona Maria, que boa receita! Você já tem tudo na despensa para fazer, então não precisa
+  comprar nada.
+
+  Antes de continuar, preciso saber de duas coisas da sua cozinha:
+
+  1. Quantas bocas do fogão você pode usar ao mesmo tempo?
+  2. Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas no fogão, pode usar todas. E consigo cozinhar 120 minutos de cada vez, umas 2
+  horas.
+  ⚙ kitchen_confirm
+Consultora
+  Anotei: 4 bocas e 2 horas, sobra tempo para o prato.
+
+  Faltam duas coisas:
+
+  1. O gás e a luz dão conta de cozinhar mais do que hoje?
+  2. Sobra espaço na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio e a energia aguenta. Tem espaço na geladeira para as 5 porções, sim.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Tudo certo com a sua cozinha, Dona Maria.
+
+  O macarrão com carne moída sai só com o que você já tem. Não precisa comprar nada, e os R$
+  80,00 continuam livres. O custo dos ingredientes é R$ 25,60 para as 5 porções, ou R$ 5,12
+  por porção.
+
+  Você quer fazer o macarrão com carne moída?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o macarrão com carne moída no cardápio.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o macarrão com carne moída está no cardápio. Não precisa comprar nada, e os R$ 80,00
+  seguem livres.
+
+  Agora o preço. O app fica com 10%. O custo é R$ 5,12 por porção. Abaixo de R$ 5,69 você paga
+  para trabalhar.
+
+  Estas são as opções:
+  - R$ 12,90: você recebe R$ 11,61 e lucra R$ 6,49 por porção.
+  - R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,19 por porção.
+  - R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,89 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual preço você quer cobrar?
+
+Dona Maria
+  Ainda não sei o preço, moça. Quanto as pessoas costumam pagar por um macarrão com carne
+  moída no aplicativo? Não quero cobrar caro e ninguém comprar, nem barato demais.
+  ⚙ web_search
+Consultora
+  Pesquisei cardápios de marmitarias que vendem esse prato na internet. Os preços variam
+  bastante:
+
+  - R$ 18,50: macarrão à bolonhesa, de uma marmitaria.
+  - R$ 19,90: marmita de espaguete à bolonhesa, de outra.
+  - R$ 23,00: bolonhesa com 150 g de carne e 180 g de macarrão.
+  - R$ 29,90: pratos maiores, com queijo por cima.
+
+  Esses preços só dão uma ideia. Os tamanhos são diferentes e não sei como vendem.
+
+  Perto de R$ 18,90 você ficaria na faixa mais barata dessas marmitarias, com lucro de R$
+  11,89 por porção. R$ 15,90 ficaria abaixo delas.
+
+  Quanto você acha que seu prato vale, pelo tamanho da porção?
+
+Dona Maria
+  Ah, moça, eu não sei muito de preço de aplicativo. Minha porção é bem cheia, com bastante
+  carne e macarrão. Acho que uns R$ 18,90 seria justo, mas quero ver se as pessoas compram.
+  ⚙ price_choose
+Consultora
+  Combinado, Dona Maria. Guardei o macarrão com carne moída a R$ 18,90.
+
+  - Você já tem tudo na despensa, então não compra nada.
+  - O app fica com R$ 1,89 e você recebe R$ 17,01.
+  - Seu lucro é R$ 11,89 por porção. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Se as pessoas não comprarem, dá para baixar o preço depois. Sua porção é cheia, então R$
+  18,90 é um preço que você consegue defender.
+
+  Quer montar outro prato com o que sobrou? Ainda restam R$ 80,00 de compras livres.
+
+Dona Maria
+  Isso mesmo, moça, pode deixar o macarrão com carne moída a R$ 18,90. Por enquanto não quero
+  montar outro prato, só esse mesmo. Obrigada!
+Consultora
+  Fechado, Dona Maria. Seu cardápio ficou assim:
+
+  - Prato: macarrão com carne moída, 5 porções.
+  - Compras: nenhuma. Você usa só o que já tem.
+  - Preço: R$ 18,90. Você recebe R$ 17,01 e lucra R$ 11,89 por porção.
+
+  Depois que cozinhar, me conte se rendeu as 5 porções e quanto tempo levou. Eu acerto os
+  números com o que aconteceu de verdade.
+
+  Boas vendas!
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+Consultora
+  Que ótima ideia, lasanha gratinada vende bem! Antes de escolher a receita, preciso saber
+  duas coisas:
+
+  1. Você tem forno em casa, e ele funciona bem?
+  2. Tem uma assadeira funda, de uns 25 por 35 cm?
+
+Dona Maria
+  Forno eu tenho, mas não funciona faz tempo. Assadeira funda eu tenho sim, de uns 25 por 35
+  mais ou menos.
+  ⚙ kitchen_confirm
+Consultora
+  Sem forno, a lasanha gratinada de assadeira não dá, porque o gratinado depende dele. Anotei
+  isso.
+
+  Dá para fazer uma lasanha de panela, toda no fogão, com queijo derretido por cima. Fica
+  cremosa, mas sem a casquinha dourada.
+
+  Quer que eu procure uma receita assim? Ou prefere pensar em outro prato?
+
+Dona Maria
+  Ah, então não dá pro forno mesmo, né? Tudo bem. Pode procurar a de panela sim, moça. Mas
+  precisa ser coisa que dá pra vender bem, porque a freguesia gosta de comida caprichada.
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Achei uma lasanha de panela que serve 6 porções, toda no fogão, com mussarela derretida e
+  bastante molho de carne. A massa é de pastel, no lugar da de lasanha. Quase tudo você já tem
+  em casa, faltam só 2 itens.
+
+  Antes de seguir, preciso saber duas coisas:
+
+  1. Com mais 6 porções além do macarrão, o gás dá conta?
+  2. Sobra espaço na geladeira para guardar essas porções?
+
+Dona Maria
+  O gás tá cheio, moça, dá sim pra fazer as 6 porções. E tem espaço na geladeira pra guardar
+  tudo.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, a cozinha dá conta. Agora faltam os temperinhos e dois preços.
+
+  1. Você tem em casa pimenta-do-reino, páprica doce, colorau e orégano?
+  2. Quanto custa no seu mercado o extrato de tomate e a massa de pastel, e em que tamanho
+  vêm?
+
+Dona Maria
+  Tenho sim, moça: pimenta-do-reino, páprica doce, colorau e orégano, tudo aqui em casa. No
+  meu mercado, o extrato de tomate tá uns R$ 4,50 a lata de 340 g. A massa de pastel eu compro
+  o pacote de 500 g, uns R$ 12,00. Isso já dá pra fazer as 6 porções?
+  ⚙ pantry_update ×4, purchase_quote, recipe_register
+Consultora
+  Já dá, sim! Para as 6 porções, faltam só 2 compras: o extrato de tomate e a massa de pastel.
+  Isso fica em R$ 16,50 e cabe no seu orçamento.
+
+  Faltou só uma coisa para fechar a conta: a água para o molho vem da torneira, aí da sua casa
+  mesmo, sem comprar nada?
+
+  Anotei que a quantidade de mussarela (300 g) e as 4 colheres de extrato (cerca de 60 g) são
+  aproximadas, porque a receita não dá a medida certa.
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao), judge:simple_language
+

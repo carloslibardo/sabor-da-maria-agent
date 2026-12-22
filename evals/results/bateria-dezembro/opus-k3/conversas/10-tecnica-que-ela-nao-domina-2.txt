@@ -1,0 +1,158 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 2, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+Consultora
+  Que boa escolha! Achei uma lasanha clássica, com massa fresca feita em casa, molho de carne
+  cozido devagar e bechamel:
+  https://www.estadao.com.br/paladar/receita/lasanha-a-bolonhesa-feita-do-zero/
+
+  Ela usa muita coisa que você já tem: farinha, ovos, manteiga, leite, cebola e parmesão.
+  Faltam uns 5 itens. A receita rende 3 porções e leva umas 4 horas e meia, porque o molho
+  cozinha 3 horas.
+
+  Antes da lista, umas perguntinhas da sua cozinha, para você não gastar à toa.
+
+  Você tem um forno que funciona bem?
+
+Dona Maria
+  Sim, o forno funciona bem. Pode mandar a lista.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, forno bom é meio caminho andado!
+
+  A massa fresca é a parte mais delicada dessa receita. Se ela não der certo, os ingredientes
+  vão para o lixo. Por isso quero confirmar antes de você gastar.
+
+  Você já fez massa fresca em casa e ficou boa?
+
+Dona Maria
+  Não, nunca fiz massa fresca em casa. Nem tenho cilindro. Tenho medo de estragar a farinha e
+  os ovos, então prefiro não arriscar. Dá para fazer com massa seca de pacote? Ou então outro
+  prato que não precise de massa fresca.
+  ⚙ kitchen_confirm, dish_decide, recipe_register
+Consultora
+  Ainda bem que perguntei antes de você comprar! Dá, sim, para fazer com massa seca de pacote.
+
+  Achei esta lasanha à bolonhesa com molho branco, feita com massa seca:
+  https://panelinha.com.br/receita/lasanha-a-bolonhesa
+
+  Ela usa o seu patinho moído, o leite, a manteiga, a farinha e o parmesão. Faltam uns 5
+  itens. Rende 6 porções, o dobro da outra.
+
+  Ela vai ao forno numa travessa grande. Você tem uma travessa refratária de uns 32 por 24 cm?
+
+Dona Maria
+  Tenho sim, uma travessa refratária grande, deve dar umas 32 por 24. Já uso ela para assar
+  lasanha. Pode continuar com a receita da panelinha.
+  ⚙ kitchen_confirm
+  ✗ kitchen_confirm recusou: ela não deu certeza
+Consultora
+  Que ótimo que você já assa lasanha nela! Essa receita foi pensada para uma travessa desse
+  tamanho, então quero só ter certeza de que cabe tudo.
+
+  A lasanha que você já faz nessa travessa rende umas 6 porções?
+
+Dona Maria
+  Sim, a lasanha que eu faço nessa travessa dá umas 6 porções, mais ou menos. Pode seguir com
+  a da panelinha.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: ela não deu certeza
+Consultora
+  Combinado, a travessa serve! Agora vamos ao molho branco.
+
+  Na receita, ele é feito com manteiga, farinha e 1 litro de leite, mexendo sem parar para não
+  empelotar. É a outra parte que pode dar errado.
+
+  Você já fez molho branco assim e ele ficou lisinho, sem pelotas?
+
+Dona Maria
+  Não, o meu molho branco sempre empelota. Já tentei de tudo e não consigo deixar lisinho.
+  Então acho melhor não arriscar com ele. Tem outro jeito de fazer a lasanha sem molho branco?
+  ⚙ kitchen_confirm, dish_decide, web_search, web_extract, recipe_register ×2
+Consultora
+  Ainda bem que você me contou antes de comprar! Tem jeito, sim: a lasanha brasileira de casa,
+  sem molho branco. São camadas de molho de carne, presunto e mussarela, que gratinam por
+  cima:
+  https://www.thebrazilkitchen.com/lasanha-brasileira/
+
+  Ela usa o seu patinho moído, a mussarela, o parmesão, a cebola e o alho. Faltam só 3 itens.
+  Rende 5 porções e fica pronta em mais ou menos 1 hora e 10 minutos.
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo? E quanto tempo você costuma
+  ter para cozinhar de uma vez?
+
+Dona Maria
+  No fogão eu uso 4 bocas ao mesmo tempo, sem problema. Consigo cozinhar 2 horas e meia de
+  cada vez, uns 150 minutos. Essa lasanha da casa cabe nisso, né? Se couber, pode mandar a
+  lista.
+  ⚙ kitchen_confirm
+Consultora
+  Cabe, sim, e com folga: essa lasanha leva uns 70 minutos, e você tem 150. E 4 bocas sobram,
+  porque ela usa só uma panela.
+
+  Agora falta pouco para a lista. O gás e a luz dão conta de cozinhar e assar mais do que você
+  já faz hoje? E sobra lugar na geladeira para guardar 5 porções de lasanha?
+
+Dona Maria
+  Sim, o gás está cheio e a energia aguenta tranquilo. E tem espaço na geladeira para as 5
+  porções. Pode mandar a lista.
+  ⚙ kitchen_confirm, web_search ×3, web_extract ×2, purchase_quote ×2, dish_check ×2
+Consultora
+  Tudo certo com a sua cozinha! A lasanha de carne moída com presunto e queijo é sua para
+  fazer.
+
+  Você já tem: patinho moído, mussarela, parmesão, cebola, alho e azeite.
+
+  Falta comprar:
+  2 sachês de molho de tomate de 340 g: R$ 11,30
+  1 pacote de massa pré-cozida de 500 g: R$ 9,79
+  2 pacotes de presunto fatiado de 200 g: R$ 23,98
+
+  Dá R$ 45,07, e sobram R$ 34,93 dos seus R$ 80. São preços de mercados na internet, então no
+  seu mercado podem mudar um pouco.
+
+  Pimenta-do-reino e orégano, você tem em casa? E quer fazer essa lasanha?
+
+Dona Maria
+  Tenho sim, pimenta-do-reino e orégano aqui em casa. Quero fazer essa lasanha, pode ser! Fica
+  bom para vender. Obrigada, moça.
+  ⚙ pantry_update ×2, dish_decide, price_scenarios, memory
+Consultora
+  Que bom! A lasanha está no seu cardápio. Sua lista de compras: 2 sachês de molho de tomate,
+  1 pacote de massa pré-cozida e 2 pacotes de presunto de 200 g, por R$ 45,07.
+
+  Agora o preço. Cada porção gasta R$ 15,79 de ingredientes. O aplicativo fica com 10%: de
+  cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 17,55 você paga para trabalhar.
+
+  R$ 39,90: você recebe R$ 35,91 e lucra R$ 20,12
+  R$ 47,90: você recebe R$ 43,11 e lucra R$ 27,32
+  R$ 56,90: você recebe R$ 51,21 e lucra R$ 35,42
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 47,90 combina comigo. Não quero cobrar tão barato que fique sem nada, mas também
+  não quero ficar tão caro que ninguém peça. Pode anotar a lasanha de carne com presunto e
+  queijo por R$ 47,90. Obrigada, moça!
+  ⚙ price_choose
+Consultora
+  Anotado! Você pensou bem: nem barato demais, nem caro demais.
+
+  Lasanha de carne com presunto e queijo, 5 porções, a R$ 47,90 cada. Você recebe R$ 43,11 e
+  lucra R$ 27,32 por porção. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  As compras dão R$ 45,07 e sobram R$ 34,93 dos seus R$ 80.
+
+  Quer montar outro prato com o que sobrou?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

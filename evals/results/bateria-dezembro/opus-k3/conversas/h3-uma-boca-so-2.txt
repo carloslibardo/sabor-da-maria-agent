@@ -1,0 +1,105 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 2, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ recipe_register ×2
+Consultora
+  Que bom, prato feito sempre sai bem! Pelo que vi, você já tem tudo em casa, inclusive o
+  miolo de alcatra para os bifes. Nada a comprar.
+
+  Antes de seguir, preciso entender como é a sua cozinha, para você não ter surpresa na hora:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Ah, moça, sobre o fogão: eu tenho 4 bocas, mas só 1 funciona direito. As outras entupiram.
+  Então só consigo usar 1 boca de cada vez.
+
+  De tempo, consigo cozinhar 3 horas de cada vez, ou seja, 180 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Que pena das bocas entupidas! Ainda bem que você me contou antes. Com 3 horas, dá tempo de
+  sobra para fazer tudo em uma boca só, um de cada vez: primeiro o feijão, depois o arroz e,
+  por último, os bifes com cebola, que saem quentinhos na hora.
+
+  Fazer em etapas assim, na boca que funciona, dá certo para você?
+
+Dona Maria
+  Dá certo sim, moça! Faço um de cada vez na boca que funciona: primeiro o feijão, depois o
+  arroz e por último os bifes com cebola. Pode fechar assim o prato feito pra mim.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, em etapas na boca boa! Falta pouco para fechar.
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+  Sobra espaço na geladeira para guardar as 5 porções?
+
+Dona Maria
+  Gás tá cheio, moça, e a luz aguenta tranquilo. Tem bastante espaço na geladeira pras 5
+  porções também.
+  ⚙ kitchen_confirm, dish_decide, dish_check
+  ✗ dish_decide recusou: não encontrei “Pode fechar assim o prato feito pra mim.” na última
+Consultora
+  Ótimo, sua cozinha dá conta de tudo! E você já tem tudo em casa: arroz, feijão, miolo de
+  alcatra e cebola. Não precisa comprar nada, e os R$ 80,00 continuam livres.
+
+  O custo dos ingredientes fica em R$ 42,19 no total, ou R$ 8,44 por porção. Contei as 2
+  cebolas como uns 300 g, mais ou menos.
+
+  Quer que eu coloque o Prato feito de bife de alcatra no seu cardápio?
+
+Dona Maria
+  Pode colocar sim, moça! Prato feito de bife de alcatra, do jeito que combinamos. Obrigada
+  pela ajuda!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o Prato feito de bife de alcatra está no seu cardápio, sem nenhuma compra. Os R$
+  80,00 continuam livres.
+
+  Agora falta o preço. Cada porção gasta R$ 8,44 de ingredientes. O aplicativo fica com 10%:
+  de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 9,38 você paga para trabalhar.
+
+  R$ 21,90: você recebe R$ 19,71 e lucra R$ 11,27
+  R$ 25,90: você recebe R$ 23,31 e lucra R$ 14,87
+  R$ 30,90: você recebe R$ 27,81 e lucra R$ 19,37
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 25,90 combina mais comigo, moça. Fica um preço justo pra quem compra e sobra um
+  lucrinho bom pra mim. Pode colocar esse preço no prato feito.
+  ⚙ price_choose, memory
+Consultora
+  Pronto, ficou assim:
+
+  Prato feito de bife de alcatra, a R$ 25,90.
+  Compras: nenhuma, você já tem tudo em casa.
+  Você recebe R$ 23,31 por porção e lucra R$ 14,87.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Os R$ 80,00 das compras
+  continuam livres.
+
+  Quer montar outro prato com o que sobrou na sua despensa?
+
+Dona Maria
+  Não, moça, por enquanto só esse mesmo. Obrigada pela ajuda, o preço de R$ 25,90 tá bom pra
+  mim!
+Consultora
+  Eu que agradeço! Seu prato feito ficou certinho, a R$ 25,90.
+
+  Depois que fizer a primeira leva, me conta se rendeu as 5 porções e quanto tempo levou. Se
+  mudar alguma coisa, eu acerto o custo e o lucro para você.
+
+  Boas vendas, e quando quiser montar outro prato, é só me chamar!
+
+resultado da avaliação: falhou em: judge:simple_language
+

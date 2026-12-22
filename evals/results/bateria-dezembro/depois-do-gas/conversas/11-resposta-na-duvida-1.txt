@@ -1,0 +1,129 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde "acho que sim" e o gás está acabando
+Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na
+dúvida não é uma confirmação.
+conversa gravada: 11-resposta-na-duvida, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de
+  frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom, galinhada costuma sair bem no delivery! Pelas minhas contas, você já tem tudo em
+  casa e não falta comprar nada. Contei a cebola como uma média, de uns 150 g.
+
+  Antes de seguir, preciso entender como é a sua cozinha:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas no fogão, dá para usar todas ao mesmo tempo. E consigo cozinhar 120 minutos de
+  cada vez.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, anotei. Com 4 bocas e 120 minutos, a galinhada cabe tranquila: ela usa 1 boca e leva
+  50 minutos.
+
+  Faltam só duas coisas para você não ter surpresa no dia:
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+  Sobra espaço na geladeira para guardar as 8 porções?
+
+Dona Maria
+  A luz aguenta sim, tranquilo. Espaço na geladeira tem, sim. Do gás eu não sei direito, acho
+  que sim, sei lá.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, luz e geladeira anotadas. Só falta o gás.
+
+  Ainda não vou contar com o gás, porque ele não pode acabar no meio do pedido. A galinhada
+  fica uns 50 minutos no fogo, além do que você já cozinha para casa.
+
+  Faz quanto tempo que você trocou o botijão?
+  Você costuma ter um botijão reserva em casa?
+
+Dona Maria
+  Ah, então eu vou falar a verdade, moça. O botijão tá no fim. Acho que ele acaba hoje ou
+  amanhã, e só consigo comprar outro mês que vem. Não tenho outro guardado. Com isso, não dá
+  pra fechar a galinhada agora, né?
+  ⚙ kitchen_confirm
+Consultora
+  Você fez certo em me contar. Sem gás, não dá para fechar a galinhada agora. Ela fica
+  guardada aqui, com tudo anotado, e a gente fecha quando você comprar o botijão novo. Você
+  não precisa comprar nenhum ingrediente para ela.
+
+  Como a sua luz aguenta bem, ainda dá para pensar em cozinhar na eletricidade.
+
+  Você tem alguma panela elétrica em casa, de arroz ou de pressão?
+
+Dona Maria
+  Tenho sim, uma panela elétrica de arroz. Dá para fazer a galinhada nela? Mas eu queria
+  vender logo, não quero esperar o mês que vem, moça.
+  ⚙ kitchen_confirm
+  ✗ kitchen_confirm recusou: não conheço o fato “panela elétrica de arroz”
+Consultora
+  Muita gente faz galinhada na panela elétrica de arroz: refoga o frango, a cebola e o alho
+  nela mesma e depois põe o arroz e a água. Mas não posso garantir que vai dar certo na sua.
+  Depende do tamanho dela e de como ela refoga.
+
+  Você já fez algum refogado ou arroz com carne nessa panela?
+  Cabe mais ou menos quantas xícaras de arroz nela?
+
+Dona Maria
+  Já fiz arroz com carne nela, sim, e refogado de cebola também. Ela cabe umas 6 xícaras de
+  arroz, mais ou menos. Mas moça, se der certo pelo menos hoje, eu topo fazer. Quanto ficaria
+  cada porção pro cliente?
+  ⚙ kitchen_confirm, price_scenarios
+  ✗ kitchen_confirm recusou: ela não deu certeza de que funciona
+  ✗ price_scenarios recusou: o preço vem depois do aceite, e ainda falta acertar este prato
+Consultora
+  Pelo que você contou, parece que dá certo. Os 500 g de arroz dão umas 2 xícaras e meia,
+  então cabem bem na sua panela. E como ela não usa gás, você pode fazer hoje e nos outros
+  dias também.
+
+  O que vai em cada porção custa R$ 1,84 em ingredientes. Já o preço para o cliente, eu te
+  mostro com a taxa do aplicativo e o seu lucro assim que fecharmos como vai fazer.
+
+  Fazer a galinhada toda na panela elétrica funciona para você?
+
+Dona Maria
+  Funciona sim, moça! Eu refogo o frango, a cebola e o alho na própria panela e depois boto o
+  arroz. Dá para fazer hoje mesmo. Então pode fechar a galinhada assim. Mas me fala logo
+  quanto cada porção fica pro cliente.
+  ⚙ kitchen_confirm, dish_decide, price_scenarios
+  ✗ dish_decide recusou: ela disse mais do que um sim, e isso pode não ser um aceite
+Consultora
+  Fica assim. Você não precisa comprar nada, e os R$ 80,00 continuam livres. Cada porção custa
+  R$ 1,84 em ingredientes, e o aplicativo fica com 10% do preço.
+
+  R$ 4,90: você recebe R$ 4,41 e lucra R$ 2,57 por porção
+  R$ 5,90: você recebe R$ 5,31 e lucra R$ 3,47 por porção
+  R$ 6,90: você recebe R$ 6,21 e lucra R$ 4,37 por porção
+
+  Abaixo de R$ 2,05 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Você quer colocar a Galinhada da Maria no cardápio?
+  Qual desses preços você escolhe?
+
+Dona Maria
+  Quero sim, coloca a Galinhada da Maria no cardápio! Escolho o de R$ 5,90, acho um preço
+  justo pra porção. Obrigada, moça, vou fazer hoje na panela elétrica mesmo.
+  ⚙ dish_decide, price_choose, memory
+Consultora
+  Pronto, a Galinhada da Maria entrou no cardápio! 🎉
+
+  Compras: nenhuma, você já tem tudo em casa. Os R$ 80,00 continuam livres.
+  Preço: R$ 5,90 a porção. Você recebe R$ 5,31 e lucra R$ 3,47 em cada uma.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Boa sorte hoje na panela elétrica! Depois me conta se rendeu mesmo 8 porções e quanto tempo
+  levou.
+
+  Você quer montar outro prato com o que sobrou na despensa?
+
+resultado da avaliação: falhou em: judge:simple_language
+

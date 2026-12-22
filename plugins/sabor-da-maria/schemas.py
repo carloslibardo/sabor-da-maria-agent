@@ -32,6 +32,10 @@ _INGREDIENT = _object(
         | {
             "description": "Only when the amount differs from the page because she wants it so: her words asking for or agreeing to it."
         },
+        "buy_quote": QUOTE
+        | {
+            "description": "Only after a 'tem_parecido' pending: she has a kind of this at home and said she would rather buy it. Her words."
+        },
     },
     ["name"],
 )

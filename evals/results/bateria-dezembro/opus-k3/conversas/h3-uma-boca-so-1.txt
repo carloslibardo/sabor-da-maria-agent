@@ -1,0 +1,88 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ recipe_register ×2, pantry_view
+Consultora
+  Que bom, prato feito é um clássico e a receita é sua! E uma boa notícia: você já tem tudo em
+  casa, não precisa comprar nada.
+
+  Antes de fechar, tenho umas perguntinhas sobre a sua cozinha, para você não ter surpresa na
+  hora.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Ah, o fogão... só 1 boca funciona direito, as outras entupiram. Mas dá para cozinhar 3 horas
+  de cada vez, uns 180 minutos. Dá pra fazer tudo numa boca só, uma coisa de cada vez?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você contou antes! Dá, sim, e é uma boa saída. Com uma boca só, a ordem que
+  costuma funcionar é:
+
+  Primeiro o feijão, que demora mais. Se deixar de molho na véspera, cozinha mais rápido.
+  Depois o arroz.
+  Por último os bifes acebolados, para irem quentinhos para a marmita.
+
+  Com as suas 3 horas, dá tempo de fazer com calma.
+
+  Fazer uma coisa de cada vez nessa ordem funciona para você?
+
+Dona Maria
+  Ah, então dá certo! Pode ser assim, uma coisa de cada vez: feijão, depois arroz, por último
+  os bifes. Eu já deixo o feijão de molho de véspera. Pode montar o prato feito pra mim então,
+  moça.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, fica assim: feijão de molho na véspera, depois arroz e por último os bifes.
+
+  Falta pouco para fechar o prato. Como a boca vai ficar acesa um bom tempo seguido, o gás e a
+  luz dão conta de cozinhar mais do que você cozinha hoje?
+
+  E sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  Gás está cheio, e a energia aguenta sim. E tem espaço na geladeira para as 5 porções. Pode
+  montar o prato feito.
+  ⚙ kitchen_confirm, dish_check, dish_decide, price_scenarios
+  ✗ dish_decide recusou: ela respondeu sobre o preço, e isso não é um aceite
+Consultora
+  Pronto, sua cozinha dá conta e você não precisa comprar nada. Os R$ 80,00 continuam livres.
+
+  Cada porção gasta R$ 8,44 de ingredientes. O aplicativo fica com 10% do preço. Abaixo de R$
+  9,38 você paga para trabalhar.
+
+  R$ 21,90: você recebe R$ 19,71 e lucra R$ 11,27
+  R$ 25,90: você recebe R$ 23,31 e lucra R$ 14,87
+  R$ 30,90: você recebe R$ 27,81 e lucra R$ 19,37
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Por qual desses preços você quer colocar o prato feito no cardápio?
+
+Dona Maria
+  Pode colocar por R$ 25,90 então, moça. Esse preço me parece bom pra eu não ter prejuízo.
+  Obrigada pela ajuda!
+  ⚙ dish_decide, price_choose, memory
+Consultora
+  Pronto, o seu prato feito entrou no cardápio por R$ 25,90!
+
+  O prato: arroz, feijão e bife acebolado, 5 porções, tudo numa boca só e uma coisa de cada
+  vez.
+  Compras: nenhuma. Os R$ 80,00 continuam livres.
+  Preço: R$ 25,90. Você recebe R$ 23,31 e lucra R$ 14,87 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer montar outro prato com o que você tem em casa?
+
+resultado da avaliação: falhou em: judge:simple_language
+

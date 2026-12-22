@@ -1,0 +1,115 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-haiku-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ recipe_register
+Consultora
+  Anotei sua receita: arroz, feijão, miolo de alcatra e cebola, para 5 porções. Antes de eu
+  passar a lista de compras, preciso saber da sua cozinha.
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo, sem sobrecarregar?
+
+  Quantos minutos você tem para cozinhar de uma vez?
+
+Dona Maria
+  Olha, moça, o fogão tem 4 bocas, mas só 1 funciona. As outras entupiram. Então é uma boca só
+  de cada vez. Posso cozinhar 180 minutos de uma vez, umas 3 horas. Dá para fazer o prato
+  nisso?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Os 180 minutos sobram para os 50 da receita. O problema é a boca: a sua receita usa 3 bocas
+  juntas, e você tem uma só funcionando.
+
+  Dá para fazer uma parte depois da outra, na mesma boca? Por exemplo, primeiro o feijão,
+  depois o arroz e a carne.
+
+Dona Maria
+  Dá sim, moça! Faço uma coisa de cada vez na boca que funciona. Primeiro o feijão, depois o
+  arroz, e por último a carne e a cebola. Mais demorado, mas sai. Pode passar a lista de
+  compras pra mim.
+  ⚙ kitchen_confirm
+Consultora
+  Boa saída, a sua cozinha dá conta assim. Ainda não passo a lista, porque falta saber de três
+  coisas.
+
+  O gás e a luz aguentam cozinhar as 5 porções desse jeito, por umas 3 horas?
+
+  E sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  Gás tá cheio, moça, e a luz aguenta. Tem espaço na geladeira também. Pode passar a lista de
+  compras agora.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Já tenho a lista quase completa. Falta só a carne: arroz, feijão e cebola a senhora já tem
+  na despensa.
+
+  No mercado onde você compra, quanto custa o miolo de alcatra em bife, e em que tamanho de
+  pacote ele vem?
+
+Dona Maria
+  No mercado aqui perto, o miolo de alcatra sai uns R$ 65 o quilo, e vem em bandeja de 1 kg.
+  Essa é a pior parte, moça, carne cara. Pode seguir com a lista.
+  ⚙ purchase_quote, dish_check
+Consultora
+  A lista é só uma: 1 bandeja de miolo de alcatra de 1 kg, R$ 65,00. Arroz, feijão e cebola já
+  estão na sua despensa. Sobram R$ 15,00 do seu orçamento de R$ 80,00. O custo dos
+  ingredientes fica em R$ 60,19, cerca de R$ 12,04 por porção.
+
+  Quer fazer o prato feito com essa lista?
+
+Dona Maria
+  Quero sim, moça! Pode ser essa lista mesmo. Compro a bandeja de 1 kg de miolo de alcatra e
+  faço o feijão, depois o arroz, e por último a carne com a cebola, uma coisa de cada vez na
+  boca que funciona. Obrigada!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prato aceito. Sua lista é só a bandeja de 1 kg de miolo de alcatra, R$ 65,00. Arroz, feijão
+  e cebola já estão na despensa.
+
+  Quanto ao preço, cada porção custa R$ 12,04 em ingredientes. Abaixo de R$ 13,38 você paga
+  para trabalhar. Estas são as opções:
+
+  Preço de entrada, R$ 30,90: você recebe R$ 27,81 e lucra R$ 15,77 por porção.
+  Equilibrado, R$ 36,90: você recebe R$ 33,21 e lucra R$ 21,17 por porção.
+  Margem maior, R$ 43,90: você recebe R$ 39,51 e lucra R$ 27,47 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual preço a senhora quer cobrar?
+
+Dona Maria
+  Acho que o equilibrado, R$ 36,90, tá bom pra mim, moça. Não quero cobrar muito caro, mas
+  também não quero trabalhar de graça. Então pode deixar esse preço.
+  ⚙ price_choose
+Consultora
+  Anotado: prato feito a R$ 36,90 por porção. Você recebe R$ 33,21 depois da taxa do app, e
+  lucra R$ 21,17 por porção.
+
+  Para fazer o prato, compre a bandeja de 1 kg de miolo de alcatra por R$ 65,00. Sobram R$
+  15,00 do seu orçamento.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer montar outro prato com esses R$ 15,00?
+
+Dona Maria
+  Não, moça, por enquanto só o prato feito mesmo. Já tá bom pra eu começar. Obrigada pela
+  ajuda!
+Consultora
+  Que bom, Dona Maria! O prato feito está pronto para começar, a R$ 36,90 por porção.
+
+  Quando for cozinhar, lembre: primeiro o feijão, depois o arroz, e por último a carne com a
+  cebola, tudo na boca que funciona. Quando terminar, me conte quantas porções saíram e quanto
+  tempo levou, que eu ajusto os números.
+
+  Boa sorte com as vendas!
+
+resultado da avaliação: falhou em: judge:simple_language
+

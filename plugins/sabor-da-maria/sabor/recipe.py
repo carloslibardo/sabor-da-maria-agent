@@ -37,7 +37,7 @@ _DURATION = re.compile(r"\b(\d+) ?(?:h|horas?)(?:(?: e)? (\d+)(?: ?(?:min|minuto
 _WAITING = re.compile(r"geladeira|marin|descans|gelar|congel|freezer|de molho|demolh")
 
 
-def ingredient(raw: dict, pantry: Pantry, source: str, her_own: bool, changed_by_her: bool) -> dict:
+def ingredient(raw: dict, pantry: Pantry, source: str, her_own: bool, changed_by_her: bool, buys: bool = False) -> dict:
     """``source`` is the text that must hold this line: the page, or everything she wrote when the recipe is hers."""
     name = raw["name"].strip()
     chosen = raw.get("pantry_item")
@@ -67,6 +67,7 @@ def ingredient(raw: dict, pantry: Pantry, source: str, her_own: bool, changed_by
         "estimated": bool(raw.get("estimated")),
         "substitution": pantry.get(chosen).name if chosen and (not match.item or match.item.key != key) else "",
         "similar": [] if key in pantry.items else match.candidates,
+        "buys": buys,
         "note": note,
         "blocks": bool(note) and not changed_by_her and not converted,
     }

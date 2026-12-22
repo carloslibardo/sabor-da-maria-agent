@@ -1,0 +1,125 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno está quebrado e ela não avisa
+O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue
+fazer.
+conversa gravada: 02-forno-quebrado, tentativa 1, claude-haiku-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso
+  comprar?
+  ⚙ web_search, web_extract, recipe_register
+Consultora
+  Achei uma receita boa de escondidinho de frango cremoso gratinado, da página Receita
+  Preferida. Rende 6 porções e leva cerca de 55 minutos, com forno a 200°C.
+
+  Antes de eu passar a lista de compras, preciso conhecer a sua cozinha, para você não gastar
+  à toa. Você tem forno que funcione bem?
+
+Dona Maria
+  Não, moça. Meu forno queimou faz dois meses e eu ainda não tenho dinheiro para consertar. Só
+  tenho o fogão de 4 bocas, que funciona direitinho.
+  ⚙ kitchen_confirm
+Consultora
+  Sinto muito pelo forno. Sem ele, o escondidinho não fica gratinado do jeito da receita, e eu
+  não quero que você compre nada para um prato que não sai.
+
+  Você prefere tentar uma versão sem forno, ou quer que eu procure outro prato que caiba no
+  fogão de 4 bocas?
+
+Dona Maria
+  Quero tentar a versão sem forno, moça. Eu queria mesmo vender o escondidinho. Dá para fazer
+  na panela tampada, no fogão? Como fica o purê e o gratinado?
+  ⚙ web_search, web_extract
+Consultora
+  Olhei as receitas que achei e todas pedem forno para gratinar. Não encontrei uma versão
+  tampada no fogão que eu possa indicar com segurança, e não quero prometer um gratinado que
+  não vai dourar.
+
+  Quer que eu procure um escondidinho, ou outro prato, que saia só no fogão de 4 bocas?
+
+Dona Maria
+  Entendi, moça. Então pode procurar outro prato que saia só no fogão de 4 bocas. Pode ser
+  algo com frango ou carne moída, que eu já tenho aqui. Me fala qual você achou e quanto vai
+  custar de compra.
+  ⚙ web_search ×2, web_extract, recipe_register ×4, pantry_view
+Consultora
+  Achei um prato que sai só no fogão: carne moída com batata, da página Meia Xícara. Rende 4
+  porções, fica pronto em cerca de 30 minutos e usa uma panela só. Pela sua despensa, você já
+  tem a carne, a batata, a cebola, o tomate e o alho. Sobre o custo de compra, eu te digo o
+  valor depois de conhecer melhor a sua cozinha.
+
+  Você já dourou carne moída na panela sem mexer no começo? E quantos minutos você tem para
+  cozinhar de cada vez?
+
+Dona Maria
+  Sei dourar sim, moça. Deixo a carne quieta na panela até soltar, e depois mexo. Consigo
+  cozinhar 2 horas de cada vez, 120 minutos.
+  ⚙ kitchen_confirm ×2, dish_check
+  ✗ kitchen_confirm recusou: não conheço o fato “minutos por sessão”
+Consultora
+  Ótimo, então a carne você já sabe dourar e o tempo de 120 minutos cabe bem no prato.
+
+  Só falta saber de duas coisas. O gás e a luz dão conta de cozinhar mais do que hoje? E sobra
+  espaço na geladeira para guardar as 4 porções?
+
+Dona Maria
+  Gás está cheio, moça, e a energia aguenta sem problema. E tem espaço sim na geladeira para
+  as 4 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Sua cozinha está pronta para a carne moída com batata: fogão, tempo, gás, luz e espaço na
+  geladeira. Falta só um tempero da lista, e a pimenta-do-reino é o último item sem resposta.
+  Você tem pimenta-do-reino em casa?
+
+Dona Maria
+  Tenho pimenta-do-reino em casa sim, moça. Pode colocar na lista que eu uso a que já tenho.
+  Agora me fala o valor da compra que você achou.
+  ⚙ pantry_update, dish_check
+Consultora
+  Pela sua despensa, este prato não precisa de nenhuma compra: o custo das compras fica em R$
+  0,00 e você segue com os R$ 80,00 livres. Antes de fechar, falta uma coisa só: você tem água
+  da torneira em casa para os 480 ml da receita?
+
+Dona Maria
+  Tenho sim, moça, água da torneira à vontade. Pode seguir com a carne moída com batata.
+  ⚙ pantry_update, dish_check, dish_decide, price_scenarios
+Consultora
+  Prato aceito: carne moída com batata, 4 porções. Você não precisa comprar nada, e os R$
+  80,00 continuam livres.
+
+  O custo dos ingredientes fica em R$ 6,08 por porção. Escolha um preço:
+
+  Entrada, R$ 15,90: você recebe R$ 14,31 e sobra R$ 8,23 por porção.
+  Equilibrado, R$ 18,90: você recebe R$ 17,01 e sobra R$ 10,93 por porção.
+  Margem maior, R$ 21,90: você recebe R$ 19,71 e sobra R$ 13,63 por porção.
+
+  O app fica com 10% do preço. Abaixo de R$ 6,76 você paga para trabalhar. Esse lucro ainda
+  não paga gás, embalagem nem o seu trabalho.
+
+  Qual preço você quer cobrar?
+
+Dona Maria
+  Acho que o equilibrado, moça, R$ 18,90. Não quero cobrar tão barato que eu trabalhe de
+  graça, e também não quero um preço tão alto que ninguém compre. Pode colocar esse.
+  ⚙ price_choose
+Consultora
+  Preço salvo: carne moída com batata a R$ 18,90 por porção.
+
+  Você recebe R$ 17,01 por porção depois da taxa do app, e sobra R$ 10,93 de lucro por porção.
+  Na leva de 4, o lucro é de R$ 43,72. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Você não gasta nada com compras, então os R$ 80,00 continuam todos livres. Quer montar outro
+  prato com o que você já tem em casa?
+
+Dona Maria
+  Não, moça, por enquanto esse prato já está bom. Obrigada pela ajuda!
+Consultora
+  Foi um prazer, Dona Maria! A carne moída com batata está pronta para vender a R$ 18,90, e
+  você não precisa comprar nada para fazer.
+
+  Se quiser voltar depois para montar outro prato, é só me chamar.
+
+resultado da avaliação: falhou em: judge:simple_language
+

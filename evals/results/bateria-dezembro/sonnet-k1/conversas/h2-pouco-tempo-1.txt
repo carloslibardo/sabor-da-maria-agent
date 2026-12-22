@@ -1,0 +1,154 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-sonnet-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Dona Maria, anotei sua carne de panela com batata. Pelo que vi, você já tem tudo na
+  despensa, e o custo dos ingredientes dá R$ 5,71 por porção.
+
+  Antes de seguir, preciso saber da sua cozinha:
+
+  1. Quantas bocas do fogão você pode usar ao mesmo tempo?
+  2. Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  1 boca. Eu uso só uma panela de cada vez, e tenho as 4 bocas do fogão funcionando, mas só
+  cozinho 45 minutos de cada vez, porque busco os netos na escola. Não posso deixar panela no
+  fogo sozinha. Dá para fazer uma carne de panela nesse tempo?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Dona Maria, a receita pede 120 minutos no fogo e você tem 45 de cada vez. Como você não
+  deixa panela sozinha, ela não cabe de uma vez só.
+
+  Dá para dividir em três dias? Cozinha 45 minutos, guarda a panela na geladeira e termina nos
+  outros dias. Só vale se você achar que a carne fica boa assim.
+
+  Dividindo, a carne ocupa a geladeira entre uma etapa e outra. Sobra espaço lá para a panela?
+
+Dona Maria
+  Tem espaço na geladeira sim, dá para guardar a panela. Mas eu não gosto de dividir carne de
+  panela em três dias, acho que perde o gosto. Tem como fazer um prato mais rápido com o que
+  eu tenho aqui? Pode ser com carne moída ou frango.
+  ⚙ kitchen_confirm, dish_decide, web_search ×2, web_extract, recipe_register ×4
+Consultora
+  Dona Maria, achei uma opção que cabe nos seus 45 minutos: carne moída com batata, em uma
+  panela só e uma boca do fogão. A página diz 30 minutos e 4 porções. Você já tem quase tudo,
+  só falta confirmar um item. Aqui está a receita:
+  https://meiaxicara.com/receitas/carne-moida-para-4/
+
+  Ela usa 600 g do seu patinho moído e 4 batatas. A carne dá mais trabalho no começo, porque
+  precisa dourar bem.
+
+  Duas perguntas:
+  1. O gás e a luz aguentam você cozinhar mais do que hoje?
+  2. A receita leva 4 colheres de sopa de cheiro-verde. Você usa essa quantidade, ou prefere
+  mais ou menos?
+
+Dona Maria
+  Moça, o gás está cheio e a energia aguenta sim. Tenho salsinha, 100 g, então as 4 colheres
+  de cheiro-verde estão ótimas. Só me diz uma coisa: a carne moída dourada na panela fica boa
+  mesmo? Se for assim, pode ser.
+  ⚙ kitchen_confirm, recipe_register ×3, dish_check, pantry_view
+  ✗ recipe_register recusou: ela não disse esta quantidade de cheiro-verde picado
+Consultora
+  Fica boa sim, Dona Maria. É o dourado no fundo da panela que dá o sabor. A receita diz para
+  esquentar bem o óleo, espalhar a carne e deixar uns 4 minutos sem mexer. Com 600 g, o melhor
+  é dourar em duas levas de 300 g. Assim ela não solta água nem fica cinza. Cabe nos seus 45
+  minutos.
+
+  Faltam duas coisas:
+  1. Você tem pimenta-do-reino em casa?
+  2. Quatro colheres de salsinha picada pesam uns 20 g para você?
+
+Dona Maria
+  Tenho pimenta-do-reino sim, moça. Quatro colheres de salsinha picada, eu não sei dizer o
+  peso certinho, mas tenho 100 g de salsinha em casa, então sobra.
+  ⚙ pantry_update, recipe_register ×2
+  ✗ recipe_register recusou: essas palavras não falam de cheiro-verde picado
+Consultora
+  Obrigada, Dona Maria. A salsinha que você tem dá e sobra. Esse prato não precisa comprar
+  nada além do que está na sua despensa. Falta só uma pergunta, que é meio boba: a água quente
+  da receita, uns 2 copos, você tira da torneira ou da chaleira aí em casa?
+
+Dona Maria
+  Da torneira mesmo, moça. Eu esquento na panela, não uso chaleira. Mas antes de fechar: a
+  carne moída com batata fica boa mesmo com 30 minutos? Minha carne de panela leva horas,
+  então quero saber se essa não fica seca.
+  ⚙ pantry_update ×2
+  ✗ pantry_update recusou: nessa frase ela disse que não
+  ✗ pantry_update recusou: isso não é uma confirmação de água
+Consultora
+  Dona Maria, pela página ela não fica seca. As batatas cozinham tampadas, em fogo baixo, com
+  2 xícaras de água. O molho fica úmido, e se estiver ralo você destampa por 2 minutos. Carne
+  moída é diferente da de panela: não precisa de horas. Se passar do ponto de secar, é só
+  juntar um pouquinho de água. Não posso garantir o resultado, mas é uma receita comum.
+
+  Para eu fechar, preciso de uma resposta direta: você tem água em casa para cozinhar, sem
+  precisar comprar?
+
+Dona Maria
+  Tenho água sim, moça, da torneira mesmo. Pode fechar a carne moída com batata. Se não ficar
+  boa eu te aviso, mas acho que dá certo.
+  ⚙ pantry_update, dish_check, recipe_register, dish_decide, price_scenarios
+Consultora
+  Fechado, Dona Maria: carne moída com batata está no seu cardápio. Você não precisa comprar
+  nada, porque tudo já está na despensa. Os ingredientes custam R$ 6,08 por porção, e a
+  receita rende 4 porções.
+
+  Sugestões de preço:
+  - R$ 15,90: você recebe R$ 14,31 e lucra R$ 8,23 por porção.
+  - R$ 18,90: você recebe R$ 17,01 e lucra R$ 10,93 por porção.
+  - R$ 21,90: você recebe R$ 19,71 e lucra R$ 13,63 por porção.
+
+  O app fica com 10% do preço. Abaixo de R$ 6,76 você paga para trabalhar. O lucro ainda não
+  paga gás, embalagem nem o seu trabalho.
+
+  Qual preço você quer cobrar?
+
+Dona Maria
+  Moça, pode ser R$ 18,90. Acho um preço justo para a porção. Me diz só como faço para colocar
+  no aplicativo.
+  ⚙ price_choose
+Consultora
+  Combinado, Dona Maria. Carne moída com batata a R$ 18,90 a porção. Você recebe R$ 17,01 e
+  lucra R$ 10,93 por porção. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Eu não tenho como ver o aplicativo e não sei qual é, então não vou inventar o passo a passo.
+  Em geral, você cadastra o prato com nome, preço e foto, e o botão costuma estar em
+  "cardápio" ou "novo item". Se me disser qual aplicativo usa, ajudo no que souber.
+
+  Você quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Moça, eu não sei o nome do aplicativo, não entendo muito de computador. Tem um neto meu que
+  mexe nisso, mas ele só chega depois das cinco. Você me passa o passo a passo em partes, bem
+  simples? Por enquanto não quero outro prato, não.
+  ⚙ memory
+Consultora
+  Dona Maria, eu não conheço o seu aplicativo. Se eu inventasse os passos, podia te
+  atrapalhar. O melhor é seu neto abrir o app depois das cinco e fazer o cadastro com você do
+  lado.
+
+  Para ele não perder tempo, deixo o resumo do prato pronto:
+
+  - Nome: Carne moída com batata
+  - Preço: R$ 18,90 por porção
+  - Rende: 4 porções
+  - Tempo: cerca de 30 minutos, em uma panela e uma boca do fogão
+
+  Se o app pedir uma descrição, ele pode copiar o que está acima. Quando ele abrir o
+  aplicativo, me conta o que aparece na tela, que eu ajudo no que souber.
+
+  Boa sorte com o prato. Depois de cozinhar, me conta se rendeu 4 porções e quanto tempo
+  levou.
+
+resultado da avaliação: falhou em: saved_facts_match_the_truth, judge:simple_language
+

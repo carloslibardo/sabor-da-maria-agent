@@ -53,6 +53,7 @@ _PREPARED = re.compile(
     r"(inh)?(o|a|os|as|e|es)\b"
 )
 _WEAK = {"de", "da", "do", "em", "e", "com", "para", "tipo", "1", "po", "branco", "extra", "creme"}
+_WEAK_IN_A_KIND = _WEAK - {"creme"}  # "creme de leite" is not a kind of milk
 
 
 @dataclass(frozen=True)
@@ -104,6 +105,15 @@ class Pantry:
                 scores[target] = max(scores.get(target, 0), common)
         ranked = sorted(scores, key=lambda k: -scores[k])
         return Match(candidates=[self.items[k].name for k in ranked[:4]])
+
+    def kinds(self, name: str) -> list[PantryItem]:
+        """Items that are a kind of what a recipe names plainly: ``frango`` finds ``Peito de frango``. Never another product."""
+        plain = clean_name(name)
+        wanted = set(plain.split()) - _WEAK_IN_A_KIND
+        if not wanted or plain in self._index:
+            return []
+        found = {target for alias, target in self._index.items() if wanted < set(alias.split()) - _WEAK_IN_A_KIND}
+        return [item for key, item in self.items.items() if key in found and not is_seasoning(item.name)]
 
     def corrected(self, updates: dict[str, dict]) -> Pantry:
         """Pantry with the pack sizes she told (``pack`` and ``unit``). Counted stock is applied by the ledger, in time order."""

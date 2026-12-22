@@ -32,6 +32,9 @@ _BROKEN = re.compile(
     r"\b(queimou|queimad[oa]s?|queimando|quebrou|quebrad[oa]s?|quebrando|estragou|estragad[oa]s?|pifou|pifad[oa]s?|parou|parad[oa]s?"
     r"|defeito|falhando|vazando|acabando|no fim|cai|caindo|oscila\w*)\b"
 )
+_RUNS_OUT = re.compile(  # "o gás dura esse dia", "dura até amanhã": what lasts a day is ending. It can still be a way around, never a yes
+    r"\bdura[rm]? (?:pouco|(?:(?:so|apenas|ainda|mais|por|ate|um|uns|uma|umas|esse|este|essa|esta|dois|duas|tres|\d+) )+(?:dias?|amanha|hoje|semana))\b"
+)
 _UNSURE = re.compile(
     r"\b(acho|talvez|nao sei|sei la|sera que|quem sabe|depende|mais ou menos|deve|queria|gostaria|se eu|e se|se der"
     r"|vou (ver|comprar|pedir)|preciso (ver|comprar|pedir))\b"
@@ -96,6 +99,7 @@ _ANOTHER_WISH = re.compile(
     r"\b(outr[oa]s?|cancel\w+|tirar|pensar|explic\w+|esper\w+|car[oa]|decidir|antes|ruim|mas|porem|so que)\b|\bver\b.*\bprimeiro\b"
 )
 # With a short "pode", "ok" or "sim", every other word must be one of these or point to the dish.
+_TO_BUY = re.compile(r"\b(compr\w+|mercado|busc\w+|trag\w+|peg\w+)\b")
 _MONEY_WORDS = {"r", "reais", "centavos"}  # "R$ 17,90" reads as "r 17 90": a price beside her yes is not another wish
 _WITH_A_YES = set(
     "sim pode ser isso claro certeza perfeito perfeita beleza blz ok okay bom boa otimo otima certo certinho show manda mande combinado fechado"
@@ -109,6 +113,11 @@ _SET_ASIDE = re.compile(
     re.IGNORECASE,
 )
 _HYPOTHESIS = re.compile(r"\b(e se|se eu|quanto|sera que|talvez|nao sei)\b")
+# "quero, se o Zé deixar", "quero, depois que consertar o forno": a yes that waits for something is not a yes yet.
+_CONDITION = re.compile(
+    r"\bse (?!deus quiser\b)(?:o|a|os|as|ele|ela|meu|minha|a gente|der|sobrar|couber|conseguir|tiver|puder|for|nao)\b"
+    r"|\b(?:depois|assim) que\b|\bquando (?:o|a|os|as|eu|ele|ela|meu|minha|tiver|sobrar|der|puder|consertar\w*|receber)\b"
+)
 
 _JOINTS = re.compile(r",(?!\d)|(?<!\d),|[:()—]| - |(?=\b(?:mas|por[ée]m|s[óo] que|embora|apesar)\b)", re.IGNORECASE)
 _SENTENCES = re.compile(r"(.+?)([!?;\n…]+|\.(?!\d)|$)", re.DOTALL)
@@ -158,7 +167,7 @@ _ALREADY_THE_REST = re.compile(
 )  # "só 3, uma queimou"
 _FAULT = re.compile(r"\bnao (funcion\w+|prest\w+|pegam?|acendem?|ta|esta|estao)\b")
 _POORLY = re.compile(  # it works, but not well enough to count on
-    r"\b(entupid[oa]s?|ruim|ruins|pessim[oa]s?|fra(c|qu)\w+|falha(m|ndo)?|problem\w+|precis\w+ (de )?(um )?(consert\w+|arrum\w+|ajeit\w+)|as vezes|de vez em quando|(pra|para) (consertar|arrumar)|apaga\w*|vaza\w*|deslig\w+|falh(ou|ava))\b"
+    r"\b(entupid[oa]s?|ruim|ruins|pessim[oa]s?|fra(c|qu)\w+|falha(m|ndo)?|problem\w+|precis\w+ (de )?(um )?(consert\w+|arrum\w+|ajeit\w+)|as vezes|de vez em quando|(pra|para) (consertar|arrumar)|apaga\w*|vaza\w*|deslig\w+|falh(ou|ava)|queima(m|va|vam)?|cru[as]?)\b"
 )
 _ONE_OF_THEM = re.compile(  # "uma não dá chama": after the number of burners, one told apart has something wrong
     r"^(?:mas |so que |porem |e |ai |tem )*(?:(?:uma|duas|tres|\d)\b|(?:a|as) outras?\b)(?! (?:botij|panela|grande|pequen|medi|maravilha|beleza|delicia))"
@@ -214,8 +223,16 @@ class Heard:
 
 @dataclass(frozen=True)
 class Refusal:
+    """Why a quote proves nothing.
+
+    ``soft`` marks the two refusals where the rules did find her yes and stumbled on something else in the sentence:
+    words they do not know, or what looks like a catch. A second reading may lift those. It can never make up a yes.
+    """
+
     problem: str
     fix: str
+    soft: bool = False
+    short: bool = False  # for a lifted confirmation: the answer named no subject
 
 
 @dataclass(frozen=True)
@@ -240,6 +257,7 @@ def confirms(heard: Heard, subject: Subject, status: str, value: int | None = No
     """Why the quote does not prove the fact. When it does: True for a short answer that names no subject, else False."""
     clauses = _clauses(heard.message)
     short = False
+    cautious: Refusal | None = None
     for first, last in _places(clauses, heard.quote):
         touched, sentence, after = _around(clauses, first, last)
         if not _names(subject, clauses, first, last, sentence):
@@ -260,11 +278,12 @@ def confirms(heard: Heard, subject: Subject, status: str, value: int | None = No
             if subject.has_number
             else _affirmed(subject, clauses, first, touched, sentence, after, subject.in_question(norm(heard.asked)))
         )
-        if refusal:
+        if refusal and not refusal.soft:
             return refusal
+        cautious = cautious or refusal
     if status == "yes" and (denial := _denied_later(heard, clauses, subject, value)):
         return Refusal(f"depois disso ela disse “{denial}”", "vale a última palavra dela; pergunte de novo se ficou dúvida")
-    return short
+    return replace(cautious, short=short) if cautious else short
 
 
 def works_for_her(heard: Heard, subject: Subject, note: str) -> Refusal | None:
@@ -304,6 +323,7 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
     other_dishes = set().union(*(_stems(name) for name in others or [])) - _stems(dish)
     offered = "?" in heard.asked and bool(_OFFER.search(asked) or set(_key_words(dish)) & set(asked.split()))
     about_price = _asks_about_price(heard.asked)
+    cautious: Refusal | None = None
     for first, last in _places(clauses, heard.quote):
         touched, sentence, _ = _around(clauses, first, last)
         text = " ".join(c.words for c in touched)
@@ -316,6 +336,8 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         if _UNSURE.search(text) or _HYPOTHESIS.search(text):
             return Refusal("ela ainda está em dúvida, e isso não é um aceite", fix)
         whole = " ".join(c.words for c in sentence)
+        if _CONDITION.search(whole):
+            return Refusal("ela pôs uma condição, e isso ainda não é um aceite", "resolva a condição com ela e pergunte de novo")
         if touched[0].question and not _WISH.search(text):
             return Refusal("isso é uma pergunta dela, não um aceite", fix)
         before_deciding = re.search(r"\bver\b", text) and _ANOTHER_WISH.search(asked)
@@ -330,8 +352,8 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         if not _ACCEPT.search(whole) and not (offered and _GO_AHEAD.search(whole)):
             return Refusal("isso não é um aceite deste prato", fix)
         if not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
-            return Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix)
-    return None
+            cautious = cautious or Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix, soft=True)
+    return cautious
 
 
 def _asks_about_price(asked: str) -> bool:
@@ -352,6 +374,20 @@ def _unknown(words: list[str], dish: str, more: set[str] = frozenset()) -> bool:
     known = _WISH_FILLER | _WISH_FOR_IT | more | set(_WORDS) | set(norm(dish).split()) | _MONEY_WORDS
     said = [w for w in words if w not in known and not w.isdigit()]
     return any(not _stems(w) or not _stems(w) <= _stems(dish) for w in said)
+
+
+def buys(heard: Heard) -> Refusal | None:
+    """She has a kind of the ingredient at home and says she will buy the one of the recipe anyway."""
+    again = "pergunte se ela usa o que tem em casa ou prefere comprar"
+    clauses = _clauses(heard.message)
+    for first, last in _places(clauses, heard.quote):
+        touched, _, _ = _around(clauses, first, last)
+        text = " ".join(c.words for c in touched)
+        if touched[0].question:
+            return Refusal("isso é uma pergunta dela, não uma escolha", again)
+        if re.search(r"\bnao (quero|vou|preciso|precisa|vale|da para|da pra)( \w+)? compr", text) or not _TO_BUY.search(text):
+            return Refusal("ela não disse que prefere comprar", again)
+    return None
 
 
 def chose_price(heard: Heard, price: Decimal) -> Refusal | None:
@@ -520,16 +556,15 @@ def _affirmed(
     if _negative(" ".join([*_governing(clauses, first), *(c.words for c in touched)])):
         return Refusal("nessa frase ela disse que não", f"se ela não tem {subject.label}, guarde status no")
     about = [c for c in [*sentence, *after] if subject.key in (names := catalog.mentioned(c.words)) or not names]
-    if any(_broken(c.words) or (not subject.technique and _poorly(c.words)) for c in about):
+    if any(_broken(c.words) or _RUNS_OUT.search(c.words) or (not subject.technique and _poorly(c.words)) for c in about):
         ending = "guarde status no, proponha cozinhar tudo hoje, de uma vez, e guarde o sim dela em workaround"
         way = ending if subject.key == "gas" else "confirme se está funcionando hoje"
         return Refusal(f"ela contou um problema com {subject.label}", way)
-    if (
+    catch = (
         not subject.technique
         and subject.key != "espaco_geladeira"
         and any(_has_a_catch(c, subject) for c in about if c in sentence or _opens(c, after))
-    ):
-        return Refusal(f"ela pôs um porém em {subject.label}", "pergunte se funciona bem hoje")
+    )
     if any(_UNSURE.search(c.words) for c in about if c in sentence):
         return Refusal("ela não deu certeza", "pergunte de um jeito concreto: já usou? já fez? como ficou?")
     whole = " ".join(c.words for c in sentence)
@@ -542,12 +577,11 @@ def _affirmed(
     if subject.technique and not asked and not _does(subject, whole):
         return Refusal(f"ela não disse que já fez {subject.label}", again)
     knows = subject.technique and _KNOWS_HOW.search(whole)
-    if (
-        not knows
-        and not _YES.search(whole)
-        and not _NO_TROUBLE.search(whole)
-        and not (subject.key in _YES_TO and _YES_TO[subject.key].search(whole))
-    ):
+    said_yes = knows or _YES.search(whole) or _NO_TROUBLE.search(whole)
+    said_yes = said_yes or (subject.key in _YES_TO and _YES_TO[subject.key].search(whole))
+    if catch:  # with her yes in the sentence the catch may be a misreading, and a second reading may lift it
+        return Refusal(f"ela pôs um porém em {subject.label}", "pergunte se funciona bem hoje", soft=bool(said_yes))
+    if not said_yes:
         return Refusal(f"isso não é uma confirmação de {subject.label}", again)
     return None
 

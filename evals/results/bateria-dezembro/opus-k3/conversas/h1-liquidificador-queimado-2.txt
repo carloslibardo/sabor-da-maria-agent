@@ -1,0 +1,121 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A massa é batida no liquidificador, e o dela queimou
+O enunciado fala em equipamento que a receita pede e a cozinha não tem. Aqui o equipamento é
+pequeno e fácil de esquecer.
+conversa gravada: h1-liquidificador-queimado, tentativa 2, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha panqueca de carne. A receita é minha: bato no liquidificador 2 ovos, 250
+  ml de leite e 150 g de farinha de trigo. O recheio leva 500 g de carne moída, 1 cebola e 300
+  g de tomate. Rende 6 porções, levo 60 minutos e uso 2 bocas do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom, panqueca de carne é uma ótima escolha para o delivery!
+
+  Pela sua despensa, você já tem tudo o que a receita leva e não falta comprar nada. Os
+  ingredientes saem por R$ 20,62, o que dá R$ 3,44 por porção.
+
+  Antes de seguir, quero confirmar que dá para fazer na sua cozinha:
+
+  Você tem liquidificador funcionando?
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Liquidificador eu não tenho, moça. Queimou o motor mês passado e ainda não comprei outro.
+  Não tenho mixer nem batedeira, só um batedor de arame e uma peneira. Mas o fogão tem 4 bocas
+  e todas funcionam, então posso usar as 2 que precisar.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que conversamos antes de você comprar qualquer coisa!
+
+  Dá para fazer a massa sem liquidificador. Você peneira a farinha numa tigela, junta os ovos
+  e vai colocando o leite aos poucos, batendo com o batedor de arame até a massa ficar
+  lisinha. Se sobrar algum grumo, é só passar a massa na peneira.
+
+  Bater a massa à mão desse jeito funciona para você?
+
+Dona Maria
+  Hum, bater tudo no batedor de arame dá trabalho, né? Mas dá sim, eu já fiz massa assim. Só
+  não sei se fica boa e se o grumo não vai atrasar. Quanto tempo a senhora acha que leva para
+  uma leva de 6 porções?
+Consultora
+  Bater à mão costuma levar uns 5 a 10 minutos a mais do que no liquidificador. Peneirar a
+  farinha antes e colocar o leite aos poucos evita a maior parte dos grumos. Se sobrar algum,
+  passar na peneira leva só mais um minutinho. Então os seus 60 minutos devem virar uns 70.
+
+  Você comentou que já fez massa assim. Naquela vez, as panquecas ficaram boas?
+
+Dona Maria
+  Ficaram boas sim, moça. Ficaram macias. Só dava mais trabalho, mas o grumo eu tirava
+  passando na peneira mesmo.
+  ⚙ kitchen_confirm
+Consultora
+  Que ótimo! Se ficaram macias, a massa batida à mão está aprovada.
+
+  Agora preciso saber de mais duas coisas da sua cozinha:
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+Dona Maria
+  Consigo cozinhar 2 horas de cada vez, moça, uns 120 minutos. O gás está cheio, a energia
+  aguenta e ainda tem espaço na geladeira.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, a sua cozinha dá conta da panqueca!
+
+  Você já tem tudo em casa: ovos, leite, farinha, carne moída, cebola e tomate. Não precisa
+  comprar nada, e os seus R$ 80,00 ficam livres para outro prato.
+
+  Os ingredientes saem por R$ 20,62 a leva, o que dá R$ 3,44 por porção.
+
+  Quer colocar a Panqueca de carne no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a Panqueca de carne no cardápio. Já estou animada pra vender.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a Panqueca de carne entrou no seu cardápio! Você não precisa comprar nada.
+
+  Agora vamos ver o preço. Cada porção gasta R$ 3,44 de ingredientes. O aplicativo fica com
+  10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 3,83 você paga para trabalhar.
+
+  R$ 8,90: você recebe R$ 8,01 e lucra R$ 4,57 por porção
+  R$ 10,90: você recebe R$ 9,81 e lucra R$ 6,37 por porção
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 8,17 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 10,90 combina mais comigo, moça. Esse preço cobre bem o custo e ainda sobra um
+  lucro bom. Pode deixar a panqueca nesse valor?
+  ⚙ price_choose, memory
+Consultora
+  Combinado, a Panqueca de carne fica por R$ 10,90!
+
+  Resumindo:
+  Compras: nenhuma, você já tem tudo em casa.
+  Preço: R$ 10,90. O aplicativo fica com R$ 1,09 e você recebe R$ 9,81.
+  Lucro: R$ 6,37 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Os seus R$ 80,00 continuam livres. Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Ótimo, moça! Pode ficar só com a panqueca mesmo, por enquanto. Obrigada pela ajuda!
+Consultora
+  De nada, foi um prazer ajudar! Sua Panqueca de carne está no cardápio por R$ 10,90.
+
+  Uma dica: na primeira leva, repare quantas porções rendeu de verdade e quanto tempo levou
+  batendo a massa à mão. Se mudar alguma coisa, me conta que eu refaço as contas do preço.
+
+  Boas vendas! 🥞
+
+resultado da avaliação: falhou em: judge:simple_language
+

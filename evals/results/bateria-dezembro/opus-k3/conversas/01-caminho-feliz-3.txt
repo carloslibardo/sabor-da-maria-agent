@@ -1,0 +1,156 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 3, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Que bom que você vai começar. Eu te ajudo a montar pratos com o que já tem
+  aí, a gastar pouco no que faltar e a cobrar um preço que dê lucro.
+
+  Sua despensa está boa: arroz, feijão, frango, carne moída, acém, batata, ovos, macarrão e
+  queijo.
+
+  Que prato você mais gosta de fazer e sabe que fica bom?
+
+Dona Maria
+  Ah, que bom! Eu gosto muito de fazer frango e carne moída. Acho que o que mais sai bem aqui
+  em casa é um frango assado no forno com batata, mas não sei se vende. O que você acha?
+  ⚙ web_search ×2, web_extract, recipe_register ×3
+Consultora
+  Frango assado com batata é ótimo para delivery: é comida de casa, aguenta bem a viagem e
+  rende várias porções. Não dá para garantir que vai vender muito, mas é uma boa aposta.
+
+  Achei duas receitas com o que você tem:
+
+  Frango assado com batatas: usa seu frango, batata, cebola e alho. Faltariam 2 itens.
+  https://www.receitasnestle.com.br/receitas/receita-frango-assado-batata-simples
+
+  Escondidinho de carne moída: usa carne moída, batata, leite, manteiga e mussarela. Faltariam
+  2 itens. https://na-cozinha.com/escondidinho-de-carne-moida-com-batata
+
+  Se preferir, também dá para usar a sua própria receita de frango.
+
+  Os dois pratos vão ao forno. O seu forno funciona bem?
+
+Dona Maria
+  Funciona sim, o forno funciona bem e cabe uma assadeira grande. Então o frango com batata dá
+  certo aqui. Mas e o preço? Quanto eu cobro por prato, moça?
+  ⚙ kitchen_confirm
+Consultora
+  Que bom que o forno está em dia! Para falar em preço, primeiro preciso saber quanto você
+  gasta nos ingredientes. Ainda faltam 2 itens nessa receita, e o preço depende deles.
+
+  Antes, umas perguntinhas da sua cozinha, para você não gastar à toa. Depois eu te passo a
+  lista e o preço.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Tenho 4 bocas no fogão e todas funcionam, moça. E consigo cozinhar por 2 horas e meia (150
+  minutos) de cada vez.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, com 4 bocas e duas horas e meia dá para fazer o frango com folga.
+
+  O gás e a luz aguentam você cozinhar mais do que cozinha hoje?
+
+  Sobra espaço na geladeira para guardar umas 6 porções?
+
+Dona Maria
+  O botijão de gás está cheio e a energia da casa aguenta bem. Tem bastante espaço na
+  geladeira e no freezer, então as 6 porções cabem tranquilo.
+  ⚙ kitchen_confirm, recipe_register
+Consultora
+  Ótimo, sua cozinha dá conta do frango com batata. Estamos quase no preço.
+
+  A batata, a cebola, o alho e o cheiro-verde saem da sua despensa. Contei 4 batatas médias
+  como uns 800 g e 2 colheres de cheiro-verde como uns 10 g, mais ou menos.
+
+  A receita aceita peito de frango. Você quer usar os 2 kg de peito que já tem em casa?
+
+  O tempero MAGGI Meu Segredo Frango você tem aí, ou prefere temperar do seu jeito?
+
+Dona Maria
+  Sim, pode usar o peito de frango que tenho em casa, são 2 kg. E o tempero MAGGI Meu Segredo
+  Frango eu tenho aqui, pode colocar na receita. Quanto eu cobro por prato, moça?
+  ⚙ pantry_update, recipe_register
+  ✗ pantry_update recusou: “MAGGI Meu Segredo Frango” não está na despensa
+Consultora
+  Boa notícia: com o seu peito de frango e o seu tempero, você não precisa comprar nada para
+  esse prato!
+
+  Para chegar no preço, faltam duas coisas:
+
+  Quantas porções essa assadeira de 1 kg de frango rende para você vender?
+
+  Quantos gramas tem cada sachê do MAGGI? Vem escrito no pacote.
+
+Dona Maria
+  Acho que uma assadeira dessas, com 1 kg de frango, dá umas 4 porções boas. Cada sachê do
+  MAGGI deve ter uns 35 g, mas não tenho certeza, o pacote que eu vejo aqui diz direitinho. Me
+  fala o preço agora, moça, quanto eu cobro?
+  ⚙ recipe_register
+Consultora
+  Falta só um número para eu te dar o preço: o custo do tempero. Ele entra no custo do prato
+  mesmo você já tendo em casa, porque depois vai precisar comprar de novo.
+
+  Quanto você pagou no pacote do MAGGI, e quantos sachês vêm nele?
+
+  Pode olhar no pacote e me dizer os gramas certinhos de cada sachê? Por enquanto contei uns
+  35 g cada.
+
+Dona Maria
+  Moça, eu não lembro quanto paguei no pacote, foi na última compra. Vou olhar aqui agora.
+  Acho que vem uns 4 sachês, mas não tenho certeza. Me diz se dá para fazer o preço só com
+  isso?
+  ⚙ web_search, web_extract, recipe_register, purchase_quote
+Consultora
+  Quase lá! Achei o pacote no site de um mercado: são 50 g, com 10 sachês de 5 g cada. Então a
+  receita usa só uns 10 g, e não 35 g por sachê.
+
+  Os outros ingredientes, todos da sua despensa, já somam R$ 19,81 na receita.
+
+  Em um mercado, esse pacote costuma sair por uns R$ 4,99. É mais ou menos isso que você paga
+  por aí?
+
+  Se for, já te mostro as opções de preço.
+
+Dona Maria
+  Acho que é isso mesmo, moça, uns R$ 5 por aí. Pode me mostrar as opções de preço agora.
+  ⚙ purchase_quote, price_scenarios
+Consultora
+  Aqui estão os números. Cada porção gasta R$ 5,21 de ingredientes. O aplicativo fica com 10%
+  do preço: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 5,79 você paga para trabalhar.
+
+  R$ 13,90: você recebe R$ 12,51 e lucra R$ 7,30 por porção.
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,10 por porção.
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,80 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o Frango assado com batatas no cardápio por qual desses preços?
+
+Dona Maria
+  Então vou colocar o Frango assado com batatas por R$ 15,90. Pode cadastrar assim, moça.
+  Obrigada pela ajuda!
+  ⚙ dish_decide, price_choose, memory
+Consultora
+  Pronto, Dona Maria! Seu Frango assado com batatas entrou no cardápio por R$ 15,90.
+
+  Cada leva de 1 kg de frango rende 4 porções. Por porção você recebe R$ 14,31 e lucra R$
+  9,10. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quase tudo sai da sua despensa. Só separei R$ 5,00 para um pacote novo de MAGGI, para repor
+  o que você usar. Das suas compras, ainda sobram R$ 75,00.
+
+  Quer montar mais um prato com o que sobrou?
+
+resultado da avaliação: falhou em: judge:simple_language
+

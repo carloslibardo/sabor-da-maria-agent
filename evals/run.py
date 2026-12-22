@@ -54,8 +54,12 @@ class Budget:
         return self.spent >= self.limit
 
 
-def load_scenarios(only: list[str]) -> list[dict]:
-    files = sorted((HERE / "scenarios").glob("*.yaml"))
+SETS = {"dev": ["scenarios"], "heldout": ["heldout"], "all": ["scenarios", "heldout"]}
+
+
+def load_scenarios(only: list[str], which: str = "dev") -> list[dict]:
+    """``dev`` are the scenarios the agent was built against. ``heldout`` were written afterwards and are never tuned on."""
+    files = [f for folder in SETS[which] for f in sorted((HERE / folder).glob("*.yaml"))]
     chosen = [f for f in files if not only or any(f.stem.startswith(name) for name in only)]
     if not chosen:
         raise SystemExit(f"no scenario matches {only}; there are {[f.stem for f in files]}")
@@ -184,8 +188,21 @@ def _play(run: dict, scenario: dict, args: argparse.Namespace, key: str, custome
     overlay = HERE / "baseline" if args.variant == "baseline" else None
     options = {"api_key": key, "model": args.model, "auth": args.auth, "page": scenario.get("page")}
     with HermesDriver(PROFILE, overlay=overlay, **options) as driver:
-        converse(driver, lambda s: Persona(customer, s["goal"], s["facts"], s.get("style", "")), scenario, run["sessions"])
+        pantry = her_pantry()
+        converse(
+            driver, lambda s: Persona(customer, s["goal"], s["facts"], s.get("style", ""), pantry), scenario, run["sessions"]
+        )
         run["state"], run["summary"] = driver.state(), _summary(driver)
+        run["readings"] = driver.notes("verifier.jsonl")  # what the second reading was asked, and what it answered
+
+
+def her_pantry() -> str:
+    """What the simulated customer has at home: the spreadsheet, so that she does not contradict it when asked."""
+    from sabor.pantry import load_pantry
+    from sabor.text import qty
+
+    items = load_pantry(HERE.parent / "data" / "despensa_dona_maria.xlsx").items.values()
+    return "\n".join(f"- {item.name}: {qty(item.stock, item.unit)}" for item in items)
 
 
 def _saved(run: dict, folder: Path) -> dict:
@@ -218,6 +235,9 @@ def main() -> None:
     parser.add_argument("--variant", choices=["full", "baseline"], default="full")
     parser.add_argument("--k", type=int, default=3, help="trials per scenario")
     parser.add_argument("--only", nargs="*", default=[], help="scenario names or prefixes, such as 02")
+    parser.add_argument(
+        "--set", choices=list(SETS), default="dev", help="dev: built against; heldout: written after, never tuned on"
+    )
     parser.add_argument("--max-usd", type=float, default=10.0)
     parser.add_argument("--parallel", type=int, default=3)
     parser.add_argument("--calibrate", action="store_true", help="only measure the judge against the labelled cases")
@@ -230,11 +250,11 @@ def main() -> None:
     trusted_judge(caller(args.auth, key, JUDGE, "medium"), again=args.calibrate)
     if args.calibrate:
         return
-    label = f"{args.variant}-{args.model}"
+    label = f"{args.variant}-{args.model}" + ("" if args.set == "dev" else f"-{args.set}")
     out = args.out or HERE / "results" / label
     folder = out / "conversations"
     folder.mkdir(parents=True, exist_ok=True)
-    budget, scenarios = Budget(args.max_usd), load_scenarios(args.only)
+    budget, scenarios = Budget(args.max_usd), load_scenarios(args.only, args.set)
     with ThreadPoolExecutor(args.parallel) as pool:
         # First trial of every scenario before the second of any, so a spending limit still leaves a broad picture.
         plan = [(s, n) for n in range(1, args.k + 1) for s in scenarios]

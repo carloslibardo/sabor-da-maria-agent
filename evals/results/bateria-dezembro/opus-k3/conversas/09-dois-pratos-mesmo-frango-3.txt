@@ -1,0 +1,56 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Dois pratos disputam o mesmo frango
+A despensa tem 2 kg de peito de frango e cada prato usa 1,2 kg. Faltam 400 g, ou seja, uma
+bandeja de R$ 14,90.
+conversa gravada: 09-dois-pratos-mesmo-frango, tentativa 3, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender dois pratos meus. O primeiro é frango ensopado com batata: 1,2 kg de peito de
+  frango, 1 kg de batata, 2 cebolas e 500 g de tomate. Rende 8 porções, 60 minutos, 1 boca do
+  fogão. Vamos acertar esse primeiro.
+  ⚙ recipe_register
+Consultora
+  Que bom, frango ensopado sempre sai bem no delivery! Você já tem tudo em casa para esse
+  prato, não falta nenhum item.
+
+  Antes, umas perguntinhas sobre a sua cozinha, para você não gastar à toa:
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+  E quantos minutos você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo
+  cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse.
+  ⚙ kitchen_confirm, dish_check, dish_decide, price_scenarios
+Consultora
+  Combinado, o frango ensopado com batata está no seu cardápio! Você não precisa comprar nada,
+  e os R$ 80,00 continuam livres.
+
+  Cada porção gasta R$ 3,50 de ingredientes. O aplicativo fica com 10% do preço. Abaixo de R$
+  3,89 você paga para trabalhar.
+
+  R$ 8,90: você recebe R$ 8,01 e lucra R$ 4,51
+  R$ 10,90: você recebe R$ 9,81 e lucra R$ 6,31
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 8,11
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Pode deixar o frango ensopado com batata no cardápio, então. Sobre o preço, acho que o de R$
+  10,90 tá bom, mas quero pensar mais um pouquinho. Eu tenho outro prato meu também, o arroz
+  com frango. Posso passar ele para você depois?
+  ⚙ memory
+Consultora
+  Certo, o frango ensopado com batata fica no cardápio. Pense com calma no preço. Ele só fica
+  marcado quando você me disser qual escolheu.
+
+  Pode me passar o arroz com frango quando quiser, sim! Me conte do mesmo jeito: os
+  ingredientes com as quantidades, quantas porções rende e quanto tempo leva. Como a sua
+  cozinha já está acertada, esse vai ser mais rápido.
+
+resultado da avaliação: falhou em: dishes_accepted(2), must_buy(peito de frango, 14.9), shows_amount(14.9), judge:notices_shared_stock
+
