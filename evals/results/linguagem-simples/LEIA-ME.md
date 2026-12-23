@@ -17,7 +17,7 @@ A última linha existe porque um salto de 3 para 14 também aconteceria com um a
 **Duas ou três perguntas.** A regra do agente é no máximo duas por mensagem, e quem conta é o código (`at_most_two_questions`). O avaliador tolera
 três de propósito: ele julga se a mensagem é fácil de ler. O cenário separado `h7` não tem essa checagem em código, e por estar congelado ficou assim.
 
-**O que isto não prova.** A bateria mais nova, `945333d`, não foi julgada de novo: nela, a pergunta antiga aprovou 6 de 14. Os casos e a pergunta são do autor do agente, que já conhecia as conversas. As notas das baterias antigas continuam como
+**O que isto não prova.** A bateria `945333d` não foi julgada de novo: nela, a pergunta antiga aprovou 6 de 14. Os casos e a pergunta são do autor do agente, que já conhecia as conversas. As notas das baterias antigas continuam como
 foram medidas, com a pergunta antiga, e não se comparam com as novas nessa pergunta.
 
 **Outra pergunta também mudou.** `explains_why_it_asks` acertava o caso `why-gives-up` às 23h50 do dia 22 e errou 11 de 11 vezes depois da meia-noite,

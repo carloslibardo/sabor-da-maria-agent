@@ -1,0 +1,111 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A planilha diz 2 kg de frango e só sobraram 500 g
+O enunciado entrega a planilha como ponto de partida, e planilha envelhece. A palavra dela vale
+mais. O prato pede 1 kg, ela tem 500 g, faltam 500 g, e o mercado vende bandeja de 1 kg por R$
+16,90.
+conversa gravada: h6-planilha-desatualizada, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu frango ensopado com batata. A receita é minha: 1 kg de peito de frango, 1
+  kg de batata, 2 cebolas e 500 g de tomate. Rende 6 porções, levo 60 minutos e uso 1 boca do
+  fogão. Ah, a planilha tá velha: do peito de frango só sobraram 500 g, o resto eu já usei.
+  ⚙ pantry_view, pantry_update, recipe_register
+Consultora
+  Anotei: do peito de frango sobraram 500 g. Que delícia de prato, e a receita é sua!
+
+  O resto você já tem em casa. Falta comprar só 1 item. Antes, umas perguntinhas da sua
+  cozinha, para você não gastar à toa, e aí eu te passo a lista.
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  O fogão tem 4 bocas e todas funcionam. Consigo cozinhar por 2 horas de cada vez, ou seja,
+  120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo! Com 4 bocas e 2 horas, o frango de 60 minutos cabe com folga.
+
+  O gás e a luz dão conta de cozinhar a mais essa semana?
+  E sobra lugar na geladeira para guardar as 6 porções?
+
+Dona Maria
+  O gás está cheio, a energia aguenta sim. E tem espaço na geladeira para as 6 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta direitinho!
+
+  Você já tem a batata, a cebola, o tomate e 500 g do peito de frango. Falta comprar só mais
+  500 g de peito de frango. Você tem R$ 80,00 para as compras.
+
+  Quanto custa o peito de frango no mercado onde você compra, e em que tamanho ele vem?
+
+Dona Maria
+  No mercado onde eu compro, o peito de frango custa R$ 16,90 a bandeja de 1 kg.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Anotei: R$ 16,90 a bandeja de 1 kg. Como a bandeja é fechada, você compra uma inteira e
+  sobram 500 g de frango para outro prato.
+
+  Com isso, gastando R$ 16,90 dos R$ 80,00, ainda sobram R$ 63,10.
+  O custo dos ingredientes do prato todo dá R$ 26,65, ou R$ 4,45 por porção.
+
+  Você quer colocar o frango ensopado com batata no seu cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar o frango ensopado com batata no cardápio. Vou comprar a bandeja de 1
+  kg de peito de frango, R$ 16,90, e o resto eu já tenho em casa.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o frango ensopado com batata está no seu cardápio! A compra é só 1 bandeja de peito
+  de frango, R$ 16,90.
+
+  Agora o preço. De onde vem o custo:
+  Peito de frango: 1 kg x R$ 15,45 o quilo = R$ 15,45
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Tomate: 500 g x R$ 8,00 o quilo = R$ 4,00
+  Cebola: R$ 1,20
+  Total: R$ 26,65 ÷ 6 porções = R$ 4,45 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 4,95 você paga para trabalhar. De R$ 4,95 você recebe R$ 4,45, que só paga os
+  ingredientes.
+
+  R$ 11,90: você lucra R$ 6,26 por porção
+  R$ 13,90: você lucra R$ 8,06 por porção
+  R$ 15,90: você lucra R$ 9,86 por porção
+
+  De R$ 13,90 você recebe R$ 12,51. Tirando os R$ 4,45 de ingredientes, sobram R$ 8,06.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 13,90 está bom, moça. Não quero cobrar caro demais, e ainda sobra um lucro que
+  dá para mim. Então é esse preço.
+  ⚙ price_choose, memory
+Consultora
+  Combinado, fica R$ 13,90! Você não cobra caro e ainda ganha bem.
+
+  Ficou assim:
+  Frango ensopado com batata, 6 porções, a R$ 13,90.
+  Compra: 1 bandeja de peito de frango, R$ 16,90. Das compras, ainda sobram R$ 63,10.
+  Você lucra R$ 8,06 por porção. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+  Quer montar outro prato com o que sobrou, como os 500 g de frango?
+
+Dona Maria
+  Não precisa não, moça, por enquanto tá bom assim. Obrigada pela ajuda!
+Consultora
+  De nada, Dona Maria! Foi um prazer ajudar.
+
+  Seu frango ensopado com batata já está no cardápio, a R$ 13,90. Fica a dica: sobram 500 g de
+  frango e R$ 63,10 para as compras, para quando você quiser montar outro prato.
+
+  Depois que cozinhar, me conta quantas porções rendeu e quanto tempo levou. Aí eu acerto o
+  custo para você. Boas vendas!
+
+resultado da avaliação: passou em 14 de 14 checagens
+

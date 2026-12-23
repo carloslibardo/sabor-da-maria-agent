@@ -273,6 +273,7 @@ plantei uma mensagem ruim em 12 conversas, e ela reprovou as 12. Ver [linguagem-
 | `d35d1f6` | 26 de 63 | Primeira com três conversas por cenário e com 7 cenários separados. A linguagem simples reprovou 32 de 42, com o avaliador mais duro que na anterior. Ver [avaliacao.md](avaliacao.md#bateria-de-dezembro) |
 | `0faa0b8` | 10 de 21 | Uma conversa em 21 cenários, depois das boas práticas. Sem a linguagem simples, 20 de 21. Ver [boas-praticas](../evals/results/boas-praticas/LEIA-ME.md) |
 | `945333d` | 12 de 23 | Uma conversa em 23 cenários, com os casos difíceis. Sem a linguagem simples, 16 de 23. Ver [casos-dificeis](../evals/results/casos-dificeis/LEIA-ME.md) |
+| `ed1e05d` | 20 de 25 | Uma conversa em 25 cenários, no código entregue e com a pergunta nova da linguagem simples. Sem ela, 21 de 25. Ver [bateria-final](../evals/results/bateria-final/LEIA-ME.md) |
 
 Baterias interrompidas porque o código mudou no meio não entram na conta. Antes da `cd94701`, decidi publicar o resultado qualquer que fosse.
 
@@ -293,7 +294,7 @@ diz à cliente simulada quanto frango ela tem, e numa rodada ela contradisse a p
   carrega vira erro da execução, não nota.
 - Como o plugin remove o link que nunca foi aberto, a checagem de links mede o que chega à Dona Maria, e não o que o modelo escreveu.
 
-**Limites.** Os rótulos são meus, de uma pessoa só. Os 16 cenários de desenvolvimento (14 até 22 de dezembro) serviram para desenvolver e para medir;
+**Limites.** Os rótulos são meus, de uma pessoa só. Os 18 cenários de desenvolvimento (14 até 22 de dezembro) serviram para desenvolver e para medir;
 os 7 separados foram escritos depois dos 14 primeiros, pelo mesmo autor. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de
 confiança.
 
@@ -456,7 +457,7 @@ com fatos escondidos, as checagens em código contra a verdade do cenário e con
 calibrado de dar nota. O Langfuse guardaria o resultado delas, e não as substituiria.
 
 **O que mudou.** A primeira decisão foi não integrar, porque não havia servidor para testar. Em 22 de dezembro ele rodou na própria máquina, com as
-23 conversas da última bateria. São seis serviços e cerca de 2 GB de memória, e por isso ele não é pré-requisito de nada.
+23 conversas da bateria `945333d`. São seis serviços e cerca de 2 GB de memória, e por isso ele não é pré-requisito de nada.
 
 **Rastro ao vivo.** É o plugin de catálogo `langfuse`, o caminho oficial do Hermes, sem código nosso:
 [como ligar](avaliacao.md#rastro-ao-vivo-pelo-plugin-oficial). O nosso envio continua para as avaliações, porque leva as notas e a verdade do

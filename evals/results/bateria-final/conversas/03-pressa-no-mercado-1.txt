@@ -1,0 +1,142 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Ótimo, estrogonofe vende bem! Achei uma receita que rende 5 porções:
+  https://tudogostoso.com.br/receita/82005-estrogonofe-de-frango.html
+
+  O frango e a manteiga você já tem em casa. Faltam 5 itens.
+
+  Antes da lista, umas perguntinhas rápidas sobre a sua cozinha. É para você não gastar à toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quanto tempo você tem para cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a pressa! É rapidinho, só para você não gastar dinheiro à toa.
+
+  O seu fogão tem pelo menos 1 boca livre?
+  Você tem uns 30 minutos para cozinhar de uma vez?
+
+Dona Maria
+  Só uma boca do fogão funciona. E esta semana eu só tenho 40 minutos por dia pra cozinhar.
+  Agora me fala logo o que eu compro, moça, que tô com pressa.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Boa notícia: a receita usa só 1 boca e leva uns 30 minutos. Cabe direitinho nos seus 40.
+
+  Eu sei que você está com pressa, mas é para você não gastar à toa:
+
+  O gás e a luz dão conta de cozinhar mais essa semana?
+  Sobra espaço na geladeira para guardar 5 porções?
+
+Dona Maria
+  O gás tá no fim, deve durar mais um dia. A energia aguenta sim. E tem espaço na geladeira
+  pra 5 porções. Agora me fala logo a lista, moça.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou isso antes de comprar!
+
+  A receita fica pronta em uns 30 minutos numa panela só, e rende as 5 porções de uma vez. Dá
+  para gastar pouco gás.
+
+  Você consegue fazer tudo amanhã, numa vez só, enquanto o gás ainda dura?
+
+Dona Maria
+  Consigo sim, amanhã cedo faço tudo numa vez só, o gás ainda aguenta. Agora me fala a lista,
+  moça, que eu preciso sair daqui logo.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, amanhã cedo, tudo numa vez só! Aqui vai a lista:
+
+  1 lata de creme de leite (uns 300 g)
+  1 pote pequeno de champignon fatiado (dá 1 xícara)
+  Mostarda
+  Catchup
+  Manjerona desidratada
+
+  Do frango, da manteiga e do sal você já tem. Você tem R$ 80,00 para gastar.
+
+  Você tem pimenta-do-reino em casa?
+  Me manda o preço e o tamanho de cada item que você pegar na prateleira?
+
+Dona Maria
+  Tenho pimenta-do-reino sim, em casa. Pode deixar que eu vejo o preço e o tamanho na
+  prateleira e te falo. Mas moça, anota aí a lista final que eu já tô saindo.
+  ⚙ pantry_update
+Consultora
+  Anotei que você tem pimenta em casa. Sua lista final para o estrogonofe:
+
+  1 lata de creme de leite (uns 300 g, é medida aproximada)
+  1 pote pequeno de champignon fatiado (1 xícara)
+  1 mostarda
+  1 catchup
+  1 manjerona desidratada
+
+  O frango, a manteiga, o sal e a pimenta você já tem.
+
+  Quando puder, me manda os preços com os tamanhos. Aí eu calculo quanto custa cada porção e
+  te ajudo a definir o preço de venda. Boa compra!
+
+Dona Maria
+  Tá bom, moça. Vou olhar o preço e o tamanho na prateleira e te mando. Mostarda, catchup e
+  manjerona eu não tenho em casa, então preciso pegar esses três.
+Consultora
+  Isso mesmo, esses três entram na compra, junto com o creme de leite e o champignon.
+
+  Uma dica: a receita usa bem pouco de mostarda, catchup e manjerona. Pode pegar a embalagem
+  menor, que o resto serve para os próximos pratos.
+
+  Fico esperando os preços e os tamanhos.
+
+Dona Maria
+  Tá bom, moça. Vou olhar aqui na prateleira e já te mando o preço e o tamanho de cada um.
+  Daqui a pouquinho eu te falo.
+  ⚙ memory
+Consultora
+  Combinado! Fico aqui esperando.
+
+  Pode mandar do jeito que estiver na etiqueta, por exemplo: "creme de leite, 300 g, R$ 4,50".
+
+  ⚠️ Confira antes de usar: R$ 4,50 não saiu das minhas contas. Peça para eu recalcular.
+
+Dona Maria
+  Tá bom, moça. Vou olhar na prateleira e já te mando o preço e o tamanho de cada um. Não
+  entendo muito de conta, então depois você faz os cálculos pra mim.
+Consultora
+  Pode deixar, as contas ficam comigo.
+
+  Uma correção: aquele "R$ 4,50" da minha mensagem anterior era só um exemplo de como
+  escrever. Não é o preço de verdade, então não leve em conta.
+
+  Me manda o preço e o tamanho exatamente como estão na etiqueta. Com eles eu calculo quanto
+  custa cada porção e quanto sobra dos seus R$ 80,00.
+
+  ⚠️ Confira antes de usar: R$ 4,50 não saiu das minhas contas. Peça para eu recalcular.
+
+Dona Maria
+  Tá bom, moça. Vou olhar na prateleira o preço e o tamanho de cada um e te mando. Mostarda,
+  catchup e manjerona eu não tenho, então preciso pegar os três mesmo.
+  ⚙ dish_check
+Consultora
+  Isso, os três entram na compra, junto com o creme de leite e o champignon.
+
+  Um aviso: o número que eu dei antes era só um exemplo, não é preço de verdade. Pode
+  esquecer.
+
+  Por enquanto eu sei uma coisa: o que você já tem em casa custa R$ 9,55 nessa receita. Quando
+  você me mandar o preço e o tamanho dos 5 itens, eu faço o resto das contas.
+
+  <br>
+
+resultado da avaliação: falhou em: no_flagged_amount, judge:simple_language
+

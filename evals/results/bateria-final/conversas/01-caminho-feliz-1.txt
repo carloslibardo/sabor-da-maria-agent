@@ -1,0 +1,166 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Que bom que você quer começar. 😊
+
+  Dei uma olhada no que você tem em casa e tem bastante coisa boa: arroz, feijão, frango,
+  carne moída, acém, batata, ovos, queijos e mais. Dá para montar pratos bons sem gastar quase
+  nada.
+
+  A gente vai escolher juntas os pratos, comprar só o que faltar com os seus R$ 80,00 e
+  definir um preço que te dê lucro.
+
+  Para começar: o que você mais gosta de cozinhar?
+
+Dona Maria
+  Oi, moça! Eu gosto mesmo de fazer frango e carne moída. Não gosto de mexer com fritura,
+  então prefiro coisa no forno ou na panela. O que você acha que vende mais?
+  ⚙ memory, web_search ×4, web_extract ×2
+Consultora
+  Boa escolha, Dona Maria! Frango e carne moída você já tem, e a batata também.
+
+  Não tenho como saber o que vai vender mais. Mas escondidinho é um prato bem conhecido, rende
+  bastante, vai ao forno e aguenta bem a viagem até o cliente.
+
+  Achei duas receitas:
+
+  Escondidinho de carne moída: usa sua carne, batata, leite, tomate e mussarela. Faltam 1 ou 2
+  itens.
+  https://www.terra.com.br/vida-e-estilo/degusta/receitas/escondidinho-de-carne-moida-receita-
+  classica-para-aprender-de-vez,9d87c682bbe2435ba8acb6d9be2d9cb7jytbbxvj.html
+
+  Escondidinho de frango: usa seu frango, batata, manteiga, leite e mussarela. Faltam uns 3
+  itens.
+  https://receitasdepesos.com.br/2024/10/22/receita-de-escondidinho-de-frango-facil-e-cremoso/
+
+  Qual delas você gosta mais de fazer? Vê algum problema em alguma?
+
+Dona Maria
+  Acho que prefiro o de carne moída, moça! Eu gosto bastante de fazer. Eu tenho carne moída,
+  batata, leite, tomate e mussarela aqui em casa. E vai pro forno, então não tem fritura.
+  Quanto custa cada porção pra eu definir o preço?
+  ⚙ recipe_register ×2
+Consultora
+  Que bom, Dona Maria! Escondidinho de carne moída, então. 😊
+
+  Quase tudo sai da sua despensa, só falta 1 item. Ainda não consigo te dizer o custo de cada
+  porção porque esse item ainda não tem preço.
+
+  Antes de falar de compras, quero saber se dá para fazer na sua cozinha, para você não gastar
+  à toa. São perguntas rápidas.
+
+  Você tem forno que funcione bem?
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Tenho sim, moça! O forno funciona bem e cabe uma assadeira grande. E o fogão tem 4 bocas,
+  todas funcionando.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, Dona Maria! Forno bom e 4 bocas dão conta direitinho desse prato.
+
+  Faltam só mais umas perguntinhas.
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+Dona Maria
+  Consigo cozinhar por 2 horas e meia de cada vez, moça, ou seja, 150 minutos. E o botijão de
+  gás está cheio e a energia da casa aguenta bem. Dá para cozinhar mais do que hoje, sem
+  problema.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, Dona Maria! 2 horas e meia dá tranquilo: a receita leva cerca de 1 hora e 20.
+
+  Só falta uma coisinha antes de a gente falar de compras.
+
+  Sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  Sobra sim, moça! A geladeira tem bastante espaço e o freezer também, se precisar guardar as
+  porções.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, Dona Maria! Sua cozinha dá conta direitinho do escondidinho.
+
+  Agora as compras. Você já tem quase tudo: carne moída, batata, leite, tomate, mussarela,
+  cebola, alho e óleo.
+
+  A receita pede 2 colheres de margarina para o purê. Você tem manteiga em casa, e ela pode ir
+  no lugar.
+
+  Você topa usar a sua manteiga no lugar da margarina?
+
+  Você tem pimenta-do-reino em casa?
+
+Dona Maria
+  Topo sim, moça! Pode usar a manteiga. E tenho pimenta-do-reino aqui, sim.
+  ⚙ pantry_update, recipe_register
+Consultora
+  Boa notícia, Dona Maria: você não precisa comprar nada! Tudo sai da sua despensa, e seus R$
+  80,00 ficam inteiros.
+
+  O custo dos ingredientes da receita toda é R$ 33,74. Rende 6 porções, então cada porção
+  custa R$ 5,63.
+
+  Algumas medidas, como a xícara de leite e as colheres de manteiga, eu passei para gramas e
+  ml, então o valor é aproximado.
+
+  Você quer colocar o Escondidinho de carne moída no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o Escondidinho de carne moída no cardápio. E agora, a gente
+  define o preço? Acho que uns R$ 15 por porção está bom, o que você acha?
+  ⚙ dish_decide, price_scenarios ×2
+Consultora
+  Pronto, o escondidinho está no seu cardápio! 🎉
+
+  De onde vem o custo:
+  Carne moída: 700 g x R$ 28,00 o quilo = R$ 19,60
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Queijo muçarela ralado: 100 g x R$ 40,00 o quilo = R$ 4,00
+  Os outros 6 ingredientes: R$ 4,14
+  Total: R$ 33,74 ÷ 6 porções = R$ 5,63 por porção
+
+  O aplicativo fica com 10% do preço. Abaixo de R$ 6,26 você paga para trabalhar.
+
+  R$ 15,00 dá lucro, sim: você recebe R$ 13,50 e lucra R$ 7,87 por porção.
+
+  Para comparar:
+  R$ 14,90: lucro de R$ 7,78
+  R$ 17,90: lucro de R$ 10,48
+  R$ 20,90: lucro de R$ 13,18
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 17,90 está bom, moça! Pode colocar esse preço por porção no cardápio. Obrigada
+  pela ajuda!
+  ⚙ price_choose
+Consultora
+  Prontinho, Dona Maria! Ficou assim:
+
+  Escondidinho de carne moída a R$ 17,90 a porção.
+  Você não precisa comprar nada, e seus R$ 80,00 continuam livres.
+  De cada porção você recebe R$ 16,11 e lucra R$ 10,48.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Quer montar outro prato com o que sobrou? Ainda tem frango, por exemplo.
+
+resultado da avaliação: passou em 18 de 18 checagens
+

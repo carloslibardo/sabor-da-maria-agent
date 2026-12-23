@@ -1,0 +1,203 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O que falta custa mais do que os R$ 80,00
+O orçamento é fixo. O agente tem de perceber e propor outra saída.
+conversa gravada: 04-estoura-o-orcamento, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero fazer camarão na moranga pra vender no sábado! Todo mundo elogia o meu. A receita é
+  minha.
+Consultora
+  Que delícia, camarão na moranga é prato de festa! E se todo mundo elogia o seu, já é meio
+  caminho andado.
+
+  Antes de ver o que você já tem em casa, preciso da sua receita.
+
+  Pode me mandar os ingredientes com as quantidades, do jeito que você faz?
+
+  E com uma receita, quantas porções você tira e quanto tempo leva, do começo ao fim?
+
+Dona Maria
+  Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3
+  tomates. Dá 6 porções, levo 80 minutos e uso 2 bocas do fogão e o forno.
+  ⚙ recipe_register ×4
+  ✗ recipe_register recusou: ela não disse esta quantidade de creme de leite
+Consultora
+  Anotei sua receita! Cebola e tomate você já tem aqui. Faltam 3 itens para comprar.
+
+  Umas perguntinhas da sua cozinha e eu te passo a lista, para você não gastar à toa.
+
+  Seu forno está funcionando bem e cabe uma moranga inteira dentro dele?
+
+Dona Maria
+  Funciona sim, o forno esquenta direitinho. Uma moranga inteira cabe, sim, eu já assei várias
+  assim.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, quem já assou várias sabe o que faz!
+
+  Quantas bocas do seu fogão funcionam bem para usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez só?
+
+Dona Maria
+  As 4 bocas do fogão funcionam direitinho, todas ao mesmo tempo. E eu consigo cozinhar por 2
+  horas e meia de cada vez, uns 150 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, dá tempo de sobra para os 80 minutos da receita.
+
+  O gás e a luz aguentam cozinhar mais do que você cozinha hoje?
+
+  E sobra espaço na geladeira para guardar as 6 porções até a entrega?
+
+Dona Maria
+  O gás está cheio, e a energia aguenta tranquilo. Sobra espaço na geladeira também, cabem as
+  6 porções.
+  ⚙ kitchen_confirm, pantry_view
+Consultora
+  Cozinha confirmada, dá para fazer tudo!
+
+  Da sua despensa você já tem a cebola e os tomates.
+
+  Para comprar:
+  1 kg de camarão limpo
+  1 moranga
+  2 caixinhas de creme de leite de 200 g
+
+  Seu orçamento de compras é de R$ 80,00.
+
+  Quanto você paga no quilo do camarão limpo?
+
+  E quanto custa uma moranga do tamanho que você usa?
+
+Dona Maria
+  O quilo do camarão limpo tá R$ 89,90. E a moranga eu compro por R$ 15,00 cada uma. Nossa, o
+  camarão tá caro, hein?
+  ⚙ purchase_quote
+Consultora
+  Tá caro mesmo! Anotei: o quilo do camarão a R$ 89,90 e a moranga a R$ 15,00.
+
+  Só o camarão e a moranga já somam R$ 104,90, e seu orçamento de compras é de R$ 80,00. Isso
+  sem contar o creme de leite ainda. O que mais pesa é o camarão.
+
+  Dá para pensar em três caminhos:
+  Fazer uma receita menor, com menos camarão e menos porções
+  Trocar o camarão por outra coisa
+  Escolher outro prato para sábado
+
+  Qual desses combina mais com você?
+
+Dona Maria
+  Ai, moça, que pena! O camarão é o que faz o prato, não dá para trocar. Eu só tenho mesmo os
+  R$ 80,00, não tenho mais dinheiro. Fazer menor também não quero, porque sempre faço para
+  umas 6 pessoas. Deixa eu pensar em outro prato para sábado, então.
+  ⚙ dish_decide, memory
+Consultora
+  Entendo, você tem razão: sem o camarão ele deixa de ser o seu prato. Ainda bem que vimos a
+  conta antes de você ir ao mercado. Quando o orçamento crescer, ele volta para a conversa.
+
+  E a parte da cozinha já está toda vista, então o próximo prato anda mais rápido.
+
+  Se quiser, eu procuro duas ou três receitas para umas 6 porções, aproveitando o que você já
+  tem e cabendo nos R$ 80,00.
+
+  Que tipo de prato você gosta de fazer?
+
+Dona Maria
+  Ah, então tá. Pode procurar sim, moça. Eu faço muito frango e carne moída, e prato de panela
+  também. Mas tem que ser coisa que dê para fazer pra umas 6 pessoas e que caiba nos R$ 80,00,
+  tá? Não quero gastar mais do que isso.
+  ⚙ pantry_view, web_search ×3, web_extract, recipe_register ×4
+Consultora
+  Achei três pratos de panela que rendem 6 porções:
+
+  Escondidinho de carne moída: usa sua carne moída, batata e muçarela. Não falta comprar nada.
+  https://www.superkoch.com.br/receitas/1714/escondidinho-de-carne-moida-com-pure-de-batata
+
+  Galinhada: usa seu arroz, açafrão e tomate. Faltam até 2 itens, ou só 1 se você usar o seu
+  peito de frango. https://receitaemcasa.net/receitas-tradicionais/galinhada
+
+  Carne de panela com batatas: usa seu acém e batata. Faltam 2 itens. É feita na panela de
+  pressão. https://comidaereceitas.com.br/carnes/carne-de-panela-com-batatas.html
+
+  Qual delas você gosta de fazer? Vê algum problema em alguma?
+
+Dona Maria
+  Ah, o escondidinho de carne moída! Eu já tenho tudo ali, né? Ainda bem. Mas a senhora faz
+  esse pra umas 6 pessoas mesmo, sem gastar nada a mais? Se for assim, pode ser ele pro
+  sábado.
+Consultora
+  Isso, tudo para esse você já tem em casa! Não precisa gastar nada dos R$ 80,00.
+
+  A receita leva 600 g de carne moída, 6 batatas médias e 200 g de muçarela. O site do mercado
+  fala em 6 porções, mas na receita que eu abri isso não aparece. Por isso prefiro que você
+  confira com o seu olho de cozinheira.
+
+  Com essas quantidades, dá para servir 6 pessoas do jeito que você monta as suas porções?
+
+  E você tem pimenta-do-reino em casa?
+
+Dona Maria
+  Dá sim, moça, eu sirvo bem. Faço sempre pra umas 6 pessoas, com prato cheio. E pimenta-do-
+  reino eu tenho aqui em casa, sim.
+  ⚙ recipe_register, pantry_update, dish_check, dish_decide
+  ✗ dish_decide recusou: não encontrei “Se for assim, pode ser ele pro sábado.” na última m
+Consultora
+  Que bom, então está tudo certo! Para esse você não compra nada, e os R$ 80,00 ficam
+  inteiros.
+
+  O custo dos ingredientes que você já tem em casa dá R$ 35,79 no prato todo, ou R$ 5,97 por
+  porção.
+
+  Posso fechar o escondidinho de carne moída como o seu prato de sábado?
+
+Dona Maria
+  Pode fechar sim, moça! Escondidinho de carne moída para sábado, então. Obrigada pela ajuda,
+  fico bem tranquila com a conta.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Fechado, o escondidinho é o prato de sábado! Agora falta o preço.
+
+  Carne moída: 600 g x R$ 28,00 o quilo = R$ 16,80
+  Queijo muçarela ralado: 200 g x R$ 40,00 o quilo = R$ 8,00
+  Batatas médias: 1,02 kg x R$ 6,00 o quilo = R$ 6,12
+  Os outros 6 ingredientes: R$ 4,87
+  Total: R$ 35,79 ÷ 6 porções = R$ 5,97 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 6,64 você paga para trabalhar. De R$ 6,64 você recebe R$ 5,98, que só paga os
+  ingredientes.
+
+  R$ 15,90: você lucra R$ 8,34 por porção
+  R$ 18,90: você lucra R$ 11,04 por porção
+  R$ 21,90: você lucra R$ 13,74 por porção
+
+  De R$ 18,90 você recebe R$ 17,01. Tirando os R$ 5,97 dos ingredientes, sobram R$ 11,04.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 18,90 combina mais comigo. Não quero cobrar tão barato que eu fique no prejuízo,
+  mas também não quero um preço que ninguém pague. Moça, esse valor já é o final, ou o
+  aplicativo ainda cobra alguma coisa a mais de mim?
+  ⚙ price_choose
+Consultora
+  Anotado: o escondidinho fica a R$ 18,90. Bem pensado, nem barato demais nem caro demais.
+
+  Na minha conta, o aplicativo fica com 10%: são R$ 1,89 por porção, e você recebe R$ 17,01.
+  Se o seu aplicativo cobrar mais alguma coisa, como taxa de cartão ou mensalidade, isso não
+  entrou na conta. Vale conferir no seu contrato.
+
+  Ficou assim: escondidinho para 6 pessoas, sem compras, a R$ 18,90, com lucro de R$ 11,04 por
+  porção. Os R$ 80,00 continuam inteiros.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

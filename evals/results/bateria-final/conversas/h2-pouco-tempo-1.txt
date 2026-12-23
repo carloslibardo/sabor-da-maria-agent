@@ -1,0 +1,154 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ recipe_register
+Consultora
+  Que delícia, carne de panela com batata é prato que vende! Boa notícia: você já tem tudo em
+  casa, não precisa comprar nenhum ingrediente.
+
+  Antes de fechar, umas perguntinhas sobre a sua cozinha, pra você não gastar à toa.
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter pra cozinhar de uma vez?
+
+Dona Maria
+  Uso as 4 bocas do fogão, todas funcionam direitinho. Mas só consigo cozinhar 45 minutos de
+  cada vez, porque vou buscar os netos na escola e não posso deixar panela no fogo sozinha. Dá
+  pra fazer esse prato nesse tempo?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Do jeito que você faz hoje, não dá: são 120 minutos de fogo e você tem 45. Que bom que a
+  gente viu isso antes!
+
+  Uma saída é dividir em etapas. Por exemplo, cozinhar a carne em duas ou três vezes,
+  desligando o fogo quando você sair, e colocar a batata só na última vez.
+
+  Dá pra você fazer assim, em etapas, ou prefere escolher outro prato?
+
+Dona Maria
+  Ah, moça, não sei não. Carne de panela que para no meio e esfria perde o ponto, né? Tem
+  algum prato que eu termine em 45 minutos com o que tenho em casa?
+  ⚙ pantry_view, web_search ×2, web_extract, recipe_register ×3
+Consultora
+  Entendo, você conhece o ponto da sua carne. Achei duas receitas que ficam prontas em 45
+  minutos ou menos e usam o que você tem:
+
+  Carne moída com batata na panela, 45 min, 5 porções. Usa sua carne moída, batata, tomate,
+  cebola e alho. Faltam 2 itens. https://comidasmullanosa.com/carne-moida-com-batatas
+
+  Frango com batata, 40 min, 5 porções. Usa seu peito de frango, batata, manteiga e alho.
+  Faltam 2 itens. https://receitasnestle.com.br/receitas/receita-frango-batata-natalino
+
+  Qual delas você gosta mais de fazer? Vê algum problema em alguma?
+
+Dona Maria
+  Acho que o de frango com batata é o melhor pra mim. Tenho tudo aqui: peito de frango,
+  batata, manteiga e alho. Se fica pronto em 40 minutos, eu consigo fazer na minha panela.
+  Pode fechar com ele.
+Consultora
+  Boa escolha! O frango com batata cabe direitinho no seu tempo.
+
+  Só um detalhe: além do que você citou, a receita pede 2 itens que não estão na sua despensa.
+  Eu te conto quais logo depois destas perguntas, pra você não gastar à toa.
+
+  O gás e a luz dão conta de cozinhar mais essa semana?
+
+  E sobra lugar na geladeira pra guardar umas 5 porções?
+
+Dona Maria
+  O gás tá cheio e a luz aguenta, sim. Sobra lugar na geladeira pra umas 5 porções também.
+  Pode me contar quais são os 2 itens que faltam.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, sua cozinha dá conta direitinho!
+
+  Os 2 itens que faltam são temperos:
+  - páprica picante
+  - pimenta-do-reino
+
+  Você tem páprica picante em casa? Se não tiver, quanto custa e de que tamanho é o pacote?
+
+  E pimenta-do-reino, você tem em casa?
+
+Dona Maria
+  Tenho páprica picante e pimenta-do-reino em casa, sim. Pode contar a receita com elas que eu
+  faço.
+  ⚙ pantry_update ×2, dish_check, dish_decide
+  ✗ dish_decide recusou: isso não é um aceite deste prato
+Consultora
+  Ótimo, então você não precisa comprar nada! O frango com batata sai só com o que já está na
+  sua cozinha, e os R$ 80,00 ficam inteirinhos.
+
+  O custo dos ingredientes fica em R$ 14,29 no total. Dá R$ 2,86 por porção, rendendo 5
+  porções.
+
+  Você quer colocar o frango com batata no seu cardápio?
+
+Dona Maria
+  Quero sim, pode colocar o frango com batata no cardápio! Obrigada, moça, você me ajudou
+  muito.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Que alegria, o frango com batata está no seu cardápio! E não precisa comprar nada.
+
+  Agora o preço. O custo vem assim:
+  Peitos de frango: 600 g x R$ 14,00 o quilo = R$ 8,40
+  Batatas grandes: 680 g x R$ 6,00 o quilo = R$ 4,08
+  Azeite: 15 ml x R$ 61,98 o litro = R$ 0,93
+  Os outros 3 ingredientes: R$ 0,88
+  Total: R$ 14,29 ÷ 5 porções = R$ 2,86 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 3,18 você paga para trabalhar. De R$ 3,18 você recebe R$ 2,86, que só paga os
+  ingredientes.
+
+  R$ 7,90: você lucra R$ 4,25 por porção
+  R$ 8,90: você lucra R$ 5,15 por porção
+  R$ 10,90: você lucra R$ 6,95 por porção
+
+  Por exemplo: de R$ 8,90 você recebe R$ 8,01. Tirando os R$ 2,86 de ingredientes, sobram R$
+  5,15.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Moça, acho que o de R$ 8,90 combina mais comigo. Dá um lucro bom e o preço não fica caro pra
+  vizinhança. Pode colocar esse preço pra mim.
+  ⚙ price_choose, memory
+Consultora
+  Pronto, o frango com batata ficou a R$ 8,90! Fecha assim:
+
+  Compras: nenhuma. Os R$ 80,00 continuam inteiros.
+  Você recebe R$ 8,01 por porção e lucra R$ 5,15.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Foi um prazer te ajudar, Dona Maria!
+
+Dona Maria
+  Não precisa, moça, pode deixar assim mesmo. Gás e luz eu já tenho controle aqui em casa.
+  Muito obrigada pela ajuda, vou começar a vender o frango com batata!
+Consultora
+  Combinado, Dona Maria! O frango com batata já está no seu cardápio a R$ 8,90.
+
+  Quando fizer a primeira leva, me conta quantas porções rendeu e quanto tempo levou. Assim eu
+  confiro se o preço continua bom pra você.
+
+  E quando quiser outro prato pro cardápio, é só me chamar. Boas vendas!
+
+resultado da avaliação: falhou em: at_most_two_questions
+

@@ -194,7 +194,7 @@ para quando houver uso real.
 | Rodar sem serviço externo | Sim, `pytest` e uma pasta | Não. Conta na nuvem ou servidor próprio |
 
 **O que foi feito.** Só o visor. Em 22 de dezembro o Langfuse rodou na própria máquina, e `evals/langfuse_export.py` mandou para ele as 23
-conversas da última bateria, com ferramentas, custo e as duas famílias de nota. Quem dá nota continua sendo o programa do repositório. Como usar:
+conversas da bateria `945333d`, com ferramentas, custo e as duas famílias de nota. Quem dá nota continua sendo o programa do repositório. Como usar:
 [avaliacao.md](avaliacao.md#ver-as-conversas-no-langfuse).
 
 **O que falta, e quando.** Rastrear produção. O caminho é o plugin de catálogo `langfuse`

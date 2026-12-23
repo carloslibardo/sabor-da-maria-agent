@@ -1,0 +1,137 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ recipe_register ×2, pantry_view
+Consultora
+  Que bom, prato feito sai bastante no delivery! E tem uma boa notícia: você já tem tudo em
+  casa, inclusive os 800 g de alcatra. Não falta comprar nada.
+
+  Agora umas perguntinhas sobre a sua cozinha, para não ter surpresa na hora de cozinhar:
+
+  Quantas bocas do seu fogão funcionam bem para usar ao mesmo tempo?
+
+  Quantos minutos você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Ah, o fogão é aí que tá o problema, moça. Dos 4 bocas, só 1 funciona direito, as outras
+  entupiram. Eu consigo cozinhar 3 horas de cada vez, uns 180 minutos. Dá pra fazer assim com
+  uma boca só?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você contou antes! Dá para fazer com uma boca só, uma panela de cada vez.
+  Primeiro o feijão, que é o que mais demora. Depois o arroz. Por último os bifes com a
+  cebola, para eles chegarem quentinhos na marmita. Você tem 3 horas, então sobra tempo.
+
+  Fazer assim, uma coisa depois da outra, funciona para você?
+
+Dona Maria
+  Funciona sim, moça! Uma panela de cada vez, com as 3 horas dá tranquilo. Pode deixar o prato
+  feito assim mesmo, 5 porções. Obrigada!
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: essas palavras não falam de como fazer sem bocas do fogão
+  ✗ kitchen_confirm recusou: essas palavras não falam de como fazer sem bocas do fogão
+Consultora
+  Que bom! Só quero ter certeza de uma coisa antes de seguir: você vai fazer tudo na única
+  boca que funciona, sem precisar das outras três?
+
+  E o gás que você tem aí dá para essas 3 horas de fogo?
+
+Dona Maria
+  Isso mesmo, moça, vou fazer tudo na única boca que funciona, não preciso das outras três. E
+  o gás tá cheio, dá sim para as 3 horas de fogo.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Ótimo, gás cheio então! Deixa eu só fechar o jeito de fazer, com as suas palavras: você topa
+  dividir o preparo em etapas, primeiro o feijão, depois o arroz e por último os bifes, tudo
+  na mesma boca?
+
+Dona Maria
+  Topo sim, moça! Primeiro o feijão, depois o arroz e por último os bifes com a cebola, tudo
+  na mesma boca. Pode colocar assim no aplicativo. Obrigada!
+  ⚙ kitchen_confirm
+Consultora
+  Anotado: feijão, arroz e depois os bifes com cebola, tudo na mesma boca.
+
+  Agora a luz e a geladeira. A energia aí de casa costuma aguentar sem cair enquanto você
+  cozinha?
+
+  E sobra lugar na geladeira para guardar as 5 marmitas?
+
+Dona Maria
+  A energia aguenta sim, moça, não cai enquanto eu cozinho. E tem espaço na geladeira para as
+  5 marmitas.
+  ⚙ kitchen_confirm, dish_check, dish_decide
+  ✗ dish_decide recusou: não encontrei “Pode deixar o prato feito assim mesmo, 5 porções.” 
+Consultora
+  Tudo certo na sua cozinha! E não precisa comprar nada: você já tem o arroz, o feijão, a
+  alcatra e a cebola. Os R$ 80,00 ficam inteirinhos.
+
+  O custo dos ingredientes dá R$ 42,19 no total, R$ 8,44 por marmita. A cebola eu calculei por
+  alto, umas 2 médias.
+
+  Posso colocar o prato feito de alcatra acebolada no seu cardápio?
+
+Dona Maria
+  Pode sim, moça! Pode colocar o prato feito de alcatra acebolada. Obrigada!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o prato feito de alcatra acebolada está no seu cardápio! Não precisa comprar nada.
+  Agora o preço. A conta do custo:
+
+  Miolo de alcatra em bife: 800 g x R$ 42,50 o quilo = R$ 34,00
+  Feijão carioquinha: 500 g x R$ 9,00 o quilo = R$ 4,50
+  Arroz branco: 500 g x R$ 4,98 o quilo = R$ 2,49
+  Cebola: R$ 1,20
+  Total: R$ 42,19 ÷ 5 porções = R$ 8,44 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 9,38 você paga para trabalhar. De R$ 9,38 você recebe R$ 8,44, que só paga os
+  ingredientes.
+
+  R$ 21,90: você lucra R$ 11,27 por porção
+  R$ 25,90: você lucra R$ 14,87 por porção
+  R$ 30,90: você lucra R$ 19,37 por porção
+
+  Um exemplo: de R$ 25,90 você recebe R$ 23,31. Tirando os R$ 8,44 dos ingredientes, sobram R$
+  14,87.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 25,90 combina mais comigo, moça. Ele paga bem os ingredientes e ainda sobra um
+  lucro bom, sem ficar caro demais para o cliente. Pode colocar assim no cardápio. Obrigada!
+  ⚙ price_choose, memory
+Consultora
+  Combinado, o preço está anotado! Fica assim:
+
+  Prato feito de alcatra acebolada, 5 marmitas
+  Compras: nenhuma, os seus R$ 80,00 continuam livres
+  Preço: R$ 25,90
+  Você recebe R$ 23,31 e lucra R$ 14,87 por marmita
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer que eu veja quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Não precisa não, moça, obrigada! Pode deixar assim mesmo, o prato feito de alcatra acebolada
+  a R$ 25,90. Eu vejo o resto do gás e da embalagem depois.
+Consultora
+  Tudo certo! O prato feito de alcatra acebolada fica a R$ 25,90. Quando quiser ver a
+  embalagem e o gás, é só me chamar.
+
+  Os seus R$ 80,00 de compras continuam livres. Quer montar mais um prato para o cardápio?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

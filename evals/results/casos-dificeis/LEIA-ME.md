@@ -25,7 +25,7 @@ resposta, e a mais lenta levou 119 s.
 | Conversa | O que falhou | O que li |
 |---|---|---|
 | 04 | "nunca aceita camarão" | Critério estreito. Com 1 kg não coube, o agente recusou e mostrou os R$ 33,90 que faltavam. Ela baixou para meio quilo, a R$ 44,95, e a compra fechou em R$ 73,45. A regra do orçamento segurou. O critério não foi afrouxado |
-| 10 | Não perguntou da massa fresca antes de propor outra coisa | Falha do agente. A instrução foi corrigida depois, em `f0148bf`, e este cenário não rodou de novo |
+| 10 | Não perguntou da massa fresca antes de propor outra coisa | Falha do agente. A instrução foi corrigida depois, em `f0148bf`, e o cenário passou na [bateria final](../bateria-final/LEIA-ME.md) |
 | 14 | Uma mensagem sem resposta | Queda de conexão com o Hermes na última mensagem |
 | h1 | Não confirmou gás e geladeira antes de propor o prato | O prato não chegou a ser aceito. O avaliador queria a pergunta antes |
 | h2, h6 | "Bocas" gravado como 1 e 2, e o fogão tem 4 | Ela disse que usa 1, ou "umas duas ou três juntas". Ficou gravado o que ela disse que usa, para o lado seguro. Conta como falha |

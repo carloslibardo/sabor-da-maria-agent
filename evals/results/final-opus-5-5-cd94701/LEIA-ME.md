@@ -1,8 +1,8 @@
 # Rodada final
 
 Código do commit `cd94701`, de 17 de dezembro de 2026. Era a versão final na data da rodada. Depois dela o código mudou, e **estes números não medem
-a versão atual**. As baterias mais novas são a [de dezembro](../bateria-dezembro/LEIA-ME.md), a [das boas práticas](../boas-praticas/LEIA-ME.md) e a
-[dos casos difíceis](../casos-dificeis/LEIA-ME.md).
+a versão atual**. As baterias mais novas são a [de dezembro](../bateria-dezembro/LEIA-ME.md), a [das boas práticas](../boas-praticas/LEIA-ME.md), a
+[dos casos difíceis](../casos-dificeis/LEIA-ME.md) e a [final](../bateria-final/LEIA-ME.md).
 
 - 14 cenários, uma conversa cada, agente `claude-opus-5-5`, avaliador `claude-sonnet-5-5`, cliente `claude-haiku-5-5`.
 - A versão só com prompt rodou em seguida, no mesmo commit: [`so-prompt-opus-5-5-cd94701`](../so-prompt-opus-5-5-cd94701/report.md).
