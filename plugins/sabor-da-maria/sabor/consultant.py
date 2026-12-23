@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import math
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -16,7 +17,17 @@ from .checks import SaborError, positive, whole
 from .evidence import Evidence, canonical_url
 from .ledger import BUDGET, Ledger, Offer, Plan
 from .pantry import Pantry, PantryItem, is_seasoning, load_pantry
-from .pricing import HIGHEST_TARGET, LOWEST_TARGET, Breakdown, breakdown, min_price, portion_cost, scenarios
+from .pricing import (
+    HIGHEST_TARGET,
+    LOWEST_TARGET,
+    MOST_PRICES,
+    Breakdown,
+    beside,
+    breakdown,
+    min_price,
+    portion_cost,
+    scenarios,
+)
 from .store import Store, now
 from .text import brl, money_in, norm, parse_decimal, percent
 from .units import convert, to_base
@@ -335,7 +346,8 @@ class Consultant:
     def dish_check(self, session: str | None, dish_id: str) -> dict:
         books = self.books()
         key, dish = _find(books.state, dish_id)
-        return views.check(key, dish, self._plan(books, key), books, self.blockers(books, key), _servings(dish))
+        packaging = self._packaging_for(books, key)
+        return views.check(key, dish, self._plan(books, key), books, self.blockers(books, key), _servings(dish), packaging)
 
     # ---------------------------------------------------------------- kitchen
 
@@ -445,7 +457,9 @@ class Consultant:
         books = self.books()
         plans = self._plans_to_buy(books)
         over = [
-            views.over_budget(name, plan, books) for name, plan, accepted in plans if not accepted and _is_too_much(plan, books)
+            views.over_budget(dish["name"], plan, books, packaging)
+            for dish, plan, accepted in plans
+            if not accepted and _is_too_much(plan, books, packaging := self._packs_for(books, dish))
         ]
         return {
             "ok": True,
@@ -460,7 +474,7 @@ class Consultant:
             "alertas": self.alerts(books),
         }
 
-    def _plans_to_buy(self, books: Books) -> list[tuple[str, Plan, bool]]:
+    def _plans_to_buy(self, books: Books) -> list[tuple[dict, Plan, bool]]:
         """Dishes whose purchases may be shown. While a question about the kitchen is open, what to buy waits, and a cooked dish buys nothing."""
         shown = []
         for key, dish in books.state["dishes"].items():
@@ -468,8 +482,18 @@ class Consultant:
                 continue
             accepted = key in books.plans
             if accepted or (dish["status"] == "candidate" and not views.kitchen_is_open(self.blockers(books, key))):
-                shown.append((dish["name"], self._plan(books, key), accepted))
+                shown.append((dish, self._plan(books, key), accepted))
         return shown
+
+    @staticmethod
+    def _packs_for(books: Books, dish: dict) -> Decimal:
+        """What the portions of one more dish add to the packaging still to buy."""
+        costs = books.state["kitchen_costs"]
+        return overheads.to_pay(costs, books.portions + _servings(dish)) - overheads.to_pay(costs, books.portions)
+
+    def _packaging_for(self, books: Books, key: str) -> Decimal:
+        """The packaging of an accepted dish is already in the ledger."""
+        return Decimal(0) if key in books.plans else self._packs_for(books, books.state["dishes"][key])
 
     def prices_asked_again(self, reply: str) -> list[dict]:
         """Prices that she already gave and this reply asks for once more."""
@@ -592,7 +616,8 @@ class Consultant:
         if decision == "accept":
             others = [d["name"] for k, d in state["dishes"].items() if k != key]
             self._accept_proof(
-                proof.accepts(heard, dish["name"], others), lambda r: verifier.acceptance(heard, dish["name"], r.problem)
+                proof.accepts(heard, dish["name"], others),
+                lambda r: verifier.acceptance(heard, dish["name"], r.problem, self._since_her_yes(heard, dish, others)),
             )
             books = self.books(state)
             self._require_sound_accounts(books)
@@ -630,6 +655,23 @@ class Consultant:
         if decision == "accept":
             result |= {"compras": views.shopping(books), "proximo_passo": "mostre a lista de compras e siga para price_scenarios"}
         return result
+
+    def _since_her_yes(self, heard: proof.Heard, dish: dict, others: list[str]) -> list[tuple[str, str]]:
+        """The talk since she said yes to this dish, when a price was still missing and the dish could not be accepted.
+
+        That yes accepts nothing. It only lets the reader understand "então eu compro mais uma bandeja e fica tudo certo".
+        """
+        talk = self.evidence.exchanges(heard.session)
+        undone = self.evidence.position(heard.session, dish.get("decision", {}).get("quote", ""))
+        for at in range(heard.index - 1, max(undone, heard.index - 1 - verifier.EARLIER_YES), -1):
+            asked, said = talk[at]
+            parts = [part.strip() for part in re.split(r"[.!?\n]+", said) if part.strip()]
+            if any(
+                proof.accepts(replace(heard, index=at, quote=p, message=said, asked=asked), dish["name"], others) is None
+                for p in parts
+            ):
+                return talk[at : heard.index + 1]
+        return []
 
     def dish_feedback(
         self, session: str | None, dish_id: str, quote: str, portions: object = None, minutes: object = None, note: str = ""
@@ -669,10 +711,11 @@ class Consultant:
         key, dish = self._priceable(books, dish_id)
         cost = self._portion(books, key)
         if prices:
-            if targets or len(prices) > 3:
+            if targets or len(prices) > MOST_PRICES:
                 raise SaborError("envie até 3 preços, sem targets", "prices simula preços que ela perguntou")
             options: list[Breakdown] = [breakdown(p, cost) for p in sorted({positive(p, "preço") for p in prices})]
-            return views.price_simulation(dish, cost, options, _servings(dish), self._extras(books, key))
+            plan, others = self._plan(books, key), beside(options, cost)
+            return views.price_simulation(dish, plan, cost, options, others, _servings(dish), self._extras(books, key))
         if targets:
             shares = tuple(sorted({parse_decimal(t) for t in targets}, reverse=True))
             if not 2 <= len(shares) <= 3 or not all(LOWEST_TARGET <= s <= HIGHEST_TARGET for s in shares):
@@ -924,14 +967,16 @@ class Consultant:
             found += self._kinds_at_home(books, dish)
         plan = self._plan(books, key)
         found += [views.purchase_blocker(p) for p in plan.problems]
-        costs = books.state["kitchen_costs"]
-        packaging = overheads.to_pay(costs, books.portions + _servings(dish)) - overheads.to_pay(costs, books.portions)
+        packaging = self._packaging_for(books, key)
         if key not in books.plans and _is_too_much(plan, books, packaging):
+            only_packs = not _is_too_much(plan, books)
             found.append(
                 {
                     "tipo": "passa_do_orcamento",
-                    "detalhe": f"as compras somam {brl(plan.purchase_total + packaging)} e sobram {brl(books.free)}",
-                    "pergunta": "Quer trocar um ingrediente, fazer menos, ou escolher outro prato?",
+                    "detalhe": views.purchases_and_budget(plan, books, packaging),
+                    "pergunta": "Quer fazer menos porções, ou procurar uma embalagem mais em conta?"
+                    if only_packs
+                    else "Quer trocar um ingrediente, fazer menos, ou escolher outro prato?",
                 }
             )
         return found

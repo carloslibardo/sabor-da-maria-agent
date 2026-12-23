@@ -76,6 +76,8 @@ a conversa com um erro que não é do agente.
 ## Ver as conversas no Langfuse
 
 Opcional. O Langfuse é aberto e roda na própria máquina, sem conta e sem mandar conversa para fora. Precisa do Docker e de uns 2 GB de memória.
+O banco dele guarda, por padrão, um registro detalhado de si mesmo. Numa máquina ocupada isso tomava um processador inteiro e o rastro não era
+gravado, então [`clickhouse.xml`](../evals/langfuse/clickhouse.xml) desliga esses registros.
 
 ```bash
 docker compose -f evals/langfuse/compose.yml --env-file evals/langfuse/local.env up -d
@@ -103,13 +105,15 @@ do Hermes é o plugin de catálogo `langfuse`. Não há código nosso nisso.
 
 ```bash
 hermes -p sabor plugins install langfuse   # pede as chaves e guarda no .env do perfil
+hermes -p sabor plugins enable langfuse    # com as chaves já no .env, a instalação não liga o plugin sozinha
 # no mesmo .env, para o servidor local: HERMES_LANGFUSE_BASE_URL=http://localhost:3000
 ```
 
-- **Falta conferir de ponta a ponta.** O plugin instala e carrega no perfil, mas nenhum rastro ao vivo chegou a ser visto no Langfuse. O que segue é o
-  que a documentação do plugin diz. O envio das avaliações, acima, foi conferido.
-- **Um rastro por resposta,** chamado "Hermes turn", com o nome do perfil como ambiente e as respostas da mesma conversa na mesma sessão.
-- **Se o Langfuse cair, o agente continua.** O plugin só deixa de mandar.
+- **Conferido em 23 de dezembro,** com duas conversas de uma resposta num perfil de teste e o Langfuse local. Cada uma virou um rastro "Hermes turn",
+  com o nome do perfil como ambiente, o código da sessão, cada chamada ao modelo com tokens e custo, e cada ferramenta com entrada e saída. Com uma
+  resposta por conversa, o agrupamento de várias respostas na mesma sessão não foi visto; é o que a documentação do plugin diz.
+- **Se o Langfuse não der conta, o agente continua, e o rastro sai incompleto.** Com o banco sobrecarregado, a primeira das duas conversas ficou sem uma
+  das chamadas ao modelo. O agente respondeu normalmente, e nada avisou.
 - **Fica desligado por padrão.** Conversa de cliente é dado pessoal. Antes de ligar com uma cliente de verdade é preciso decidir o que mascarar e por
   quanto tempo guardar.
 - **Máquina muito carregada:** o Hermes espera 10 segundos o plugin carregar. Se passar disso, a conversa segue sem rastro e o aviso fica em

@@ -236,13 +236,13 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   antiga, mas português falado tem mais jeitos do que qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo. A segunda
   leitura por modelo tira só dois tipos de recusa cautelosa; as outras ainda repetem pergunta de vez em quando. Ver
   [docs/guardrails.md](docs/guardrails.md#como-a-prova-funciona).
-- **A segunda leitura não é determinística.** Foi medida em 48 frases, e não levantou nenhuma recusa que devia ficar, mas é um modelo. O mesmo vale
-  para o sim aos gastos da cozinha, medido em 130 respostas.
+- **A segunda leitura não é determinística.** Foi medida em 48 frases e em 29 conversas em que o sim veio antes do preço, e não levantou nenhuma
+  recusa que devia ficar, mas é um modelo. O mesmo vale para o sim aos gastos da cozinha, medido em 130 respostas.
 - **A resposta demora.** A mediana foi de 12 segundos na última bateria e de 20 na anterior, e uma resposta com pesquisa na internet pode passar de
   um minuto.
 - **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um.
-- **O rastro ao vivo não foi conferido de ponta a ponta.** O plugin oficial do Langfuse instala e carrega, mas nenhuma conversa ao vivo foi vista no
-  painel. O que foi conferido é o envio das conversas das avaliações.
+- **O rastro ao vivo foi conferido só na própria máquina.** Duas conversas chegaram ao Langfuse local, com modelo, ferramentas e tokens. Com o banco
+  sobrecarregado, uma chamada da primeira se perdeu sem aviso na conversa. O perfil sai com o rastro desligado.
 - **Medidas caseiras viram gramas por uma tabela média.** O valor aparece como estimado.
 - **O perfil atende uma cozinha.** Duas pessoas no mesmo perfil dividem a mesma despensa.
 - **O avaliador é um modelo, e os rótulos são de uma pessoa só.** A pergunta da linguagem simples foi reescrita em 23 de dezembro, com

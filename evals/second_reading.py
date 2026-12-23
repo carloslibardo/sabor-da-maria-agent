@@ -3,6 +3,7 @@
     python -m evals.second_reading --auth claude-login --model claude-opus-5-5 claude-sonnet-5-5 claude-haiku-5-5
     python -m evals.second_reading --auth claude-login --set by-weight
     python -m evals.second_reading --auth claude-login --set kitchen-costs
+    python -m evals.second_reading --auth claude-login --set early-yes
 
 The second reading may lift a refusal that the rules made out of caution. Here every labelled sentence goes to the reader, whether or not the
 rules would send it, because the reader has to be right on its own. One sentence labelled ``keep`` that the reader lifts fails the measure.
@@ -35,10 +36,13 @@ BY_WEIGHT = HERE / "calibration" / "by_weight.yaml"
 UNSEEN = HERE / "calibration" / "by_weight_unseen.yaml"  # never used to change the instructions
 COSTS = HERE / "calibration" / "kitchen_costs.yaml"
 COSTS_UNSEEN = HERE / "calibration" / "kitchen_costs_unseen.yaml"  # the same
+EARLY = HERE / "calibration" / "early_yes.yaml"
+EARLY_UNSEEN = HERE / "calibration" / "early_yes_unseen.yaml"  # the same
 SETS = {
     "words": ([CASES], "segunda-leitura"),
     "by-weight": ([BY_WEIGHT, UNSEEN], "leitura-por-peso"),
     "kitchen-costs": ([COSTS, COSTS_UNSEEN], "leitura-dos-gastos"),
+    "early-yes": ([EARLY, EARLY_UNSEEN], "leitura-do-sim-antes-do-preco"),
 }
 KILO = (Decimal(1000), "g")
 ROUTES = {"accepts": "regras aceitam", "reader": "vai ao leitor", "refuses": "regras recusam"}
@@ -55,14 +59,16 @@ def load(path: Path = CASES) -> list[dict]:
 
 def question(case: dict) -> tuple[verifier.Question, str]:
     """The question the plugin would ask, and what the rules do with the sentence before any reader."""
-    if "talk" in case:
+    if "item" in case:
         return _by_weight(case)
     if "lines" in case:
         return _costs(case)
-    heard = proof.Heard("calibration", 0, case.get("quote", case["said"]), case["said"], case["asked"])
+    talk = [tuple(turn) for turn in case.get("talk", [])]
+    before, said = talk[-1] if talk else (case["asked"], case["said"])
+    heard = proof.Heard("calibration", max(len(talk) - 1, 0), case.get("quote", said), said, before)
     if case["kind"] == "accept":
         ruled = proof.accepts(heard, case["subject"], [])
-        asked = verifier.acceptance(heard, case["subject"], getattr(ruled, "problem", ""))
+        asked = verifier.acceptance(heard, case["subject"], getattr(ruled, "problem", ""), talk)
     else:
         subject = catalog.subject(case["subject"], case["subject"])
         ruled = proof.confirms(heard, subject, "yes")

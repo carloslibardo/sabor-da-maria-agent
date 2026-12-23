@@ -1,0 +1,18 @@
+<clickhouse>
+  <!-- ClickHouse writes down everything it does, and on a laptop that alone kept it too busy to store the traces. -->
+  <metric_log remove="1"/>
+  <asynchronous_metric_log remove="1"/>
+  <text_log remove="1"/>
+  <trace_log remove="1"/>
+  <query_log remove="1"/>
+  <query_thread_log remove="1"/>
+  <query_views_log remove="1"/>
+  <query_metric_log remove="1"/>
+  <part_log remove="1"/>
+  <processors_profile_log remove="1"/>
+  <opentelemetry_span_log remove="1"/>
+  <background_schedule_pool_log remove="1"/>
+  <asynchronous_insert_log remove="1"/>
+  <latency_log remove="1"/>
+  <session_log remove="1"/>
+</clickhouse>
