@@ -138,6 +138,13 @@ def test_tool_errors_come_back_as_data(plugin):
     assert unknown_dish["ok"] is False and wrong_field["ok"] is False
 
 
+def test_a_field_that_is_not_text_gets_an_answer_it_can_use(plugin):
+    turn(plugin, "oi")
+    for dish in (5, ["x"], {"id": "x"}):
+        answer = json.loads(plugin.handler("price_scenarios")({"dish_id": dish}, session_id="s1"))
+        assert answer["ok"] is False and answer["como_resolver"] == "confira os campos da chamada e tente de novo"
+
+
 def test_command_works_before_any_dish(plugin):
     assert "R$ 80,00" in plugin.cardapio("")
 
