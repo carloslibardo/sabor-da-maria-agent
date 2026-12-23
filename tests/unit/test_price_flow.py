@@ -185,3 +185,9 @@ def test_an_incomplete_cost_says_the_part_already_known(table):
     check = table.agent.dish_check("s1", DISH)  # chicken 8.40 + potato 6.00 + butter 1.14; the cream has no price yet
     assert check["custo_ingredientes"] == "incompleto: falta resolver 1 ingrediente. O que já tem preço soma R$ 15,54"
     assert check["custo_por_porcao"] == "incompleto: falta resolver 1 ingrediente"
+
+
+def test_the_lowest_price_is_explained_without_a_division(accepted):
+    lowest = accepted.agent.price_scenarios("s1", DISH)["preco_minimo"]
+    assert lowest["valor"] == "R$ 3,72"  # 3,34 ÷ 0,90, rounded up
+    assert lowest["conta"] == "De R$ 3,72 você recebe R$ 3,35, que só paga os ingredientes."
