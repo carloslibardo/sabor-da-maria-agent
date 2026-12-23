@@ -24,13 +24,13 @@ _NEGATION = re.compile(
 )
 _WITHOUT = re.compile(r"\bsem (?:(?:o|a|um|uma) )?\w+")  # "sem forno eu faço na panela" names the way around
 _HARMLESS = re.compile(
-    r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhum )?(problemas?|medo|duvidas?|erro|dificuldades?|defeito)( nenhum\w?| algum\w?)?"
+    r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhuma? )?(problemas?|medo|duvidas?|erro|dificuldades?|defeito|restric\w+|limites?|aperto)( nenhum\w?| algum\w?)?"
     r"|nao (tenho|tem|sobra\w?|consigo|posso|passa|da) (de )?mais (do )?(que|de)(?= (\d+|uma?|dois|duas|tres|quatro|meia|trinta|quarenta|cinquenta|sessenta)\b)"
     r"|(sem|nao|nunca) (costuma\w? )?(cai|cair|caem|caiu|falha|falham|falhar|falhou|falta|faltar|faltou|talh(a|ou|ei)|empelot(a|ou|ei)|queim(a|ei)|desand(a|ou)|apag(a|am|ou)|vaz(a|am|ou))( nada)?|(nao|nunca) (fico|ficamos|fica) sem|(sem|(nao|nunca) deix[oa]) (deixar )?(ferver|talhar|empelotar|queimar|grudar|desandar)|nao vejo a hora)\b( nao(?! \w))?"  # "não cai não"
 )
 _BROKEN = re.compile(
     r"\b(queimou|queimad[oa]s?|queimando|quebrou|quebrad[oa]s?|quebrando|estragou|estragad[oa]s?|pifou|pifad[oa]s?|parou|parad[oa]s?"
-    r"|defeito|falhando|vazando|acabando|no fim|cai|caindo|oscila\w*)\b"
+    r"|defeito|restric(?:ao|oes)|falhando|vazando|acabando|no fim|cai|caindo|oscila\w*)\b"
 )
 _RUNS_OUT = re.compile(  # "o gás dura esse dia", "dura até amanhã": what lasts a day is ending. It can still be a way around, never a yes
     r"\bdura[rm]? (?:pouco|(?:(?:so|apenas|ainda|mais|por|ate|um|uns|uma|umas|esse|este|essa|esta|dois|duas|tres|\d+) )+(?:dias?|amanha|hoje|semana))\b"
@@ -49,7 +49,9 @@ _YES_TO = {  # yes for this subject only
     "espaco_geladeira": re.compile(r"\bvazi[oa]\b"),
     "energia": re.compile(r"\b(nao|nunca) (cai|caiu|falha|falhou|desarma)\b"),
 }
-_NO_TROUBLE = re.compile(r"\b(nunca (deu|tive)|sem) (nenhum )?(problemas?|defeito)\b")
+_NO_TROUBLE = re.compile(
+    r"\b(nunca (deu|tive)|sem|nao (tem|tenho)) (nenhuma? )?(problemas?|defeito|restric\w+|limites?|aperto)\b"
+)
 _NO_ROOM = re.compile(
     r"\b(chei[oa]|lotad[oa]|abarrotad[oa]|encheu|pouc[oa]|pouquinho|apertad[oa]|so (tem|cabe\w*|sobra|um|uma|\d+)|so (pra|para) (\d+|um|uma|dois|duas)|\d+( \w+)? so|espaco so|cabe\w* (so )?(umas )?(duas|dois|tres|[1-3])|cabe\w* (so )?(um|uma) (marmit|porc|pote)\w*)\b"
 )
@@ -179,6 +181,8 @@ _CHOOSES = re.compile(r"\b(coloca|poe|bota|fico com (esse|este)|esse mesmo|vai s
 
 _JOINTS = re.compile(r",(?!\d)|(?<!\d),|[:()—]| - |(?=\b(?:mas|por[ée]m|s[óo] que|embora|apesar)\b)", re.IGNORECASE)
 _SENTENCES = re.compile(r"(.+?)([!?;\n…]+|\.(?!\d)|$)", re.DOTALL)
+# "Deu certo, e agora?": she tells first and then asks what comes next, so the question is a sentence of its own.
+_THEN_WHAT = re.compile(r",?\s+(?=(?:e agora|e a[ií]|o que (?:eu )?fa[çc]o agora)\s*\?)", re.IGNORECASE)
 _LEADING_PRICE = re.compile(r"^\W*(?:op[cç][aã]o \w+\W*|\d+[.)]\s*)?(?=R\$)", re.IGNORECASE)
 _FROM_TO = re.compile(r"\b(\d+) ?(?:h|horas)? (as|ate|a|e) (\d+) ?(?:h|horas)\b")
 _TIME_OF_DAY = re.compile(r"\b\d+ ?(h|horas) da (manha|tarde|noite)\b")
@@ -695,7 +699,7 @@ def _affirmed(
         return Refusal("ela contou que compra pronto", again)
     if subject.technique and not asked and not _does(subject, whole):
         return Refusal(f"ela não disse que já fez {subject.label}", again)
-    knows = subject.technique and _KNOWS_HOW.search(whole)
+    knows = subject.technique and (_KNOWS_HOW.search(whole) or re.search(r"\bdeu (?:muito )?certo\b", whole))
     said_yes = knows or _YES.search(whole) or _NO_TROUBLE.search(whole)
     said_yes = said_yes or (subject.key in _YES_TO and _YES_TO[subject.key].search(whole))
     if catch:  # with her yes in the sentence the catch may be a misreading, and a second reading may lift it
@@ -1050,7 +1054,7 @@ def _broken(words: str) -> bool:
 
 def _clauses(message: str) -> list[_Clause]:
     found = []
-    for number, match in enumerate(_SENTENCES.finditer(plain_speech(message))):
+    for number, match in enumerate(_SENTENCES.finditer(_THEN_WHAT.sub(". ", plain_speech(message)))):
         for part in _JOINTS.split(match[1]):
             if words := norm(part):
                 found.append(_Clause(part, words, number, "?" in match[2]))

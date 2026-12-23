@@ -2106,3 +2106,38 @@ def test_everyday_yes_accepts_the_offered_dish(ready, said):
 @pytest.mark.parametrize("said", ["simmm", "ss", "aham", "uhum"])
 def test_everyday_yes_confirms_the_oven(table, said):
     is_saved(table, OVEN, said, "forno")
+
+
+# ---------------------------------------------------------------- what Carlos typed while trying the chat, 22 December
+
+BOTH_LAST = "O gás e a luz aguentam você cozinhar mais do que hoje?"
+
+
+@pytest.mark.parametrize("said", ["duram sem restrição", "sem restrição nenhuma", "não tem restrição", "duram sem limite"])
+@pytest.mark.parametrize("fact", ["gas", "energia"])
+def test_without_restriction_is_a_yes(table, fact, said):
+    is_saved(table, BOTH_LAST, said, fact)
+
+
+@pytest.mark.parametrize("said", ["tem restrição", "duram com restrição", "não duram, sem gás não dá"])
+def test_with_a_restriction_is_not(table, said):
+    not_saved(table, BOTH_LAST, said, "gas")
+
+
+def test_what_now_after_telling_is_not_a_question_about_the_fact(table):
+    table.asks("O creme de gemas precisa dar o ponto sem talhar. Você já fez molho branco e ficou bom?")
+    table.says("feito e deu certo, e agora?")
+    confirm(table, "molho branco", "feito e deu certo")
+
+
+def test_a_broken_oven_and_what_now_is_still_broken(table):
+    not_saved(table, OVEN, "queimou, e agora?", "forno")
+
+
+def test_only_what_now_answers_nothing(table):
+    not_saved(table, OVEN, "e agora?", "forno")
+
+
+def test_yes_and_what_now_accepts_the_dish(ready):
+    heard_after(ready, "Quer colocar o Escondidinho de frango no cardápio?", "quero sim, e agora?")
+    ready.agent.dish_decide("s1", DISH, "accept", "quero sim")

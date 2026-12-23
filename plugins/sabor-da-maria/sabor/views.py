@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import TYPE_CHECKING
 
 from .catalog import BASICS, OPERATIONAL
 from .ledger import BUDGET, Ledger, Line, Plan, Problem
 from .pantry import PantryItem, is_seasoning
 from .pricing import Breakdown, breakdown, min_price, portion_cost
-from .text import brl, percent, qty
+from .text import CENT, brl, percent, qty
 
 if TYPE_CHECKING:
     from .consultant import Books
@@ -267,13 +267,36 @@ def _always_said(dish: dict, lowest: Decimal) -> dict:
     return said
 
 
-def price_options(dish: dict, cost: Decimal, options: list[Breakdown], servings: int) -> dict:
+def cost_math(plan: Plan, servings: int) -> list[str]:
+    """Where the cost comes from, written out: the three heaviest items, the rest together, and the division by portions."""
+    paid = sorted((item for item in plan.lines if item.cost and item.need.quantity), key=lambda item: item.cost, reverse=True)
+    shown, rest = paid[:3], paid[3:]
+    lines = [f"{item.need.name}: {_times_price(item)} = {brl(item.cost)}" for item in shown]
+    if rest:
+        name = rest[0].need.name if len(rest) == 1 else f"os outros {len(rest)} ingredientes"
+        # What is left of the total, so that the lines she reads add up to the cent.
+        total, *parts = (cost.quantize(CENT, ROUND_HALF_UP) for cost in (plan.cost, *(item.cost for item in shown)))
+        lines.append(f"{name}: {brl(total - sum(parts))}")
+    lines = [line[0].upper() + line[1:] for line in lines]
+    return [*lines, f"Total: {brl(plan.cost)} ÷ {servings} porções = {brl(portion_cost(plan.cost, servings))} por porção"]
+
+
+def _times_price(item: Line) -> str:
+    quantity, unit = item.need.quantity, item.need.unit
+    size, per = {"g": (1000, "o quilo"), "ml": (1000, "o litro"), "kg": (1, "o quilo"), "L": (1, "o litro")}.get(
+        unit, (1, "cada")
+    )
+    return f"{qty(quantity, unit)} x {brl(item.cost / quantity * size)} {per}"
+
+
+def price_options(dish: dict, plan: Plan, cost: Decimal, options: list[Breakdown], servings: int) -> dict:
     names = ["Preço de entrada", "Equilibrado", "Margem maior"] if len(options) == 3 else ["Mais em conta", "Margem maior"]
     lowest = min_price(cost)
     return {
         "ok": True,
         "prato": dish["name"],
         "custo_por_porcao": brl(cost),
+        "de_onde_vem_o_custo": cost_math(plan, servings),
         "preco_minimo": {"valor": brl(lowest), "conta": f"{brl(cost)} ÷ 0,90 = {brl(lowest)} (abaixo disso, ela perde dinheiro)"},
         "opcoes": [
             {

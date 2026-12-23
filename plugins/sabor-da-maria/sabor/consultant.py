@@ -589,7 +589,7 @@ class Consultant:
             options = scenarios(cost, shares)
         else:
             options = scenarios(cost)
-        return views.price_options(dish, cost, options, _servings(dish))
+        return views.price_options(dish, self._plan(books, key), cost, options, _servings(dish))
 
     def price_choose(
         self, session: str | None, dish_id: str, price: object, quote: str, insists_below_minimum: bool = False
