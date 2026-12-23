@@ -155,6 +155,9 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
   cozinha que veio com mais texto. Foi medida em 48 frases e 130 respostas. Nas duas últimas medidas não aceitou nada que devia ficar, mas já errou antes: uma revisão achou
   respostas a "sai do orçamento a compra" que ela entendia ao contrário, e as frases da pergunta mudaram por isso. Pode errar de novo em outra frase.
 
+- **Todas as travas em código dependem de o plugin carregar.** O Hermes espera 10 segundos e, se passar disso, abre a conversa sem ele e só avisa no
+  próprio registro. O plugin carrega em uns 0,3 s, e o caso só apareceu com a máquina sobrecarregada.
+  Ver a [conversa sem o plugin](../evals/results/gastos-da-cozinha-no-codigo-final/LEIA-ME.md#a-conversa-sem-o-plugin).
 - **O aviso de valor confere o número, e não o lugar.** Um valor verdadeiro usado no lugar errado passa.
 - **Recusar e desistir não pedem prova de sentido.** `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela. São a direção segura: nada é
   comprado. Mas um `withdraw` indevido apaga o preço escolhido.

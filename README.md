@@ -241,6 +241,9 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   recusa que devia ficar, mas é um modelo. O mesmo vale para o sim aos gastos da cozinha, medido em 130 respostas.
 - **A resposta demora.** A mediana foi de 12 segundos na última bateria e de 20 na anterior, e uma resposta com pesquisa na internet pode passar de
   um minuto.
+- **Se o plugin não carregar, as travas somem.** O Hermes desiste de um plugin que passa de 10 segundos e abre a conversa mesmo assim. Aconteceu com
+  a máquina sobrecarregada. Na [conversa que li](evals/results/gastos-da-cozinha-no-codigo-final/LEIA-ME.md) o agente se recusou a dar preço, mas só a
+  instrução segurou. Se ele disser que não consegue fazer a conta, feche e abra a conversa de novo.
 - **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um.
 - **O rastro ao vivo foi conferido só na própria máquina.** Quatro conversas chegaram ao Langfuse local, com modelo, ferramentas e tokens. Com a
   máquina sobrecarregada, uma chamada e uma resposta inteira se perderam sem aviso. O perfil sai com o rastro desligado.

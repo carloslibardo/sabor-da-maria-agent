@@ -222,6 +222,11 @@ Commit `e8ad8cf`, na tarde de 23 de dezembro: só os quatro cenários com falha 
 Uma primeira rodada, no commit `1fc6b21`, caiu com a máquina sobrecarregada: 5 conversas terminaram e passaram, e 7 pararam sem resposta.
 Relatórios e conversas: [evals/results/falhas-da-bateria](../evals/results/falhas-da-bateria/LEIA-ME.md).
 
+### Gastos da cozinha no código final
+
+Commit `802e5e5`, em 23 de dezembro: o cenário 18, três conversas, com o Opus. As três com o plugin no ar passaram em tudo. Outra rodou sem o plugin, que não
+carregou com a máquina sobrecarregada, e reprovou. [Relatórios e conversas](../evals/results/gastos-da-cozinha-no-codigo-final/LEIA-ME.md).
+
 ### Bateria dos casos difíceis
 
 Commit `945333d`, na noite de 22 de dezembro: os 23 cenários (16 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus.
