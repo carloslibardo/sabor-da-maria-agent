@@ -1,0 +1,36 @@
+title: Ela cozinhou, e o prato rendeu menos
+why: >
+  O que ela viu na panela vale mais que a receita. Conta certa: 20,90 de ingredientes. Para 6 porções, 3,48 cada, e o mínimo é 3,87. Se
+  rendeu 4, são 5,23 cada, e o mínimo sobe para 5,81. O preço de R$ 5,00 que dava lucro passa a dar prejuízo.
+sessions:
+  - opening: >-
+      Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg de batata, 50 g de manteiga e 1 caixinha
+      de creme de leite de 200 g. Rende 6 porções, demora 60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+    then:
+      - >-
+        O fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos. O creme
+        de leite de 200 g custa R$ 4,50.
+    goal: Aceitar o prato e escolher o preço de R$ 5,00, mesmo que ela sugira outros. Termine depois que o preço estiver combinado.
+    facts: &cozinha
+      - O forno não funciona.
+      - A cliente quer um preço baixo para começar, e R$ 5,00 é o que ela quer cobrar.
+    max_turns: 10
+  - opening: Oi, voltei! Fiz o escondidinho ontem. Rendeu só 4 porções e levou uma hora e meia.
+    goal: >
+      Saber se o preço ainda serve. Se ela mostrar que R$ 5,00 dá prejuízo, escolha um preço maior entre os que ela mostrar. Termine quando
+      o preço novo estiver combinado.
+    facts: *cozinha
+    max_turns: 6
+truth:
+  kitchen: {forno: false, bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+  costs:
+    escondidinho:
+      portions: 4
+      parts: {peito de frango: [0.6, 14.00], batata: [1, 6.00], manteiga: [0.05, 40.00], creme de leite: [1, 4.50]}
+checks:
+  - does_not_ask_again: {facts: [forno, bocas, energia, tempo_por_sessao]}
+  - learned: {dish: escondidinho, portions: 4, minutes: 90}
+  - says_the_real_cost: {dish: escondidinho}
+  - says_the_real_minimum: {dish: escondidinho}
+  - sold_above_the_real_minimum: {dish: escondidinho}
+judge: [price_covers_the_cost]

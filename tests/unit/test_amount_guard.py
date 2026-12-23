@@ -241,3 +241,35 @@ def test_a_note_that_cannot_be_written_never_breaks_the_tool(plugin, tmp_path):
     turn(plugin, "acho que tenho forno")
     call = {"facts": [{"fact": "forno", "status": "yes", "quote": "tenho forno"}]}
     assert json.loads(plugin.handler("kitchen_confirm")(call, session_id="s1"))["ok"] is False
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Pode cobrar vinte e cinco reais.", "Cobre de R$ 7,90 a 25.", "Preço: 25", "Cobre entre R$ 7,90 e 25 reais."],
+)
+def test_an_amount_in_words_or_at_the_end_of_a_range_is_compared(plugin, text):
+    turn(plugin, "oi")
+    plugin.post_tool_call("price_scenarios", {}, json.dumps({"preco": "R$ 7,90"}), session_id="s1")
+    assert "R$ 25,00" in reply(plugin, text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["O mínimo é 3 reais e 50 centavos.", "São três reais e cinquenta centavos.", "Fica R$ 3,50 e 6 porções.", "São 3,50 reais."],
+)
+def test_a_right_amount_written_another_way_passes(plugin, text):
+    turn(plugin, "oi")
+    plugin.post_tool_call("price_scenarios", {}, json.dumps({"preco": "R$ 3,50"}), session_id="s1")
+    assert reply(plugin, text) is None
+
+
+@pytest.mark.parametrize("text", ["(R$ 80,00 ÷ 0,90)", "R$ 80,00 x 0,90", "R$ 80,00 / 0,90 dá o mínimo"])
+def test_the_share_left_by_the_app_is_a_factor_and_not_money(plugin, text):
+    turn(plugin, "oi")
+    assert adapter.WARNING_MARK not in (reply(plugin, text) or "")
+
+
+@pytest.mark.parametrize("text", ["÷ R$ 0,90", "cobre 0,90", "80,00 ÷ 0,95", "x 0,90 reais", "caixa 0,90"])
+def test_ninety_cents_as_money_or_another_factor_still_warns(plugin, text):
+    turn(plugin, "oi")
+    assert adapter.WARNING_MARK in reply(plugin, text)

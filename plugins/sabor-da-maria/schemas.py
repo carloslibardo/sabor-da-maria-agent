@@ -203,8 +203,12 @@ TOOLS = [
         "parameters": _object(
             {
                 "dish_id": {"type": "string"},
-                "portions": {"type": "integer", "minimum": 1},
-                "minutes": {"type": "integer", "minimum": 1},
+                "portions": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Total portions she got from all the batches she made, not per batch.",
+                },
+                "minutes": {"type": "integer", "minimum": 1, "description": "Real time in minutes: 2h30 is 150."},
                 "note": {"type": "string"},
                 "quote": QUOTE,
             },

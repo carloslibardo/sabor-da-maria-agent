@@ -45,6 +45,7 @@ skills:
 # The quotes matter: a bare off is false in YAML, and Hermes reads a false memory_notifications as on.
 display:
   memory_notifications: "off"
+  show_reasoning: false  # on by default in Hermes: the terminal would show the model thinking, in English, before each answer
   platforms:
     telegram: {tool_progress: "off"}
     whatsapp: {tool_progress: "off"}

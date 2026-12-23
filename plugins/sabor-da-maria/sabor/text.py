@@ -9,13 +9,19 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 CENT = Decimal("0.01")
 
 _NUMBER = r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?"
-_MONEY = re.compile(rf"R\$\s*({_NUMBER})|({_NUMBER})\s*(?:reais|real)\b", re.IGNORECASE)
+_MONEY = re.compile(
+    rf"({_NUMBER})\s*(?:reais|real)\s+e\s+(\d{{1,2}})\s+centavos|R\$\s*({_NUMBER})|({_NUMBER})\s*(?:reais|real)\b", re.IGNORECASE
+)
+# "de R$ 7,90 a 25": the second end of a range has no currency
+_RANGE_END = re.compile(
+    r"R\$\s*[\d.,]*\d\s*(?:a|até|-|–)\s*(\d+(?:,\d{1,2})?)(?=\s*(?:[.;!?)]|,\s|$))", re.IGNORECASE | re.MULTILINE
+)
 _UNITS = r"(?:kg|g|mg|l|ml|litros?|quilos?|gramas?|min|minutos?|h|horas?|cm|x[íi]caras?|colher(?:es)?)\b"
 _CENTS = re.compile(rf"(?<![\d.,/])(\d{{1,3}}(?:\.\d{{3}})*,\d{{2}})(?![\d,]|\s*%|\s*{_UNITS})", re.IGNORECASE)
 _PRICED = re.compile(
     r"\b(?:(?:cust\w+|cobr\w+|preço|lucro|receb\w+|ganh\w+|sai|sair)|vend\w+(?:\s+\w+)?\s+(?:por|a))"  # "vender 20" counts portions
     r"(?:\s+(?:por|a|de|em|é|fica|ser|uns|até|mínimo)){0,3}"
-    r"\s+(\d+(?:,\d{1,2})?)(?=\s*(?:[.;!?)]|,\s|$|por\b|cada\b|e\b|no\b|na\b))",
+    r"(?:\s*:\s*|\s+)(\d+(?:,\d{1,2})?)(?=\s*(?:[.;!?)]|,\s|$|por\b|cada\b|e\b|no\b|na\b))",
     re.IGNORECASE,
 )
 _VULGAR = {"½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅛": "1/8"}
@@ -33,6 +39,27 @@ def spoken(text: str) -> str:
     """Her message with the thumbs read as words, since on a phone they are the whole answer."""
     for symbols, word in (("👍👌✅🆗", " sim "), ("👎❌🚫", " não ")):
         text = re.sub(f"[{symbols}]", word, text)
+    return text
+
+
+_CHAT = [  # how she types on the phone, spelled out, so that the rules read one form
+    (r"\bs+i+m+\b|\b(ss|aham|uhum|arram)\b", "sim"),
+    (r"\bvamo\b", "vamos"),
+    (r"\bs(o|ó|oh) q\b|\bsoh que\b", "só que"),
+    (r"\bq\b", "que"),
+    (
+        r"\bnum(?= (esquent|acend|funcion|peg|prest|t[aá]\b|est[aá]|tenho|tem\b|sei|d[aá]\b|cab|consig|sobr|aguent|vai|cai))",
+        "não",
+    ),
+    # "mais" for "mas": only before what a problem starts with, never in "mais de", "mais barato" or "mais tempo"
+    (r"(?<=\w )mais\b(?= (demora|[eé] |num\b|n[aã]o\b|s[oó]\b|t[aá]\b|est[aá]\b|queima|falha|esquenta|uma (n[aã]o|num)))", "mas"),
+]
+
+
+def plain_speech(text: str) -> str:
+    """Her words with the usual chat spellings written out: "tenho mais num esquenta" is "tenho mas não esquenta"."""
+    for pattern, word in _CHAT:
+        text = re.sub(pattern, word, text, flags=re.IGNORECASE)
     return text
 
 
@@ -65,12 +92,16 @@ def parse_decimal(value: object) -> Decimal:
 
 def money_in(text: str) -> set[Decimal]:
     """Every amount in reais written in ``text``."""
-    return {parse_decimal(a or b).quantize(CENT, ROUND_HALF_UP) for a, b in _MONEY.findall(text or "")}
+    found = set()
+    for reais, cents, sign, word in _MONEY.findall(text or ""):
+        amount = parse_decimal(reais or sign or word) + Decimal(cents or 0) / 100
+        found.add(amount.quantize(CENT, ROUND_HALF_UP))
+    return found
 
 
 def loose_amounts(text: str) -> set[Decimal]:
     """Amounts written without the currency: ``12,50`` on its own, or a whole number right after "custa" or "cobrar"."""
-    found = _CENTS.findall(text or "") + _PRICED.findall(text or "")
+    found = _CENTS.findall(text or "") + _PRICED.findall(text or "") + _RANGE_END.findall(text or "")
     return {parse_decimal(number).quantize(CENT, ROUND_HALF_UP) for number in found}
 
 

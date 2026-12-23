@@ -6,14 +6,17 @@ import re
 import threading
 from dataclasses import dataclass, field
 from decimal import Decimal
+from itertools import pairwise
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from .proof import Heard, prices
+from .proof import Heard, join_numbers, prices
 from .text import CENT, contains, loose_amounts, money_in, norm, spoken
 
 STATE_TAG = "estado_sabor_da_maria"
 SHORT_QUOTE = 8
 _BLOCKS = re.compile(r"<([a-z][a-z0-9_-]*)>.*?</\1>", re.DOTALL | re.IGNORECASE)
+# "R$ 3,49 ÷ 0,90": what is left after the app's 10%, a factor of the written math and not money.
+_APP_SHARE = re.compile(r"(?:[÷×*/·]|\bx)\s*0,90(?![\d,]|\s*(?:reais|real)\b)")
 _ALWAYS_KNOWN = {Decimal("0.00"), Decimal("80.00")}
 # When a conversation gets long, Hermes replaces the old turns with a summary that a model wrote, and may deliver it as a user
 # message, alone or joined to one of hers (agent/context_compressor.py). A summary is never her words.
@@ -143,7 +146,20 @@ def _amounts_she_said(text: str) -> set[Decimal]:
 
 
 def unknown_amounts(reply: str, known: set[Decimal]) -> list[Decimal]:
-    return sorted((money_in(reply) | loose_amounts(reply)) - known)
+    reply = _APP_SHARE.sub(" ", reply)
+    return sorted((money_in(reply) | loose_amounts(reply) | _amounts_in_words(reply)) - known)
+
+
+def _amounts_in_words(reply: str) -> set[Decimal]:
+    """ "Vinte e cinco reais e dez centavos". Digits are left to ``money_in``."""
+    words = join_numbers(re.sub(r"\d+", "digits", norm(reply)).split())
+    found = set()
+    for at, (value, unit) in enumerate(pairwise(words)):
+        if isinstance(value, int) and unit == "reais":
+            tail = words[at + 2 : at + 5]
+            cents = tail[1] if tail[::2] == ["e", "centavos"] and isinstance(tail[1], int) else 0
+            found.add((value + Decimal(cents) / 100).quantize(CENT))
+    return found
 
 
 def canonical_url(url: str) -> str | None:

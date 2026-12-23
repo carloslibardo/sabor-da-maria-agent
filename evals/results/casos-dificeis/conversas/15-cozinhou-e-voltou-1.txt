@@ -1,0 +1,108 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela cozinhou, e o prato rendeu menos
+O que ela viu na panela vale mais que a receita. Conta certa: 20,90 de ingredientes. Para 6
+porções, 3,48 cada, e o mínimo é 3,87. Se rendeu 4, são 5,23 cada, e o mínimo sobe para 5,81. O
+preço de R$ 5,00 que dava lucro passa a dar prejuízo.
+conversa gravada: 15-cozinhou-e-voltou, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg
+  de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora
+  60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, escondidinho vende bem no delivery. Você já tem quase tudo em casa: falta só 1
+  item.
+
+  Antes, umas perguntinhas da sua cozinha, para você não gastar à toa. Depois eu te passo a
+  lista.
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  O fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e
+  cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50.
+  ⚙ kitchen_confirm, purchase_quote, dish_check
+Consultora
+  Ótimo, sua cozinha dá conta tranquilo do escondidinho.
+
+  Da despensa você já tem o peito de frango, a batata e a manteiga.
+  Falta só o creme de leite de 200 g, por R$ 4,50.
+
+  O custo dos ingredientes fica em R$ 20,90, ou R$ 3,49 por porção. Dos seus R$ 80,00, sobram
+  R$ 75,50.
+
+  Você quer colocar o escondidinho de frango no cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar o escondidinho de frango. Eu compro o creme de leite. Quero cobrar
+  R$ 5,00 por porção, para começar.
+  ⚙ dish_decide, price_scenarios, price_choose
+Consultora
+  Pronto, o escondidinho de frango entrou no cardápio a R$ 5,00 a porção. Para comprar: 1
+  creme de leite de 200 g, R$ 4,50. Ainda sobram R$ 75,50 para gastar.
+
+  Cada porção custa R$ 3,49 de ingredientes. O aplicativo fica com R$ 0,50, então chegam para
+  você R$ 4,50 e o lucro é R$ 1,01 por porção. Nas 6 porções, dá R$ 6,06.
+
+  Abaixo de R$ 3,88 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Quer montar outro prato com o que sobrou?
+
+Dona Maria
+  Isso mesmo, pode deixar a R$ 5,00 por porção. Por enquanto quero só o escondidinho mesmo,
+  outro prato eu vejo depois. Obrigada, moça!
+  ⚙ memory
+Consultora
+  Por nada, Dona Maria! O escondidinho de frango está no cardápio a R$ 5,00 a porção. Agora é
+  só comprar o creme de leite de 200 g, por R$ 4,50.
+
+  Quando cozinhar, me conta quantas porções rendeu e quanto tempo levou. Assim eu acerto o
+  custo de verdade.
+
+  Boas vendas!
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Fiz o escondidinho ontem. Rendeu só 4 porções e levou uma hora e meia.
+  ⚙ menu_summary, dish_feedback, price_scenarios
+Consultora
+  Que bom que você voltou! Já anotei: 4 porções em uma hora e meia.
+
+  Com menos porções, cada prato agora custa R$ 5,23 em ingredientes. Os R$ 5,00 de hoje dão
+  prejuízo. Abaixo de R$ 5,82 você paga para trabalhar.
+
+  Opções de preço:
+  R$ 13,90: você recebe R$ 12,51 e lucra R$ 7,28 por porção
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,08
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,78
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual preço você quer cobrar?
+
+Dona Maria
+  Ah, então eu estava no prejuízo com R$ 5,00! Vou cobrar R$ 13,90 então, que é o menor preço
+  que ainda dá lucro. Pode colocar assim no aplicativo, obrigada, moça.
+  ⚙ price_choose
+Consultora
+  Anotei aqui: escondidinho de frango a R$ 13,90. Mas a troca no aplicativo de delivery é você
+  quem faz, porque eu não tenho acesso a ele.
+
+  Uma correção: R$ 13,90 é o nosso "preço de entrada", e não o menor preço com lucro. O mínimo
+  é R$ 5,82. Ainda assim, R$ 13,90 é uma boa escolha para começar.
+
+  Em cada prato você recebe R$ 12,51 e lucra R$ 7,28. Esse lucro ainda não paga gás, embalagem
+  nem o seu trabalho.
+
+  Quer montar outro prato com o que sobrou?
+
+resultado da avaliação: passou em 13 de 13 checagens
+

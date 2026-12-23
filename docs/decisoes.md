@@ -382,9 +382,10 @@ fica como está. Se eu consertasse olhando para ele, ele deixaria de ser separad
 
 **Limite.** São sete, escritos pela mesma pessoa que escreveu o agente. Cobrem o que eu imaginei, e não o que uma cliente de verdade faria.
 
-## 23. Langfuse não entra agora
+## 23. Langfuse é um visor opcional, e não o avaliador
 
-**Escolha.** A avaliação continua sendo o programa do repositório. O Langfuse não foi integrado.
+**Escolha.** A avaliação continua sendo o programa do repositório. O Langfuse roda na máquina, é opcional e só recebe o resultado:
+`evals/langfuse_export.py` manda conversas, ferramentas, custo e notas. O agente não depende dele.
 
 **O que ele faria melhor.** Ver cada conversa como uma árvore de chamadas, comparar rodadas ao longo do tempo sem abrir arquivo, e dar a uma
 pessoa uma fila para rotular conversas. As duas primeiras são conforto. A terceira é útil de verdade: os rótulos da calibração hoje são meus.
@@ -393,10 +394,9 @@ pessoa uma fila para rotular conversas. As duas primeiras são conforto. A terce
 com fatos escondidos, as checagens em código contra a verdade do cenário e contra o estado salvo, e a trava que impede um avaliador não
 calibrado de dar nota. O Langfuse guardaria o resultado delas, e não as substituiria.
 
-**Por que não agora.** Para rodar, ele pede uma conta na nuvem ou um servidor próprio, e chaves. É uma dependência externa em um projeto que
-hoje roda com `pytest` e uma pasta, e não há chave no ambiente para testar de verdade. Código de integração que nunca rodou contra o serviço
-não entra.
+**O que mudou.** A primeira decisão foi não integrar, porque não havia servidor para testar. Em 22 de dezembro ele rodou na própria máquina, com as
+23 conversas da última bateria. São seis serviços e cerca de 2 GB de memória, e por isso ele não é pré-requisito de nada.
 
-**Quando entra.** Com uso real. O Hermes já tem um plugin de catálogo chamado `langfuse`, configurado por `HERMES_LANGFUSE_PUBLIC_KEY`,
-`HERMES_LANGFUSE_SECRET_KEY` e `HERMES_LANGFUSE_BASE_URL`: o rastreio das conversas de produção não pede código nosso. O que faltaria é mandar
-as notas da avaliação para lá, e isso é um arquivo pequeno em `evals/`, escrito quando houver chave para testar.
+**O que falta.** Rastrear conversas em produção. O Hermes já tem o plugin de catálogo `langfuse`, configurado por
+`HERMES_LANGFUSE_PUBLIC_KEY`, `HERMES_LANGFUSE_SECRET_KEY` e `HERMES_LANGFUSE_BASE_URL`, e não pede código nosso. Não foi ligado: antes de guardar
+conversa de cliente de verdade é preciso decidir o que mascarar e por quanto tempo.

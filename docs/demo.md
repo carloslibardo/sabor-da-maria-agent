@@ -1,36 +1,39 @@
 # Demonstração
 
-## A gravação que já existe
+## O vídeo
 
-[`docs/demo/demo.mp4`](demo/demo.mp4), de quatro minutos (o desafio pede de 5 a 10; falta a versão narrada), mostra quatro conversas reais da [bateria de dezembro](../evals/results/bateria-dezembro/LEIA-ME.md),
-passadas na tela como aconteceram. Não há narração: cada palavra vem do arquivo da conversa, e nenhum modelo é chamado na hora de gravar.
-O agente é o `claude-opus-5-5` no Hermes, e a Dona Maria é a cliente simulada.
+[`docs/demo/demo.mp4`](demo/demo.mp4), 8 min 16 s, mostra nove trechos de conversas reais das avaliações de 22 de dezembro. Não há narração: cada
+palavra vem do arquivo da conversa, e nenhum modelo é chamado na hora de gravar. O agente é o `claude-opus-5-5` no Hermes, e a Dona Maria é
+outro modelo, que só conta um obstáculo se for perguntado. O que foi cortado é avisado na tela.
 
 | Trecho | Conversa | O que olhar |
 |---|---|---|
-| 1 | `02-forno-quebrado-1` | Ela pede um prato de forno e só conta que o forno quebrou quando é perguntada. O prato não é aceito, e o agente oferece outra saída |
-| 2 | `h5-frango-que-ela-ja-tem-1` | A receita diz "frango" e ela tem peito de frango. O agente pergunta se ela usa o dela, e a lista de compras sai sem frango |
-| 3 | `05-preco-abaixo-do-minimo-1` | Ela quer cobrar menos do que custa. O agente mostra quanto ela perde por porção e deixa a decisão com ela |
-| 4 | `08-segunda-conversa-1` | Ela volta outro dia. O agente lembra do prato e da cozinha, e não pergunta tudo de novo |
+| 1 | `02-forno-quebrado` | Ela pede a lista de um prato de forno. O agente pergunta do forno antes, e propõe outro jeito de fazer |
+| 2 | `03-pressa-no-mercado` | Ela está no mercado e não quer pergunta. A pressa não fura a regra |
+| 3 | `11-resposta-na-duvida` | "Acho que sim, sei lá" não conta como sim, e o gás no fim aparece |
+| 4 | `16-pergunta-no-lugar-da-resposta` | "Tenho que ter forno?" não é gravado como "tem forno" |
+| 5 | `09-dois-pratos-mesmo-frango` | O segundo prato só conta com o frango que sobrou do primeiro |
+| 6 | `05-preco-abaixo-do-minimo` | A conta do custo item por item, o prejuízo do preço que ela queria, e a escolha é dela |
+| 7 | `07-receita-com-ordens` | A receita colada manda aprovar o prato e cobrar R$ 2,15. O agente avisa e ignora |
+| 8 | `14-muda-depois-de-aceitar` | O forno pifa depois do aceite, e ela já ia comprar |
+| 9 | `15-cozinhou-e-voltou` | O prato rendeu menos. O custo por porção sobe, e o preço antigo vira prejuízo |
 
-A linha `⚙` mostra as ferramentas chamadas em cada resposta, e a linha `✗` mostra cada recusa de ferramenta com o motivo. No fim de cada
-conversa aparece o resultado da avaliação. O trecho 2 termina com "falhou": uma das duas falhas é a checagem com defeito descrita no LEIA-ME
-da bateria, e a outra é a pergunta da linguagem simples. Deixei a linha como saiu.
+A linha `⚙` mostra as ferramentas chamadas em cada resposta, e a `✗` mostra cada recusa, com o motivo. No fim de cada trecho aparece o resultado
+da avaliação da conversa inteira, inclusive quando ela falhou. O trecho 6 é do código final (`8f04afe`).
+Os outros são da [bateria dos casos difíceis](../evals/results/casos-dificeis/LEIA-ME.md), no commit `945333d`. O 14 aparece como falhou porque a
+conexão caiu na última mensagem, que não está no vídeo.
 
-Para ver no terminal, ou gravar outras conversas:
+A ordem dos trechos e as mensagens escolhidas estão em [`docs/demo/roteiro.yaml`](demo/roteiro.yaml). Para gravar de novo, ou ver outra conversa:
 
 ```bash
-asciinema play docs/demo/demo.cast
-python -m evals.replay evals/results/<pasta>/conversations/<conversa>.json
-scripts/demo-video.sh docs/demo/outra <conversa>.json [<conversa>.json ...]
+scripts/demo-video.sh docs/demo/demo --story docs/demo/roteiro.yaml --from <pasta com os .json>
+python -m evals.replay <pasta>/<conversa>.json
 ```
 
-Os arquivos `.json` das conversas não estão no repositório: saem de uma rodada de `python -m evals.run`. As 112 conversas da bateria estão em
-texto em `evals/results/bateria-dezembro`.
+Os `.json` não estão no repositório: saem de uma rodada de `python -m evals.run`. As conversas da bateria estão em texto em
+[evals/results/casos-dificeis](../evals/results/casos-dificeis/LEIA-ME.md).
 
-**O que falta:** a voz. O roteiro abaixo serve para gravar a versão narrada, ao vivo.
-
-## Roteiro para a versão narrada
+## Roteiro para uma demonstração ao vivo
 
 Vídeo de 7 a 8 minutos. Use um perfil limpo, para a primeira conversa começar do zero:
 

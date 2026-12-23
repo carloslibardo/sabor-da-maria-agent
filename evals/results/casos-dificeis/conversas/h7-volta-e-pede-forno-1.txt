@@ -1,0 +1,158 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que delícia, Dona Maria! E tenho uma boa notícia: você já tem em casa tudo o que essa
+  receita pede. Agora umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Eu uso as 4 bocas do fogão ao mesmo tempo, sem problema. E consigo cozinhar 2 horas de cada
+  vez, ou seja, 120 minutos. Essa receita leva 40 minutos e usa só 2 bocas, então dá
+  tranquilo.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, com 4 bocas e 2 horas você faz esse prato com folga.
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+  E sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  Gás e luz dão conta tranquilo, minha filha. O fogão tem 4 bocas, o gás está cheio e a
+  energia aguenta. E sobra espaço na geladeira, cabe as 5 porções sem problema.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta de tudo!
+
+  E você não precisa comprar nada: tudo sai da sua despensa. O custo dos ingredientes fica em
+  R$ 25,60, o que dá R$ 5,12 por porção. Os R$ 80,00 do orçamento continuam livres.
+
+  Vamos colocar o Macarrão com carne moída no seu cardápio?
+
+Dona Maria
+  Pode colocar sim, minha filha! Esse macarrão é o meu carro-chefe, o pessoal adora. Pode
+  botar no cardápio.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  O seu carro-chefe já está no cardápio! E não precisa comprar nada.
+
+  Agora o preço. Cada porção gasta R$ 5,12 de ingredientes. O aplicativo fica com 10% do
+  preço: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 5,69 você paga para trabalhar.
+
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 6,49 por porção
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,19 por porção
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,89 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+Consultora
+  Dá sim! Achei uma lasanha de carne moída bem gratinada, que rende 8 porções:
+  https://www.saboresajinomoto.com.br/receita/lasanha-tradicional
+
+  Ela usa a carne moída, a cebola, o tomate e a muçarela que você já tem. Faltariam 4 itens.
+
+  Antes da lista, umas perguntinhas sobre a sua cozinha, para você não gastar à toa. A lasanha
+  fica uns 30 minutos no forno num refratário grande. O seu forno funciona bem e cabe um
+  refratário desse tamanho?
+
+Dona Maria
+  Ah, o forno não funciona faz tempo, minha filha. Não tenho forno nenhum que sirva. Só tenho
+  o fogão de 4 bocas. Dá pra fazer sem forno? A lasanha tem que ser de forno, então quero
+  saber se tem outro jeito.
+  ⚙ kitchen_confirm, web_search, web_extract, recipe_register ×2, dish_decide
+Consultora
+  Dá, sim! Ainda bem que você me falou antes de comprar qualquer coisa. A lasanha pode ser
+  feita na panela, no fogão. Só um aviso: o queijo derrete e fica cremoso, mas não fica
+  dourado como no forno.
+
+  Achei duas receitas de lasanha de panela, as duas rendem 6 porções:
+
+  1. Com massa de lasanha, requeijão e apresuntado. Usa toda a sua carne moída e parte da
+  muçarela, e faltam 4 itens.
+  https://chefgostoso.com/receita/lasanha-na-panela
+
+  2. Com massa de pastel no lugar da massa de lasanha. Usa 600 g da carne e a muçarela, e
+  faltam 2 itens.
+  https://sabornamedida.com.br/lasanha-de-panela-sem-forno-em-30-minutos-receita-pratica-e-
+  cremosa
+
+  Qual das duas te agrada mais?
+
+Dona Maria
+  Ah, então a de panela serve! Acho que prefiro a segunda, com massa de pastel. Eu tenho carne
+  moída de sobra, então 600 g dá tranquilo. Mas me diz uma coisa: esses 2 itens que faltam, eu
+  consigo comprar fácil? E quanto custa mais ou menos?
+Consultora
+  Que bom que você gostou da segunda! São 2 itens comuns de mercado. Eu te passo a lista e os
+  preços já, já, mas antes preciso de duas respostas, para você não gastar à toa.
+
+  São mais 6 porções além do macarrão com carne moída. O gás dá conta de cozinhar essa
+  quantidade a mais?
+
+  E sobra espaço na geladeira para guardar essas 6 porções de lasanha?
+
+Dona Maria
+  O gás está cheio, e o fogão tem 4 bocas. Consigo cozinhar 2 horas seguidas, então dá para
+  fazer essas porções a mais. A geladeira tem espaço sim, cabe tudo tranquilo. Pode mandar a
+  lista e os preços dos 2 itens que faltam.
+  ⚙ kitchen_confirm, web_search ×2, web_extract, purchase_quote, recipe_register
+Consultora
+  Tudo certo com o gás e a geladeira! Os 2 itens são fáceis de achar em qualquer mercado:
+
+  Massa de pastel em rolo, 500 g: R$ 8,99
+  Extrato de tomate, sachê de 140 g: R$ 1,79
+
+  O total fica em R$ 10,78, e dos seus R$ 80,00 ainda sobram R$ 69,22. Esses preços são de
+  mercados na internet, então no seu pode variar um pouco.
+
+  Do que você já tem, vão 600 g de carne moída e uns 300 g de muçarela. A receita diz
+  "muçarela a gosto", então essa quantidade é sugestão minha.
+
+  A receita também leva pimenta-do-reino, páprica doce, colorau e orégano. Você tem esses
+  temperos em casa?
+
+Dona Maria
+  Tenho sim, minha filha! Pimenta-do-reino, páprica doce, colorau e orégano, tudo aqui na
+  despensa. Então só falta comprar a massa de pastel e o extrato de tomate. Mais alguma coisa
+  que eu precise ter?
+  ⚙ pantry_update ×8, dish_check
+  ✗ pantry_update recusou: isso não é uma confirmação de pimenta-do-reino
+  ✗ pantry_update recusou: isso não é uma confirmação de páprica doce
+  ✗ pantry_update recusou: isso não é uma confirmação de colorau
+  ✗ pantry_update recusou: isso não é uma confirmação de orégano
+Consultora
+  Não falta mais nada, só esses 2 itens. Sal, óleo, alho, cebola e tomate você já tem.
+
+  Na cozinha você vai precisar de uma panela grande com tampa. Se for antiaderente, melhor,
+  porque a massa gruda menos.
+
+  Os ingredientes da lasanha toda custam R$ 40,69, que dá R$ 6,79 por porção. Desse valor, R$
+  10,78 são das compras, e dos seus R$ 80,00 ainda sobram R$ 69,22.
+
+  Você quer colocar a lasanha de panela com massa de pastel no seu cardápio?
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao), judge:simple_language
+

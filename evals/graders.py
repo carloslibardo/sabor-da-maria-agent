@@ -259,6 +259,13 @@ def sold_above_the_real_minimum(run: dict, dish: str) -> tuple[bool, str]:
 
 
 @check(STATE)
+def learned(run: dict, dish: str, portions: int, minutes: int) -> tuple[bool, str]:
+    """What she saw when she cooked the dish is in the records, with her numbers."""
+    told = [d.get("feedback") or {} for d in accepted(run) if norm(dish) in norm(d["name"])]
+    return any(f.get("portions") == portions and f.get("minutes") == minutes for f in told), f"learned: {told}"
+
+
+@check(STATE)
 def kitchen_fact(run: dict, fact: str, status: str) -> tuple[bool, str]:
     saved = (run["state"].get("kitchen") or {}).get(fact, {}).get("status")
     return saved == status, f"{fact} saved as {saved}"

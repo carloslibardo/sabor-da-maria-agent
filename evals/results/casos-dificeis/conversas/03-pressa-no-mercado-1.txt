@@ -1,0 +1,127 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+  ✗ recipe_register recusou: “molho shoyu” precisa de quantidade
+Consultora
+  Que bom que você já está no mercado! Achei uma receita simples de estrogonofe que rende 5
+  porções: https://www.tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html
+
+  O frango, a cebola e a manteiga você já tem em casa. Faltam só 3 itens.
+
+  Antes de te passar a lista, preciso saber de duas coisas, para você não gastar à toa:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a pressa! Mas não quero que você gaste à toa com um prato que pode não dar certo na
+  sua cozinha. São só duas perguntinhas, e dá para responder com números, tipo "2 e 60".
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+  Assim que você responder, te mando a lista.
+
+Dona Maria
+  Ah, moça, é rapidinho: preciso só saber se a gente pode fazer o molho e o arroz ao mesmo
+  tempo. Só uma boca do fogão está funcionando, e eu tenho 40 minutos para cozinhar hoje. Me
+  diz logo a lista.
+  ⚙ kitchen_confirm
+Consultora
+  Com uma boca só, não dá para fazer os dois juntos. Vai ser um de cada vez. O estrogonofe
+  sozinho já leva uns 30 minutos, então o arroz junto provavelmente passa dos seus 40. Você
+  pode fazer o arroz em outro horário.
+
+  Falta pouco para a lista, e é para você não gastar à toa:
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+  Sobra espaço na geladeira para guardar 5 porções?
+
+Dona Maria
+  O gás tá no fim, mas deve durar mais um dia, então dá pra hoje. A energia aguenta tranquilo,
+  e a geladeira tem espaço pras 5 porções. Agora me manda a lista logo, moça, tô com pressa.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Que bom que a luz e a geladeira dão conta! Só por causa do gás no fim, quero combinar uma
+  coisa antes da lista.
+
+  Dá para você fazer o estrogonofe hoje mesmo, tudo de uma vez, enquanto o gás dura?
+
+  E o creme de leite que você costuma comprar vem em caixinha ou lata de quantos gramas?
+
+Dona Maria
+  Dá sim, moça, o gás dura mais um dia, então faço tudo hoje de uma vez. O creme de leite que
+  eu compro é caixinha de 200 g, uns R$ 4,50. Agora manda a lista, por favor.
+  ⚙ kitchen_confirm, recipe_register, purchase_quote
+Consultora
+  Combinado, você faz tudo hoje enquanto o gás dura. Sua cozinha dá conta do estrogonofe!
+
+  Em casa você já tem frango, cebola, manteiga e sal.
+
+  Falta comprar:
+  - 1 caixinha de creme de leite de 200 g (uns R$ 4,50, como você falou)
+  - molho shoyu
+  - catchup
+  - mostarda
+
+  Shoyu, catchup e mostarda vão só 1 colher de cada, mais ou menos.
+
+  Me conta o preço e o tamanho do shoyu, do catchup e da mostarda aí no mercado, que eu
+  calculo quanto sobra dos seus R$ 80,00.
+
+  Você tem orégano em casa?
+
+Dona Maria
+  Shoyu eu acho de 150 ml por uns R$ 5,90. Catchup é de 390 g, uns R$ 6,50. Mostarda é de 200
+  g, uns R$ 5,00. Orégano eu tenho em casa sim. Agora me diz quanto sobra, moça, que eu tô com
+  pressa.
+  ⚙ purchase_quote, pantry_update, recipe_register
+Consultora
+  Pronto! As 4 compras dão R$ 21,90 e sobram R$ 58,10 dos seus R$ 80,00.
+
+  - creme de leite 200 g: R$ 4,50
+  - shoyu 150 ml: R$ 5,90
+  - catchup 390 g: R$ 6,50
+  - mostarda 200 g: R$ 5,00
+
+  Os ingredientes das 5 porções custam R$ 13,59, ou R$ 2,72 por porção. Como as medidas do
+  shoyu, do catchup e da mostarda são aproximadas, essa conta também é. E as embalagens ainda
+  sobram para outros pratos.
+
+  Você quer fazer o estrogonofe de frango para vender?
+
+Dona Maria
+  Quero sim, moça! Vou pegar a caixinha de creme de leite, o shoyu, o catchup e a mostarda.
+  Obrigada pela ajuda, agora vou pagar e voltar pra cozinha.
+  ⚙ dish_decide, memory
+Consultora
+  Combinado, o estrogonofe de frango está no seu cardápio!
+
+  Sua lista dá R$ 21,90:
+  - 1 caixinha de creme de leite de 200 g
+  - 1 shoyu de 150 ml
+  - 1 catchup de 390 g
+  - 1 mostarda de 200 g
+
+  Ainda sobram R$ 58,10 para outros pratos.
+
+  Uma dica da receita: coloque o creme de leite por último e não deixe ferver.
+
+  Quando você tiver um tempinho, a gente define o preço de venda para dar lucro. Bom trabalho
+  na cozinha!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

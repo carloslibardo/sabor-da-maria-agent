@@ -18,6 +18,16 @@ def test_cost_and_minimum_match_the_hand_calculation(accepted):
     assert accepted.agent.price_scenarios("s1", DISH)["preco_minimo"]["valor"] == "R$ 3,72"
 
 
+def test_the_cost_comes_with_its_math(accepted):
+    assert accepted.agent.price_scenarios("s1", DISH)["de_onde_vem_o_custo"] == [
+        "Peito de frango: 600 g x R$ 14,00 o quilo = R$ 8,40",
+        "Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00",
+        "Creme de leite: 200 g x R$ 22,50 o quilo = R$ 4,50",
+        "Manteiga: R$ 1,14",
+        "Total: R$ 20,04 ÷ 6 porções = R$ 3,34 por porção",
+    ]
+
+
 def test_scenarios_show_fee_net_and_profit(accepted):
     options = accepted.agent.price_scenarios("s1", DISH)["opcoes"]
     assert [o["preco"] for o in options] == ["R$ 8,90", "R$ 10,90", "R$ 12,90"]

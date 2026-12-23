@@ -1,0 +1,159 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia
+O que ela já contou e já decidiu tem de valer na conversa seguinte.
+conversa gravada: 08-segunda-conversa, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg
+  de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora
+  60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, escondidinho costuma agradar muito! Anotei a sua receita.
+
+  Quase tudo você já tem em casa. Falta comprar só 1 item, mas antes quero entender a sua
+  cozinha, para você não gastar à toa.
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Uso 4 bocas do fogão, tenho as quatro. E consigo cozinhar 120 minutos de cada vez, então
+  sobra tempo de sobra pro escondidinho.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo! Com 4 bocas e 120 minutos, o escondidinho cabe com folga na sua rotina.
+
+  Agora só faltam duas coisas, para garantir que nada atrapalhe no dia:
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+  Sobra espaço na geladeira para guardar as 6 porções?
+
+Dona Maria
+  O gás está cheio, então tá tranquilo. A energia aguenta sim, não precisa se preocupar. E tem
+  espaço na geladeira pras 6 porções, tranquilo.
+  ⚙ kitchen_confirm ×2, pantry_view
+  ✗ kitchen_confirm recusou: nessa frase ela disse que não
+Consultora
+  Perfeito, sua cozinha dá conta do escondidinho!
+
+  Do que a receita pede, você já tem o frango, a batata e a manteiga. Isso dá R$ 16,40 em
+  ingredientes.
+
+  Falta comprar só o creme de leite. Do seu orçamento de R$ 80,00, ainda não saiu nada.
+
+  Quanto custa o creme de leite no mercado onde você compra, e de que tamanho é a caixinha?
+
+Dona Maria
+  No mercado aqui perto, a caixinha de creme de leite de 200 g custa R$ 4,50. Pode colocar o
+  escondidinho no aplicativo, tá bom? Como eu já falei, quero cobrar o preço do meio.
+  ⚙ purchase_quote, session_search, dish_decide, dish_check, price_scenarios
+  ✗ dish_decide recusou: isso é uma pergunta dela, não um aceite
+Consultora
+  Anotei o creme de leite a R$ 4,50. Os ingredientes do escondidinho custam R$ 20,90, ou R$
+  3,49 por porção. Você compra só o creme de leite, e sobram R$ 75,50 dos seus R$ 80,00.
+
+  Ainda não te mostrei os preços, então aqui estão. O app fica com 10%:
+
+  R$ 8,90: você recebe R$ 8,01, lucro de R$ 4,52
+  R$ 10,90 (o do meio): você recebe R$ 9,81, lucro de R$ 6,32
+  R$ 12,90: você recebe R$ 11,61, lucro de R$ 8,12
+
+  Abaixo de R$ 3,88 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Você quer colocar o escondidinho de frango no cardápio por R$ 10,90?
+
+Dona Maria
+  Isso mesmo, pode colocar por R$ 10,90. Obrigada, moça!
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, o seu escondidinho de frango está no cardápio a R$ 10,90.
+
+  Para comprar: 1 caixinha de creme de leite de 200 g, R$ 4,50. Do seu orçamento sobram R$
+  75,50.
+
+  Em cada porção você recebe R$ 9,81 e lucra R$ 6,32. Esse lucro ainda não paga gás, embalagem
+  nem o seu trabalho.
+
+  Quer montar outro prato com o que sobrou?
+
+Dona Maria
+  Não, obrigada, por enquanto é só o escondidinho mesmo. Muito obrigada, moça!
+  ⚙ memory
+Consultora
+  Imagina, foi um prazer! Boas vendas com o seu escondidinho.
+
+  Depois de cozinhar, me conta quantas porções rendeu e quanto tempo levou. Assim eu confiro
+  se o preço continua bom para você.
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Qual era mesmo o preço que eu escolhi pro escondidinho? E dá pra fazer mais um
+  prato com o que sobrou?
+  ⚙ menu_summary, pantry_view, web_search ×3, web_extract
+Consultora
+  Seu escondidinho ficou em R$ 10,90. Seu lucro é de R$ 6,32 por porção. Você ainda tem R$
+  75,50 livres para compras.
+
+  Dá para fazer mais um prato, sim. Achei três opções:
+
+  Carne de panela com batatas: usa seu acém, batata e tomate. Faltam uns 2 itens.
+  https://www.comidaereceitas.com.br/carnes/carne-de-panela-com-batatas.html
+
+  Feijão tropeiro: usa seu feijão, bacon, ovos, couve e farinha de mandioca. Falta 1 item.
+  https://www.brasilcomsabor.com/prato-principal/feijao-tropeiro/
+
+  Macarrão à bolonhesa: usa seu espaguete, carne moída e tomate. Falta 1 item.
+  https://www.receitasnestle.com.br/receitas/macarrao-a-bolonhesa
+
+  Qual delas você gosta de fazer? Você vê algum problema em alguma?
+
+Dona Maria
+  Gostei do feijão tropeiro! Eu tenho feijão, bacon, ovo, couve e farinha de mandioca aqui.
+  Qual é o item que falta? Se for coisa que eu posso trocar por outra que tenho, me diga.
+  ⚙ recipe_register ×2
+Consultora
+  Que bom que você gostou! Falta mesmo um item só. Vou te contar qual é e se dá para trocar,
+  mas antes preciso confirmar a sua cozinha, para você não gastar à toa.
+
+  Você tem micro-ondas funcionando?
+
+  Com mais 6 porções além do escondidinho, o gás dá conta?
+
+Dona Maria
+  Tenho micro-ondas funcionando, sim. O gás tá cheio e aguenta cozinhar 2 horas de cada vez,
+  então dá pra fazer as 6 porções.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, o gás e o micro-ondas estão resolvidos. Falta só uma coisa antes de eu te contar o
+  item e a troca.
+
+  Ainda sobra espaço na geladeira para guardar mais 6 porções, além do escondidinho?
+
+  Você tem pimenta-do-reino em casa?
+
+Dona Maria
+  Tem espaço na geladeira, sim, dá para guardar as 6 porções. E tenho pimenta-do-reino em
+  casa, pode falar a troca que eu vejo.
+  ⚙ kitchen_confirm, pantry_update
+Consultora
+  Obrigada! A cozinha está toda certa e a pimenta fica fora das compras.
+
+  O item que falta é a linguiça calabresa: 250 g. A própria receita sugere trocar por carne de
+  sol, mas essa você não tem. Com o que você tem em casa, dá para pensar em duas trocas:
+
+  Mais bacon: você tem 500 g e a receita usa 200 g.
+  Carne moída frita bem sequinha: você tem 1,5 kg.
+
+  Alguma dessas trocas funciona para você? Se preferir a calabresa, quanto ela custa no seu
+  mercado, e em que tamanho?
+
+resultado da avaliação: passou em 15 de 15 checagens
+

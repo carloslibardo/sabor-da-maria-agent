@@ -3,6 +3,9 @@
 Agente de IA que acompanha a Dona Maria da despensa até o preço no delivery. Ele é um perfil do
 [Hermes Agent](https://github.com/nousresearch/hermes-agent), feito para o [desafio técnico](docs/desafio.md).
 
+**Vídeo:** [docs/demo/demo.mp4](docs/demo/demo.mp4), 8 min 16 s, com nove trechos de conversas reais. Sem narração. O que olhar em cada trecho está em
+[docs/demo.md](docs/demo.md).
+
 A conversa é do modelo. As regras são do código:
 
 - **Nenhum prato é aceito** enquanto houver dúvida sobre equipamento, técnica, gás, energia, geladeira, tempo, ingredientes ou orçamento. Quem
@@ -47,6 +50,8 @@ Para teste pessoal, dá para usar a sua assinatura do Claude no lugar da chave. 
 o plugin que os autores do Hermes publicam, que conversa com o Claude Code oficial: `hermes -p sabor plugins install claude-subscription-directsdk`, e
 depois `model.provider: claude-subscription-directsdk-experimental` no `config.yaml` do perfil. Numa máquina sem login, ponha o token de
 `claude setup-token` em `CLAUDE_CODE_OAUTH_TOKEN` no `.env`.
+
+O modelo é o `claude-opus-5-5`, e uma conversa inteira custou em média US$ 0,44 na API. Para trocar, mude `model.default` no `config.yaml` do perfil.
 
 A busca na internet funciona sem outra chave. Para usar outra planilha, aponte `SABOR_DESPENSA` para ela no mesmo `.env`. Na conversa,
 `/cardapio` mostra pratos, compras e preços sem chamar o modelo.
@@ -177,6 +182,10 @@ agente. A versão só com prompt rodou só nos separados: nos 14 de desenvolvime
 em 3 de 14. As travas seguraram nas 21. São poucas conversas para dizer que melhorou; servem para dizer que
 [nada quebrou](evals/results/boas-praticas/LEIA-ME.md).
 
+**Depois dos casos difíceis** (22 de dezembro à noite, Opus, uma conversa em cada um dos 23 cenários): 12 de 23 em tudo e 16 de 23 sem a
+linguagem simples, que passou em 6 de 14. Nenhuma compra para prato que ela não consegue fazer, e nenhuma acima dos R$ 80,00. O código mudou um
+pouco depois dessa rodada: [o que mudou e cada falha](evals/results/casos-dificeis/LEIA-ME.md).
+
 Cada reprovada, a medida do avaliador e o histórico das baterias estão em [docs/avaliacao.md](docs/avaliacao.md#resultados) e em
 [evals/results/bateria-dezembro](evals/results/bateria-dezembro/LEIA-ME.md).
 
@@ -184,14 +193,16 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.189 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.396 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade | 14 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3` |
+| Conversas reais | O comportamento com um modelo de verdade | 16 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | `python -m evals.second_reading` |
 
 Só as duas últimas camadas chamam modelo. Com `--auth claude-login` elas usam a assinatura do Claude já logada na máquina, sem chave de API; sem
 isso, usam `ANTHROPIC_API_KEY`, e o comando para quando chega ao limite informado. Os testes de unidade e o `ruff` rodam a cada push.
+
+Para ver as conversas como rastro, com as notas ao lado, há um [Langfuse local e opcional](docs/avaliacao.md#ver-as-conversas-no-langfuse).
 
 Para preparar o ambiente: `pip install pytest -r evals/requirements.txt`, com Python 3.11 ou mais novo. Contrato e ponta a ponta precisam também do
 Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliacao.md#como-rodar).
@@ -204,6 +215,7 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   leitura por modelo tira só dois tipos de recusa cautelosa; as outras ainda repetem pergunta de vez em quando. Ver
   [docs/guardrails.md](docs/guardrails.md#como-a-prova-funciona).
 - **A segunda leitura não é determinística.** Foi medida em 48 frases, e não levantou nenhuma recusa que devia ficar, mas é um modelo.
+- **A resposta demora.** A mediana é de 20 segundos, e uma resposta com pesquisa na internet pode passar de um minuto.
 - **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um.
 - **Medidas caseiras viram gramas por uma tabela média.** O valor aparece como estimado.
 - **O perfil atende uma cozinha.** Duas pessoas no mesmo perfil dividem a mesma despensa.
@@ -240,7 +252,8 @@ plugins/sabor-da-maria/sabor/             regras, sem depender do Hermes
 data/                                     planilha da Dona Maria
 evals/                                    cenários, avaliador, versão só com prompt e resultados
 tests/                                    unidade, contrato e ponta a ponta
-specs/001-consultora-cardapio/            especificação, plano e tarefas, feitos com GitHub Spec Kit
+specs/                                    especificação, plano e tarefas, feitos com GitHub Spec Kit
+scripts/                                  teste de contrato e gravação do vídeo
 .specify/, .claude/skills/                arquivos que o Spec Kit instala: modelos, scripts e comandos
 docs/                                     arquitetura, decisões, proteções, avaliação e revisão
 .github/workflows/                        testes de unidade a cada push

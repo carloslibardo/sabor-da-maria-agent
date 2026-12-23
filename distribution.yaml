@@ -1,5 +1,5 @@
 name: sabor-da-maria
-version: 1.1.0
+version: 1.2.0
 hermes_requires: ">=1.0.4"
 description: "Consultora de cardápio e preço para a Dona Maria vender marmita e prato pronto no delivery"
 author: "Carlos Eduardo Libardo"

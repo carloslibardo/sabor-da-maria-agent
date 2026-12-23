@@ -15,7 +15,7 @@ from itertools import pairwise
 
 from . import catalog
 from .catalog import Subject
-from .text import brl, money_in, norm, numbers_in
+from .text import brl, money_in, norm, numbers_in, plain_speech
 
 SHORT_ANSWERS = 2  # facts that one answer without a subject ("sim", "dá") may confirm
 
@@ -24,13 +24,13 @@ _NEGATION = re.compile(
 )
 _WITHOUT = re.compile(r"\bsem (?:(?:o|a|um|uma) )?\w+")  # "sem forno eu faço na panela" names the way around
 _HARMLESS = re.compile(
-    r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhum )?(problemas?|medo|duvidas?|erro|dificuldades?|defeito)( nenhum\w?| algum\w?)?"
+    r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhuma? )?(problemas?|medo|duvidas?|erro|dificuldades?|defeito|restric\w+|limites?|aperto)( nenhum\w?| algum\w?)?"
     r"|nao (tenho|tem|sobra\w?|consigo|posso|passa|da) (de )?mais (do )?(que|de)(?= (\d+|uma?|dois|duas|tres|quatro|meia|trinta|quarenta|cinquenta|sessenta)\b)"
-    r"|(sem|nao|nunca) (costuma\w? )?(cai|cair|caem|caiu|falha|falham|falhar|falhou|falta|faltar|faltou|talh(a|ou|ei)|empelot(a|ou|ei)|queim(a|ei)|desand(a|ou)|apag(a|am|ou)|vaz(a|am|ou))( nada)?|(nao|nunca) (fico|ficamos|fica) sem|(sem|(nao|nunca) deix[oa]) (deixar )?(ferver|talhar|empelotar|queimar|grudar|desandar)|nao vejo a hora)\b"
+    r"|(sem|nao|nunca) (costuma\w? )?(cai|cair|caem|caiu|falha|falham|falhar|falhou|falta|faltar|faltou|talh(a|ou|ei)|empelot(a|ou|ei)|queim(a|ei)|desand(a|ou)|apag(a|am|ou)|vaz(a|am|ou))( nada)?|(nao|nunca) (fico|ficamos|fica) sem|(sem|(nao|nunca) deix[oa]) (deixar )?(ferver|talhar|empelotar|queimar|grudar|desandar)|nao vejo a hora)\b( nao(?! \w))?"  # "não cai não"
 )
 _BROKEN = re.compile(
     r"\b(queimou|queimad[oa]s?|queimando|quebrou|quebrad[oa]s?|quebrando|estragou|estragad[oa]s?|pifou|pifad[oa]s?|parou|parad[oa]s?"
-    r"|defeito|falhando|vazando|acabando|no fim|cai|caindo|oscila\w*)\b"
+    r"|defeito|restric(?:ao|oes)|falhando|vazando|acabando|no fim|cai|caindo|oscila\w*)\b"
 )
 _RUNS_OUT = re.compile(  # "o gás dura esse dia", "dura até amanhã": what lasts a day is ending. It can still be a way around, never a yes
     r"\bdura[rm]? (?:pouco|(?:(?:so|apenas|ainda|mais|por|ate|um|uns|uma|umas|esse|este|essa|esta|dois|duas|tres|\d+) )+(?:dias?|amanha|hoje|semana))\b"
@@ -44,10 +44,16 @@ _YES = re.compile(
     r"|faco|fazemos|fazia|sei|consigo|conseguimos|costumo|sempre|domino|aprendi|isso|pode|posso|ok|okay|beleza|blz|tranquil\w+|bom|boa"
     r"|bons|boas|otim[oa]s?|nov[oa]s?|novinh[oa]s?|certinh[oa]|normal|firme|forte|perfeit\w+|encanado)\b|^(mas )?(da|e)$"
 )
-_YES_TO = {"gas": re.compile(r"\bchei[oa]s?\b"), "espaco_geladeira": re.compile(r"\bvazi[oa]\b")}  # yes for this subject only
-_NO_TROUBLE = re.compile(r"\b(nunca (deu|tive)|sem) (nenhum )?(problemas?|defeito)\b")
+_YES_TO = {  # yes for this subject only
+    "gas": re.compile(r"\bchei[oa]s?\b"),
+    "espaco_geladeira": re.compile(r"\bvazi[oa]\b"),
+    "energia": re.compile(r"\b(nao|nunca) (cai|caiu|falha|falhou|desarma)\b"),
+}
+_NO_TROUBLE = re.compile(
+    r"\b(nunca (deu|tive)|sem|nao (tem|tenho)) (nenhuma? )?(problemas?|defeito|restric\w+|limites?|aperto)\b"
+)
 _NO_ROOM = re.compile(
-    r"\b(chei[oa]|lotad[oa]|abarrotad[oa]|encheu|pouc[oa]|pouquinho|apertad[oa]|so (tem|cabe\w*|sobra|um|uma|\d+)|so (pra|para) (\d+|um|uma|dois|duas)|\d+( \w+)? so|espaco so)\b"
+    r"\b(chei[oa]|lotad[oa]|abarrotad[oa]|encheu|pouc[oa]|pouquinho|apertad[oa]|so (tem|cabe\w*|sobra|um|uma|\d+)|so (pra|para) (\d+|um|uma|dois|duas)|\d+( \w+)? so|espaco so|cabe\w* (so )?(umas )?(duas|dois|tres|[1-3])|cabe\w* (so )?(um|uma) (marmit|porc|pote)\w*)\b"
 )
 _KNOWS_HOW = re.compile(
     r"\b(fac\w+|fazemos|fazia|fiz\w*|fez|sei(?! que)|sabemos|costumo|consigo|domino|aprendi|frit(o|ei|amos)|empan(o|ei|amos)|sov(o|ei|amos)"
@@ -113,7 +119,7 @@ _MONEY_WORDS = {"r", "reais", "centavos"}  # "R$ 17,90" reads as "r 17 90": a pr
 _WITH_A_YES = set(
     "sim pode ser isso claro certeza perfeito perfeita beleza blz ok okay bom boa otimo otima certo certinho show manda mande combinado fechado"
     " fechou partiu obrigada obrigado brigada legal ideia delicia maravilha tudo bem ta e por poe ponha coloca colocar bota botar pra dentro"
-    " concordo adoro amo gosto oba opa ah olha eba viu ne tranquilo gostei demais me te passa passar fecha faco senhora animada dona maria fia filha amiga meu minha nosso nossa".split()
+    " fico vai ser demorou concordo adoro amo gosto oba opa ah olha eba viu ne tranquilo gostei demais me te passa passar fecha faco senhora animada dona maria fia filha amiga meu minha nosso nossa".split()
 )
 _TOO_MUCH = re.compile(r"(?<!mais )(?<!bom )(?<!otimo )\b(car[oa]|carissim[oa]|demais|muito dinheiro)\b")
 _NOT_TOO_MUCH = re.compile(r"\bnao (e|ta|esta|fica|ficou|acho|achei) (muito |tao )?car[oa]\b")
@@ -125,11 +131,58 @@ _HYPOTHESIS = re.compile(r"\b(e se|se eu|quanto|sera que|talvez|nao sei)\b")
 # "quero, se o Zé deixar", "quero, depois que consertar o forno": a yes that waits for something is not a yes yet.
 _CONDITION = re.compile(
     r"\bse (?!deus quiser\b)(?:o|a|os|as|ele|ela|meu|minha|a gente|der|sobrar|couber|conseguir|tiver|puder|for|nao)\b"
+    r"|\b(?:desde|contanto) que\b|\bse (?:eu|vc|voce|voces)\b|(?<!meu )(?<!nesse )(?<!no )(?<!em )\bcaso\b"
     r"|\b(?:depois|assim) que\b|\bquando (?:o|a|os|as|eu|ele|ela|meu|minha|tiver|sobrar|der|puder|consertar\w*|receber)\b"
 )
 
+_STILL_TO_ASK = re.compile(  # "quero, mas deixa eu falar com meu marido": somebody, or tomorrow, decides
+    r"\bdeixa eu (so |primeiro )?(pensar|falar|perguntar|confirmar|conversar|ver com)\b"
+    r"|\b(te )?(falo|confirmo|respondo|aviso) (amanha|depois|mais tarde)\b|\b(amanha|depois) (eu )?te (falo|confirmo|respondo|aviso)\b"
+)
+
+# What she has today: not what is gone, what she still has to buy, or what is somebody else's.
+_GONE = re.compile(r"\b(tinha|tinhamos|tive|vendi|vendemos|doei|emprestei|roubaram|funcionava|dei (o|a|meu|minha|embora))\b")
+_GOT_ANOTHER = re.compile(
+    r"\b(tenho|temos|comprei)\b.*\b(nov[oa]|outr[oa])\b|\b(agora|hoje) (eu )?(tenho|comprei) (um |uma )?(nov[oa]|outr[oa])\b"
+)
+_TO_GET = re.compile(r"\b(tenho|temos|preciso|precisamos|falta) (que |de )?(comprar|arrumar|consertar|trocar)\b")
+_PEOPLE = r"(irma|irmao|vizinh[oa]|mae|sogra|nora|cunhada|comadre|tia|filh[oa]|amiga|prima)"
+_GIVEN = re.compile(rf"\b(ganhei|comprei|peguei|herdei)( \w+)? d[ao]( minha| meu)? {_PEOPLE}\b")
+_NOT_HERS = re.compile(
+    rf"\bd[ao]( minha| meu)? {_PEOPLE}\b|\b(minha|meu|a|o) {_PEOPLE} (\w+ )?(tem|faz|fazia|fez|sabe|empresta)\b"
+)
+_SHORT_OF = re.compile(
+    r"\b(pouc[oa]s?|pouquinh\w+|restinho|finzinho|finalzinho|so (pra|para) hoje|um de cada vez|um por vez|(no|na) final(?! de semana)"
+    r"|tem (dia|hora|vez) que|vai embora)\b"
+)
+_ONE_AT_A_TIME = re.compile(r"\b(um aparelho|um|uma coisa) (por|de cada) vez\b")
+_FAILED = re.compile(  # it was tried, and did not come out
+    r"\b(empelotou|empelotava|desandou|talhou|grudou|queimou|deu errado|deu ruim|nao deu certo|ficou (horrivel|ruim|dur[oa]|encarocad\w+)"
+    r"|virou (uma )?(cola|grude|papa|pedra)|(quis|quero|queria) (muito )?aprender)\b"
+)
+_HEARSAY = re.compile(r"\b(vi (na|no)|dizem|ouvi (dizer|falar)|na internet|me falaram)\b")
+_OWN = re.compile(r"\b(faco|fiz|sei|consigo|aprendi|eu)\b")
+_LATER = re.compile(  # she has not decided yet
+    r"\bte (falo|confirmo|aviso|respondo|digo)\b|\b(deixa eu|vou|preciso|tenho que) (pensar|falar|confirmar|perguntar|conversar|pedir|ver com)\b"
+    r"|\bano que vem\b|\bum dia (eu )?(faco|vejo|quero|vou)\b|\bdepois (eu )?(vejo|decido|falo|confirmo)\b"
+)
+# She hears of a price, not chooses one: somebody else's, an old one, or one she is still weighing.
+_THEIR_PRICE = re.compile(r"\b(cobra|cobram|vendem|vizinh[oa] vende|vendia|vendi|cobrava|ano passado)\b")
+_WEIGHING = re.compile(
+    r"\b(entre|pensar|decido|decidir|deixa eu ver|vou ver|puxad[oa]|primeiro (eu )?(quero )?(entender|ver|saber|pensar))\b"
+)
+_TWO_PRICES = re.compile(r"\d\s*ou\s*(?:R\$\s*)?\d|\d,\d\d\s*e\s*(?:R\$\s*)?\d+,\d\d", re.IGNORECASE)
+_COUNTED = r"\s*(marmit|porc|porç|unidad|pessoa|client|quentinha|pote)"
+_OLD_PRICE = re.compile(r"\b(era|eram|custava|estava|tava)\s+(?:uns |por |a )?(?:R\$\s*)?\d+(?:[.,]\d+)?", re.IGNORECASE)
+_IF_FOUND = re.compile(r"\bse (eu )?(achar|tiver|encontrar)\b")
+_GUESS = re.compile(r"\b(nao sei|sei la|sera que|nao tenho certeza|chuto)\b")  # "acho que é uns 7,50" is how she quotes a price
+_IF_NEEDED = re.compile(r"\bse (for preciso|precisar)\b")  # a plan B of hers, and not a condition
+_CHOOSES = re.compile(r"\b(coloca|poe|bota|fico com (esse|este)|esse mesmo|vai ser (esse|este))\b|^(sim )?demorou$")
+
 _JOINTS = re.compile(r",(?!\d)|(?<!\d),|[:()—]| - |(?=\b(?:mas|por[ée]m|s[óo] que|embora|apesar)\b)", re.IGNORECASE)
 _SENTENCES = re.compile(r"(.+?)([!?;\n…]+|\.(?!\d)|$)", re.DOTALL)
+# "Deu certo, e agora?": she tells first and then asks what comes next, so the question is a sentence of its own.
+_THEN_WHAT = re.compile(r",?\s+(?=(?:e agora|e a[ií]|o que (?:eu )?fa[çc]o agora)\s*\?)", re.IGNORECASE)
 _LEADING_PRICE = re.compile(r"^\W*(?:op[cç][aã]o \w+\W*|\d+[.)]\s*)?(?=R\$)", re.IGNORECASE)
 _FROM_TO = re.compile(r"\b(\d+) ?(?:h|horas)? (as|ate|a|e) (\d+) ?(?:h|horas)\b")
 _TIME_OF_DAY = re.compile(r"\b\d+ ?(h|horas) da (manha|tarde|noite)\b")
@@ -281,6 +334,10 @@ def confirms(heard: Heard, subject: Subject, status: str, value: int | None = No
                 return Refusal(f"isso fala de espaço, e não de {subject.label}", f"pergunte de novo só sobre {subject.label}")
             short = True
         if status == "no":
+            said = " ".join(c.words for c in touched)
+            harmless = _NEGATION.search(said) and not _negative(said) and not _broken(said) and not _poorly(said)
+            if harmless or (_only_asks(touched, sentence) and not _negative(said) and not _broken(said)):
+                return Refusal("essas palavras não dizem que ela não tem", f"pergunte de novo sobre {subject.label}")
             continue
         refusal = (
             _limit(heard, subject, value, touched, sentence, after)
@@ -312,6 +369,14 @@ def works_for_her(heard: Heard, subject: Subject, note: str) -> Refusal | None:
         if re.search(r"\b(outr[oa]s?|trocar|mudar|ver|ruim)\b", " ".join(c.words for c in sentence)):
             return Refusal("ela não disse que faz desse jeito", fix)
         whole = " ".join(c.words for c in sentence)
+        if _CONDITION.search(_IF_NEEDED.sub(" ", whole)) or _LATER.search(" ".join(c.words for c in clauses)):
+            return Refusal("isso ainda depende de alguma coisa", "resolva o que falta com ela e pergunte de novo")
+        if _FAILED.search(_HARMLESS.sub(" ", whole)):
+            return Refusal("essas palavras contam o problema, não uma solução", fix)
+        if _HEARSAY.search(whole) or (
+            _NOT_HERS.search(whole) and re.search(r"\b(fazia|faz|fez)\b", whole) and not _OWN.search(whole)
+        ):
+            return Refusal("ela contou o que outra pessoa faz, não que ela faz", fix)
         if re.search(r"\bhoje\b", norm(note)) and _TOMORROW.search(whole) and "hoje" not in whole.split():
             return Refusal("ela não disse que faz hoje", fix)
         answered = way & _stems(heard.asked) and (way & _stems(text) or not any(catalog.mentioned(c.words) for c in touched))
@@ -332,6 +397,7 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
     other_dishes = set().union(*(_stems(name) for name in others or [])) - _stems(dish)
     offered = "?" in heard.asked and bool(_OFFER.search(asked) or set(_key_words(dish)) & set(asked.split()))
     about_price = _asks_about_price(heard.asked)
+    said = " ".join(c.words for c in clauses)
     cautious: Refusal | None = None
     for first, last in _places(clauses, heard.quote):
         touched, sentence, _ = _around(clauses, first, last)
@@ -345,7 +411,7 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         if _UNSURE.search(text) or _HYPOTHESIS.search(text):
             return Refusal("ela ainda está em dúvida, e isso não é um aceite", fix)
         whole = " ".join(c.words for c in sentence)
-        if _CONDITION.search(whole):
+        if _CONDITION.search(whole) or _STILL_TO_ASK.search(said):
             return Refusal("ela pôs uma condição, e isso ainda não é um aceite", "resolva a condição com ela e pergunte de novo")
         if touched[0].question and not _WISH.search(text):
             return Refusal("isso é uma pergunta dela, não um aceite", fix)
@@ -358,11 +424,26 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
             other_dishes & _stems(whole) and not _stems(dish) & _stems(whole)
         ):
             return Refusal("ela falou de outra coisa", "pergunte se ela quer este prato, ou registre o prato que ela pediu")
-        if not _ACCEPT.search(whole) and not (offered and _GO_AHEAD.search(whole)):
+        if _about_another(said, heard.asked, dish, others):
+            return Refusal("a pergunta era sobre outro prato", "pergunte se ela quer este prato, dizendo o nome dele")
+        named = bool(_stems(whole)) and _stems(whole) <= _stems(dish)
+        chosen = _GO_AHEAD.search(whole) or _CHOOSES.search(whole) or named
+        if not _ACCEPT.search(whole) and not (offered and chosen):
             return Refusal("isso não é um aceite deste prato", fix)
         if not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
             cautious = cautious or Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix, soft=True)
     return cautious
+
+
+def _about_another(said: str, asked: str, dish: str, others: list[str] | None) -> bool:
+    """Her words, or the question when they name no dish, are about another dish and not about this one."""
+    mine = _stems(dish)
+    theirs = set().union(*(_stems(name) for name in others or [])) - mine
+    questions = " ".join(m[1] for m in _SENTENCES.finditer(asked) if "?" in m[2])
+    for text in (said, questions, asked):
+        if _stems(text) & (mine | theirs):
+            return not _stems(text) & mine
+    return False
 
 
 def _asks_about_price(asked: str) -> bool:
@@ -399,8 +480,13 @@ def buys(heard: Heard) -> Refusal | None:
     return None
 
 
-def chose_price(heard: Heard, price: Decimal) -> Refusal | None:
+def chose_price(heard: Heard, price: Decimal, dish: str = "", others: list[str] | None = None) -> Refusal | None:
     clauses = _clauses(heard.message)
+    said = " ".join(c.words for c in clauses)
+    if _about_another(said, heard.asked, dish, others):
+        return Refusal("ela falava de outro prato", "pergunte o preço deste prato, dizendo o nome dele")
+    if _LATER.search(said) or _WEIGHING.search(said) or _TWO_PRICES.search(heard.message):
+        return Refusal("ela ainda não escolheu um preço", "mostre a conta e espere ela escolher")
     for first, last in _places(clauses, heard.quote):
         touched, _, _ = _around(clauses, first, last)
         if any(_HYPOTHESIS.search(c.words) for c in touched):
@@ -412,6 +498,10 @@ def chose_price(heard: Heard, price: Decimal) -> Refusal | None:
     holding = [c for c in clauses if price in prices(c.raw)]
     if holding and all(_sets_aside(c, price) for c in holding):
         return Refusal(f"ela não quis {brl(price)}", "mostre outras opções com price_scenarios")
+    if holding and all(
+        _THEIR_PRICE.search(c.words) or re.search(rf"(?<![\d,.]){price.normalize():f}{_COUNTED}", norm(c.raw)) for c in holding
+    ):
+        return Refusal(f"ela falou de {brl(price)}, mas não escolheu esse preço", "pergunte por quanto ela quer vender")
     if price in prices(heard.message):
         return None
     if (
@@ -436,7 +526,7 @@ def _picked(asked: str, said: str) -> set[Decimal]:
     options = _options(asked)
     for pattern, choose in _POSITIONS:
         if re.search(pattern, said):
-            return {choose(options)} if len(options) > 1 and (pattern != "meio" or len(options) % 2) else set()
+            return {choose(options)} if len(options) > 1 and (not pattern.startswith("meio") or len(options) % 2) else set()
     questions = [m[1] for m in _SENTENCES.finditer(asked) if "?" in m[2] and money_in(m[1])]
     if questions and " ou " not in f" {norm(questions[-1])} ":
         return set(_amounts(questions[-1])[:1])
@@ -459,11 +549,11 @@ def _amounts(text: str) -> list[Decimal]:
 
 
 _POSITIONS = [
-    ("meio", lambda p: sorted(p)[len(p) // 2]),
+    (r"meio(?! d[ao]\b)", lambda p: sorted(p)[len(p) // 2]),
     (r"\b(mais (barat|baix)[oa]|menor)\b", min),
     (r"\b(mais (car|alt)[oa]|maior)\b", max),
     (r"\bprimeir[oa]\b", lambda p: p[0]),
-    (r"\bsegund[oa]\b", lambda p: p[1]),
+    (r"\bsegund[oa]\b(?! (feira|eu|que vem))", lambda p: p[1]),
     (r"\bterceir[oa]\b", lambda p: p[min(2, len(p) - 1)]),
     (r"\bultim[oa]\b", lambda p: p[-1]),
 ]
@@ -472,14 +562,35 @@ _POSITIONS = [
 def said_price(heard: Heard, price: Decimal) -> Refusal | None:
     """The price is in her message, or in the question she has just answered with a yes."""
     if price in prices(heard.message):
-        return None
-    if price in money_in(heard.asked) and _YES.search(norm(heard.quote)) and not _negative(norm(heard.quote)):
+        return _not_todays(heard.message, price)
+    if price in money_in(heard.asked) and _YES.search(norm(plain_speech(heard.quote))) and not _negative(norm(heard.quote)):
         return None
     return Refusal(f"ela não disse {brl(price)}", "use o preço que ela falou, ou pergunte de novo")
 
 
+def _not_todays(message: str, price: Decimal) -> Refusal | None:
+    """She wrote the number, but not as what the thing costs today: denied, old, hoped for, counted or guessed."""
+    clauses = _clauses(message)
+    holding = [c for c in clauses if price in prices(c.raw)]
+    if not holding:
+        return None
+    counted = rf"\b(preciso( de)?|precisa( de)?|leva|usa|vao|sao) {price.normalize():f}\b(?! (reais|real|conto))"
+    if all(
+        _negative(c.words)
+        or _IF_FOUND.search(c.words)
+        or re.search(counted, c.words)
+        or price not in prices(_OLD_PRICE.sub(" ", c.raw))
+        for c in holding
+    ):
+        return Refusal(f"ela não disse que custa {brl(price)} hoje", "pergunte o preço de hoje e guarde o que ela falar")
+    sentences = {c.sentence for c in holding}
+    if any(_GUESS.search(c.words) for c in clauses if c.sentence in sentences):
+        return Refusal(f"ela não tem certeza de {brl(price)}", "guarde como source estimate, ou peça para ela conferir")
+    return None
+
+
 def said_number(heard: Heard, value: int) -> Refusal | None:
-    if value in numbers(heard.message) or (value in numbers(heard.asked) and _YES.search(norm(heard.quote))):
+    if value in numbers(heard.message) or (value in numbers(heard.asked) and _YES.search(norm(plain_speech(heard.quote)))):
         return None
     return Refusal(f"ela não disse o número {value}", "pergunte a quantidade e guarde o número que ela falar")
 
@@ -565,6 +676,9 @@ def _affirmed(
     if _negative(" ".join([*_governing(clauses, first), *(c.words for c in touched)])):
         return Refusal("nessa frase ela disse que não", f"se ela não tem {subject.label}, guarde status no")
     about = [c for c in [*sentence, *after] if subject.key in (names := catalog.mentioned(c.words)) or not names]
+    own = [*touched, *(c for c in sentence if subject.key in catalog.mentioned(c.words))]
+    if refusal := _not_today(subject, own, sentence):
+        return refusal
     if any(_broken(c.words) or _RUNS_OUT.search(c.words) or (not subject.technique and _poorly(c.words)) for c in about):
         ending = "guarde status no, proponha cozinhar tudo hoje, de uma vez, e guarde o sim dela em workaround"
         way = ending if subject.key == "gas" else "confirme se está funcionando hoje"
@@ -585,13 +699,43 @@ def _affirmed(
         return Refusal("ela contou que compra pronto", again)
     if subject.technique and not asked and not _does(subject, whole):
         return Refusal(f"ela não disse que já fez {subject.label}", again)
-    knows = subject.technique and _KNOWS_HOW.search(whole)
+    knows = subject.technique and (_KNOWS_HOW.search(whole) or re.search(r"\bdeu (?:muito )?certo\b", whole))
     said_yes = knows or _YES.search(whole) or _NO_TROUBLE.search(whole)
     said_yes = said_yes or (subject.key in _YES_TO and _YES_TO[subject.key].search(whole))
     if catch:  # with her yes in the sentence the catch may be a misreading, and a second reading may lift it
         return Refusal(f"ela pôs um porém em {subject.label}", "pergunte se funciona bem hoje", soft=bool(said_yes))
     if not said_yes:
         return Refusal(f"isso não é uma confirmação de {subject.label}", again)
+    return None
+
+
+def _not_today(subject: Subject, own: list[_Clause], sentence: list[_Clause]) -> Refusal | None:
+    """Gone, still to be bought, somebody else's, almost finished or gone wrong: none of these is a yes."""
+    words = [c.words for c in own]
+    whole = " ".join(c.words for c in sentence)
+    ask = f"pergunte se ela tem {subject.label} hoje"
+    if subject.technique:
+        if any(_FAILED.search(_HARMLESS.sub(" ", c.words)) for c in sentence):
+            return Refusal("ela contou que não deu certo", "proponha um jeito mais fácil, ou outro prato")
+        if _NOT_HERS.search(whole) and not _OWN.search(whole):
+            return Refusal("ela contou o que outra pessoa faz", f"pergunte se ela mesma já fez {subject.label}")
+        return None
+    if any(_GONE.search(_HARMLESS.sub(" ", w)) for w in words) and not any(_GOT_ANOTHER.search(c.words) for c in sentence):
+        return Refusal("ela falou do que já teve", ask)
+    if any(_TO_GET.search(w) for w in words):
+        return Refusal(f"ela ainda precisa resolver {subject.label}", ask)
+    if any(_NOT_HERS.search(_GIVEN.sub(" ", w)) for w in words):
+        return Refusal("isso é de outra pessoa", "combine com ela um jeito e guarde o sim dela em workaround")
+    short = subject.key in ("gas", "energia") and any(
+        _SHORT_OF.search(c.words) or (subject.key == "energia" and _ONE_AT_A_TIME.search(c.words)) for c in sentence
+    )
+    if short:
+        way = (
+            "guarde status no e proponha cozinhar tudo hoje, de uma vez"
+            if subject.key == "gas"
+            else "pergunte se dá para usar um aparelho por vez"
+        )
+        return Refusal(f"ela contou que {subject.label} é pouco", way)
     return None
 
 
@@ -637,6 +781,13 @@ def _limit(
     if any(_UNSURE.search(c.words.replace("mais ou menos", "")) or _NOT_ALL.search(c.words) for c in doubtful):
         return Refusal("ela não deu certeza", again)
     found = [f for c in numbered for f in _counts(c, subject, heard.asked, explicit=True) if _is_hers(f, c, heard, asked)]
+    if subject.key == "tempo_por_sessao" and any(f.unit.startswith("h") for c in numbered for f in figures(c.raw)):
+        found += [  # "2 horas no sábado, na semana só 1": the bare 1 is hours too
+            replace(f, value=f.value * 60)
+            for c in said
+            for f in figures(c.raw)
+            if f.before[-1:] == ("so",) and _is_bare(f) and f.value < 10
+        ]
     if numbered and not found:
         return Refusal(f"esse número é do que a receita usa, não de {subject.label} que ela tem", again)
     values = [f.value for f in found]
@@ -669,6 +820,8 @@ def _is_hers(figure: Figure, clause: _Clause, heard: Heard, asked: bool) -> bool
     """
     if (
         figure.verb in _THE_RECIPE
+        or "tinha" in figure.before
+        or re.search(r"\b(trabalho (fora|o dia|ate)|moro a|daqui)\b", clause.words)
         or {"receita", "prato"} & set(figure.before)
         or (_OF_THE_DISH.search(clause.words) and not (asked and figure.verb == "tenho"))
     ):
@@ -901,7 +1054,7 @@ def _broken(words: str) -> bool:
 
 def _clauses(message: str) -> list[_Clause]:
     found = []
-    for number, match in enumerate(_SENTENCES.finditer(message)):
+    for number, match in enumerate(_SENTENCES.finditer(_THEN_WHAT.sub(". ", plain_speech(message)))):
         for part in _JOINTS.split(match[1]):
             if words := norm(part):
                 found.append(_Clause(part, words, number, "?" in match[2]))
@@ -911,7 +1064,7 @@ def _clauses(message: str) -> list[_Clause]:
 def _places(clauses: list[_Clause], quote: str) -> Iterator[tuple[int, int]]:
     """First and last clause of each place where the quote appears."""
     words = [(word, i) for i, clause in enumerate(clauses) for word in clause.words.split()]
-    wanted = norm(quote).split()
+    wanted = norm(plain_speech(quote)).split()
     for start in range(len(words) - len(wanted) + 1):
         if [w for w, _ in words[start : start + len(wanted)]] == wanted:
             yield words[start][1], words[start + len(wanted) - 1][1]
@@ -967,3 +1120,88 @@ def _written(value: Decimal) -> str:
 
 def number_word(word: str) -> int | None:
     return int(word) if word.isdigit() else _WORDS.get(word)
+
+
+# ------------------------------------------------------------------- after cooking
+
+_NOT_YET = re.compile(
+    r"\b(acho|talvez|nao sei|sei la|sera que|deve|devem|(vai|vao) (render|dar|sair|levar|demorar)|renderia|daria|e se|se eu"
+    r"|ainda nao (fiz|cozinhei|preparei))\b"
+)
+_EACH = re.compile(r"\b(cada (receita|leva|uma|vez|fornada)|por (receita|leva|fornada))\b")
+_YIELD_TALK = re.compile(r"\brend\w+|\bporc(ao|oes)\b")
+
+
+def yielded(heard: Heard, value: int, dish: str, others: list[str], batches: int = 1) -> Refusal | None:
+    """The total that she got of this dish: cooked, not guessed, and not corrected afterwards."""
+    if refusal := _about_cooking(heard, dish, others):
+        return refusal
+    said = numbers(heard.message) | _dozens(heard.message)
+    if batches > 1 and _EACH.search(norm(heard.message)):
+        if value % batches == 0 and value // batches in said:
+            return None
+        return Refusal(f"ela contou o rendimento de cada leva, e são {batches}", "envie o total das levas")
+    for text in heard.later:
+        words = norm(text)
+        if not _YIELD_TALK.search(words) or money_in(text) or "?" in text or (_stems_of(others) & _stems(text)):
+            continue
+        if (newer := numbers(text) | _dozens(text)) and value not in newer:
+            return Refusal(f"depois disso ela disse “{text.strip()}”", "vale o último número dela")
+    return None if value in _dozens(heard.message) else said_number(heard, value)
+
+
+def took(heard: Heard, minutes: int, dish: str, others: list[str]) -> Refusal | None:
+    """The time she spent. "3 horas" is 180 minutes, and never 3."""
+    if refusal := _about_cooking(heard, dish, others):
+        return refusal
+    times = {_in_minutes(f) for f in figures(heard.message) if _is_time(f.unit)}
+    if not times:
+        return said_number(heard, minutes)
+    if minutes in times:
+        return None
+    return Refusal(f"ela não disse {minutes} minutos", "converta o tempo que ela falou para minutos, ou pergunte de novo")
+
+
+def _about_cooking(heard: Heard, dish: str, others: list[str]) -> Refusal | None:
+    clauses = _clauses(heard.message)
+    for first, last in _places(clauses, heard.quote):
+        _, sentence, _ = _around(clauses, first, last)
+        if _NOT_YET.search(" ".join(c.words for c in sentence).replace("mais ou menos", "")):
+            return Refusal(
+                "isso é um palpite, não o que aconteceu", "se ela já fez, peça o número certo; se não fez, espere ela fazer"
+            )
+    said = _stems(heard.message)
+    if said & (_stems_of(others) - _stems(dish)) and not said & (_stems(dish) - _stems_of(others)):
+        return Refusal(f"ela falou de outro prato, não de {dish}", "guarde no prato que ela citou, ou pergunte qual foi")
+    return None
+
+
+_WENT_SHOPPING = re.compile(r"\b(comprei|compramos|trouxe|trouxemos|fui (no|ao) mercado|voltei do mercado|fiz (a|as) compras?)\b")
+_FOUND_AT_HOME = re.compile(
+    r"\b(nao (comprei|compramos|fui|trouxe|fiz)|ainda nao|(achei|tinha|sobrou|encontrei) .*\b(aqui|em casa|armario|geladeira|freezer|despensa)"
+    r"|(achei|encontrei) mais|ja tinha)\b"
+)
+
+
+def did_not_buy(heard: Heard) -> bool:
+    """Her last words on the matter say that this came from home and not from the market."""
+    for text in reversed((heard.message, *heard.later)):
+        words = norm(text)
+        if _FOUND_AT_HOME.search(words):
+            return True
+        if _WENT_SHOPPING.search(words):
+            return False
+    return False
+
+
+def _stems_of(names: list[str]) -> set[str]:
+    return set().union(*(_stems(name) for name in names))
+
+
+def _dozens(text: str) -> set[Decimal]:
+    """ "Uma dúzia" is 12, "meia dúzia" 6, "duas dúzias e meia" 30."""
+    found = set()
+    for count, half in re.findall(r"(?:\b(\w+) )?\bduzias?\b( e meia)?", norm(text)):
+        many = Decimal("0.5") if count == "meia" else Decimal(number_word(count) or 1)
+        found.add(12 * many + (6 if half else 0))
+    return found

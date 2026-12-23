@@ -1,0 +1,110 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ recipe_register ×2
+Consultora
+  Que delícia, um prato feito bem caprichado! Pelas minhas contas, tudo o que você precisa já
+  está na sua despensa: não falta comprar nada.
+
+  Antes de fechar, umas perguntinhas sobre a sua cozinha, para você não ter surpresa na hora
+  de cozinhar.
+
+  Quantas bocas do seu fogão funcionam bem para usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Ah, o fogão... só 1 boca funciona direito, moça. As outras 3 entupiram. Já o tempo eu tenho
+  de sobra: consigo cozinhar 3 horas de cada vez, uns 180 minutos.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ainda bem que você me contou antes! Com uma boca só, dá para fazer em etapas. Por exemplo:
+  primeiro o feijão, depois o arroz e por último os bifes com cebola, que saem rapidinho. Com
+  as suas 3 horas, sobra tempo.
+
+  Fazer assim, um de cada vez, funciona para você?
+
+Dona Maria
+  Funciona sim, moça! Faço um de cada vez: primeiro o feijão, depois o arroz e por último os
+  bifes com cebola. Minha boca funciona direitinho, então é só eu não ter pressa. Pode
+  cadastrar o prato feito assim.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, um de cada vez nessa boca, sem pressa. Antes de fechar, faltam umas perguntinhas,
+  para você não ter surpresa no meio do preparo.
+
+  O gás e a luz dão conta de umas 3 horas de fogão a mais do que você cozinha hoje?
+
+  Sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  Gás tá cheio, moça, botei botijão novo semana passada. A luz aguenta tranquilo as 3 horas no
+  fogão. E tenho espaço sim na geladeira pras 5 porções. Pode seguir o cadastro.
+  ⚙ kitchen_confirm, dish_check, dish_decide
+  ✗ dish_decide recusou: ela respondeu sobre o preço, e isso não é um aceite
+Consultora
+  Tudo certo na sua cozinha: gás cheio, luz firme, lugar na geladeira e uma boca só, fazendo
+  um de cada vez.
+
+  E você não precisa comprar nada, já tem tudo em casa. Cada porção gasta R$ 8,44 de
+  ingredientes. Contei as 2 cebolas como uns 300 g, então esse valor é aproximado.
+
+  Quer colocar o Prato feito de bife de alcatra no seu cardápio?
+
+  Com o seu sim, a gente passa para o preço.
+
+Dona Maria
+  Quero sim, moça! Pode colocar o Prato feito de bife de alcatra no cardápio. Agora me fala o
+  preço que você sugere, que eu olho aqui.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o prato está no seu cardápio! E você não precisa comprar nada.
+
+  Cada porção gasta R$ 8,44 de ingredientes. O aplicativo fica com 10% do preço. Abaixo de R$
+  9,38 você paga para trabalhar.
+
+  R$ 21,90: você recebe R$ 19,71 e lucra R$ 11,27
+  R$ 25,90: você recebe R$ 23,31 e lucra R$ 14,87
+  R$ 30,90: você recebe R$ 27,81 e lucra R$ 19,37
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Eu iria de R$ 25,90, porque
+  sobra uma folga para essas despesas sem assustar quem pede.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Então fica R$ 25,90, moça. Acho bom esse preço, pelo que você falou. Pode cadastrar assim.
+  ⚙ price_choose, pantry_view
+Consultora
+  Pronto, o Prato feito de bife de alcatra está no cardápio por R$ 25,90. Você não comprou
+  nada, e os R$ 80,00 continuam livres.
+
+  Por porção, você recebe R$ 23,31 e lucra R$ 14,87. Esse lucro ainda não paga gás, embalagem
+  nem o seu trabalho.
+
+  A alcatra acabou com esse prato. Ainda tem frango, carne moída, acém, batata e ovos em casa.
+
+  Quer montar outro prato com o que sobrou?
+
+Dona Maria
+  Obrigada, moça! Por enquanto fica só o prato feito mesmo. Quando eu tiver tempo, a gente vê
+  outro prato. Muito obrigada pela ajuda!
+  ⚙ memory
+Consultora
+  Eu é que agradeço, Dona Maria! Seu prato feito ficou redondinho: R$ 25,90, sem gastar nada
+  com compras.
+
+  Quando você fizer a primeira leva, me conta quantas porções rendeu e quanto tempo levou.
+  Assim eu acerto o custo, se precisar.
+
+  Boas vendas, e quando quiser montar outro prato, é só me chamar!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

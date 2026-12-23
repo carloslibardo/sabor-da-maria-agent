@@ -406,3 +406,26 @@ def test_another_product_with_a_word_in_common_is_not_asked(table, name):
 def test_an_accepted_dish_is_not_reopened_by_this_rule(accepted):
     assert not blocked_by(accepted, "tem_parecido")
     assert accepted.agent.alerts(accepted.agent.books()) == []
+
+
+def test_a_way_around_the_gas_expires(ready):
+    ready.asks("O gás dá conta?")
+    ready.says("o gás tá no fim, mas dá pra cozinhar tudo de uma vez hoje")
+    dish = "escondidinho-de-frango"
+    way = {"dish_id": dish, "fact": "gas", "note": "cozinhar tudo de uma vez", "quote": "dá pra cozinhar tudo de uma vez hoje"}
+    ready.agent.kitchen_confirm("s1", workaround=way)
+    with ready.store.change("test", {}) as state:
+        state["dishes"][dish]["workarounds"]["gas"]["at"] = state["kitchen"]["gas"]["at"] = "2020-01-01T00:00:00+00:00"
+    with pytest.raises(SaborError) as error:
+        ready.accepts()
+    assert any(
+        "dias que você me contou" in b["pergunta"] and "gás" in b["pergunta"].lower() for b in error.value.payload["pendencias"]
+    )
+
+
+def test_old_words_do_not_renew_an_expired_answer(ready):
+    with ready.store.change("test", {}) as state:
+        state["kitchen"]["gas"]["at"] = "2020-01-01T00:00:00+00:00"
+    ready.says("quero o escondidinho")
+    with pytest.raises(SaborError, match="antiga"):
+        ready.agent.kitchen_confirm("s1", [{"fact": "gas", "status": "yes", "quote": "o gás dá conta"}])

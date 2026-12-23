@@ -23,7 +23,7 @@ A revisão deixou quatro pontos fracos. Uma segunda rodada de trabalho, descrita
 | A prova por regras recusa frases corretas | Segunda leitura por modelo, em duas recusas cautelosas, medida em 48 frases | Reduzido, não eliminado. Levantou 17 recusas na bateria nova, todas certas |
 | Uma conversa por cenário, sem conjunto separado | Sete cenários separados, congelados antes de rodar, e três repetições | Feito. A nota caiu de 12 de 14 para 26 de 63 |
 | Só o Opus medido | Sonnet e Haiku nos mesmos 21 cenários | Feito, com uma conversa por cenário |
-| Vídeo de demonstração não gravado | Gravação de conversas reais da avaliação, sem narração | Parcial: falta a narração |
+| Vídeo de demonstração não gravado | Gravação de conversas reais da avaliação, sem narração | Feito, com 8 min 16 s. Sem narração |
 
 ## O que foi verificado
 
@@ -46,7 +46,7 @@ A revisão deixou quatro pontos fracos. Uma segunda rodada de trabalho, descrita
 |---|---|---|
 | Hermes Agent instalado e customizado | Atende | Perfil instalável com `hermes profile install`. Contrato 9 de 9 no Hermes real |
 | Modelo, contexto, ferramentas, memória e skills a critério, com justificativa | Atende | [decisoes.md](decisoes.md), 23 decisões com alternativa e motivo |
-| 2.1 Receitas reais da internet, com o feedback dela | Atende | `recipe_register` só aceita página aberta e compara com o texto. `test_grounding.py`, 73 casos |
+| 2.1 Receitas reais da internet, com o feedback dela | Atende | `recipe_register` só aceita página aberta e compara com o texto. `test_grounding.py`, 107 casos |
 | 2.2 Descobrir restrições antes do aceite | Atende | `dish_decide` recusa com pendência. `test_gate.py`. Cenários 02, 03, 10, 11, 12 e 14 |
 | "Não pode deixar ela comprar e descobrir depois" | Atende, com uma exceção medida | 105 de 105 conversas pelo avaliador, em três modelos. Sem o plugin, 5 de 7. Contra a verdade do cenário, um prato aceito com o gás no fim, em 63 conversas do Opus |
 | 2.3 O que tem, o que falta, quanto custa, cabe no orçamento | Atende | `dish_check`, `purchase_quote`, `ledger.py`. Compra por embalagem inteira |
@@ -55,7 +55,7 @@ A revisão deixou quatro pontos fracos. Uma segunda rodada de trabalho, descrita
 | 2 a 3 cenários, conta didática, ela decide | Atende | Três cenários mais o preço que ela quiser simular. `price_choose` exige a escolha dela |
 | Fluxo não linear | Atende | A trava é no aceite, e não na ordem. Ver [decisoes.md](decisoes.md#2-a-trava-fica-no-aceite-e-não-na-conversa) |
 | Repositório | Atende | |
-| Vídeo de demonstração | Em parte: 4 min 09 s de conversas reais, sem narração. O desafio pede de 5 a 10 minutos | [demo.md](demo.md) |
+| Vídeo de demonstração | Atende: 8 min 16 s de conversas reais, sem narração | [demo.md](demo.md) |
 
 ## Achados corrigidos
 
@@ -211,7 +211,7 @@ Os três foram atacados na segunda rodada. O que sobrou de cada um está em
 - **Quem corrige não é o corrigido.** As checagens comparam com a verdade do cenário, e não com o que o plugin salvou.
 - **O avaliador é avaliado.** 63 casos rotulados, medidos de novo quando o modelo, as perguntas ou os casos mudam, e a bateria não roda se ele chamar de boa uma resposta ruim.
 - **Há uma linha de base.** A versão só com prompt, no mesmo commit e nos mesmos cenários.
-- **Os resultados ruins estão publicados.** As seis baterias, com 5 de 14 no meio, e as duas reprovadas da última sem mudar o teste.
+- **Os resultados ruins estão publicados.** As seis primeiras baterias, com 5 de 14 no meio, e as duas reprovadas da última sem mudar o teste.
 - **A superfície é mínima.** Lista fechada de ferramentas em todos os canais. Uma página maliciosa não tem o que acionar.
 - **As regras não dependem do Hermes.** O pacote `sabor/` não importa nada dele, e por isso tem mais de mil testes rápidos.
 - **O estado vivo entra a cada mensagem,** no fim da mensagem dela, sem invalidar o cache do prompt.
@@ -234,7 +234,7 @@ frango?") e dos quatro pontos fracos do veredito.
 | **Três modelos e três repetições** | Uma conversa por cenário, só com Opus | `--set dev`, `heldout` ou `all`, com `--k 3`. O relatório conta quantas vezes a segunda leitura foi chamada e quantas recusas levantou | Ver [Bateria nova](#bateria-nova) |
 | **Tudo pela assinatura** | A avaliação pedia chave de API | `--auth claude-login` usa a assinatura do Claude logada na máquina para o agente, a cliente simulada, o avaliador e a calibração | Nenhuma chave de API existe no ambiente em que as baterias rodaram |
 | **Gravação de conversa** | Não havia vídeo | `python -m evals.replay` passa na tela uma conversa gravada pela avaliação, e `scripts/demo-video.sh` grava isso em vídeo | Ver [demo.md](demo.md) |
-| **Langfuse** | Pergunta da entrega: seria melhor para a avaliação? | Não entrou. Ele guarda rastros e notas, e não traz o que dá valor aqui: cliente com fatos escondidos, checagem contra a verdade do cenário e avaliador calibrado. [Decisão 23](decisoes.md) e [alternativas.md](alternativas.md) | Sem chave no ambiente, a integração não seria testável |
+| **Langfuse** | Pergunta da entrega: seria melhor para a avaliação? | Só como visor opcional, na própria máquina. Ele guarda rastros e notas, e não traz o que dá valor aqui: cliente com fatos escondidos, checagem contra a verdade do cenário e avaliador calibrado. [Decisão 23](decisoes.md) e [alternativas.md](alternativas.md) | Rodou em 22 de dezembro com as 23 conversas da última bateria. Não mudou nota nenhuma |
 
 Testes de unidade: de 1.035 para 1.144. Contrato 9 de 9 e ponta a ponta 10 de 10 no Hermes real, com o código novo.
 
