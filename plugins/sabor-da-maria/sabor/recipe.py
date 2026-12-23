@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from decimal import Decimal
 
 from .checks import SaborError, positive
@@ -272,7 +273,9 @@ def not_told(names: list[str], her_words: str) -> list[str]:
 
 
 def needs(dish: dict, pantry: Pantry, at_home: set[str]) -> list[Need]:
-    return [_need(i, pantry, dish["batches"], at_home) for i in dish["ingredients"] if not _WATER.fullmatch(i["key"])]
+    needed = [_need(i, pantry, dish["batches"], at_home) for i in dish["ingredients"] if not _WATER.fullmatch(i["key"])]
+    short = dish.get("short", {})
+    return [replace(n, short=Decimal(short[n.key])) if n.key in short else n for n in needed]
 
 
 def _need(raw: dict, pantry: Pantry, batches: int, at_home: set[str]) -> Need:

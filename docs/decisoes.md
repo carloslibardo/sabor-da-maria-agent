@@ -5,7 +5,7 @@ commit `e4daf7d`.
 
 ## 1. Plugin, e não MCP, script ou só prompt
 
-**Escolha.** Um plugin com 12 ferramentas e três ganchos (`pre_llm_call`, `post_tool_call`, `transform_llm_output`).
+**Escolha.** Um plugin com 13 ferramentas e três ganchos (`pre_llm_call`, `post_tool_call`, `transform_llm_output`).
 
 **Alternativas.** Um servidor MCP recebe só os argumentos que o modelo manda. Ele não vê a mensagem dela, então não sabe se a confirmação é
 verdadeira. Um script dentro de uma skill precisa do terminal, e isso abriria a máquina para um agente que lê páginas da internet. Só prompt é um
@@ -112,7 +112,8 @@ contador para desandar.
 
 **Exceção, desde 22 de dezembro.** O que já foi cozinhado continua gasto. Se ela tira do cardápio um prato que já fez, os ingredientes e o dinheiro
 não voltam, e o prato feito guarda o preço que ela pagou. E, se ela conta a despensa depois de ir ao mercado, a compra planejada de um prato aceito
-continua na conta, a não ser que ela diga que não comprou.
+continua na conta, a não ser que ela diga que não comprou. Desde 23 de dezembro, a compra é um fato próprio, que não depende do prato:
+[decisão 25](#25-dinheiro-gasto-não-depende-do-prato).
 
 ## 7. Custo pelo uso, orçamento pela embalagem
 
@@ -294,7 +295,7 @@ diz à cliente simulada quanto frango ela tem, e numa rodada ela contradisse a p
   carrega vira erro da execução, não nota.
 - Como o plugin remove o link que nunca foi aberto, a checagem de links mede o que chega à Dona Maria, e não o que o modelo escreveu.
 
-**Limites.** Os rótulos são meus, de uma pessoa só. Os 18 cenários de desenvolvimento (14 até 22 de dezembro) serviram para desenvolver e para medir;
+**Limites.** Os rótulos são meus, de uma pessoa só. Os 19 cenários de desenvolvimento (14 até 22 de dezembro) serviram para desenvolver e para medir;
 os 7 separados foram escritos depois dos 14 primeiros, pelo mesmo autor. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de
 confiança.
 
@@ -520,3 +521,27 @@ duas contam juntas. Quando as porções do cardápio passam dos pacotes que ela 
 lista de compras e muda com o cardápio. Ela pode dizer sim sem ler, como em qualquer recibo. O gás é só o de botijão: gás encanado fica de fora. O
 trabalho dela, a água e o desgaste também. Os minutos de fogo e de forno vêm da receita, lidos pelo modelo, e o código só confere se cabem no tempo
 total.
+
+## 25. Dinheiro gasto não depende do prato
+
+**Escolha.** Cada compra é uma linha própria no estado, com o pacote e o valor daquele dia. O prato pode sair do cardápio, mudar ou ser cozinhado, e a
+linha fica. Só ela tira uma compra da conta, dizendo que não comprou. A ferramenta é `purchase_done`.
+
+**Por quê.** Antes, a compra morava dentro do prato. Se ela comprava o creme de leite e depois desistia do escondidinho, os R$ 4,50 voltavam para os
+R$ 80,00, e o agente oferecia de novo um dinheiro que ela já não tinha. Ela também não tinha como dizer "já comprei". Procurando outros caminhos com
+sequências sorteadas de compras, contagens, desistências e pratos feitos, o dinheiro sumia ou aparecia em mais lugares:
+
+- "achei" ou "ainda não", ditos sobre outra coisa, apagavam uma compra já contada;
+- pimenta comprada saía da conta quando ela dizia que tinha em casa;
+- um pacote um pouco mais leve que o planejado continuava na lista, como se faltasse comprar;
+- comida achada em casa e depois cozinhada virava uma compra que nunca aconteceu;
+- corrigir o tamanho do pacote, ou contar que o prato rendeu menos, encolhia a lista sem perguntar se ela já tinha comprado.
+
+**Compra em dúvida.** Se um item sai da lista e a conversa não diz se ela comprou, ele vira uma pergunta guardada no estado: "Você já comprou creme de
+leite: 1 embalagem(ns), R$ 4,50?". O alerta volta em toda mensagem até ela responder. Enquanto isso, o agente não aceita outro prato que só cabe se
+aquele dinheiro estiver livre.
+
+**Pacote mais leve.** Até 15% abaixo do peso planejado, o pacote conta como o da lista. O que ainda falta para o prato não pede outra compra.
+
+**Limite.** A leitura de "comprei" e "não comprei" é por palavras. Na frase que não encaixa, entra a segunda leitura da decisão 21, e na falta dela o
+agente pergunta. Embalagem de entrega continua em `kitchen_costs`, com as compras próprias da decisão 24.

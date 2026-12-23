@@ -175,6 +175,12 @@ def confirmation(heard: Heard, subject: Subject, refused: str) -> Question:
     return Question("confirm", claim, heard.asked, heard.message, heard.quote, refused)
 
 
+def purchase(heard: Heard, names: Collection[str], yes: bool, refused: str) -> Question:
+    items = ", ".join(names)
+    claim = f"Ela já comprou: {items}." if yes else f"Ela não comprou, ou devolveu: {items}."
+    return Question("purchase", claim, heard.asked, heard.message, heard.quote, refused)
+
+
 def costs(asked: str, message: str) -> Question:
     claim = "Ela confirmou todas as linhas da pergunta, como estão escritas, e não mudou nenhuma."
     return Question("kitchen_costs", claim, asked, message, message, "", instructions=COSTS_INSTRUCTIONS)

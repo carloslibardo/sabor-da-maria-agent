@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from sabor import weighed
+from sabor import purchases, weighed
 from sabor.ledger import Need, Offer
 
 from .test_price_by_weight import DISH, KILO, _empty, carbonara, heard, quote, refused  # noqa: F401  (carbonara is a fixture)
@@ -179,9 +179,12 @@ def test_what_a_repeated_item_leaves_serves_the_next_dish():
 def test_the_total_by_weight_rounds_half_up():
     offer = Offer("queijo", D(1000), "g", D("33.30"), "maria", by_weight=True)
     assert _empty(offer).plan([Need("queijo", "queijo", D(150), "g")]).purchase_total == D("5.00")  # 4.995
+    old = {"name": "queijo", "pack": "1000", "unit": "g", "price": "33.30", "source": "maria", "packs": "0.15"}
+    state = {"dishes": {"x": {"status": "accepted", "bought": {"queijo": old}}}}
+    assert [row["total"] for row in purchases.made(state)] == ["5.00"]
     ledger = _empty(offer)
-    ledger.bought("queijo", D("0.15"), offer)
-    assert ledger.spent == D("5.00")
+    ledger.bought("queijo", D(150), D("5.00"), offer)
+    assert (ledger.spent, ledger.available("queijo")) == (D("5.00"), 150)
 
 
 def test_a_cooked_dish_keeps_what_was_paid_by_weight(carbonara):  # noqa: F811

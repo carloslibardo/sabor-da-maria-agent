@@ -7,7 +7,7 @@ from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TYPE_CHECKING
 
-from . import overheads
+from . import overheads, purchases
 from .catalog import BASICS, OPERATIONAL
 from .ledger import BUDGET, Ledger, Line, Plan, Problem
 from .pantry import PantryItem, is_seasoning
@@ -30,6 +30,7 @@ BLOCKER = {
     "fora_da_receita": "diferente da receita",
     "rendimento": "rendimento sem confirmação",
     "tem_parecido": "ela tem um parecido em casa",
+    "compra_em_duvida": "falta saber se ela já comprou",
 }
 KITCHEN = ("falta_perguntar", "ela_nao_tem", "nao_cabe")
 PROFIT_NOTE = "Esse lucro ainda não paga gás, embalagem nem o seu trabalho."
@@ -40,7 +41,8 @@ CONTEXT_LIMIT = 2500
 def budget(books: Books) -> dict:
     view = {"limite": brl(BUDGET), "comprometido": brl(books.ledger.spent), "livre": brl(books.free)}
     paid = overheads.purchases(books.state["kitchen_costs"])
-    return view | ({"embalagem_ja_paga": paid} if paid else {})
+    bought = purchases.shown(purchases.made(books.state))
+    return view | ({"ja_comprado": bought} if bought else {}) | ({"embalagem_ja_paga": paid} if paid else {})
 
 
 def pantry_item(item: PantryItem, ledger: Ledger) -> dict:
@@ -526,6 +528,7 @@ def context(books: Books, questions: dict[str, list[str]], alerts: list[str], no
         f"Cozinha: {'; '.join(kitchen(books.state)) or 'nada confirmado ainda'}",
     ]
     spends = overheads.known(books.state["kitchen_costs"], books.portions)
+    rows += [f"Já comprou: {'; '.join(b['ja_comprado'])}"] if "ja_comprado" in b else []
     rows += [f"Gastos da cozinha que ela contou: {'; '.join(spends)}"] if spends else []
     rows += [f"Recusados: {', '.join(rejected)}"] if rejected else []
     rows += [f"Aprendizados: {'; '.join(learned)}"] if learned else []

@@ -24,6 +24,7 @@ class Need:
     to_taste: bool = False
     estimated: bool = False
     at_home: bool = False  # a seasoning that she has and the spreadsheet does not list
+    short: Decimal = ZERO  # what the package she bought for it weighs less than planned: the dish makes do without it
 
 
 @dataclass(frozen=True)
@@ -108,10 +109,10 @@ class Ledger:
         """What a dish takes from the pantry, what it buys and what it costs. Changes nothing."""
         return copy.deepcopy(self).commit(needs)
 
-    def bought(self, key: str, packs: Decimal, offer: Offer) -> None:
-        """Packages she already brought home: paid once, at that price, whatever is quoted later. By weight, a part of ``pack``."""
-        self._lots.setdefault(key, []).append(Lot(packs * offer.pack, offer.unit, offer.price / offer.pack))
-        self.spent += (packs * offer.price).quantize(CENT, ROUND_HALF_UP)
+    def bought(self, key: str, quantity: Decimal, total: Decimal, offer: Offer) -> None:
+        """What she already brought home: paid once, at that price, whatever is quoted later."""
+        self._lots.setdefault(key, []).append(Lot(quantity, offer.unit, offer.price / offer.pack))
+        self.spent += total
 
     def commit(self, needs: list[Need], paid: dict[str, Offer] | None = None) -> Plan:
         """``paid`` holds the prices of a dish already cooked."""
@@ -159,7 +160,9 @@ class Ledger:
             missing -= used
             line.from_stock += used
             line.cost += used * lot.unit_cost
-        if missing > 0:
+        if missing > 0 and lots and missing <= need.short:  # paid in full, so it costs the dish the same
+            line.cost += missing * lots[0].unit_cost  # ``count`` took it off the oldest lot
+        elif missing > 0:
             self._buy(need, line, missing, plan)
         return line
 

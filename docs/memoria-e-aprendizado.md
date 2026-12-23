@@ -33,8 +33,9 @@ chave e um segundo lugar para os mesmos fatos. O que mudaria essa conta está em
 A cada leitura, o plugin parte da planilha e reaplica os pratos aceitos, em ordem. Desistir de um prato que ainda não foi feito, corrigir um preço ou
 informar outro rendimento só muda o fato, e a conta é refeita na leitura seguinte. Não existe contador para desandar.
 
-O que já aconteceu fica anotado como fato. Prato cozinhado que sai do cardápio continua gasto, com o preço que ela pagou na época. Compra de prato
-aceito continua na conta quando ela conta a despensa, a não ser que ela diga que não comprou.
+O que já aconteceu fica anotado como fato. Prato cozinhado que sai do cardápio continua gasto, com o preço que ela pagou na época. Compra feita é um
+fato próprio, fora do prato: ele pode sair do cardápio, e o dinheiro continua gasto. Quando não dá para saber se ela comprou, a compra fica em dúvida
+no estado, e o agente pergunta até ela dizer sim ou não. O porquê está na [decisão 25](decisoes.md#25-dinheiro-gasto-não-depende-do-prato).
 
 ## O que tem validade
 
@@ -89,6 +90,7 @@ flowchart LR
   avisa se o preço escolhido ficou abaixo do mínimo. O número precisa estar na frase dela.
 - **Estoque contado.** Ela conta quanto sobrou. `pantry_update` corrige a despensa, sem descontar de novo o prato que já foi feito. A compra de um
   prato aceito continua na conta, a não ser que ela diga que não comprou.
+- **Compra feita.** "Comprei o creme" ou "não comprei" vai para `purchase_done`. Se ela contar quanto pagou, vale o valor pago, e não o planejado.
 - **Preço de compra.** O preço que ela paga substitui o da internet, que substitui a estimativa. Nunca o contrário.
 - **Cozinha.** Se o forno pifa depois do aceite, o fato muda e o prato aceito gera um alerta em toda mensagem, até resolver.
 

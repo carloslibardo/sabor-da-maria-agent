@@ -33,7 +33,7 @@ preço mínimo em 2 de 7. Em uma conversa, deixou ela começar uma produção di
 
 ## 2. Servidor MCP
 
-As mesmas 12 ferramentas atrás de um servidor MCP, que serviria a qualquer agente.
+As mesmas 13 ferramentas atrás de um servidor MCP, que serviria a qualquer agente.
 
 **Compra.** Portabilidade. O pacote `sabor/` já não depende do Hermes, então a troca é só do adaptador.
 

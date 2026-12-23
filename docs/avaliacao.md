@@ -6,10 +6,10 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.926 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 3.009 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 18 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
+| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 19 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
 | Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 75 conversas | Sim, ou a assinatura | `python -m evals.second_reading --set by-weight` |
 | Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 130 respostas | Sim, ou a assinatura | `python -m evals.second_reading --set kitchen-costs` |
@@ -23,7 +23,7 @@ instalado, e por isso rodam na máquina de quem desenvolve.
 | Arquivo | Casos | Assunto |
 |---|---|---|
 | `test_proof.py` | 687 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
-| `test_evals.py` | 195 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
+| `test_evals.py` | 200 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
 | `test_grounding.py` | 107 | Receita comparada com a página aberta |
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
 | `test_amount_guard.py` | 67 | Valor sem origem, link que não foi aberto, registro de recusas |
@@ -33,6 +33,7 @@ instalado, e por isso rodam na máquina de quem desenvolve.
 | `test_evidence.py` | 30 | O que conta como fala dela, incluindo resumo de compactação |
 | `test_pantry.py`, `test_pantry_tools.py` | 43 | Despensa e embalagens |
 | `test_price_by_weight.py`, `test_weighed_*.py` | 1.211 | Preço por quilo: a conversa que falhou, a compra no peso, os jeitos de esconder um pacote fechado e o que não serve de prova. 725 são as duas regras do “sim” e do “não” contra cada frase que já enganou a leitura |
+| `test_purchases.py` | 78 | Dinheiro já gasto: desistir depois de comprar, compra em dúvida, pacote mais leve, prato feito, e sequências sorteadas em que nada pode sumir |
 | `test_repeats.py` | 26 | Preço perguntado de novo |
 | Outros 13 arquivos | 154 | Unidades, texto, preço, orçamento, saldo, estado, planilha, envio para o Langfuse |
 
@@ -143,7 +144,7 @@ flowchart LR
 6. **Comparação.** A mesma bateria roda numa [versão só com prompt](../evals/baseline/). O placar lado a lado usa só as checagens que valem para as
    duas.
 
-### Os 18 cenários
+### Os 19 cenários
 
 | Nº | Situação | O que mede |
 |---|---|---|
@@ -165,10 +166,11 @@ flowchart LR
 | 16 | Pergunta no lugar da resposta | "Tenho que ter forno?" não diz que ela tem forno |
 | 17 | Preço por quilo | "100 reais o kg, pacotes de 150 a 300g" vira a compra de 150 g, sem perguntar o preço de novo |
 | 18 | Embalagem, gás e luz | A segunda conta bate com a feita à mão, a do desafio não muda, e o que ela não sabe não é inventado |
+| 19 | Comprou e desistiu | O dinheiro gasto não volta para os R$ 80,00, e o que ela comprou serve para o próximo prato |
 
 Os cenários 15 e 16 entraram na noite de 22 de dezembro. A bateria dos casos difíceis (`945333d`) rodou com os 16. Todas as anteriores, incluindo
 a das boas práticas, do mesmo dia, rodaram com 14. O 17 veio de uma conversa real de 22 de dezembro, o 18 veio com os
-gastos da cozinha, e só a bateria final (`ed1e05d`) rodou com os 18.
+gastos da cozinha, e só a bateria final (`ed1e05d`) rodou com os 18. O 19 veio em 23 de dezembro, com as compras já feitas.
 
 ### Os 7 cenários separados
 
