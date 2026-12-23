@@ -261,3 +261,15 @@ def test_a_right_amount_written_another_way_passes(plugin, text):
     turn(plugin, "oi")
     plugin.post_tool_call("price_scenarios", {}, json.dumps({"preco": "R$ 3,50"}), session_id="s1")
     assert reply(plugin, text) is None
+
+
+@pytest.mark.parametrize("text", ["(R$ 80,00 ÷ 0,90)", "R$ 80,00 x 0,90", "R$ 80,00 / 0,90 dá o mínimo"])
+def test_the_share_left_by_the_app_is_a_factor_and_not_money(plugin, text):
+    turn(plugin, "oi")
+    assert adapter.WARNING_MARK not in (reply(plugin, text) or "")
+
+
+@pytest.mark.parametrize("text", ["÷ R$ 0,90", "cobre 0,90", "80,00 ÷ 0,95", "x 0,90 reais", "caixa 0,90"])
+def test_ninety_cents_as_money_or_another_factor_still_warns(plugin, text):
+    turn(plugin, "oi")
+    assert adapter.WARNING_MARK in reply(plugin, text)

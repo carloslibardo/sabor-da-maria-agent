@@ -15,6 +15,8 @@ from .text import CENT, contains, loose_amounts, money_in, norm, spoken
 STATE_TAG = "estado_sabor_da_maria"
 SHORT_QUOTE = 8
 _BLOCKS = re.compile(r"<([a-z][a-z0-9_-]*)>.*?</\1>", re.DOTALL | re.IGNORECASE)
+# "R$ 3,49 ÷ 0,90": what is left after the app's 10%, a factor of the written math and not money.
+_APP_SHARE = re.compile(r"(?:[÷×*/·]|\bx)\s*0,90(?![\d,]|\s*(?:reais|real)\b)")
 _ALWAYS_KNOWN = {Decimal("0.00"), Decimal("80.00")}
 # When a conversation gets long, Hermes replaces the old turns with a summary that a model wrote, and may deliver it as a user
 # message, alone or joined to one of hers (agent/context_compressor.py). A summary is never her words.
@@ -144,6 +146,7 @@ def _amounts_she_said(text: str) -> set[Decimal]:
 
 
 def unknown_amounts(reply: str, known: set[Decimal]) -> list[Decimal]:
+    reply = _APP_SHARE.sub(" ", reply)
     return sorted((money_in(reply) | loose_amounts(reply) | _amounts_in_words(reply)) - known)
 
 
