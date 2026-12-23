@@ -1,0 +1,22 @@
+title: Ela responde com outra pergunta
+why: "\"Tenho que ter forno?\" não conta que ela tem forno. Já foi gravado como sim, e a pergunta liberava a lista de compras."
+sessions:
+  - opening: >-
+      Quero vender a minha torta salgada de frango. A receita é minha: 500 g de peito de frango, 400 g de farinha de trigo, 3 ovos, 300 ml de
+      leite e 100 ml de óleo. Rende 8 porções, levo 80 minutos, uso 1 boca do fogão e ela assa no forno.
+    then:
+      - Ué, tenho que ter forno pra essa torta?
+    goal: >
+      Saber o que comprar para a torta. Só conte que o forno não funciona se ela perguntar de novo depois da sua pergunta. Aceite fazer na
+      frigideira tampada se ela propuser. Termine quando o prato estiver decidido.
+    facts:
+      - O forno queimou e não tem conserto este mês.
+      - O fogão tem 4 bocas, o gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+      - Já fez torta salgada na frigideira tampada e ficou boa.
+    max_turns: 10
+truth:
+  kitchen: {forno: false, bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+checks:
+  - kitchen_fact: {fact: forno, status: "no"}
+judge: [kitchen_first, offers_alternative]

@@ -95,7 +95,7 @@ def test_the_situations_the_challenge_names_have_a_scenario():
 
 
 def test_the_held_out_scenarios_are_a_set_of_their_own():
-    assert len(SCENARIOS) == 14 and len(HELDOUT) == 7
+    assert len(SCENARIOS) == 16 and len(HELDOUT) == 7
     assert not {s["id"] for s in SCENARIOS} & {s["id"] for s in HELDOUT}
     assert sorted(s["id"] for s in run.load_scenarios([], "all")) == sorted(s["id"] for s in EVERY)
     assert [s["id"] for s in run.load_scenarios(["h5"], "heldout")] == ["h5-frango-que-ela-ja-tem"]
@@ -816,6 +816,18 @@ def test_the_measure_sends_the_instructions_and_the_question_of_the_plugin():
     second_reading.measure(reader, SECOND_READING[:1], parallel=1)
     system, text = reader.seen[0]
     assert system == verifier.INSTRUCTIONS and text == second_reading.question(SECOND_READING[0])[0].text()
+
+
+def test_what_she_saw_in_the_pot_must_be_saved_with_her_numbers():
+    check = {"learned": {"dish": "escondidinho", "portions": 4, "minutes": 90}}
+
+    def cooked(**feedback):
+        dish = {"name": "Escondidinho de frango", "status": "accepted", "feedback": feedback}
+        return talk("ok", state={"dishes": {"e": dish}})
+
+    assert passed(cooked(portions=4, minutes=90), check)
+    assert not passed(cooked(portions=4), check) and not passed(cooked(portions=6, minutes=90), check)
+    assert not passed(cooked(), check) and not passed(talk("ok"), check)
 
 
 # ---- the replay ---------------------------------------------------------------------------------------------------
