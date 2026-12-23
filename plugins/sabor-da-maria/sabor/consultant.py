@@ -11,7 +11,21 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from . import catalog, confirm, overheads, proof, purchases, receipts, recipe, repeats, shopping_talk, verifier, views, weighed
+from . import (
+    agreement,
+    catalog,
+    confirm,
+    overheads,
+    proof,
+    purchases,
+    receipts,
+    recipe,
+    repeats,
+    shopping_talk,
+    verifier,
+    views,
+    weighed,
+)
 from .checks import SaborError, positive, whole
 from .evidence import Evidence, canonical_url
 from .ledger import BUDGET, Ledger, Offer, Plan
@@ -681,7 +695,9 @@ class Consultant:
             self._she_says(heard, names, others, wanted)
             packaging = ""
         else:
-            names = self._still_open(books.state, planned, heard, bought)
+            on_offer = {k: o["name"] for k, o in books.state["offers"].items()}
+            agreed = {k: n for k, n in on_offer.items() if agreement.agreed(heard, n, others)}
+            names = agreed or self._still_open(books.state, planned, heard, bought)
             if not names and packaging:
                 raise SaborError(f"na lista só falta embalagem: {packaging}", _packaging_status(bought))
             if not names:
@@ -756,8 +772,10 @@ class Consultant:
     @staticmethod
     def _verdict(heard: proof.Heard, name: str, others: set[str], wanted: str) -> str:
         """ "Não, comprei só 1" is a yes about the first package and a no about another one, so both readings of the model are right."""
+        if total := agreement.agreed(heard, name, others):
+            return shopping_talk.BOUGHT if total.packs else shopping_talk.NOT_BOUGHT
         verdict = shopping_talk.said(heard, name, others)
-        if wanted == shopping_talk.BOUGHT and shopping_talk.stayed(heard) is not None:
+        if wanted == shopping_talk.BOUGHT and (shopping_talk.stayed(heard) is not None or shopping_talk.stayed_weight(heard)):
             return wanted  # "Devolvi 1, fiquei com 2"
         if (
             wanted == shopping_talk.NOT_BOUGHT

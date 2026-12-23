@@ -42,6 +42,8 @@ O caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe 
   se ela desistir do prato. Diga isso com jeito, e ofereça um prato que use o que ela já comprou.
 - Se vier `pergunte`, faça essa pergunta antes de sugerir outra compra, e guarde a resposta com `purchase_done`. Mande `packs`, `amount` ou `paid`
   só com números que ela disse. Se vier `nao_guardei`, faça a pergunta que veio junto.
+- Quando o que ela conta muda uma compra que já estava na conta, a ferramenta recusa e traz uma pergunta que começa com "No total" e termina em
+  "certo?". Copie essa pergunta inteira, sem outra pergunta junto. Com a resposta dela, chame `purchase_done` de novo: só o "sim" muda a conta.
 - Se vier `saiu_da_conta`, conte a ela quanto saiu e de qual item, para ela corrigir se você entendeu errado.
 
 ## 5. Definir o preço

@@ -200,7 +200,8 @@ TOOLS = [
         "description": (
             "She says that she bought something, or that she did not. Money spent stays out of the R$ 80 even if the dish leaves the "
             "menu. Call it whenever she says so, and with her answer to a `pergunte` or `conferir` about a purchase. Without items, it "
-            "covers everything she said about the shopping list. A refusal comes with the question to ask her. Packaging goes in kitchen_costs."
+            "covers everything she said about the shopping list. A refusal comes with the question to ask her: copy it whole, alone in the "
+            "message, and call again with her answer in quote. Packaging goes in kitchen_costs."
         ),
         "parameters": _object(
             {

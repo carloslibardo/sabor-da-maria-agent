@@ -564,14 +564,20 @@ um "não" ou um número atingia. As regras que entraram:
 - quando o comprometido diminui depois de uma resposta dela, a ferramenta devolve `saiu_da_conta`, com o valor de antes e o de agora, e o agente
   conta isso a ela. Se a leitura de uma frase estiver errada, ela vê na hora e corrige.
 
-Uma terceira revisão achou mais dez, da mesma família: cada lista de frases perigosas deixava outra de fora. A regra foi invertida. Quando o item já
-tem compra na conta, o código só muda essa compra se entende **todas** as palavras da frase e se há uma leitura só. Em qualquer outro caso nada muda, e o
-agente pergunta "No total, quantas embalagens você comprou, e quanto pagou?". A resposta toma o lugar do que havia. O custo é uma pergunta a mais de vez
-em quando, e o ganho é que uma frase nova vira pergunta, e não dinheiro sumido. Também entrou:
+Uma terceira revisão achou mais dez, da mesma família: cada lista de frases perigosas deixava outra de fora. A regra foi invertida: com compra na conta,
+o código só segue se entende **todas** as palavras da frase, e nos outros casos pergunta "No total, quantas embalagens você comprou, e quanto pagou?".
+A quarta revisão ainda achou frases que ele entendia por inteiro e lia errado, como "devolvi um frango", que apagava os três.
+
+**Quem muda a conta é o sim dela.** Por isso as palavras dela agora só fazem uma proposta. Se a fala muda uma compra que ela já tinha confirmado, a
+ferramenta recusa e devolve o total novo em uma pergunta: "No total, com 1 de agora, você comprou 4 embalagens de peito de frango e pagou R$ 80,00,
+certo?". O que é gravado sai dessa pergunta, e não da frase nem dos números que o modelo enviou. Se a leitura estiver errada, ela vê o número errado antes
+de ele valer. O mesmo acontece quando o preço fica longe do usual, abaixo de 0,6 ou acima de 1,7 vez, porque costuma ser o preço de um pacote enviado
+como total. O custo é uma confirmação curta na segunda compra do mesmo item. A primeira compra, a da lista, continua sem pergunta. Também entrou:
 
 - preço de cada um é reconhecido pelo lugar na frase: "18 reais o pacote" é de cada um, e "1 kg cada por 57" é o total;
 - "não paguei ainda" é dívida, e não devolução: o gasto fica;
-- o que ela devolveu nunca é lido como o que ficou: "devolvi 1, fiquei com 2" guarda 2.
+- o que ela devolveu nunca é lido como o que ficou: "devolvi 1, fiquei com 2" guarda 2;
+- uma compra nova não encerra uma dúvida antiga: com 13 caixas em dúvida, "comprei mais 2" soma 2, e a pergunta sobre as 13 continua.
 
 **Pacote mais leve.** Até 15% abaixo do peso planejado, o pacote conta como o da lista. O que ainda falta para o prato não pede outra compra.
 

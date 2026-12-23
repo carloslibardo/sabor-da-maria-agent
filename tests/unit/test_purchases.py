@@ -7,6 +7,7 @@ import pytest
 
 from sabor import purchases
 from sabor.consultant import SaborError
+from sabor.text import norm
 
 DISH = "escondidinho-de-frango"
 CHICKEN = "peito de frango"
@@ -25,9 +26,37 @@ def withdraw(table, words="desisti do escondidinho", dish=DISH):
     return table.agent.dish_decide("s1", dish, "withdraw", words)
 
 
-def bought(table, words, *names, yes=True, **extra):
+def tells(table, words, *names, yes=True, **extra):
+    """She says it once, and the agent calls the tool."""
     table.says(words)
     return table.agent.purchase_done("s1", yes, words, [{"ingredient": n, **extra} for n in names] or None)
+
+
+def question_of(refusal) -> str:
+    """What the tool tells the agent to ask."""
+    payload = refusal if isinstance(refusal, dict) else refusal.payload
+    fix = payload["como_resolver"]
+    return fix.split("“")[1].split("”")[0] if "“" in fix else ""
+
+
+def agrees(table, ask):
+    """She reads the numbers of the question and says yes."""
+    table.asks(ask)
+    return tells(table, "sim", yes="nenhuma" not in ask)
+
+
+def bought(table, words, *names, yes=True, **extra):
+    """The same, and she says yes when the agent asks if the account that it is about to write is right."""
+    try:
+        result = tells(table, words, *names, yes=yes, **extra)
+    except SaborError as refused:
+        if not question_of(refused).endswith("certo?"):
+            raise
+        return agrees(table, question_of(refused))
+    for ask in [question_of(r) for r in result.get("nao_guardei", [])]:
+        if ask.endswith("certo?"):
+            result = agrees(table, ask)
+    return result
 
 
 def price(table, name, reais, pack=1, unit="kg"):
@@ -456,12 +485,13 @@ def _act(table, r, kind, item, dish):
     elif kind == "count":
         grams = r.choice([0, 400, 1100, 3000])
         shopped = r.choice([False, True])
-        in_doubt = purchases.at_risk(purchases.doubts(table.agent.books().state, item))
+        key = norm(item)
+        in_doubt = purchases.at_risk(purchases.doubts(table.agent.books().state, key))
         count(table, item, grams, "g", f"{f'comprei {item}, ' if shopped else ''}agora tenho {grams} g de {item}")
         books = table.agent.books()
-        if shopped and purchases.open_rows(books.state, item):
-            _tells_again(table, item)
-            return in_doubt - purchases.at_risk(purchases.doubts(books.state, item))  # she has just said how much she bought
+        if shopped and purchases.open_rows(books.state, key):
+            _tells_again(table, item, may_ask=True)
+            return in_doubt - purchases.at_risk(purchases.doubts(books.state, key))  # she has just said how much she bought
     elif kind == "cook":
         words = f"fiz {dish} ontem, rendeu 6 porções"
         table.says(words)
@@ -469,8 +499,11 @@ def _act(table, r, kind, item, dish):
     return 0
 
 
-def _tells_again(table, item, **numbers):
-    """The model saves the same message twice: the money and the food stay as they are."""
+def _tells_again(table, item, may_ask=False, **numbers):
+    """The model saves the same message twice: the money and the food stay as they are.
+
+    ``may_ask``: a count that found nothing new saved no purchase, so what she bought is still a question.
+    """
 
     def account():
         books = table.agent.books()
@@ -480,7 +513,8 @@ def _tells_again(table, item, **numbers):
     try:
         table.agent.purchase_done("s1", True, table.history[-1]["content"], [{"ingredient": item, **numbers}])
     except SaborError as refused:
-        raise AssertionError(f"{table.history[-1]}: {refused}") from refused
+        if not (may_ask and "pergunte" in str(refused.__dict__)):
+            raise AssertionError(f"{table.history[-1]}: {refused}") from refused
     assert account() == before, table.history[-1]
 
 
