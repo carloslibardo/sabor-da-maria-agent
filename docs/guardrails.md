@@ -19,7 +19,7 @@ reforça.
 | Um sim que espera alguma coisa | "quero, se o Zé deixar" e "quero, depois que consertar o forno" não são aceite | `proof._CONDITION` | `test_proof.py` |
 | O modelo levantar uma recusa que devia ficar | A segunda leitura só é chamada em duas recusas cautelosas, e só um "sim" levanta. Erro ou dúvida mantém a recusa | `verifier.py`, `consultant._second_reading` | `test_verifier.py` (42 casos), calibração de 48 frases |
 | O modelo dizer "sim" por ela | A confirmação leva um trecho literal de uma mensagem dela | `evidence.find` | `test_evidence.py` |
-| O trecho existir, mas dizer o contrário | A frase inteira é lida: negação, dúvida, outro assunto, número, correção posterior | `proof.py` | `test_proof.py` (535 casos) |
+| O trecho existir, mas dizer o contrário | A frase inteira é lida: negação, dúvida, outro assunto, número, correção posterior | `proof.py` | `test_proof.py` (577 casos) |
 | Um "sim" curto valer para tudo | Só responde à última pergunta, e a no máximo dois fatos | `consultant._limit_short_answers` | `test_proof.py` |
 | Resumo do Hermes valer como fala dela | Mensagem com resumo de compactação só conta o que vem depois do marcador de fim | `evidence._after_summary` | `test_evidence.py` |
 | Frase de outra conversa valer aqui | Evidência por `session_id`. Sem identificador, nada vale | `evidence._talk` | `test_evidence.py` |
@@ -74,7 +74,8 @@ O registro de recusas existe para medir isso em uso real.
 
 ## Injeção por conteúdo de terceiros
 
-O agente lê páginas que ninguém conferiu, e a Dona Maria pode colar uma receita com texto de outra pessoa.
+O agente lê páginas que ninguém conferiu, e a Dona Maria pode colar uma receita com texto de outra pessoa. O Hermes já entrega busca e página
+marcadas como dado de terceiros, e não como instrução. Isso reduz o risco, mas não garante. O que garante está abaixo.
 
 - **O que a página não consegue.** Confirmar a cozinha, aceitar um prato ou escolher um preço: tudo isso pede uma frase digitada por ela, e o
   conteúdo de ferramenta nunca entra na evidência. Acionar algo perigoso: não existe ferramenta para isso.
@@ -112,7 +113,6 @@ Cada um tem um teste que falhava antes da correção. O relato completo está em
   frases e nunca inventa um sim, mas uma frase que ela leu certo uma vez pode ler errado em outra.
 
 - **O aviso de valor confere o número, e não o lugar.** Um valor verdadeiro usado no lugar errado passa.
-- **O aviso olha a resposta final.** Um recado que o modelo escreva entre duas ferramentas não passa por ele. O `SOUL.md` pede uma mensagem só.
 - **Recusar e desistir não pedem prova de sentido.** `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela. São a direção segura: nada é
   comprado. Mas um `withdraw` indevido apaga o preço escolhido.
 - **O nome do ingrediente não é conferido com a linha da receita.** Linha e quantidade são.

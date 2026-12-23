@@ -1,6 +1,6 @@
 ---
 name: pesquisa-receitas
-description: Como achar receitas reais na internet que aproveitam a despensa e registrar cada uma sem inventar nada. Use antes de sugerir qualquer prato.
+description: "Use antes de sugerir prato: receita real, de página aberta."
 ---
 
 # Pesquisa de receitas

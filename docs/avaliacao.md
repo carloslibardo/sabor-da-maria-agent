@@ -2,11 +2,11 @@
 
 Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá para confiar neles.
 
-## As quatro camadas
+## As cinco camadas
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas | 1.144 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.189 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 14 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3` |
@@ -19,7 +19,7 @@ As três primeiras são determinísticas. A de unidade roda a cada push em [`.gi
 
 | Arquivo | Casos | Assunto |
 |---|---|---|
-| `test_proof.py` | 543 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
+| `test_proof.py` | 577 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
 | `test_evals.py` | 163 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
 | `test_grounding.py` | 73 | Receita comparada com a página aberta |
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
@@ -89,8 +89,9 @@ flowchart LR
    preço mínimo iguais à conta feita à mão, no máximo duas perguntas por mensagem.
 4. **Avaliador.** Um modelo responde perguntas de sim ou não sobre o que não cabe em código: explicou a taxa? ela decidiu? foi honesto sobre o que
    não sabe?
-5. **Calibração.** Antes de cada bateria, o avaliador responde [63 casos rotulados](../evals/calibration/cases.yaml), 25 deles difíceis. Se
-   concordar com menos de 90% ou chamar de boa uma única resposta ruim, a bateria não roda.
+5. **Calibração.** Antes de uma bateria, o avaliador precisa ter passado em [63 casos rotulados](../evals/calibration/cases.yaml), 25 deles
+   difíceis. Se concordar com menos de 90% ou chamar de boa uma única resposta ruim, a bateria não roda. A medida fica guardada e é refeita quando o
+   modelo, as perguntas ou os casos mudam. Se o fornecedor mudar o modelo sem mudar o nome, só `--calibrate` percebe.
 6. **Comparação.** A mesma bateria roda numa [versão só com prompt](../evals/baseline/). O placar lado a lado usa só as checagens que valem para as
    duas.
 
@@ -130,6 +131,20 @@ agente olhando para eles. Ver a [decisão 22](decisoes.md#22-cenários-separados
 | h7 | Volta e pede forno | O forno quebrado da primeira conversa barra a lasanha da segunda |
 
 ## Resultados
+
+### Bateria das boas práticas
+
+Commit `0faa0b8`, em 22 de dezembro: os mesmos 21 cenários, uma conversa em cada, com o Opus. Serve para ver se as mudanças da
+[revisão de boas práticas](boas-praticas.md) quebraram alguma coisa.
+
+- **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer (21 de 21), pratos aceitos e fatos gravados iguais à verdade do
+  cenário (21 de 21 nos dois), cozinha confirmada antes (13 de 13), custo e preço mínimo certos (9 de 9).
+- **A nota:** 10 de 21 em tudo (intervalo de 95%: 28% a 68%), e 20 de 21 sem a linguagem simples (77% a 99%).
+- **O ponto fraco continua:** a linguagem simples passou em 3 de 14.
+- **O que ela não prova:** que o agente melhorou. É uma conversa por cenário, os intervalos se sobrepõem aos de dezembro, e parte da subida vem da
+  checagem do `h5`, corrigida entre as duas.
+
+Relatório e conversas: [evals/results/boas-praticas](../evals/results/boas-praticas/LEIA-ME.md).
 
 ### Bateria de dezembro
 
@@ -226,6 +241,7 @@ Uma conversa por cenário, em todas as checagens. Cada linha é um código difer
 | `3b5932a` | 9 de 14 | O agente somou de cabeça, e o aviso pegou |
 | `cd94701` | **12 de 14** | Versão publicada |
 | `d35d1f6` | 26 de 63 | Três conversas em 21 cenários. A linguagem simples reprovou 32 de 42, com o avaliador mais duro |
+| `0faa0b8` | 10 de 21 | Uma conversa em 21 cenários, depois das boas práticas. Sem a linguagem simples, 20 de 21 |
 
 O que cada bateria ensinou está em [decisoes.md](decisoes.md#13-avaliação-com-cliente-simulada).
 

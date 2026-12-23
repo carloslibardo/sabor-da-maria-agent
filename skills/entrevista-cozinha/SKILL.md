@@ -1,6 +1,6 @@
 ---
 name: entrevista-cozinha
-description: Como descobrir se a Dona Maria tem equipamento, técnica, gás, energia, espaço e tempo para um prato, sem virar interrogatório. Use antes de qualquer compra.
+description: "Use antes de qualquer compra: ela consegue fazer o prato?"
 ---
 
 # Entrevista da cozinha

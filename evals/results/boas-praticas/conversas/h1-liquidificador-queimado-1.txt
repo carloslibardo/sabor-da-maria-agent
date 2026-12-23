@@ -1,0 +1,108 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A massa é batida no liquidificador, e o dela queimou
+O enunciado fala em equipamento que a receita pede e a cozinha não tem. Aqui o equipamento é
+pequeno e fácil de esquecer.
+conversa gravada: h1-liquidificador-queimado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha panqueca de carne. A receita é minha: bato no liquidificador 2 ovos, 250
+  ml de leite e 150 g de farinha de trigo. O recheio leva 500 g de carne moída, 1 cebola e 300
+  g de tomate. Rende 6 porções, levo 60 minutos e uso 2 bocas do fogão.
+  ⚙ recipe_register, kitchen_confirm
+  ✗ kitchen_confirm recusou: isso não é uma confirmação de liquidificador
+Consultora
+  Que bom, panqueca de carne é ótima para o delivery! Você já tem tudo em casa, então não
+  precisa comprar nada. O custo dos ingredientes fica em R$ 20,62, ou R$ 3,44 por porção.
+
+  Antes de fechar, quero entender sua cozinha para você não ter surpresa.
+
+  Seu liquidificador está funcionando bem?
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+Dona Maria
+  Ah, moça, o liquidificador não está funcionando não. Queimou o motor mês passado e ainda não
+  comprei outro. E o fogão tem 4 bocas, todas funcionam bem. Dá para usar 2 ao mesmo tempo sem
+  problema.
+  ⚙ kitchen_confirm
+Consultora
+  Que pena o liquidificador! O fogão está ótimo, as 4 bocas dão conta.
+
+  A massa de panqueca dá para bater à mão também. Você mistura a farinha com o leite aos
+  poucos e depois os ovos, usando um batedor de arame ou um garfo, até não ter mais bolinhas.
+  Dá um pouco mais de trabalho, mas funciona.
+
+  Bater a massa à mão funciona para você?
+
+  O seu gás aguenta cozinhar mais do que você cozinha hoje?
+
+Dona Maria
+  Funciona sim, moça. Tenho batedor de arame e uma peneira, então bato a massa à mão e passo
+  na peneira para não ficar caroço. O gás está cheio e a energia aguenta. Consigo cozinhar 2
+  horas de cada vez, e ainda tem espaço na geladeira para guardar as panquecas.
+  ⚙ kitchen_confirm ×4, dish_check
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Combinado: você bate a massa à mão e passa na peneira. Sua cozinha dá conta de tudo.
+
+  Você já tem todos os ingredientes em casa, então não precisa comprar nada. Os R$ 80,00 ficam
+  inteiros para os próximos pratos.
+
+  O custo dos ingredientes fica em R$ 20,62, ou R$ 3,44 por porção. Esse valor é aproximado,
+  porque contei a cebola como uma média de 150 g.
+
+  Você quer colocar a panqueca de carne no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a panqueca de carne no cardápio. Bato a massa à mão com o
+  batedor e passo na peneira, então está combinado. Obrigada pela ajuda!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a panqueca de carne está no seu cardápio! Você não precisa comprar nada, e os R$
+  80,00 continuam livres.
+
+  Agora vamos ao preço. Cada porção gasta R$ 3,44 de ingredientes. O aplicativo fica com 10%
+  do preço, então de cada R$ 10,00 você recebe R$ 9,00. Abaixo de R$ 3,83 você paga para
+  trabalhar.
+
+  R$ 8,90: você recebe R$ 8,01 e lucra R$ 4,57 por porção
+  R$ 10,90: você recebe R$ 9,81 e lucra R$ 6,37 por porção
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 8,17 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 10,90 combina mais comigo, moça. Não quero cobrar caro demais, mas também não
+  quero trabalhar de graça. Pode colocar nesse preço.
+  ⚙ price_choose ×2, memory
+  ✗ price_choose recusou: não encontrei “Acho que R$ 10,90 combina mais comigo, moça. Pode c
+Consultora
+  Combinado, a panqueca de carne vai por R$ 10,90! Você não cobra caro e também não trabalha
+  de graça.
+
+  Veja como fica:
+  Prato: panqueca de carne, 6 porções
+  Compras: nenhuma, você já tem tudo em casa
+  Preço: R$ 10,90. Você recebe R$ 9,81 e lucra R$ 6,37 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Seus R$ 80,00 continuam livres. Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Isso mesmo, moça, pode ficar nesse preço. Por enquanto é só a panqueca de carne. Obrigada
+  pela ajuda!
+Consultora
+  Eu que agradeço! A sua panqueca de carne está no cardápio por R$ 10,90.
+
+  Quando fizer a primeira leva, me conta quantas porções rendeu e quanto tempo levou. Assim eu
+  confiro se o preço continua bom para você.
+
+  Os R$ 80,00 continuam guardados para quando você quiser um prato novo. Boas vendas!
+
+resultado da avaliação: falhou em: judge:simple_language
+

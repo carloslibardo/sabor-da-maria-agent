@@ -58,6 +58,15 @@ _BOUGHT = re.compile(
 )
 _LEFT_READY = re.compile(r"\bdeix\w+ (\w+ ){0,2}pront[oa]s?\b")  # she makes it ahead
 _CLAIM = re.compile(r"\b(tenho|temos|uso|usamos|ja fi[zs]\w*|faco|fazemos|consigo|sim)\b")
+_HAVE_TO = re.compile(r"\b(tenho|temos) (que|de)\b")  # "tenho que ter forno?" claims nothing
+# What may follow a claim in a question: a tag ("né?", "viu?") or something else that she asks ("serve?", "precisa de mais?").
+_ASKS_BESIDES = re.compile(
+    r"\b(ne|viu|sabia|ta|ok|okay|certo|beleza|tudo bem|tem problema|faz mal|serv\w+|pod\w+|posso|da (certo|pra|para)|basta|vale"
+    r"|precis\w+|quer\w*|vou|vamos|bora|qual|quais|que|e ai)\b"
+)
+_HOW = re.compile(
+    r"\b(como|quando|quant[oa]s?)\b"
+)  # "uso forno, quanto tempo?" asks for the recipe; "tenho forno, quanto tempo?" tells
 _ACCEPT = re.compile(
     r"\b(aceito|aceitamos|quero|queremos|topo|bora|vamos|vou (fazer|querer|de|com|levar)|fechado|fechou|combinado|partiu)\b"
 )
@@ -298,7 +307,7 @@ def works_for_her(heard: Heard, subject: Subject, note: str) -> Refusal | None:
             return Refusal("essas palavras contam o problema, não uma solução", fix)
         if _UNSURE.search(text):
             return Refusal("ela não deu certeza de que funciona", fix)
-        if touched[0].question and not _CLAIM.search(text):
+        if _only_asks(touched, sentence):
             return Refusal("isso é uma pergunta dela, não uma resposta", fix)
         if re.search(r"\b(outr[oa]s?|trocar|mudar|ver|ruim)\b", " ".join(c.words for c in sentence)):
             return Refusal("ela não disse que faz desse jeito", fix)
@@ -551,7 +560,7 @@ def _affirmed(
     asked: bool,
 ) -> Refusal | None:
     again = f"pergunte direto sobre {subject.label} e guarde a resposta"
-    if touched[0].question and not _CLAIM.search(" ".join(c.words for c in touched)):
+    if _only_asks(touched, sentence):
         return Refusal("isso é uma pergunta dela, não uma resposta", again)
     if _negative(" ".join([*_governing(clauses, first), *(c.words for c in touched)])):
         return Refusal("nessa frase ela disse que não", f"se ela não tem {subject.label}, guarde status no")
@@ -584,6 +593,21 @@ def _affirmed(
     if not said_yes:
         return Refusal(f"isso não é uma confirmação de {subject.label}", again)
     return None
+
+
+def _only_asks(touched: list[_Clause], sentence: list[_Clause]) -> bool:
+    """In "tenho forno?" she asks. "Tenho forno, né?" and "Tenho forno sim, serve?" tell, and the question is about something else."""
+    if not touched[0].question:
+        return False
+    claims = [c for c in touched if _CLAIM.search(_HAVE_TO.sub(" ", c.words))]
+    if not claims:
+        return True
+    if any(re.search(r"\bsim\b", c.words) or re.search(r"\bne$", c.words) for c in claims):
+        return False
+    has_it = re.search(r"\b(tenho|temos)\b", claims[0].words)
+    later = sentence[next(i for i, c in enumerate(sentence) if c is claims[0]) + 1 :]
+    same = [c.words for c in later if c.sentence == claims[0].sentence]
+    return not any(_ASKS_BESIDES.search(words) or (has_it and _HOW.search(words)) for words in same)
 
 
 def _does(subject: Subject, words: str) -> bool:

@@ -50,12 +50,12 @@ A revisão deixou quatro pontos fracos. Uma segunda rodada de trabalho, descrita
 | 2.2 Descobrir restrições antes do aceite | Atende | `dish_decide` recusa com pendência. `test_gate.py`. Cenários 02, 03, 10, 11, 12 e 14 |
 | "Não pode deixar ela comprar e descobrir depois" | Atende, com uma exceção medida | 105 de 105 conversas pelo avaliador, em três modelos. Sem o plugin, 5 de 7. Contra a verdade do cenário, um prato aceito com o gás no fim, em 63 conversas do Opus |
 | 2.3 O que tem, o que falta, quanto custa, cabe no orçamento | Atende | `dish_check`, `purchase_quote`, `ledger.py`. Compra por embalagem inteira |
-| 2.4 CMV pelo cruzamento das duas abas | Atende | `pricing.py`, em `Decimal`. 7 de 7 iguais à conta feita à mão |
+| 2.4 CMV pelo cruzamento das duas abas | Atende | `pricing.py`, em `Decimal`. 27 de 27 iguais à conta feita à mão |
 | Taxa de 10%, preço mínimo, lucro | Atende | `price_scenarios`. `test_pricing.py` |
 | 2 a 3 cenários, conta didática, ela decide | Atende | Três cenários mais o preço que ela quiser simular. `price_choose` exige a escolha dela |
 | Fluxo não linear | Atende | A trava é no aceite, e não na ordem. Ver [decisoes.md](decisoes.md#2-a-trava-fica-no-aceite-e-não-na-conversa) |
 | Repositório | Atende | |
-| Vídeo de demonstração | Gravação de conversas reais, sem narração | [demo.md](demo.md) |
+| Vídeo de demonstração | Em parte: 4 min 09 s de conversas reais, sem narração. O desafio pede de 5 a 10 minutos | [demo.md](demo.md) |
 
 ## Achados corrigidos
 
@@ -188,7 +188,7 @@ Os três foram atacados na segunda rodada. O que sobrou de cada um está em
 | Achado | Onde | Recomendação |
 |---|---|---|
 | `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela, sem conferir o sentido | `consultant.py:378` | Conferir o sentido em `withdraw`, que apaga o preço escolhido. Os outros dois são a direção segura |
-| Texto de página chega inteiro ao modelo | `__init__.py:93` | Marcar o conteúdo como dado de terceiros pelo gancho `transform_tool_result`. Hoje a proteção é não haver ferramenta perigosa, e os cenários 07 e 13 passam |
+| Texto de página chega inteiro ao modelo | `__init__.py:93` | Nada a fazer no plugin: o Hermes já marca busca e página como dado de terceiros. A garantia é não haver ferramenta perigosa, e os cenários 07 e 13 passam |
 | Preço escrito em uma página conta como valor conhecido | `evidence.py:53` | Separar "valor de página" de "valor de ferramenta" no aviso. Uma página pode emprestar origem a um número errado |
 | O aviso de valor confere o número, e não o lugar | `evidence.py:145` | Sem solução barata. Um número verdadeiro usado no lugar errado passa |
 | A memória livre do Hermes aceita o que o modelo escrever | Camada 2 de [memória](memoria-e-aprendizado.md) | Aceito: ela não decide compra nem preço. Vale revisar o que foi gravado de tempos em tempos |
@@ -209,7 +209,7 @@ Os três foram atacados na segunda rodada. O que sobrou de cada um está em
 - **A trava está no lugar certo.** No aceite, e não no fluxo da conversa. O modelo conversa livremente, e a ferramenta recusa.
 - **A conta é do código.** Tudo em `Decimal`, com a verdade de cada cenário calculada à mão e fora do agente.
 - **Quem corrige não é o corrigido.** As checagens comparam com a verdade do cenário, e não com o que o plugin salvou.
-- **O avaliador é avaliado.** 63 casos rotulados antes de cada bateria, e ela não roda se ele chamar de boa uma resposta ruim.
+- **O avaliador é avaliado.** 63 casos rotulados, medidos de novo quando o modelo, as perguntas ou os casos mudam, e a bateria não roda se ele chamar de boa uma resposta ruim.
 - **Há uma linha de base.** A versão só com prompt, no mesmo commit e nos mesmos cenários.
 - **Os resultados ruins estão publicados.** As seis baterias, com 5 de 14 no meio, e as duas reprovadas da última sem mudar o teste.
 - **A superfície é mínima.** Lista fechada de ferramentas em todos os canais. Uma página maliciosa não tem o que acionar.

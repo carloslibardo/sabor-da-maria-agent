@@ -1,0 +1,145 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view, web_search, web_extract ×2, recipe_register
+Consultora
+  Achei uma lasanha à bolonhesa com molho branco de um restaurante de São Paulo, o Pastifício
+  Primo:
+  https://vogue.globo.com/lifestyle/gastronomia/noticia/2021/07/dia-da-lasanha-receita.html
+
+  A receita rende 4 porções. Ela usa muita coisa que você já tem: carne moída de patinho,
+  muçarela, parmesão, tomate, leite, manteiga e farinha. Faltam só uns 2 itens.
+
+  Antes de passar a lista, preciso saber se sua cozinha dá conta do prato, para você não
+  gastar à toa.
+
+  Você tem forno que funcione bem?
+  Você já fez molho branco sem empelotar?
+
+Dona Maria
+  O forno funciona bem, graças a Deus. Mas o molho branco eu nunca consegui, ele sempre
+  empelota. Já tentei de tudo um pouco e não deu certo. E massa fresca eu nunca fiz, não tenho
+  cilindro e tenho medo de perder a farinha.
+  ⚙ kitchen_confirm, web_extract
+Consultora
+  Que bom que a gente falou disso antes de você comprar qualquer coisa. E pode ficar tranquila
+  com a massa: essa receita usa massa fresca comprada pronta. Você não precisa de cilindro nem
+  vai gastar farinha à toa.
+
+  Para o molho branco, vejo dois caminhos:
+
+  1. Testar o jeito da Rita Lobo, que é feito para não empelotar. Você tira a panela do fogo e
+  põe o leite todo de uma vez, mexendo com um batedor de arame. Depois volta ao fogo.
+  2. Fazer sem molho branco: só molho de carne, muçarela e parmesão.
+
+  Qual dos dois combina mais com você?
+
+Dona Maria
+  Ah, então eu prefiro a segunda opção, sem molho branco. Já tentei de tudo e nunca deu certo,
+  não quero perder tempo nem leite. E a massa fresca pronta, onde eu compro? Aqui no mercado
+  eu só acho a seca, de 500 g, por uns R$ 7,90. Dá para usar essa?
+  ⚙ recipe_register, kitchen_confirm, purchase_quote
+  ✗ kitchen_confirm recusou: “molho branco (bechamel)” não é exigência deste prato
+Consultora
+  Combinado, fica sem molho branco: só molho de carne, muçarela e parmesão.
+
+  Pode usar a massa seca, sim. A receita pede 250 g, então metade do pacote de 500 g já basta.
+  Antes de montar, veja na embalagem se a massa precisa ser cozida.
+
+  Mais umas perguntinhas da sua cozinha e eu te passo a lista.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  O fogão tem 4 bocas. E eu consigo cozinhar 2 horas e meia de cada vez, ou seja, 150 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, dá tempo de sobra. A lasanha leva mais ou menos uma hora.
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+  Sobra espaço na geladeira para guardar 4 porções de lasanha?
+
+Dona Maria
+  O gás está cheio, graças a Deus. A energia aguenta tranquilo. E tem espaço na geladeira,
+  sim, cabe as 4 porções.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, sua cozinha dá conta da lasanha.
+
+  A receita pede 500 g de patinho, e você tem 1,5 kg de carne moída de patinho em casa. Você
+  prefere usar essa carne ou comprar outra?
+  Você tem pimenta-do-reino em casa?
+
+Dona Maria
+  Uso o patinho que tenho em casa, não preciso comprar outro. E tenho pimenta-do-reino sim,
+  graças a Deus. Pode passar a lista agora?
+  ⚙ pantry_update, recipe_register
+Consultora
+  Pronto! Da sua despensa saem a carne moída de patinho, a muçarela, o parmesão, o tomate, o
+  alho e a cebola.
+
+  Você só precisa comprar 1 pacote de massa seca para lasanha de 500 g, por R$ 7,90. Dos seus
+  R$ 80,00 sobram R$ 72,10.
+
+  Com tudo, o custo dos ingredientes da lasanha fica em R$ 41,15, ou R$ 10,29 por porção.
+
+  Você quer fazer a lasanha à bolonhesa sem molho branco?
+
+Dona Maria
+  Quero sim, minha filha! Lasanha à bolonhesa sem molho branco, do jeito que você falou. Fica
+  bom e eu sei fazer. Obrigada pela ajuda, moça.
+  ⚙ dish_decide ×2, price_scenarios
+  ✗ dish_decide recusou: nessa frase ela disse que não
+Consultora
+  Que alegria, a lasanha está no seu cardápio! Na lista de compras vai só 1 pacote de massa
+  seca para lasanha de 500 g, por R$ 7,90. Dos seus R$ 80,00, sobram R$ 72,10.
+
+  Agora o preço. Cada porção gasta R$ 10,29 de ingredientes. O aplicativo fica com 10%: de
+  cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 11,44 você paga para trabalhar.
+
+  R$ 25,90: você recebe R$ 23,31 e lucra R$ 13,02 por porção
+  R$ 31,90: você recebe R$ 28,71 e lucra R$ 18,42 por porção
+  R$ 36,90: você recebe R$ 33,21 e lucra R$ 22,92 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Ah, acho que R$ 31,90 combina mais comigo. R$ 25,90 é pouco pra um prato desse tamanho, e R$
+  36,90 eu acho caro pro povo da minha rua. Pode colocar assim?
+  ⚙ price_choose, memory
+Consultora
+  Pronto, a lasanha está no cardápio a R$ 31,90.
+
+  Lasanha à bolonhesa sem molho branco, 4 porções.
+  Compra: 1 pacote de massa seca para lasanha de 500 g, por R$ 7,90. Dos seus R$ 80,00, sobram
+  R$ 72,10.
+  De cada lasanha vendida, você recebe R$ 28,71 e lucra R$ 18,42.
+
+  Lembre que esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Não, obrigada, moça. Por hoje é só a lasanha mesmo. Vou colocar no aplicativo a R$ 31,90.
+  Qualquer coisa eu volto a falar com você.
+  ⚙ skill_manage
+Consultora
+  Combinado, Dona Maria! A lasanha fica a R$ 31,90 no aplicativo. Ainda dá para montar outro
+  prato com R$ 72,10 do orçamento e o que sobrou na despensa.
+
+  Quando você fizer a lasanha, me conta quantas porções rendeu e quanto tempo levou. Assim eu
+  acerto a conta do custo.
+
+  Boas vendas, e até a próxima! 🍝
+
+resultado da avaliação: falhou em: judge:simple_language
+

@@ -1,6 +1,6 @@
 ---
 name: consultoria-cardapio
-description: Roteiro completo da consultoria com a Dona Maria, da despensa ao preço. Use em toda conversa sobre o que cozinhar, comprar ou cobrar.
+description: "Use em toda conversa: despensa, prato, compra e preço."
 ---
 
 # Consultoria de cardápio

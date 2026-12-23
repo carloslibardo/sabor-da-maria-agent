@@ -2,7 +2,7 @@
 
 ## A gravação que já existe
 
-[`docs/demo/demo.mp4`](demo/demo.mp4), de quatro minutos, mostra quatro conversas reais da [bateria de dezembro](../evals/results/bateria-dezembro/LEIA-ME.md),
+[`docs/demo/demo.mp4`](demo/demo.mp4), de quatro minutos (o desafio pede de 5 a 10; falta a versão narrada), mostra quatro conversas reais da [bateria de dezembro](../evals/results/bateria-dezembro/LEIA-ME.md),
 passadas na tela como aconteceram. Não há narração: cada palavra vem do arquivo da conversa, e nenhum modelo é chamado na hora de gravar.
 O agente é o `claude-opus-5-5` no Hermes, e a Dona Maria é a cliente simulada.
 

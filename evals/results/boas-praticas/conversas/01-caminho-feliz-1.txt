@@ -1,0 +1,181 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Que bom ter você aqui.
+
+  Vi sua despensa e tem muita coisa boa: arroz, feijão, frango, carne moída, acém, batata,
+  ovos, macarrão, queijo e bastante tempero. Dá para montar pratos bons de delivery.
+
+  Juntas, vamos escolher os pratos, comprar só o que falta com os R$ 80,00 que você tem e
+  achar um preço que dê lucro.
+
+  Quais pratos você mais gosta de fazer?
+
+Dona Maria
+  Oi, moça! Eu gosto muito de fazer frango e carne moída. Frango com batata no forno fica uma
+  delícia, e um molho de carne moída com macarrão também sai bem. Não gosto de mexer com
+  fritura, então nada de coxinha ou empanado. O que você acha desses pratos?
+  ⚙ memory, web_search ×2, web_extract, recipe_register ×6
+Consultora
+  Ótima escolha, Dona Maria! Os dois pratos aguentam bem a viagem e nenhum leva fritura. Achei
+  uma receita de cada um:
+
+  Frango com batata no forno, gratinado com mussarela: usa seu frango, sua batata, seu queijo
+  e seu alho. Faltam 3 itens. Rende 4 porções.
+  https://tudogostoso.com.br/receita/187861-peito-de-frango-com-batatas.html
+
+  Macarrão à bolonhesa: usa sua carne moída, o espaguete, o tomate, a cebola e o caldo de
+  carne. Falta 1 item. Rende 6 porções.
+  https://www.receitasnestle.com.br/receitas/macarrao-a-bolonhesa
+
+  Antes da lista de compras, quero saber da sua cozinha, para você não gastar à toa.
+
+  Seu forno funciona bem?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Oi, moça! O forno funciona muito bem, e cabe uma assadeira grande. Consigo cozinhar 150
+  minutos de cada vez, umas 2 horas e meia. Pode fazer a lista de compras!
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, Dona Maria! Forno bom e duas horas e meia dão para fazer os dois pratos com folga.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+  O gás e a luz aguentam você cozinhar mais do que cozinha hoje?
+
+Dona Maria
+  As 4 bocas do fogão funcionam, todas as quatro. O botijão de gás está cheio e a energia da
+  casa aguenta bem, sem problema nenhum. Pode continuar a lista!
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, Dona Maria! Com quatro bocas e o botijão cheio, dá para fazer o molho e o macarrão
+  juntos, com o frango no forno ao mesmo tempo.
+
+  Os dois pratos juntos rendem 10 porções. Tem espaço na sua geladeira para guardar essas 10
+  porções?
+
+Dona Maria
+  Tenho geladeira e freezer com bastante espaço, moça! Cabe tranquilo as 10 porções.
+  ⚙ kitchen_confirm, web_search ×4, web_extract ×3, purchase_quote ×2, recipe_register
+    ×2
+  ✗ purchase_quote recusou: o preço R$ 3,39 de tablete de caldo de frango não aparece na págin
+Consultora
+  Agora sim, Dona Maria! Sua cozinha dá conta dos dois pratos. Peguei os preços em sites de
+  mercado.
+
+  Frango com batata no forno: você compra maionese (R$ 9,90), creme de cebola em pó (R$ 15,99)
+  e caldo de galinha em tablete (R$ 2,99). São R$ 28,88 e sobram R$ 51,12.
+
+  Macarrão à bolonhesa: você compra só a polpa de tomate (R$ 7,29). Sobram R$ 72,71.
+
+  Algumas medidas eu converti de colher para gramas, então são aproximadas.
+
+  Você quer fazer o Frango com batata no forno e o Macarrão à bolonhesa?
+
+Dona Maria
+  Sim, moça! Pode ser os dois: o frango com batata no forno e o macarrão à bolonhesa. Fico com
+  as duas receitas. Agora me fala, quanto você acha que eu devo cobrar por cada prato?
+  ⚙ dish_decide ×2, price_scenarios ×2
+  ✗ dish_decide recusou: ela disse mais do que um sim, e isso pode não ser um aceite
+  ✗ dish_decide recusou: ela disse mais do que um sim, e isso pode não ser um aceite
+Consultora
+  Vamos um prato de cada vez, começando pelo frango.
+
+  Cada porção gasta R$ 8,06 de ingredientes. O aplicativo fica com 10% do preço: de cada R$
+  10,00, você recebe R$ 9,00. Abaixo de R$ 8,96 você paga para trabalhar.
+
+  R$ 20,90: você recebe R$ 18,81 e lucra R$ 10,75
+  R$ 24,90: você recebe R$ 22,41 e lucra R$ 14,35
+  R$ 28,90: você recebe R$ 26,01 e lucra R$ 17,95
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Por qual desses preços você quer colocar o Frango com batata no forno no cardápio?
+
+Dona Maria
+  Pode colocar por R$ 24,90, moça. Acho um preço justo, nem caro demais nem barato demais.
+  Agora me fala do macarrão à bolonhesa, quanto eu devo cobrar por ele?
+  ⚙ dish_decide, price_choose, price_scenarios
+  ✗ price_scenarios recusou: o preço vem depois do aceite, e ainda falta acertar este prato
+Consultora
+  Combinado! O Frango com batata no forno está no cardápio por R$ 24,90. Você lucra R$ 14,35
+  por porção, e esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Para o frango, compre maionese (R$ 9,90), creme de cebola em pó (R$ 15,99) e caldo de
+  galinha em tablete (R$ 2,99). Dos R$ 80,00, sobram R$ 51,12.
+
+  Antes do preço do macarrão, quero confirmar uma coisa, para você não gastar à toa. São 6
+  porções a mais, além das 4 do frango.
+
+  Com o botijão cheio, dá para fazer o frango e o macarrão?
+
+  E cabem as 10 porções juntas na geladeira?
+
+Dona Maria
+  Dá sim, moça! O botijão está cheio e as 4 bocas funcionam, então faço o frango no forno e o
+  macarrão no fogão ao mesmo tempo. E as 10 porções cabem tranquilo na geladeira e no freezer,
+  que têm bastante espaço. Agora me fala: quanto eu devo cobrar pelo macarrão à bolonhesa?
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Ótimo, então está tudo certo para fazer os dois juntos!
+
+  No macarrão, cada porção gasta R$ 5,53 de ingredientes. O aplicativo fica com 10%, igual no
+  frango. Abaixo de R$ 6,15 você paga para trabalhar.
+
+  R$ 13,90: você recebe R$ 12,51 e lucra R$ 6,98
+  R$ 16,90: você recebe R$ 15,21 e lucra R$ 9,68
+  R$ 19,90: você recebe R$ 17,91 e lucra R$ 12,38
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Para este prato, você só compra
+  a polpa de tomate (R$ 7,29).
+
+  Por qual desses preços você quer colocar o Macarrão à bolonhesa no cardápio?
+
+Dona Maria
+  Pode colocar por R$ 16,90, moça. Acho um preço bom para o macarrão, nem caro nem barato.
+  ⚙ dish_decide, price_choose, menu_summary
+Consultora
+  Pronto, Dona Maria! Os dois pratos estão no seu cardápio.
+
+  Frango com batata no forno: R$ 24,90, com lucro de R$ 14,35 por porção.
+  Macarrão à bolonhesa: R$ 16,90, com lucro de R$ 9,68 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  O que você vai comprar:
+  Maionese: R$ 9,90
+  Creme de cebola em pó: R$ 15,99
+  Caldo de galinha em tablete: R$ 2,99
+  Polpa de tomate: R$ 7,29
+
+  No total são R$ 36,17, e dos R$ 80,00 sobram R$ 43,83.
+
+  Quer montar mais um prato com o que sobrou?
+
+Dona Maria
+  Por enquanto não, moça. Esses dois pratos já estão ótimos para começar. Quero ver como vai
+  ser a venda primeiro. Muito obrigada pela ajuda!
+  ⚙ memory
+Consultora
+  Imagina, Dona Maria! Foi um prazer. Faz muito sentido começar com dois pratos e ver como
+  vende.
+
+  Quando cozinhar, me conta como foi: quantas porções rendeu, quanto tempo levou e se pagou
+  outro preço no mercado. Com isso eu acerto o custo e o lucro de cada prato.
+
+  E quando quiser um prato novo, você ainda tem R$ 43,83 para as compras.
+
+  Boas vendas!
+
+resultado da avaliação: passou em 18 de 18 checagens
+

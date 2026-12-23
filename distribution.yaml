@@ -1,5 +1,6 @@
 name: sabor-da-maria
-version: 1.0.0
+version: 1.1.0
+hermes_requires: ">=1.0.4"
 description: "Consultora de cardápio e preço para a Dona Maria vender marmita e prato pronto no delivery"
 author: "Carlos Eduardo Libardo"
 license: "MIT"
@@ -16,6 +17,7 @@ distribution_owned:
   - distribution.yaml
   - SOUL.md
   - config.yaml
+  - .no-bundled-skills
   - data/despensa_dona_maria.xlsx
   - plugins/sabor-da-maria
   - skills/consultoria-cardapio

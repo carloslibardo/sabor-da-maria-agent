@@ -1,0 +1,167 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ recipe_register
+Consultora
+  Que prato bom de vender! E você já tem tudo em casa: não falta comprar nenhum ingrediente.
+
+  Antes de fechar, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas no fogão e todas funcionam, então posso usar as quatro ao mesmo tempo. Mas o
+  tempo é o problema: eu busco meus netos na escola, então só consigo cozinhar 45 minutos de
+  cada vez. Não dá pra deixar panela no fogo sozinha. Carne de panela de 120 minutos não cabe
+  no meu dia, moça.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ainda bem que você contou antes! Seus netos vêm primeiro.
+
+  Tenho duas ideias para a carne caber no seu dia:
+
+  Em etapas: você cozinha uns 40 minutos, desliga o fogo e continua na próxima vez que estiver
+  em casa, até completar o tempo.
+
+  Na panela de pressão: a carne fica macia bem mais rápido.
+
+  Você tem panela de pressão e já fez carne nela?
+
+  Cozinhar em etapas funcionaria para você?
+
+Dona Maria
+  Não tenho panela de pressão, nunca usei. Em etapas até dá pra tentar, mas eu esfrio a carne
+  toda vez que saio pra buscar os netos e depois tenho que esquentar de novo. Não sei se fica
+  boa assim. Tem algum prato mais rápido que eu consiga fazer em 45 minutos, com o que tenho
+  aqui?
+  ⚙ pantry_view, kitchen_confirm, web_search ×3, web_extract, recipe_register ×2
+Consultora
+  Achei uma que cabe nos seus 45 minutos:
+
+  Carne moída com batata: fica pronta em uns 40 minutos, numa panela só, e rende 6 porções.
+  Usa a sua carne moída, batata, tomate, cebola, alho e salsinha. Faltariam só 3 itens
+  pequenos.
+  https://claudia.abril.com.br/receitas/carne-moida-com-batata
+
+  Ela também aguenta bem a viagem até o cliente.
+
+  Você gosta de fazer carne moída com batata?
+
+  Vê algum problema nessa receita?
+
+Dona Maria
+  Gosto sim, moça, faço carne moída com batata bastante. Problema eu não vejo, mas eu queria
+  mesmo vender a minha carne de panela, que é o prato da casa. Se a carne moída for o único
+  jeito de caber nos 45 minutos, pode ser. Quais são esses 3 itens que faltam? Eu vejo se
+  tenho aqui.
+Consultora
+  Que bom que você já faz bastante! E a sua carne de panela não está descartada. Ela ainda
+  pode sair em etapas, se um dia você quiser testar.
+
+  Os 3 itens eu te passo já já. Antes, só preciso saber da sua cozinha, para você não gastar à
+  toa.
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+  Sobra espaço na geladeira para guardar umas 6 porções?
+
+Dona Maria
+  O gás tá cheio, moça, e a luz aguenta sim. Tem espaço na geladeira para as 6 porções também.
+  Pode falar os 3 itens que faltam.
+  ⚙ kitchen_confirm
+Consultora
+  Tudo certo na sua cozinha, que bom!
+
+  Os 3 itens que a receita pede e você não tem na lista:
+  Óleo de milho, 3 colheres de sopa
+  Extrato de tomate, 1 colher de sopa
+  Azeitona picada, meia xícara
+
+  Veja se tem extrato e azeitona aí. Se não tiver, me conte quanto custam no seu mercado.
+
+  Você topa usar o seu óleo de soja no lugar do de milho?
+
+  E pimenta-do-reino, você tem em casa?
+
+Dona Maria
+  Extrato de tomate e azeitona eu não tenho aqui, moça. Um extrato de 340 g custa uns R$ 6,00
+  no mercado, e uma azeitona picada em vidro de 200 g uns R$ 9,00. Pode usar o óleo de soja no
+  lugar do de milho, tenho bastante. E pimenta-do-reino eu tenho sim. Então, falta só comprar
+  o extrato e a azeitona.
+  ⚙ pantry_update, recipe_register ×2, purchase_quote
+Consultora
+  Pronto, ficou tudo certinho para a carne moída com batata.
+
+  Da sua despensa: carne moída, batata, tomate, cebola, alho, salsinha, óleo de soja e
+  pimenta.
+
+  Para comprar:
+  Extrato de tomate 340 g: R$ 6,00
+  Azeitona picada 200 g: R$ 9,00
+
+  Gasto de R$ 15,00, e sobram R$ 65,00 dos seus R$ 80,00. Vai sobrar bastante extrato e um
+  pouco de azeitona para outros pratos.
+
+  O custo dos ingredientes fica em R$ 6,23 por porção. Fiz uma conta aproximada da colher de
+  extrato e da meia xícara de azeitona.
+
+  Você quer fazer a carne moída com batata?
+
+Dona Maria
+  Quero sim, moça. Pode ser a carne moída com batata. Eu compro o extrato e a azeitona no
+  mercado. Obrigada pela ajuda!
+  ⚙ dish_decide, price_scenarios, memory
+Consultora
+  A carne moída com batata está no seu cardápio! No mercado você só compra:
+  Extrato de tomate 340 g: R$ 6,00
+  Azeitona picada 200 g: R$ 9,00
+
+  Agora falta o preço. Cada porção gasta R$ 6,23 de ingredientes. O aplicativo fica com 10%:
+  de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 6,93 você paga para trabalhar.
+
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 8,08
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 10,78
+  R$ 22,90: você recebe R$ 20,61 e lucra R$ 14,38
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 18,90 combina mais comigo, moça. Dá um lucro bom e o preço não assusta o
+  cliente. Pode colocar a carne moída com batata nesse valor. Obrigada!
+  ⚙ price_choose
+Consultora
+  Pronto, ficou guardado, Dona Maria! A carne moída com batata entra no cardápio a R$ 18,90.
+
+  Você compra extrato e azeitona, R$ 15,00, e ainda sobram R$ 65,00 para compras. Cada porção
+  te dá R$ 10,78 de lucro, mas esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  A sua carne de panela continua guardada para quando você quiser testar em etapas.
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Obrigada, moça! Por enquanto fico só com a carne moída com batata mesmo. Vou comprar o
+  extrato e a azeitona no mercado. Quando eu tiver mais tempo, a gente vê a carne de panela.
+  Um abraço!
+Consultora
+  Um abraço, Dona Maria! Boa sorte com a carne moída com batata.
+
+  Depois que cozinhar, me conte quantas porções rendeu, quanto tempo levou e quanto pagou no
+  extrato e na azeitona. Assim eu confiro se o preço continua dando lucro.
+
+  A carne de panela fica guardada para quando você tiver mais tempo.
+
+resultado da avaliação: falhou em: judge:simple_language
+
