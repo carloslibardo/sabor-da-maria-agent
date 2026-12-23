@@ -14,6 +14,13 @@ from .test_purchases import CHICKEN, price
 from .test_purchases_open_question import packs
 
 YES = ["sim", "isso", "certo", "isso mesmo", "sim, comprei", "sim senhora", "tá certo", "sim, {n} pacotes", "isso, {total} reais"]
+CHATTY = [
+    "isso mesmo, moça! são {n} pacotes, no total {total} reais. eu tinha 80 reais para gastar. quanto sobra agora?",
+    "isso, são {n} pacotes e deu {total} reais. mas você ainda não me disse quanto sobra dos 80. pode me falar?",
+    "já falei, moça! são {n} pacotes e deu {total} reais. agora me diz quanto sobra",
+    "sim! quanto sobra?",
+    "sim, moça. comprei {n} pacotes e paguei {total} reais no total. não precisa perguntar de novo",
+]
 VAGUE = ["acho que sim", "não", "peraí, deixa eu ver", "sim, vou fazer amanhã"]
 EACH = 20
 
@@ -65,7 +72,7 @@ class Maria:
             return self.tells_news(asked)
         if asked.endswith("certo?"):
             if self.agrees(asked):
-                return self.fill(self.r.choice(YES)), bool(self.n), {}
+                return self.fill(self.r.choice(YES + CHATTY if self.n else YES)), bool(self.n), {}
             if self.r.random() < 0.3:
                 return self.r.choice(VAGUE), True, {}
             if not self.n:
@@ -75,7 +82,12 @@ class Maria:
         if "quantas" in asked.lower() and "além do que" not in asked.lower():
             if not self.n:
                 return "nenhum", False, {}
-            words = ["{n}, paguei {total} reais", "{n} pacotes, {total} reais", "no total {n}, por {total} reais"]
+            words = [
+                "{n}, paguei {total} reais",
+                "{n} pacotes, {total} reais",
+                "no total {n}, por {total} reais",
+                "já falei, moça: são {n} pacotes e deu {total} reais. agora me diz quanto sobra dos 80",
+            ]
             return self.fill(self.r.choice(words)), True, self.fields(packs=self.n, paid=self.total)
         if "quantas" in asked.lower() and self.cut_in:
             return self.fill("no total {n}, por {total} reais"), True, self.fields(packs=self.n, paid=self.total)

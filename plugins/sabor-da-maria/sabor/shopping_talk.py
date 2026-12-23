@@ -220,7 +220,12 @@ def tells_another(heard: proof.Heard) -> bool:
 
 
 def says_more_than_yes(heard: proof.Heard) -> bool:
-    return bool(re.search(r"\b(e|tambem|outr[oa]s?)\b", norm(plain_speech(heard.message))))
+    return bool(
+        re.search(
+            r"\b(e(?! (deu|paguei|pagamos|gastei|custou|foi|foram)\b)|tambem|outr[oa]s?|os dois|as duas|amb[oa]s)\b",
+            norm(plain_speech(heard.message)),
+        )
+    )
 
 
 def says_only(heard: proof.Heard) -> bool:

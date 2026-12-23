@@ -32,7 +32,15 @@ _BOUGHT = re.compile(r"\b(?:comprou|ficou com|ficaram)\b", re.IGNORECASE)
 _COUNT = re.compile(rf"\b(\w+) {shopping_talk.PACKAGE}")
 _NONE = re.compile(r"\bnenhuma?\b")
 _NOT_ONLY_YES = re.compile(r"\b(nao|nem|mas|so|mais|menos|outr[oa]s?|acho|devolvi|talvez)\b")
-_SAYS_AGAIN = {"comprei", "paguei", "foram", "sao"}  # "sim, comprei"
+_ONE_MORE = re.compile(
+    r"\be (?:(?:agora|hoje|ontem|depois|tambem) )?(?:comprei|peguei|trouxe|mais)\b"
+)  # "sim, e comprei mais 2 frangos" is another purchase
+_SAYS_AGAIN = set("comprei paguei foram sao fiquei com no total deu por r reais".split())  # "sim, comprei 3 e paguei 13 reais"
+_IN_ALL = re.compile(r"\b(?:fiquei com|no total|ao todo)(?: (?:sao|foram|deu|comprei|paguei|r))* (\w+)")
+_STORY = re.compile(
+    rf"\b(?:comprei|peguei) (\w+)(?: {shopping_talk.PACKAGE})?,?(?: e)?(?: depois)? devolvi (\w+)(?: {shopping_talk.PACKAGE})?,?",
+    re.IGNORECASE,
+)
 
 
 def question(name: str, after: Total, unit: str, now: Total | None = None, beside_cooked: bool = False) -> str:
@@ -47,9 +55,10 @@ def agreed(heard: proof.Heard, name: str, others: Collection[str]) -> Total | No
     """The total that she said yes to. A yes that may be about another question, or that brings something else, is not one."""
     asked = _questions(heard.asked)
     mine = [q for q in asked if shopping_talk.named(q, name, others)]
-    if len(mine) != 1 or not all(_read(q) for q in asked) or not _yes(heard):
+    if len(mine) != 1 or not all(_read(q) for q in asked):
         return None
-    return _read(mine[0])
+    total = _read(mine[0])
+    return total if _yes(heard, name, others, total) else None
 
 
 def asked(heard: proof.Heard, name: str, others: Collection[str]) -> Total | None:
@@ -139,17 +148,44 @@ def _read(asked: str) -> Total | None:
     return Total(1, size[0].quantity, money.pop(), now) if size else None
 
 
-def _yes(heard: proof.Heard) -> bool:
+def _yes(heard: proof.Heard, name: str, others: Collection[str], total: Total) -> bool:
     if confirm.only_yes(heard.message):
         return True
-    words = norm(plain_speech(heard.message))
+    message = _without_the_story(plain_speech(heard.message), total)
+    words = norm(message)
+    if _ONE_MORE.search(words) and shopping_talk.named(message, name, others):
+        return False
     if (now := _NOW.search(heard.asked)) and (more := re.search(r"\bmais (\w+)", words)) and _same_count(more[1], now[0]):
         words = words.replace(more[0], " ")  # "isso, comprei mais 1"
     if _NONE.search(norm(heard.asked)):
         words = re.sub(r"\bdevolvi( tudo| todos| todas)?\b", " ", words)  # "sim, devolvi"
-    if _NOT_ONLY_YES.search(words) or "?" in heard.message or not confirm.may_be_yes(heard.message, heard.asked):
+    if _NOT_ONLY_YES.search(words) or "?" in heard.message or _another_total(words, total):
         return False
-    return not shopping_talk.unknown_beside(words, confirm.YES_WORDS | _SAYS_AGAIN)
+    if not confirm.may_be_yes(message, heard.asked) and not _says_it_all(message, total):
+        return False
+    return not shopping_talk.unknown_beside(words, confirm.YES_WORDS | _SAYS_AGAIN | set(norm(name).split()))
+
+
+def _without_the_story(message: str, total: Total) -> str:
+    """ "Comprei 3, devolvi 1, fiquei com 2" is the total that she read, told from the beginning."""
+
+    def same(found: re.Match) -> str:
+        bought, back = proof.number_word(norm(found[1])), proof.number_word(norm(found[2]))
+        return " " if bought is not None and back is not None and bought - back == total.packs else found[0]
+
+    return _STORY.sub(same, message)
+
+
+def _another_total(words: str, total: Total) -> bool:
+    """ "Sim, fiquei com 2", when she read 5. The 2 was in the question too, as what she bought now."""
+    counts = {value for word in _IN_ALL.findall(words) if (value := proof.number_word(word)) is not None}
+    return bool(counts - {total.packs, int(total.total)})
+
+
+def _says_it_all(message: str, total: Total) -> bool:
+    """ "São 3 caixinhas e deu R$ 13,50" has no yes, and it is the same total that she read."""
+    counts = {value for word in _COUNT.findall(norm(message)) if (value := proof.number_word(word)) is not None}
+    return total.quantity is None and counts == {total.packs} and money_in(message) == {total.total}
 
 
 def _same_count(said: str, now: str) -> bool:

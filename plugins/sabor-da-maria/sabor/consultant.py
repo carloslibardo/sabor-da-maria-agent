@@ -13,6 +13,7 @@ from pathlib import Path
 
 from . import (
     agreement,
+    asides,
     catalog,
     confirm,
     overheads,
@@ -684,6 +685,7 @@ class Consultant:
     def purchase_done(self, session: str | None, bought: bool, quote: str, items: list[dict] | None = None) -> dict:
         """She came back from the shop, or says that she did not buy. Only her words move the money."""
         heard, wanted = self._require_quote(session, quote), shopping_talk.BOUGHT if bought else shopping_talk.NOT_BOUGHT
+        heard = replace(heard, message=asides.without(heard.message))
         books = self.books()
         planned = self._to_buy(books)
         packaging = ", ".join(p["item"] for p in overheads.shopping(books.state["kitchen_costs"], books.portions))
@@ -782,6 +784,7 @@ class Consultant:
                     waits or receipts.not_understood(state, sale, wanted == shopping_talk.BOUGHT, bool(clear)) or refused
                 )
             if not clear:
+                self._keep_questions(unsaved)
                 raise unsaved[0] from None
             return clear, returned, [r for i, r in enumerate(unsaved) if r not in unsaved[:i]]
         return names, returned, []

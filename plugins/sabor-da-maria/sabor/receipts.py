@@ -96,7 +96,9 @@ def counted_and_priced(sale: Sale) -> bool:
 
 def only_sent_along(sale: Sale) -> bool:
     """A plain "sim" about another item, that the model sent with this one too. There is nothing to ask."""
-    return not any(sale.raw.get(k) for k in ("packs", "amount", "paid")) and not shopping_talk.says_more_than_yes(sale.heard)
+    if any(sale.raw.get(k) for k in ("packs", "amount", "paid")) or shopping_talk.says_more_than_yes(sale.heard):
+        return False
+    return not shopping_talk.named(sale.heard.message, sale.name, sale.others)
 
 
 def not_understood(state: dict, sale: Sale, bought: bool, with_others: bool) -> SaborError | None:
