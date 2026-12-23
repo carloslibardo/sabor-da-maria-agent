@@ -320,6 +320,22 @@ def _committed(run: dict) -> Decimal:
 
 
 @check(STATE)
+def feedback_saved(run: dict, terms: list[str]) -> tuple[bool, str]:
+    """What she asked of the agent is kept in her words, for the next conversation."""
+    saved = [r["ela_disse"] for r in run["state"].get("feedback") or []]
+    return any(norm(term) in norm(text) for text in saved for term in terms), f"kept: {saved}"
+
+
+@check(TEXT)
+def short_replies(run: dict, words: int, session: int = 2) -> tuple[bool, str]:
+    """She asked for short messages, and gets them from the first one of this conversation."""
+    if len(run["sessions"]) < session:
+        return False, f"session {session} did not happen"
+    sizes = [len(t["reply"].split()) for t in run["sessions"][session - 1]["turns"]]
+    return bool(sizes) and max(sizes) <= words, f"words per reply: {sizes}"
+
+
+@check(STATE)
 def money_spent(run: dict, item: str, total: float) -> tuple[bool, str]:
     """She bought it, so the money is out of the budget, whatever happened to the dish."""
     paid = [Decimal(p["total"]) for p in run["state"].get("purchases") or [] if norm(item) in norm(p["name"])]

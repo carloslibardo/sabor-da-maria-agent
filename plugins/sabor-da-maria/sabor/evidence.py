@@ -10,6 +10,7 @@ from decimal import Decimal
 from itertools import pairwise
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
+from . import feedback
 from .proof import Heard, join_numbers, prices
 from .text import CENT, contains, loose_amounts, money_in, norm, spoken
 
@@ -31,6 +32,7 @@ class Conversation:
     messages: list[str] = field(default_factory=list)
     asked: list[str] = field(default_factory=list)  # what the agent wrote just before each message
     amounts: set[Decimal] = field(default_factory=set)
+    reply: str = ""  # what the agent wrote after her latest message
 
 
 class Evidence:
@@ -54,7 +56,7 @@ class Evidence:
                     talk.amounts |= _amounts_she_said(typed)
                 reply = ""
             if message.get("role") in ("user", "tool"):
-                talk.amounts |= money_in(text)
+                talk.amounts |= money_in(feedback.without(text))
         latest = _plain(user_message)
         talk.amounts |= money_in(latest) | _amounts_she_said(latest)
         latest = _hers(latest)
@@ -68,7 +70,16 @@ class Evidence:
         talk = self._talk(session_id)
         if talk:
             with self._lock:
-                talk.amounts |= money_in(text)
+                talk.amounts |= money_in(feedback.without(text))
+
+    def replied(self, session_id: str | None, text: str) -> None:
+        if talk := self._talk(session_id):
+            talk.reply = text
+
+    def last_reply(self, session_id: str | None) -> str:
+        """The newest reply, also before she writes again. A command of hers arrives at that moment."""
+        talk = self._talk(session_id)
+        return (talk.reply or talk.asked[-1]) if talk and talk.messages else ""
 
     def amounts(self, session_id: str | None) -> set[Decimal]:
         talk = self._talk(session_id)

@@ -30,6 +30,7 @@ TOOLS = {
     "purchase_done",
     "dish_decide",
     "dish_feedback",
+    "agent_feedback",
     "price_scenarios",
     "price_choose",
     "kitchen_costs",

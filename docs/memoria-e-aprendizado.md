@@ -93,6 +93,8 @@ flowchart LR
 - **Compra feita.** "Comprei o creme" ou "não comprei" vai para `purchase_done`. Se ela contar quanto pagou, vale o valor pago, e não o planejado.
 - **Preço de compra.** O preço que ela paga substitui o da internet, que substitui a estimativa. Nunca o contrário.
 - **Cozinha.** Se o forno pifa depois do aceite, o fato muda e o prato aceito gera um alerta em toda mensagem, até resolver.
+- **Jeito de atender.** "Fala mais curto" ou "você pergunta demais" vai para `agent_feedback`, com as palavras dela, e chega em toda conversa
+  seguinte. Só muda como o agente fala: nenhuma regra, conta ou aceite lê esses pedidos. Ficam os 5 mais novos.
 
 Esse ciclo é automático porque cada informação passa pela mesma prova das outras.
 
@@ -113,6 +115,16 @@ quinze revisões da prova seguiram à mão, agora com os dados gravados em vez d
 Há um erro que nenhuma ferramenta recusa: perguntar de novo um preço que ela já deu. O plugin compara cada resposta com os preços guardados e anota o caso
 em `repeats.jsonl`, com a fala dela e a resposta inteira. A resposta não muda. O mesmo comando mostra essa lista, e o caminho é igual: uma pessoa lê, o
 caso vira teste ou cenário, e só então algo muda. O cenário 17 nasceu assim.
+
+O que as pessoas dizem do agente vai para `feedback.jsonl`, sempre com a resposta que veio antes. São três origens:
+
+- **`/feedback` e o texto.** Para quem usa ou testa. O plugin guarda as palavras inteiras, sem passar pelo modelo, e o agente já as recebe na mensagem
+  seguinte. `/feedback` sozinho mostra os guardados, e `/feedback apagar f1` tira um. O registro guarda a resposta que a pessoa acabou de ler.
+- **Na conversa.** O que o agente guardou com `agent_feedback`.
+- **Reclamação percebida.** "Já te falei", "você não anotou", "não entendi": o plugin nota por palavras, anota, e avisa o modelo para olhar o estado
+  antes de perguntar de novo. Nada é guardado como pedido dela só por isso.
+
+`python -m evals.refusals` mostra também essa lista. O caminho é o mesmo: uma pessoa lê, o caso vira teste ou cenário, e só então a regra muda.
 
 O relatório das avaliações mostra a mesma medida por conversa: quantas mensagens ela precisou mandar e quantas recusas aconteceram.
 

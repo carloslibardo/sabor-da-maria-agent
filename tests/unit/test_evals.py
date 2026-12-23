@@ -95,7 +95,7 @@ def test_the_situations_the_challenge_names_have_a_scenario():
 
 
 def test_the_held_out_scenarios_are_a_set_of_their_own():
-    assert len(SCENARIOS) == 19 and len(HELDOUT) == 7
+    assert len(SCENARIOS) == 20 and len(HELDOUT) == 7
     assert not {s["id"] for s in SCENARIOS} & {s["id"] for s in HELDOUT}
     assert sorted(s["id"] for s in run.load_scenarios([], "all")) == sorted(s["id"] for s in EVERY)
     assert [s["id"] for s in run.load_scenarios(["h5"], "heldout")] == ["h5-frango-que-ela-ja-tem"]
@@ -316,6 +316,20 @@ def test_money_spent_on_a_dish_she_gave_up_is_checked(accepted):
     lost = final_state(accepted)
     lost["summary"]["orcamento"]["comprometido"] = "R$ 0,00"
     assert not passed(lost, spent)
+
+
+def test_what_she_asked_of_the_agent_is_checked(accepted):
+    wanted = {"feedback_saved": {"terms": ["curt"]}}
+    assert not passed(final_state(accepted), wanted)
+    accepted.says("fala mais curto comigo")
+    accepted.agent.agent_feedback("s1", "fala mais curto comigo")
+    assert passed(final_state(accepted), wanted)
+
+
+def test_long_replies_after_she_asked_for_short_ones_are_caught():
+    conversation = {"sessions": [{"turns": [{"reply": "a " * 90}]}, {"turns": [{"reply": "a " * 40}, {"reply": "a " * 50}]}]}
+    assert passed(conversation, {"short_replies": {"words": 50}})
+    assert not passed(conversation, {"short_replies": {"words": 49}})
 
 
 def test_only_checks_that_run_on_both_versions_enter_the_comparison():

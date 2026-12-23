@@ -68,7 +68,7 @@ flowchart TD
     H -->|antes de cada resposta| E[O plugin anota o que ela disse<br/>e entrega o estado atual]
     E --> L[Modelo<br/>SOUL.md + skills + memória]
     L -->|web_search / web_extract| W[Receitas e preços reais]
-    L -->|13 ferramentas| C[Regras em Python<br/>conferem a frase dela, a página aberta<br/>e as pendências]
+    L -->|14 ferramentas| C[Regras em Python<br/>conferem a frase dela, a página aberta<br/>e as pendências]
     C -->|grava| S[(state.json)]
     C -->|recusa| R[(refusals.jsonl)]
     L -->|resposta| T[Conferência da saída<br/>link não aberto sai<br/>valor sem origem ganha aviso]
@@ -211,10 +211,10 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 3.788 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 3.898 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade | 19 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
+| Conversas reais | O comportamento com um modelo de verdade | 20 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | `python -m evals.second_reading` |
 | Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 75 conversas | `python -m evals.second_reading --set by-weight` |
 | Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 130 respostas | `python -m evals.second_reading --set kitchen-costs` |
