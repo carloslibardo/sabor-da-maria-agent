@@ -2,7 +2,7 @@
 
 import pytest
 
-from sabor import verifier, views
+from sabor import proof, verifier, views
 from sabor.consultant import SaborError
 from sabor.text import norm
 
@@ -459,6 +459,8 @@ def talk_after_the_price(table) -> list:
         ("Posso colocar o arroz na lista de compras?", "pode sim"),
         ("Posso fazer a lista de compras do arroz com frango?", "pode sim"),
         ("Quer colocar o segundo prato no cardápio?", "quero sim!"),
+        ("O arroz com frango está quase. Quer colocar o segundo prato no cardápio?", "quero sim!"),
+        ("O arroz com frango leva sal e alho. Posso incluir?", "pode"),
         ("Quer fazer arroz também?", "quero"),
     ],
 )
@@ -478,6 +480,9 @@ def test_a_yes_to_the_other_dish_or_to_a_step_is_not_a_yes_to_this_one(rice_and_
         ("O arroz com frango rende 8 porções. Quer colocar esse no cardápio?", "quero sim!"),
         ("O que você acha?", "Pode colocar o arroz com frango no cardápio, aceito"),
         ("Você quer colocar o arroz com frango no cardápio desta semana?", "quero sim!"),
+        ("O segundo prato é o arroz com frango. Quer colocar esse no cardápio também?", "quero sim!"),
+        ("Você quer fazer o arroz com frango com essa compra?", "Quero sim, moça"),
+        ("Você quer fazer o arroz com frango para vender?", "Quero sim, moça!"),
     ],
 )
 def test_a_yes_to_this_dish_is_one_even_with_another_that_shares_the_meat(rice_and_stew, asked, said):
@@ -494,6 +499,11 @@ def test_the_message_that_brings_her_recipe_may_also_bring_her_yes(table):
     table.says(said)
     registers_the_rice(table)
     assert talk_after_the_price(table)[0] == said
+
+
+def test_a_name_with_only_short_words_is_not_named_by_every_question():
+    heard = proof.Heard("s1", 0, "quero sim", "quero sim", "Quer fazer outro prato?")
+    assert not proof.took_it(heard, "Pão de mel", [], [])
 
 
 def test_wanting_to_sell_her_recipe_is_not_yet_a_yes(table):

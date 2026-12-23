@@ -90,7 +90,7 @@ _OFFERS = re.compile(r"\b(quer|queria|gostaria|posso|podemos|vamos|topa|aceita|q
 # All that an offer of a dish may have besides its name. "Anotar", "lista", "receita" or a number make it a question about a step.
 _IN_AN_OFFER = set(
     "quer queria gostaria posso podemos vamos topa aceita que tal voce senhora a o os as um uma de do da no na em pra para com e entao ja agora"
-    " mesmo fazer colocar botar incluir por fechar cardapio prato esse essa este esta seu sua hoje amanha sexta sabado domingo semana desta dessa".split()
+    " mesmo tambem fazer vender colocar botar por fechar compra cardapio prato esse essa este esta ele ela seu sua hoje amanha sexta sabado domingo semana desta dessa".split()
 )
 _THIS_ONE = re.compile(r"\b(ess[ea]|est[ea])\b")
 _OFFER = re.compile(r"\b(prato|receita|fazer|fazemos|cardapio|lista|compras?)\b")
@@ -457,7 +457,7 @@ def took_it(heard: Heard, dish: str, others: list[str], foods: list[str], openin
 
     def names_it(text: str) -> bool:
         said = _stems(text)
-        return not said & (shared - mine) and bool(said & alone or mine <= said)
+        return not said & (shared - mine) and bool(said & alone or (mine and mine <= said))
 
     said = norm(heard.quote)
     if _stems(said) & (shared - mine):

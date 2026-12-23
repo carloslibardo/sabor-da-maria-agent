@@ -290,7 +290,7 @@ class Consultant:
         same = before and "decision" not in before and _same_dish(before, dish)
         if same and self.evidence.since(session, before.get("registered_in")) is not None:
             dish["registered_in"] = before["registered_in"]
-        else:  # her own recipe is new to nobody: "leva 1 kg de arroz, pode colocar no cardápio" is a yes to it
+        else:  # her own recipe is new to nobody: "leva 1 kg de arroz. Pode colocar esse, aceito" is a yes to it
             first = her_own and not before
             dish["registered_in"] = self.evidence.newest(session, included=first) | {"opening": first}
         with self.store.change("recipe_register", {"dish": key, "source": source}) as state:
