@@ -75,7 +75,13 @@ def test_invented_amount_without_the_currency_is_flagged_too(plugin, text, shown
 
 @pytest.mark.parametrize(
     "text",
-    ["Vai 1,25 kg de batata e 0,50 L de leite.", "O app cobra 10% do preço.", "Essa receita custa 2 horas.", "Preço 1: o menor."],
+    [
+        "Vai 1,25 kg de batata e 0,50 L de leite.",
+        "Gasta uns 0,08 kWh por porção.",
+        "O app cobra 10% do preço.",
+        "Essa receita custa 2 horas.",
+        "Preço 1: o menor.",
+    ],
 )
 def test_quantities_are_not_amounts(plugin, text):
     turn(plugin, "oi")

@@ -23,6 +23,7 @@ SUBSCRIPTION_PROVIDER = "claude-subscription-directsdk-experimental"
 SECRETS = {"api-key": "ANTHROPIC_API_KEY", "subscription": "CLAUDE_CODE_OAUTH_TOKEN"}
 CLAUDE_PLAN = ("subscription", "claude-login")  # with a token of `claude setup-token`, or with the login the program already has
 FIXED_PAGE = Path(__file__).resolve().parent / "fixed_page"
+NO_CONNECTION, CONNECTIONS, WAIT = "Gateway connection failed", 4, 10  # tries, and seconds between them
 NOT_LOADED = "no registered web"  # what Hermes answers when the plugin of the page is missing
 
 # US$ per million tokens: input, output, cache read, cache write. From platform.claude.com/docs/en/about-claude/pricing, 2026-12-16.
@@ -43,6 +44,21 @@ class Turn:
     exit_code: int = 0
     error: str = ""
     seconds: float = 0.0
+
+
+def never_connected(output: str) -> bool:
+    """The gateway takes longer than the ten seconds of Hermes to open a connection while it loads a new profile on a busy machine.
+
+    The message was not sent, so sending it again repeats nothing. Any sign of an answer, such as a session or a tool, means no.
+    """
+    events = []
+    for line in output.splitlines():
+        try:
+            events.append(json.loads(line))
+        except ValueError:
+            continue
+    answered = any(e.get("type") not in ("system", "result") or e.get("session_id") for e in events)
+    return not answered and bool(events) and str(events[-1].get("error", "")).startswith(NO_CONNECTION)
 
 
 def price_of(model: str, tokens: dict) -> float:
@@ -185,11 +201,15 @@ class HermesDriver:
         if self.model:
             command += ["--model", self.model]
         turn = Turn(user=text, text="", session_id=session_id or "")
-        try:
-            run = subprocess.run(command, capture_output=True, text=True, env=self.env, timeout=self.timeout)
-        except subprocess.TimeoutExpired:
-            turn.error, turn.seconds = f"no answer in {self.timeout} s", float(self.timeout)
-            return turn
+        for attempt in range(1, CONNECTIONS + 1):
+            try:
+                run = subprocess.run(command, capture_output=True, text=True, env=self.env, timeout=self.timeout)
+            except subprocess.TimeoutExpired:
+                turn.error, turn.seconds = f"no answer in {self.timeout} s", float(self.timeout)
+                return turn
+            if attempt == CONNECTIONS or not never_connected(run.stdout):
+                break
+            time.sleep(WAIT)
         for line in run.stdout.splitlines():
             try:
                 event = json.loads(line)

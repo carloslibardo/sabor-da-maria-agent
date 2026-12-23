@@ -283,7 +283,10 @@ TOOLS = [
                             },
                             "she_buys": {
                                 "type": "boolean",
-                                "description": "Packaging only: true when she does not have it yet. It then comes out of her budget.",
+                                "description": (
+                                    "Packaging only: true when she still has to buy it, so it comes out of her budget; false when she has "
+                                    "it. Omit it when she only corrects the price."
+                                ),
                             },
                             "quote": QUOTE,
                         },
@@ -291,6 +294,11 @@ TOOLS = [
                     ),
                 },
                 "oven": _object({"fuel": {"type": "string", "enum": ["gas", "eletrico"]}, "quote": QUOTE}, ["fuel", "quote"]),
+                "remove": {
+                    "type": "array",
+                    "description": "Packaging she no longer uses or gave up buying, by the saved name.",
+                    "items": _object({"name": {"type": "string"}, "quote": QUOTE}, ["name", "quote"]),
+                },
                 "use": _object(
                     {
                         "dish_id": {"type": "string"},

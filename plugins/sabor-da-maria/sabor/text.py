@@ -16,7 +16,7 @@ _MONEY = re.compile(
 _RANGE_END = re.compile(
     r"R\$\s*[\d.,]*\d\s*(?:a|até|-|–)\s*(\d+(?:,\d{1,2})?)(?=\s*(?:[.;!?)]|,\s|$))", re.IGNORECASE | re.MULTILINE
 )
-_UNITS = r"(?:kg|g|mg|l|ml|litros?|quilos?|gramas?|min|minutos?|h|horas?|cm|x[íi]caras?|colher(?:es)?)\b"
+_UNITS = r"(?:kwh|kg|g|mg|l|ml|litros?|quilos?|gramas?|min|minutos?|h|horas?|cm|x[íi]caras?|colher(?:es)?)\b"
 _CENTS = re.compile(rf"(?<![\d.,/])(\d{{1,3}}(?:\.\d{{3}})*,\d{{2}})(?![\d,]|\s*%|\s*{_UNITS})", re.IGNORECASE)
 _PRICED = re.compile(
     r"\b(?:(?:cust\w+|cobr\w+|preço|lucro|receb\w+|ganh\w+|sai|sair)|vend\w+(?:\s+\w+)?\s+(?:por|a))"  # "vender 20" counts portions

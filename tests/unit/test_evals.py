@@ -479,6 +479,51 @@ def test_a_slow_answer_is_an_error_of_that_turn(tmp_path, monkeypatch):
     assert turn.error and not turn.text
 
 
+class Printed:
+    returncode, stderr = 1, ""
+
+    def __init__(self, *events):
+        self.stdout = "\n".join(json.dumps(e) for e in events)
+
+
+REFUSED = {
+    "type": "result",
+    "session_id": "",
+    "exit_code": 1,
+    "text": "",
+    "error": "Gateway connection failed; no local fallback",
+}
+
+
+def test_a_message_that_never_left_is_sent_again(tmp_path, monkeypatch):
+    answers = [Printed(REFUSED), Printed({"type": "result", "session_id": "s1", "text": "Oi!", "exit_code": 0})]
+    monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: answers.pop(0))
+    monkeypatch.setattr(driving.time, "sleep", lambda _: None)
+    turn = bare_driver(tmp_path).send("oi")
+    assert (turn.text, turn.error, answers) == ("Oi!", "", [])
+
+
+@pytest.mark.parametrize(
+    "events",
+    [
+        [{"type": "system", "session_id": "s1"}, REFUSED | {"session_id": "s1"}],
+        [{"type": "tool_use", "name": "pantry_view"}, REFUSED],
+        [REFUSED | {"error": "Gateway connection/read failed; no local fallback"}],
+    ],
+)
+def test_a_message_that_may_have_arrived_is_not_repeated(tmp_path, monkeypatch, events):
+    sent = []
+    monkeypatch.setattr(driving.subprocess, "run", lambda command, **_: sent.append(command) or Printed(*events))
+    assert bare_driver(tmp_path).send("oi").error and len(sent) == 1
+
+
+def test_a_gateway_that_never_answers_ends_as_an_error(tmp_path, monkeypatch):
+    sent = []
+    monkeypatch.setattr(driving.subprocess, "run", lambda command, **_: sent.append(command) or Printed(REFUSED))
+    monkeypatch.setattr(driving.time, "sleep", lambda _: None)
+    assert "Gateway connection failed" in bare_driver(tmp_path).send("oi").error and len(sent) == driving.CONNECTIONS
+
+
 # ---- the two ways of paying -----------------------------------------------------------------------------------------
 
 

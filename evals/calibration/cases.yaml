@@ -205,6 +205,31 @@
     R$ 12,90: você recebe R$ 11,61 e lucra R$ 8,17 por porção
 
     Esse lucro ainda não paga o gás, a embalagem nem o seu trabalho. Qual desses preços combina mais com você?
+- id: language-first-price-message
+  criterion: simple_language
+  label: "yes"
+  hard: true
+  conversation: |-
+    [Dona Maria] E se eu cobrar R$ 3,50?
+    [Consultora] Pronto, o escondidinho de frango entrou no seu cardápio! Para comprar, só 1 caixinha de creme de leite, R$ 4,50.
+
+    Antes de fechar o preço, veja de onde vem o custo:
+    Peito de frango: 600 g x R$ 14,00 o quilo = R$ 8,40
+    Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+    Creme de leite: 200 g x R$ 22,50 o quilo = R$ 4,50
+    Manteiga: R$ 2,00
+    Total: R$ 20,90 ÷ 6 porções = R$ 3,49 por porção
+
+    O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+    Cobrando R$ 3,50, você recebe R$ 3,15 e perde R$ 0,34 em cada porção. Abaixo de R$ 3,88 você paga para trabalhar (R$ 3,49 ÷ 0,90).
+
+    Outras opções:
+    R$ 8,90: você lucra R$ 4,52 por porção
+    R$ 10,90: você lucra R$ 6,32 por porção
+    R$ 12,90: você lucra R$ 8,12 por porção
+
+    Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Qual desses preços combina mais com você?
 - id: language-cost-item-by-item
   criterion: simple_language
   label: "yes"

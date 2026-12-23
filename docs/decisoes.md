@@ -195,7 +195,7 @@ que foi aberta. A pergunta e a exigência de "sim" são as mesmas.
 **Quem corrige não pode ser o corrigido.** Na primeira versão, as checagens liam só o que o plugin salvou. Um "gás: sim" inventado passava, porque os
 registros combinavam entre si. Agora cada cenário traz a verdade da cozinha e o custo feito à mão, e a correção compara com isso.
 
-**O avaliador também é avaliado.** São 73 casos rotulados, 35 deles difíceis, e toda pergunta tem casos bons e ruins. A bateria não roda se ele
+**O avaliador também é avaliado.** São 74 casos rotulados, 36 deles difíceis, e toda pergunta tem casos bons e ruins. A bateria não roda se ele
 concordar com menos de 90% ou se chamar de boa uma única resposta ruim. Passo que não aconteceu conta como falha.
 
 **Comparação justa.** A versão só com prompt não tem estado salvo, então parte das checagens não se aplica a ela. O placar lado a lado usa só o que
@@ -449,5 +449,13 @@ fora do comum, como a conta de luz no lugar do kWh, é recusado com o motivo.
 A air fryer não está nela, e usa o meio da faixa de 1.000 a 1.800 W dos modelos à venda. O mixer também não, e usa o valor do liquidificador. Fogão e
 forno a gás: potência comum de modelos domésticos.
 
-**Limite.** O trabalho dela, a água e o desgaste ficam de fora. Os minutos de fogo e de forno vêm da receita, lidos pelo modelo, e o código só
+**Uma fala, vários gastos.** "O botijão foi 120 e a luz eu não sei" tem um preço certo e uma dúvida, de coisas diferentes. O código corta a frase onde
+ela muda de assunto, e cada preço só vale para o gasto que ela nomeou no mesmo trecho. Pergunta, suposição e preço da vizinha não contam. A primeira
+versão procurava as palavras na mensagem inteira, e a revisão mostrou o erro: aceitava "não sei" como forno a gás e o preço do frango como o do botijão.
+
+**Embalagem comprada não volta para os R$ 80,00.** Quando ela conta que comprou, o dinheiro continua gasto. Só volta se ela disser que não comprou ou que
+já tinha. Se ela parar de usar uma embalagem já paga, ela sai do custo da porção e continua no gasto.
+
+**Limite.** Todas as embalagens guardadas entram em toda porção, então dois tamanhos de marmita não convivem: o novo toma o lugar do antigo, e o agente
+avisa. O trabalho dela, a água e o desgaste ficam de fora. Os minutos de fogo e de forno vêm da receita, lidos pelo modelo, e o código só
 confere se cabem no tempo total.

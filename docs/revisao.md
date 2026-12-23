@@ -209,7 +209,7 @@ Os três foram atacados na segunda rodada. O que sobrou de cada um está em
 - **A trava está no lugar certo.** No aceite, e não no fluxo da conversa. O modelo conversa livremente, e a ferramenta recusa.
 - **A conta é do código.** Tudo em `Decimal`, com a verdade de cada cenário calculada à mão e fora do agente.
 - **Quem corrige não é o corrigido.** As checagens comparam com a verdade do cenário, e não com o que o plugin salvou.
-- **O avaliador é avaliado.** 73 casos rotulados, medidos de novo quando o modelo, as perguntas ou os casos mudam, e a bateria não roda se ele chamar de boa uma resposta ruim.
+- **O avaliador é avaliado.** 74 casos rotulados, medidos de novo quando o modelo, as perguntas ou os casos mudam, e a bateria não roda se ele chamar de boa uma resposta ruim.
 - **Há uma linha de base.** A versão só com prompt, no mesmo commit e nos mesmos cenários.
 - **Os resultados ruins estão publicados.** As seis primeiras baterias, com 5 de 14 no meio, e as duas reprovadas da última sem mudar o teste.
 - **A superfície é mínima.** Lista fechada de ferramentas em todos os canais. Uma página maliciosa não tem o que acionar.

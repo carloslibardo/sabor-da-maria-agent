@@ -639,18 +639,31 @@ class Consultant:
     # ----------------------------------------------------------- kitchen costs
 
     def kitchen_costs(
-        self, session: str | None, prices: list[dict] | None = None, oven: dict | None = None, use: dict | None = None
+        self,
+        session: str | None,
+        prices: list[dict] | None = None,
+        oven: dict | None = None,
+        use: dict | None = None,
+        remove: list[dict] | None = None,
     ) -> dict:
         """Packaging, gas and electricity: a second calculation beside the one of the challenge, which stays as it is."""
-        if not (prices or oven or use):
-            raise SaborError("nada para guardar", "envie prices, oven ou use")
+        if not (prices or oven or use or remove):
+            raise SaborError("nada para guardar", "envie prices, oven, use ou remove")
         state = self.store.read()
         costs = {**state["kitchen_costs"], overheads.PACKAGING: dict(state["kitchen_costs"].get(overheads.PACKAGING, {}))}
+        portions, replaced = self.books(state).portions, []
+        for raw in remove or []:
+            overheads.drop_pack(
+                self._require_quote(session, raw.get("quote", "")), costs[overheads.PACKAGING], raw.get("name", "")
+            )
         for raw in prices or []:
-            kind, found = overheads.price(self._require_quote(session, raw.get("quote", "")), raw)
+            heard = self._require_quote(session, raw.get("quote", ""))
+            kind, found = overheads.price(heard, raw)
             found |= {"quote": raw["quote"], "at": now()}
             if kind == overheads.PACKAGING:
-                costs[kind][norm(found["name"])] = found
+                had_it = proof.did_not_buy(heard)
+                if old := overheads.keep_pack(costs[kind], found, raw.get("she_buys"), had_it, portions):
+                    replaced.append(f"“{found['name']}” entrou no lugar de “{old}”")
             else:
                 costs[kind] = found
         if oven:
@@ -676,6 +689,7 @@ class Consultant:
         return {
             "ok": True,
             "ja_sei": overheads.known(costs),
+            **({"trocou": replaced} if replaced else {}),
             "pratos": [views.dish_after_kitchen(books.state["dishes"][k], *self._cost_and_extras(books, k)) for k in shown],
             "orcamento": views.budget(books),
             "alertas": self.alerts(books),
