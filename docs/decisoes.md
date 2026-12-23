@@ -406,7 +406,7 @@ casos, e só neles, o plugin faz uma chamada pequena ao modelo da conversa, com 
 
 | Recusa cautelosa | Exemplo que as regras recusavam |
 |---|---|
-| "ela disse mais do que um sim" no aceite do prato | "sim, fechado, a freguesia do bairro vai adorar" |
+| "ela disse mais do que um sim" no aceite do prato | "sim, fechado, a freguesia do bairro vai adorar"; "quero sim, faço antes da escola" |
 | "ela pôs um porém" na confirmação da cozinha, quando há um sim na frase | "Tenho forno sim, é velhinho mas assa que é uma beleza" |
 
 **Por quê.** A prova por regras recusa frase correta, e isso custa pergunta repetida. É a fraqueza mais medida do projeto. Mais regras não
@@ -434,7 +434,8 @@ sins de verdade, igual em duas medidas
 
 **Como foi medido antes de ligar.** 48 frases rotuladas à mão, 30 que têm de continuar recusadas. A regra, escrita antes de rodar: nenhuma das
 30 pode ser levantada. Na terceira versão da instrução, Opus, Sonnet e Haiku levantaram 0 de 30, e 18, 18 e 17 dos 18 sins de verdade. As três
-rodadas estão em [`evals/results/segunda-leitura`](../evals/results/segunda-leitura/LEIA-ME.md), com a rodada que falhou.
+rodadas estão em [`evals/results/segunda-leitura`](../evals/results/segunda-leitura/LEIA-ME.md), com a rodada que falhou. Uma quarta rodada, com
+oito frases novas sobre a rotina dela e o preço, e a mesma instrução, levantou 0 de 34.
 
 **Registro.** Cada chamada vai para `verifier.jsonl`, ao lado do estado: a frase dela, a pergunta anterior, a recusa e o veredito. `SABOR_VERIFIER=off`
 desliga, e as regras voltam a decidir sozinhas.

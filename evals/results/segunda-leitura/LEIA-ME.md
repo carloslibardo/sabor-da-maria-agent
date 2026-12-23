@@ -14,6 +14,16 @@ Rodado com `python -m evals.second_reading --auth claude-login`, ou seja, pela a
 
 `report.md` é a rodada 3, como o programa gerou.
 
+**Rodada 4, com 56 frases.** Em 23 de dezembro as regras passaram a mandar ao leitor um sim que vem com a rotina dela ("faço antes da escola") ou com
+elogio ao preço ("acho que é um preço justo"). Entraram oito frases, com os rótulos escritos antes de rodar: quatro sins de verdade e quatro que têm de
+continuar recusadas, como "Pode me chamar antes da aula que eu te falo do escondidinho". A instrução não mudou.
+
+| Rodada | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 | Passa |
+|---|---|---|---|---|
+| [4](rodada-4.md) | 0 de 34 levantadas, 22 de 22 sim | 0 de 34, 22 de 22 | 0 de 34, 21 de 22 | sim |
+
+As regras mandam 29 das 56 ao leitor: 15 sins de verdade e 14 que têm de ficar recusadas. Os números abaixo são das 48 frases da rodada 3.
+
 **O que cada rodada mostrou**
 
 - Rodada 1. O leitor recusava por dois motivos sem relação com a fala dela: a anotação dizia "Escondidinho de frango" e a conversa só
