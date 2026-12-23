@@ -35,6 +35,27 @@ def test_the_price_of_a_seasoning_is_the_next_question_and_not_this_one(ready):
     assert "preço" in pending["se_ela_nao_tiver"] and "próxima mensagem" in pending["se_ela_nao_tiver"]
 
 
+def test_after_a_no_the_agent_is_told_to_ask_the_price(ready):
+    """Only "do you have it?" was left, and nothing said what to ask when she had already answered no."""
+    ready.escondidinho(ingredients=SPICED)
+    waiting = ready.cream_costs()["falta_por_prato"][DISH]
+    assert all("se ela já disse que não tem, não repita: pergunte o preço" in q for q in waiting)
+    assert "pergunte o preço e o tamanho" in ready.agent.context("s1")
+
+
+def test_the_same_item_twice_is_asked_once(ready):
+    twice = [{"name": n, "quantity": 100, "unit": "g"} for n in ("queijo coalho", "queijo coalho")]
+    assert ready.escondidinho(ingredients=[*SPICED, SPICED[1], *twice])["pergunte_agora"] == [
+        "Quanto custa queijo coalho no mercado onde você compra, e em que tamanho?",
+        "Você tem páprica picante e pimenta-do-reino em casa?",
+    ]
+
+
+def test_the_purchase_brings_the_next_questions(ready):
+    ready.escondidinho(ingredients=[*SPICED, {"name": "camarão", "quantity": 100, "unit": "g"}])
+    assert ready.cream_costs()["pergunte_agora"][DISH] == ready.agent.dish_check("s1", DISH)["pergunte_agora"]
+
+
 def test_what_has_no_price_is_asked_in_one_question(ready):
     more = [{"name": n, "quantity": 100, "unit": "g"} for n in ("camarão", "queijo coalho", "leite de coco")]
     check = ready.escondidinho(ingredients=[*SPICED, *more])
@@ -230,6 +251,119 @@ def test_an_old_yes_is_not_shown(early):
     with pytest.raises(SaborError):
         early.agent.dish_decide("s1", DISH, "accept", CLOSES)
     assert all(not question.talk for question in reader.asked)
+
+
+def refused_without_the_early_yes(table, dish: str = DISH) -> None:
+    """The reader may still be asked about her newest words, but not as if she had said yes before."""
+    reader = read_by(table, verifier.UNSURE)
+    gives_the_price(table, CLOSES)
+    with pytest.raises(SaborError):
+        table.agent.dish_decide("s1", dish, "accept", CLOSES)
+    assert all(not question.talk for question in reader.asked)
+
+
+@pytest.mark.parametrize("said", ["😊", "🙏", "sim, fechado, a freguesia do bairro vai adorar! 😊"])
+def test_an_emoji_alone_does_not_break_the_acceptance(table, said):
+    """The parts of an older message were read one by one, and an emoji has no words."""
+    table.escondidinho()
+    table.kitchen_is_ready()
+    table.asks("Quer colocar o escondidinho no cardápio?")
+    table.says(said)
+    table.asks("Falta o creme de leite do escondidinho. Quanto você paga na caixinha?")
+    read_by(table)
+    gives_the_price(table, CLOSES)
+    assert table.agent.dish_decide("s1", DISH, "accept", CLOSES)["situacao"] == "aceito"
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        {"batches": 2},
+        {"minutes": 90},
+        {
+            "ingredients": [
+                {"name": "carne moída", "quantity": 600, "unit": "g"},
+                {"name": "creme de leite", "quantity": 200, "unit": "g"},
+            ]
+        },
+    ],
+)
+def test_a_yes_to_the_dish_as_it_was_is_not_a_yes_to_the_dish_as_it_is(early, changed):
+    """She said yes to six portions, and the agent registered twelve in the same turn."""
+    early.escondidinho(**changed)
+    refused_without_the_early_yes(early)
+
+
+def test_the_same_recipe_registered_again_keeps_her_yes(early):
+    early.escondidinho()
+    reader = read_by(early)
+    gives_the_price(early, CLOSES)
+    assert early.agent.dish_decide("s1", DISH, "accept", CLOSES)["situacao"] == "aceito"
+    assert reader.asked[0].talk
+
+
+def test_a_dish_from_another_conversation_or_from_a_shortened_one_has_no_early_yes(early):
+    """There is no telling which came first, the yes or the recipe, so the question is asked once more."""
+    early.escondidinho(batches=2)
+    early.asks("Rende 12 porções. Quer colocar o escondidinho no cardápio?")
+    early.says("quero sim!")
+    early.history = early.history[-2:]
+    refused_without_the_early_yes(early)
+    early.new_session()
+    early.asks("Quer colocar o escondidinho no cardápio?")
+    early.says("quero sim!")
+    early.asks("Falta o creme de leite do escondidinho. Quanto você paga na caixinha?")
+    refused_without_the_early_yes(early)
+
+
+def test_a_yes_from_before_a_rejection_does_not_come_back_with_a_new_registration(early):
+    early.says("pensando bem, não quero esse prato não")
+    early.agent.dish_decide("s1", DISH, "reject", "não quero esse prato não")
+    early.says("ah, quero ver esse prato de novo, muda de volta")
+    early.agent.dish_decide("s1", DISH, "reopen", "quero ver esse prato de novo")
+    early.escondidinho()
+    refused_without_the_early_yes(early)
+
+
+@pytest.mark.parametrize(
+    ("asked", "said"),
+    [
+        ("Para o escondidinho, sobra espaço na geladeira?", "sim"),
+        ("O escondidinho leva creme de leite. Você tem forno que funcione bem?", "sim"),
+        ("A receita rende 6 porções, tudo bem?", "sim"),
+        ("No escondidinho vai creme de leite. Você compra de caixinha?", "isso"),
+        ("Posso procurar o preço das compras do escondidinho para você?", "pode sim"),
+        ("O que mais você precisa?", "vou comprar frango amanhã"),
+    ],
+)
+def test_a_yes_to_something_else_is_not_a_yes_to_the_dish(table, asked, said):
+    table.escondidinho()
+    table.kitchen_is_ready()
+    table.asks(asked)
+    table.says(said)
+    table.asks("Falta o creme de leite do escondidinho. Quanto você paga na caixinha?")
+    refused_without_the_early_yes(table)
+
+
+def test_a_yes_to_the_costs_of_the_kitchen_is_not_a_yes_to_the_dish(table):
+    table.escondidinho()
+    table.kitchen_is_ready()
+    pays_for_packs(table, 10, 50)
+    table.asks("Falta o creme de leite do escondidinho. Quanto você paga na caixinha?")
+    refused_without_the_early_yes(table)
+
+
+@pytest.mark.parametrize("asked", ["Quer colocar o escondidinho no cardápio?", "O escondidinho sai por pouco. Quer fazer?"])
+def test_a_short_yes_to_the_offer_is_one(table, asked):
+    table.escondidinho()
+    table.kitchen_is_ready()
+    table.asks(asked)
+    table.says("quero sim!")
+    table.asks("Falta o creme de leite do escondidinho. Quanto você paga na caixinha?")
+    reader = read_by(table)
+    gives_the_price(table, CLOSES)
+    assert table.agent.dish_decide("s1", DISH, "accept", CLOSES)["situacao"] == "aceito"
+    assert reader.asked[0].talk
 
 
 # ------------------------------------------------------------- an example is not a price

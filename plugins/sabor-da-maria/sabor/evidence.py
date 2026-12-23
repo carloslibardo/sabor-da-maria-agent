@@ -133,6 +133,19 @@ class Evidence:
             return False
         return talk.messages[mark["index"]] == mark["message"] and heard.index <= mark["index"]
 
+    def newest(self, session_id: str | None) -> dict:
+        """A mark of her newest message, to tell later what she said after it."""
+        talk = self.exchanges(session_id)
+        return {"session": session_id, "messages": len(talk), "newest": list(talk[-1]) if talk else []}
+
+    def since(self, session_id: str | None, mark: dict | None) -> int | None:
+        """Index of the first message after ``mark``. None for another conversation, or a shortened one: there nobody knows what came first."""
+        talk = self.exchanges(session_id)
+        if not mark or mark["session"] != session_id or mark["messages"] > len(talk):
+            return None
+        at = mark["messages"]
+        return at if not at or list(talk[at - 1]) == mark["newest"] else None
+
     def everything(self, session_id: str | None) -> str:
         talk = self._talk(session_id)
         return "\n".join(talk.messages) if talk else ""

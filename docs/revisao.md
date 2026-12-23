@@ -237,7 +237,7 @@ frango?") e dos quatro pontos fracos do veredito.
 | **Langfuse** | Pergunta da entrega: seria melhor para a avaliação? | Só como visor opcional, na própria máquina. Ele guarda rastros e notas, e não traz o que dá valor aqui: cliente com fatos escondidos, checagem contra a verdade do cenário e avaliador calibrado. [Decisão 23](decisoes.md) e [alternativas.md](alternativas.md) | Rodou em 22 de dezembro com as 23 conversas da bateria `945333d`. Não mudou nota nenhuma |
 
 Testes de unidade: de 1.035 para 1.144 nesta rodada. Depois dela vieram a [revisão de boas práticas](boas-praticas.md) e os [casos difíceis de 22 de
-dezembro](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro): hoje são 2.926 testes, 18 cenários de desenvolvimento e três baterias mais novas,
+dezembro](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro): hoje são 2.971 testes, 18 cenários de desenvolvimento e três baterias mais novas,
 em [avaliacao.md](avaliacao.md#todas-as-baterias-completas). Contrato 9 de 9 e ponta a ponta 10 de 10 no Hermes real, com o código novo.
 
 ### Bateria nova
@@ -292,6 +292,6 @@ Em ordem de valor.
 | **Os cenários separados têm o mesmo autor dos outros** | Sete cenários, escritos por quem escreveu o agente, e dois com defeito. Depois de lidos, deixam de ser separados para qualquer ajuste futuro | Cenários escritos por outra pessoa, de preferência com falas de clientes reais |
 | **Sonnet, Haiku e a versão só com prompt têm uma conversa por cenário** | Tempo de bateria | `--k 3` nos três, e a versão só com prompt também nos 14 de desenvolvimento |
 | **O vídeo não tem narração** | Só quem entrega pode narrar | Gravar a voz sobre o vídeo, com o roteiro de [demo.md](demo.md) |
-| **Não há rastros de uso real** | O agente não foi usado por uma cliente de verdade | O plugin oficial `langfuse` está documentado em [avaliacao.md](avaliacao.md#rastro-ao-vivo-pelo-plugin-oficial). Em 23 de dezembro duas conversas de teste chegaram ao Langfuse local. Ligar quando houver uso, com a decisão do que mascarar |
+| **Não há rastros de uso real** | O agente não foi usado por uma cliente de verdade | O plugin oficial `langfuse` está documentado em [avaliacao.md](avaliacao.md#rastro-ao-vivo-pelo-plugin-oficial). Em 23 de dezembro quatro conversas de teste chegaram ao Langfuse local. Ligar quando houver uso, com a decisão do que mascarar |
 | **Lacunas achadas em 22 de dezembro** | Vieram depois desta revisão: quatro casos de linguagem e despensa, "bocas" gravado como o número que ela usa e não o que o fogão tem, e o código final com poucas conversas reais | Lista em [guardrails.md](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro) e em [casos-dificeis](../evals/results/casos-dificeis/LEIA-ME.md). O cenário 10, corrigido depois dela, rodou de novo e passou na [bateria final](../evals/results/bateria-final/LEIA-ME.md) |
 | **Achados de prioridade média e baixa** | Nenhum deixa ela comprar para um prato que não consegue fazer | Tabelas em [Achados não corrigidos](#achados-não-corrigidos) |

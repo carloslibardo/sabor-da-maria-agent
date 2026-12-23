@@ -86,6 +86,7 @@ _GO_AHEAD = re.compile(r"\b(sim|pode|isso|claro|certeza|perfeito|beleza|blz|ok|o
 _PRICE_TALK = re.compile(r"\b(precos?|valor(es)?|contas?|lucr\w+|ganh\w+|quanto( \w+){0,3} (sobra\w*|receb\w+|cobr\w+))\b")
 _TO_SEE = re.compile(r"\b(ver|mostr\w+|saber|calcul\w+|explic\w+|qual|quais|fazer (a|as|uma|umas) contas?)\b")
 _TO_TAKE = re.compile(r"\b(cardapio|fazer(?! (a|as|uma|umas) contas?\b)|faco|coloc\w+|aceit\w+)\b")
+_OFFERS = re.compile(rf"\b(quer|queria|gostaria|posso|podemos|vamos|topa|aceita)\b.*{_TO_TAKE.pattern}")
 _OFFER = re.compile(r"\b(prato|receita|fazer|fazemos|cardapio|lista|compras?)\b")
 _PICK = re.compile(
     r"\b(quero|prefiro|vou|fico|escolho|meio|primeir[oa]|segund[oa]|terceir[oa]|ultim[oa]|mais (barat|car|baix|alt)[oa]|ess[ea]|sim|isso|pode)\b"
@@ -434,6 +435,22 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         if not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
             cautious = cautious or Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix, soft=True)
     return cautious
+
+
+def took_it(heard: Heard, dish: str, others: list[str]) -> bool:
+    """An earlier message in which she took this dish: a yes to an offer of it, or words that name it.
+
+    ``accepts`` is not enough for that. A "sim" to a question about the fridge that names the dish passes there, because whoever calls it also
+    has the newest message to go by.
+    """
+    if not norm(plain_speech(heard.quote)) or accepts(heard, dish, others) is not None:
+        return False
+    said = norm(heard.quote)
+    if _stems(said) & _stems(dish) and (_TO_TAKE.search(said) or (_WISH.search(said) and not _TO_BUY.search(said))):
+        return True
+    asked = [norm(q) for q in re.findall(r"[^.!?\n]+(?=\?)", heard.asked)]
+    about_it = _stems(heard.asked) & _stems(dish) or "cardapio" in norm(heard.asked)
+    return bool(about_it) and any(_OFFERS.search(q) for q in asked)
 
 
 def _about_another(said: str, asked: str, dish: str, others: list[str] | None) -> bool:
@@ -1079,6 +1096,8 @@ def _places(clauses: list[_Clause], quote: str) -> Iterator[tuple[int, int]]:
     """First and last clause of each place where the quote appears."""
     words = [(word, i) for i, clause in enumerate(clauses) for word in clause.words.split()]
     wanted = norm(plain_speech(quote)).split()
+    if not wanted:  # an emoji alone
+        return
     for start in range(len(words) - len(wanted) + 1):
         if [w for w, _ in words[start : start + len(wanted)]] == wanted:
             yield words[start][1], words[start + len(wanted) - 1][1]

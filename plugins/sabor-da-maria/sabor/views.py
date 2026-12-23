@@ -97,6 +97,15 @@ def pending(blockers: list[dict]) -> list[dict]:
     return blockers
 
 
+IF_NOT = "se_ela_nao_tiver"
+
+
+def open_question(blocker: dict) -> str:
+    """The rules do not know that she has already said no to a seasoning, so the agent is told what comes next."""
+    way = " (se ela já disse que não tem, não repita: pergunte o preço e o tamanho)" if IF_NOT in blocker else ""
+    return blocker["pergunta"] + way
+
+
 def ask_now(blockers: list[dict]) -> list[str]:
     """The questions of the next message, at most two: what she lacks, then what can sink the dish, then stove and time, then the rest.
 
@@ -123,7 +132,8 @@ def _ask_about_shopping(blockers: list[dict]) -> list[str]:
     if others := [b["pergunta"] for b in blockers if b["tipo"] != "price_missing"]:
         return others[:2]
     missing = [b for b in blockers if b["tipo"] == "price_missing"]
-    seasonings, rest = ([b for b in missing if ("se_ela_nao_tiver" in b) is spice] for spice in (True, False))
+    missing = list({b["item"]: b for b in missing}.values())  # a recipe may list the same item twice
+    seasonings, rest = ([b for b in missing if (IF_NOT in b) is spice] for spice in (True, False))
     asked = [b["pergunta"] for b in rest]
     if len(rest) > 1:
         asked = [f"Quanto custam {_names(rest)} no mercado onde você compra, e em que tamanho vêm?"]
@@ -180,7 +190,7 @@ def purchase_blocker(problem: Problem) -> dict:
         "item": problem.name,
         "detalhe": f"{problem.name}: {BLOCKER[problem.kind]}",
         "pergunta": questions[problem.kind],
-        **({"se_ela_nao_tiver": "pergunte o preço e o tamanho na próxima mensagem, e não nesta"} if seasoning else {}),
+        **({IF_NOT: "pergunte o preço e o tamanho na próxima mensagem, e não nesta"} if seasoning else {}),
     }
 
 

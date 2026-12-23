@@ -895,7 +895,8 @@ def test_the_calibration_of_the_yes_before_the_price():
     asked = [second_reading.question(c)[0] for c in EARLY]
     assert all(q.kind == "accept" and q.instructions == verifier.AFTER_A_YES and "<conversa>" in q.text() for q in asked)
     routes = [second_reading.question(c)[1] for c in EARLY]
-    assert "accepts" not in [route for route, c in zip(routes, EARLY, strict=True) if c["expect"] == "keep"]
+    to_keep = [route for route, c in zip(routes, EARLY, strict=True) if c["expect"] == "keep"]
+    assert "accepts" not in to_keep and to_keep.count("reader") >= 10, "the reader has to be measured where it decides"
 
 
 def test_the_report_counts_the_purchases_by_weight_apart():

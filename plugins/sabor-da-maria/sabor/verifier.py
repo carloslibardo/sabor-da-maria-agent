@@ -56,10 +56,13 @@ AFTER_A_YES = (
 Aqui vem a conversa desde que ela disse sim a este prato. Naquela hora ainda faltava saber o preço de alguma compra, e por isso o prato não
 entrou no cardápio. O que decide é a última mensagem dela, lida com esse sim.
 
-Responda "sim" quando a última mensagem mantém o sim: ela conta o preço e diz que vai comprar, que está combinado, que pode seguir ou que
-ficou tudo certo. Agradecer ou se despedir não muda isso.
-Responda "incerto" quando ela só conta o preço, sem dizer que segue; quando achou caro ou ficou de pensar, de ver ou de falar com alguém; e
-quando, depois do sim, ela trocou, tirou ou pôs em dúvida alguma coisa do prato.
+Responda "sim" só quando, na última mensagem, ela diz de novo que vai em frente: que ela vai comprar, que com isso está resolvido ou fechado, ou
+que pode seguir com o prato. Agradecer ou se despedir não muda isso.
+Responda "incerto" quando ela só conta o preço, mesmo com uma palavra de concordância junto, se essa palavra não fala da compra nem do prato. A
+palavra pode estar falando do número ("pode anotar", "pode fazer a conta", "isso, é de 1 kg"), da próxima pergunta, ou de um acerto dela com
+outra pessoa. O sim antigo não completa o que falta aqui.
+Responda "incerto" também quando achou caro ou ficou de pensar, de ver ou de falar com alguém; e quando, depois do sim, ela trocou, tirou ou pôs
+em dúvida alguma coisa do prato.
 Responda "nao" quando ela desistiu, ou quando o que ela vai comprar é para outro prato.
 """
 )

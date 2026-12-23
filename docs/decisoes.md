@@ -416,6 +416,14 @@ resposta a outra pergunta e "ela disse o contrário depois" continuam recusa das
 recusas cautelosas existem em `proof.py`, para que uma terceira não entre sem decisão. A compra por peso, da [decisão 7](#7-custo-pelo-uso-orçamento-pela-embalagem), usa o mesmo leitor só para
 segurar.
 
+**O sim que veio antes do preço.** Em 23 de dezembro a bateria final mostrou um buraco: ela aceita o prato quando ainda falta um preço, o aceite não
+pode ser guardado, e a mensagem que traz o preço ("então eu compro mais uma bandeja e fica tudo certo") não parece um aceite para quem a lê
+sozinha. O leitor passou a ver a conversa desde aquele sim. O que não mudou: só a última mensagem dela aceita, as regras precisam achar nela uma
+palavra de sim, e a recusa das regras continua sendo a cautelosa. O código joga fora o sim antigo se a receita mudou depois dele, se ela recusou o
+prato, se a resposta era sobre a geladeira ou os gastos, ou se a conversa é outra. A primeira instrução levantou 4 de 31 respostas que deviam ficar, como "18 reais,
+pode anotar". Com a instrução mais estreita foram 0 de 33 em duas medidas, e 8 e 9 dos 9 sins de verdade
+([medida](../evals/results/leitura-do-sim-antes-do-preco/LEIA-ME.md)). O custo é uma pergunta a mais quando ela não fala da compra.
+
 **Se o leitor falhar.** Erro, demora, resposta fora do formato, "não" ou "incerto": a recusa fica. O pior que um leitor ruim faz é nada.
 
 **Como foi medido antes de ligar.** 48 frases rotuladas à mão, 30 que têm de continuar recusadas. A regra, escrita antes de rodar: nenhuma das

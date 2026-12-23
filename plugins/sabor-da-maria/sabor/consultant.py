@@ -286,6 +286,9 @@ class Consultant:
             dish["feedback"] = learned
         if before and _same_source(before, dish) and (cooking := overheads.still_fits(before, dish)):
             dish["cooking"] = cooking
+        # A yes she gave before this says nothing about the dish as it is now.
+        same = before and "decision" not in before and _same_dish(before, dish)
+        dish["registered_in"] = before.get("registered_in") if same else self.evidence.newest(session)
         with self.store.change("recipe_register", {"dish": key, "source": source}) as state:
             state["dishes"][key] = dish
         result = {**self.dish_check(session, key), "ingredientes_registrados": [views.registered(i) for i in dish["ingredients"]]}
@@ -469,6 +472,7 @@ class Consultant:
             ],
             "nao_usados_em_nenhum_prato": [o["name"] for k, o in offers.items() if k not in used],
             "falta_por_prato": self._open_questions(books),
+            "pergunte_agora": self._next_questions(books),
             **({"passa_do_orcamento": over} if over else {}),
             "orcamento": views.budget(books),
             "alertas": self.alerts(books),
@@ -662,13 +666,17 @@ class Consultant:
         That yes accepts nothing. It only lets the reader understand "então eu compro mais uma bandeja e fica tudo certo".
         """
         talk = self.evidence.exchanges(heard.session)
+        registered = self.evidence.since(heard.session, dish.get("registered_in"))
+        if registered is None:
+            return []
         undone = self.evidence.position(heard.session, dish.get("decision", {}).get("quote", ""))
-        for at in range(heard.index - 1, max(undone, heard.index - 1 - verifier.EARLIER_YES), -1):
+        for at in range(heard.index - 1, max(undone, registered - 1, heard.index - 1 - verifier.EARLIER_YES), -1):
             asked, said = talk[at]
-            parts = [part.strip() for part in re.split(r"[.!?\n]+", said) if part.strip()]
+            if overheads.is_ours(asked):
+                continue  # that yes was for the costs of the kitchen
+            parts = re.split(r"[.!?\n]+", said)
             if any(
-                proof.accepts(replace(heard, index=at, quote=p, message=said, asked=asked), dish["name"], others) is None
-                for p in parts
+                proof.took_it(replace(heard, index=at, quote=p, message=said, asked=asked), dish["name"], others) for p in parts
             ):
                 return talk[at : heard.index + 1]
         return []
@@ -1058,7 +1066,7 @@ class Consultant:
     def _open_questions(self, books: Books) -> dict[str, list[str]]:
         talking = [k for k, d in books.state["dishes"].items() if d["status"] == "candidate"]
         pending = {k: views.pending(self.blockers(books, k)) for k in talking}
-        return {k: [b["pergunta"] for b in found] for k, found in pending.items()}
+        return {k: [views.open_question(b) for b in found] for k, found in pending.items()}
 
     def _next_questions(self, books: Books) -> dict[str, list[str]]:
         talking = [k for k, d in books.state["dishes"].items() if d["status"] == "candidate"]
@@ -1195,6 +1203,11 @@ def _still_learned(before: dict, dish: dict) -> dict:
         if amounts[0] != amounts[1] and _servings({**dish, "feedback": learned}) > dish["portions"] * dish["batches"]:
             del learned["portions"], learned["batches"]
     return learned
+
+
+def _same_dish(before: dict, dish: dict) -> bool:
+    fields = ("name", "portions", "batches", "minutes", "burners", "ingredients", "requirements")
+    return _same_source(before, dish) and all(before.get(f) == dish[f] for f in fields)
 
 
 def _same_source(before: dict, dish: dict) -> bool:
