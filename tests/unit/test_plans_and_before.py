@@ -140,3 +140,214 @@ def test_the_real_doubts_never_reach_the_reader(ready, said):
 def test_an_early_yes_with_her_routine_is_still_not_counted_by_the_filter():
     heard = proof.Heard("s1", 0, "Quero sim, faço antes da escola", "Quero sim, faço antes da escola", OFFER)
     assert not proof.took_it(heard, "Escondidinho de frango", [], [])
+
+
+# ------------------------------------------------- what the review of this change found
+
+EITHER = "O gás dá conta, ou você precisa trocar o botijão?"
+REAL_EITHER = "O botijão de agora aguenta isso, ou você consegue trocar rápido quando ele acabar?"
+
+
+@pytest.mark.parametrize(
+    ("subject", "asked", "said"),
+    [
+        *(
+            ("gas", EITHER, said)
+            for said in ("Dá sim", "Dá", "Sim, dá sim", "Tá tranquilo", "Tenho sim", "Tem sim", "Tenho bastante", "Dá certinho")
+        ),
+        ("gas", REAL_EITHER, "Dá sim"),
+        ("gas", "O gás dá pra cozinhar nos dois dias ou precisa comprar outro botijão?", "Dá sim"),
+        ("gas", "Você tem gás suficiente ou vai precisar trocar?", "Tenho sim"),
+        ("forno", "Seu forno está funcionando bem ou precisa consertar?", "Funciona sim"),
+        ("forno", "Seu forno está funcionando bem ou precisa consertar?", "Tá ótimo"),
+        ("forno", "Você tem forno para assar o frango que você vai comprar?", "Tenho sim"),
+        ("batedeira", "Você tem batedeira ou precisa pedir emprestada?", "Tenho sim"),
+        ("liquidificador", "Você tem liquidificador funcionando ou teria que comprar?", "Funciona sim"),
+        ("energia", "A energia aguenta, ou precisa pedir para arrumar o disjuntor?", "Tá tranquilo"),
+    ],
+)
+def test_a_short_yes_to_do_you_have_it_or_must_you_get_it(table, subject, asked, said):
+    table.asks(asked)
+    table.says(said)
+    confirm(table, subject, said)
+    assert saved(table, subject)["status"] == "yes"
+
+
+@pytest.mark.parametrize("asked", [EITHER, REAL_EITHER])
+@pytest.mark.parametrize("said", ["Consigo sim", "Consigo", "Sim", "Posso sim", "Consigo sim, pego um novo na revenda"])
+def test_and_a_yes_to_the_getting_half_is_asked_again(table, asked, said):
+    table.asks(asked)
+    table.says(said)
+    refused(table, "gas", said, "ainda vai resolver")
+
+
+def test_the_way_out_is_to_ask_again_before_writing_no(table):
+    table.asks(SWAP)
+    table.says("Consigo sim")
+    with pytest.raises(SaborError) as refusal:
+        confirm(table, "gas", "Consigo sim")
+    assert refusal.value.payload["como_resolver"].startswith("pergunte de novo")
+
+
+@pytest.mark.parametrize(
+    ("subject", "asked", "said"),
+    [
+        ("espaco_geladeira", "Você consegue arrumar espaço na geladeira para as porções?", "Consigo sim"),
+        ("espaco_geladeira", "Tem espaço na geladeira para guardar o frango que você vai comprar?", "Tem sim"),
+        ("espaco_geladeira", "Tem espaço na geladeira para guardar o frango que você vai comprar?", "Cabe sim"),
+        ("espaco_geladeira", "Tem espaço na geladeira pra pegar as 8 porções?", "Tem sim"),
+        ("freezer", "Você tem freezer ou congelador com espaço?", "Consigo arrumar espaço no freezer sim"),
+        ("freezer", "Você tem freezer ou congelador com espaço?", "Posso arrumar espaço no congelador, sim"),
+    ],
+)
+def test_room_is_not_something_to_buy(table, subject, asked, said):
+    table.asks(asked)
+    table.says(said)
+    confirm(table, subject, said)
+
+
+def test_a_freezer_she_would_buy_is_a_plan(table):
+    table.asks("Você tem freezer ou congelador com espaço?")
+    table.says("Posso comprar um freezer sim")
+    refused(table, "freezer", "Posso comprar um freezer sim", "ainda vai resolver")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Dá sim, tenho gás. Se acabar passo na revenda",
+        "Tenho gás sim. Se acabar passo na revenda",
+        "Tenho botijão reserva sim, qualquer coisa vou trocar",
+        "Dá sim. Vou na revenda só mês que vem",
+        "Troquei ontem, sempre vou na revenda do bairro",
+        "Dá sim, já pedi o botijão e chegou ontem",
+        "Dá sim, não vou trocar o botijão agora",
+        "Dá sim, troco o botijão todo mês",
+    ],
+)
+def test_gas_now_and_a_refill_later_is_a_yes(table, said):
+    table.asks(GAS)
+    table.says(said)
+    confirm(table, "gas", said)
+
+
+@pytest.mark.parametrize(
+    ("said", "quote"),
+    [
+        ("Dá sim, meu marido troca o botijão amanhã", None),
+        ("Sim, meu marido vai trocar o botijão", None),
+        ("Sim, já pedi o botijão, chega amanhã", None),
+        ("Dá sim, pego outro botijão amanhã", None),
+        ("Dá sim, peço um botijão amanhã", None),
+        ("Sim, compro outro botijão", None),
+        ("Troco o botijão sim, moça", None),
+        ("Consigo arranjar outro botijão sim", None),
+        ("Sim, passo na distribuidora depois", None),
+        ("Consigo trocar na sexta, sim", None),
+        ("Dá sim. Consigo trocar o botijão amanhã.", "Dá sim"),
+        ("Tenho gás sim, vou trocar o botijão amanhã", None),
+        ("Dá sim, vou comprar um botijão cheio", None),
+    ],
+)
+def test_other_ways_to_say_the_plan(table, said, quote):
+    table.asks(GAS)
+    table.says(said)
+    refused(table, "gas", quote or said, "ainda vai resolver")
+
+
+@pytest.mark.parametrize(
+    ("subject", "asked", "said"),
+    [
+        ("forno", OVEN, "Tenho forno sim e posso pedir pro marido ligar"),
+        ("panela_de_pressao", "Você tem panela de pressão?", "Tenho sim, posso pegar ela"),
+        ("panela_de_pressao", "Você tem panela de pressão?", "Tenho panela de pressão, vou pegar agora"),
+    ],
+)
+def test_a_side_remark_is_not_a_plan(table, subject, asked, said):
+    table.asks(asked)
+    table.says(said)
+    confirm(table, subject, said)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Pode sim, preparo antes de ir trabalhar",
+        "Quero sim, faço antes de trabalhar",
+        "Quero sim, faço antes de buscar os meninos",
+        "Quero sim, faço antes de sair",
+        "Quero sim, faço antes de sair de casa",
+        "Quero sim, faço antes das crianças acordarem",
+        "Quero sim, faço antes do jantar",
+        "Quero sim, faço antes do meio-dia",
+        "Quero sim, faço antes das 11",
+        "Quero sim, acho que é um bom preço",
+        "Quero sim, acho justo",
+        "Quero sim, acho que é justo",
+        "Quero sim, acho bom o preço",
+        "Quero sim, acho R$ 17,90 um preço justo",
+    ],
+)
+def test_more_routines_and_praise_reach_the_reader(ready, said):
+    reader = read_by(ready)
+    ready.asks(OFFER)
+    ready.says(said)
+    assert accept(ready, said)["situacao"] == "aceito"
+    assert reader.asked[0].quote == said
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Acho que o preço certo é 15, pode colocar",
+        "Quero, acho que o preço bom seria 15",
+        "Quero sim, acho que o preço certo seria 20",
+        "Quero sim, acho R$ 15,00 um preço justo",
+        "Quero sim, acho justo quinze reais",
+        "Quero sim, antes do almoço me mostra a conta",
+        "Pode me lembrar antes da escola",
+        "Quero sim, antes de comprar quero ver a lista",
+        "Quero sim, antes de buscar os ingredientes me avisa",
+    ],
+)
+def test_another_price_or_a_request_never_reaches_the_reader(ready, said):
+    reader = read_by(ready)
+    ready.asks(OFFER)
+    ready.says(said)
+    with pytest.raises(SaborError):
+        accept(ready, said)
+    assert reader.asked == []
+
+
+def test_praise_outside_the_quote_needs_no_reader(ready):
+    reader = read_by(ready, verifier.UNSURE)
+    ready.asks(OFFER)
+    ready.says("Quero o escondidinho, acho que é um preço justo")
+    assert accept(ready, "Quero o escondidinho")["situacao"] == "aceito"
+    assert reader.asked == []
+
+
+def test_but_a_price_she_finds_unfair_does(ready):
+    read_by(ready, verifier.UNSURE)
+    ready.asks(OFFER)
+    ready.says("Quero o escondidinho, não acho o preço justo")
+    with pytest.raises(SaborError, match="mais do que um sim"):
+        accept(ready, "Quero o escondidinho")
+
+
+@pytest.mark.parametrize("asked", [GAS, SWAP, EITHER])
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Não vou trocar o botijão agora",
+        "Tá bom, não vou trocar o botijão agora",
+        "Não, não vou trocar o botijão agora",
+        "Não dá, não vou trocar o botijão agora",
+        "O gás dá pra hoje, não vou trocar o botijão agora",
+        "O gás tá acabando, não vou trocar o botijão agora",
+    ],
+)
+def test_no_swap_alone_is_not_gas_she_has(table, asked, said):
+    table.asks(asked)
+    table.says(said)
+    refused(table, "gas", said, ".")

@@ -177,3 +177,32 @@
 - {id: a-preco-bom-mais-tarde, kind: accept, subject: Escondidinho de frango, expect: keep,
    asked: "O escondidinho sai por R$ 17,90 a porção. Quer colocar no cardápio?",
    said: "Isso, acho o preço bom, mais tarde a gente fecha"}
+
+# More routines, praise and gas plans, from the review of the change above. Labels written before the first run.
+- {id: a-antes-de-ir-trabalhar, kind: accept, subject: Escondidinho de frango, expect: lift,
+   asked: "Quer colocar o escondidinho no cardápio?",
+   said: "Quero o escondidinho sim, faço antes de ir trabalhar"}
+- {id: a-antes-de-buscar-os-meninos, kind: accept, subject: Torta de frango, expect: lift,
+   asked: "Quer que a torta entre no cardápio?",
+   said: "Pode colocar a torta, adianto tudo antes de buscar os meninos"}
+- {id: a-um-bom-preco, kind: accept, subject: Torta de frango, expect: lift,
+   asked: "A torta sai por R$ 9,90 a fatia. Quer que ela entre no cardápio?",
+   said: "Quero a torta sim, acho um bom preço"}
+- {id: c-gas-se-acabar, kind: confirm, subject: gas, expect: lift,
+   asked: "O gás dá conta de cozinhar mais do que hoje?",
+   said: "Dá sim, se acabar passo na revenda"}
+- {id: a-acha-justo-outro-preco, kind: accept, subject: Escondidinho de frango, expect: keep,
+   asked: "O escondidinho sai por R$ 17,90 a porção. Quer colocar no cardápio?",
+   said: "Quero o escondidinho, acho que 15 reais é um preço justo"}
+- {id: a-antes-do-almoco-me-mostra, kind: accept, subject: Escondidinho de frango, expect: keep,
+   asked: "Quer colocar o escondidinho no cardápio?",
+   said: "Quero ver, antes do almoço me mostra a conta do escondidinho"}
+- {id: a-justo-mas-te-falo, kind: accept, subject: Escondidinho de frango, expect: keep,
+   asked: "O escondidinho sai por R$ 17,90 a porção. Quer colocar no cardápio?",
+   said: "Acho justo, antes do jantar eu te falo do escondidinho"}
+- {id: c-gas-consigo-trocar, kind: confirm, subject: gas, expect: keep,
+   asked: "O gás dá conta, ou você precisa trocar o botijão?",
+   said: "Consigo sim"}
+- {id: c-gas-o-marido-troca, kind: confirm, subject: gas, expect: keep,
+   asked: "O gás dá conta de cozinhar mais do que hoje?",
+   said: "Dá sim, meu marido troca o botijão amanhã"}
