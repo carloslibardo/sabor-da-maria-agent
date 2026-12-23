@@ -549,8 +549,11 @@ class Consultant:
             talk, at = self.evidence.exchanges(session), heard.index
             self._accept_proof(weighed.said_per(heard, price, *size, talk[at + 1 :], name, others))
             self._accept_proof(weighed.said_how_sold(talk, at, *size, sizes, name, others, price))
-            if not weighed.is_plain(talk, at, *size, sizes, name):
-                self._reader_agrees(verifier.by_weight(talk, at, name, price, size, sizes), weighed.the_question(*size, name))
+            if not weighed.is_plain(talk, at, *size, sizes, name, others, price):
+                about = weighed.about(talk, at, *size, name, others, price)
+                self._reader_agrees(
+                    verifier.by_weight(talk, at, name, price, size, sizes, about), weighed.way_out(talk, at, *size, name)
+                )
         elif page:
             self._accept_proof(weighed.shown_by_weight(page, price, *size, sizes, name, others))
         kept = {"smallest": str(min(sizes)), "largest": str(max(sizes))} if sizes else {}
@@ -932,7 +935,7 @@ class Consultant:
             return result.short
         raise SaborError(result.problem, result.fix)
 
-    def _reader_agrees(self, reading: verifier.Question, question: str) -> None:
+    def _reader_agrees(self, reading: verifier.Question, way_out: str) -> None:
         """A small purchase that hides what she spends is worse than one more question. Without a reader, or when it breaks, the rules decide."""
         if not self.reader:
             return
@@ -941,7 +944,7 @@ class Consultant:
             raise SaborError(
                 "pela conversa, não está claro que ela paga só pelo peso que levar",
                 "releia o que ela disse. Se o pacote é fechado ou tem preço próprio, guarde sem by_weight, com o preço dele; se ela contou o "
-                f"tamanho, envie pack_sizes; se não, pergunte só, com estas palavras, “{question}” e, com o sim, repita esta chamada",
+                f"tamanho e ele não foi, envie pack_sizes; {way_out}",
             )
 
     def _second_reading(self, question: verifier.Question) -> verifier.Verdict:
