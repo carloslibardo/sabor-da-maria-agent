@@ -170,6 +170,7 @@ class Consultant:
                 "pergunte os ingredientes e as quantidades da receita dela, sem completar",
             )
         portions, minutes = whole(portions, "porções"), whole(minutes, "tempo de preparo")
+        hers = self.evidence.find(session, own_recipe_quote).message if her_own else ""
         dish = {
             "name": name.strip(),
             "portions": portions,
@@ -182,7 +183,9 @@ class Consultant:
                 recipe.ingredient(i, pantry, source_text, her_own, self._she_changed(session, i), self._she_buys(session, i))
                 for i in ingredients
             ],
-            "requirements": catalog.declared(equipment or [], techniques or [], f"{steps}\n{recipe.preparation(page_text)}"),
+            "requirements": catalog.declared(
+                equipment or [], techniques or [], f"{steps}\n{recipe.preparation(page_text, hers)}"
+            ),
             "workarounds": {},
             "status": "candidate",
             "at": now(),
@@ -191,8 +194,12 @@ class Consultant:
         with self.store.change("recipe_register", {"dish": key, "source": source}) as state:
             state["dishes"][key] = dish
         result = {**self.dish_check(session, key), "ingredientes_registrados": [views.registered(i) for i in dish["ingredients"]]}
-        if (step := recipe.longest_step(page_text)) > minutes:
-            result["conferir"] = [f"a página tem uma etapa de {step} minutos, e aqui o preparo inteiro está com {minutes}"]
+        check = [] if her_own else [f"a página também pede “{line}”" for line in recipe.left_out(page_text, ingredients)[:5]]
+        if (step := recipe.longest_step(page_text, hers)) > minutes:
+            where = "a receita dela" if her_own else "a página"
+            check.append(f"{where} tem uma etapa de {step} minutos, e aqui o preparo inteiro está com {minutes}")
+        if check:
+            result["conferir"] = check
         return result
 
     def _she_changed(self, session: str | None, raw: dict) -> bool:
