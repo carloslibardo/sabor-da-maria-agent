@@ -834,3 +834,41 @@ def test_the_replay_prints_only_what_is_in_the_file():
     assert "⚙ web_extract ×2, kitchen_confirm" in text and "skill_view" not in text
     assert "✗ kitchen_confirm recusou: ela pôs um porém em forno" in text
     assert text.index("Tenho forno sim") < text.index("Que bom!") < text.index("Vamos lá.") < text.index("falhou em: x")
+
+
+def _story(tmp_path, turns):
+    saved = {"scenario": "02-forno-quebrado", "model": "claude-opus-5-5", "results": []}
+    talk_of = lambda n: {"turns": [{"user": f"fala {n}.{i}", "reply": f"resposta {n}.{i}", "tools": []} for i in (1, 2, 3)]}  # noqa: E731
+    saved["sessions"] = [talk_of(1), talk_of(2)]
+    (tmp_path / "02-forno-quebrado-1.json").write_text(json.dumps(saved), encoding="utf-8")
+    chapter = {
+        "title": "O forno quebrado",
+        "look": "Ela só conta quando é perguntada",
+        "file": "02-forno-quebrado-1",
+        "turns": turns,
+    }
+    out = io.StringIO()
+    replay.tell({"opening": ["Sabor da Maria"], "chapters": [chapter], "closing": ["Fim"]}, tmp_path, replay.Screen(0, out))
+    return re.sub(r"\x1b\[[\d;]*[A-Za-z]", "", out.getvalue())
+
+
+def test_a_story_shows_the_chosen_messages_and_says_what_it_cut(tmp_path):
+    text = _story(tmp_path, ["1.1", "1.3", "2.2"])
+    order = ["Sabor da Maria", "O forno quebrado", "Ela só conta", "fala 1.1", "1 mensagem cortada", "fala 1.3", "outro dia"]
+    order += ["1 mensagem cortada", "fala 2.2", "resposta 2.2", "1 mensagem cortada", "Fim"]
+    places, start = [], 0
+    for piece in order:
+        start = text.index(piece, start)
+        places.append(start)
+    assert places == sorted(places) and "fala 1.2" not in text and "fala 2.1" not in text
+
+
+def test_a_story_never_hides_the_verdict_nor_names_a_message_that_does_not_exist(tmp_path):
+    assert "resultado da avaliação da conversa inteira" in _story(tmp_path, ["1.1"])
+    with pytest.raises(ValueError, match="1.9"):
+        _story(tmp_path, ["1.9"])
+
+
+def test_the_reader_gets_time_to_read():
+    assert replay.reading_time("palavra " * 100) == pytest.approx(100 * 60 / replay.WORDS_PER_MINUTE)
+    assert replay.reading_time("oi") == replay.SHORTEST_PAUSE

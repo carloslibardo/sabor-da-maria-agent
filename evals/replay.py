@@ -3,9 +3,13 @@
     python -m evals.replay evals/results/<run>/conversations/02-forno-quebrado-1.json
     python -m evals.replay --speed 0 <file> [<file> ...]      no pauses, to read or to paste
     asciinema rec -c "python -m evals.replay <file>" demo.cast
+    python -m evals.replay --story docs/demo/roteiro.yaml --from <folder with the .json files>
 
 Every word on the screen comes from the file: what the simulated customer wrote, which tools the agent called and whether each call was
 refused, and what the agent answered. The only thing left out is the wait between the messages.
+
+A story shows chosen messages of several conversations, with a card before each one. It says on the screen how many messages it cut and what
+the evaluation said about the whole conversation.
 """
 
 from __future__ import annotations
@@ -21,6 +25,9 @@ import yaml
 
 HERE = Path(__file__).parent
 WIDTH = 96
+WORDS_PER_MINUTE = 240
+SHORTEST_PAUSE = 1.8
+CLEAR = "\033[2J\033[H"
 BOLD, DIM, GREEN, YELLOW, RED, CYAN, RESET = "\033[1m", "\033[2m", "\033[32m", "\033[33m", "\033[31m", "\033[36m", "\033[0m"
 
 
@@ -82,6 +89,30 @@ class Screen:
             self.line()
 
 
+def reading_time(text: str) -> float:
+    return max(SHORTEST_PAUSE, len(text.split()) * 60 / WORDS_PER_MINUTE)
+
+
+def show_turn(turn: dict, screen: Screen, pause: float | None = None) -> None:
+    screen.line(f"\n{BOLD}Dona Maria{RESET}")
+    screen.typed(turn["user"])
+    screen.pause(0.6)
+    for line in tool_lines(turn.get("tools", [])):
+        screen.line(line, after=0.5)
+    screen.line(f"{BOLD}{CYAN}Consultora{RESET}")
+    lines = wrapped(turn["reply"])
+    each = 0.22 if pause is None else pause / max(1, len(lines))
+    for line in lines:
+        screen.line(line, after=each)
+    screen.pause(SHORTEST_PAUSE)
+
+
+def verdict_of(run: dict) -> str:
+    failed = [r["name"] for r in run.get("results", []) if not r["passed"]]
+    checks = len(run.get("results", []))
+    return f"{RED}falhou em: {', '.join(failed)}{RESET}" if failed else f"{GREEN}passou em {checks} de {checks} checagens{RESET}"
+
+
 def play(run: dict, screen: Screen) -> None:
     scenario = scenario_of(run)
     screen.line(f"{BOLD}{CYAN}{'─' * WIDTH}{RESET}")
@@ -97,29 +128,66 @@ def play(run: dict, screen: Screen) -> None:
         if len(run["sessions"]) > 1:
             screen.line(f"\n{YELLOW}── conversa {number}{' (outro dia)' if number > 1 else ''} ──{RESET}", after=1.0)
         for turn in session["turns"]:
-            screen.line(f"\n{BOLD}Dona Maria{RESET}")
-            screen.typed(turn["user"])
-            screen.pause(0.6)
-            for line in tool_lines(turn.get("tools", [])):
-                screen.line(line, after=0.5)
-            screen.line(f"{BOLD}{CYAN}Consultora{RESET}")
-            for line in wrapped(turn["reply"]):
-                screen.line(line, after=0.22)
-            screen.pause(1.8)
-    failed = [r["name"] for r in run.get("results", []) if not r["passed"]]
-    checks = len(run.get("results", []))
-    verdict = (
-        f"{GREEN}passou em {checks} de {checks} checagens{RESET}" if not failed else f"{RED}falhou em: {', '.join(failed)}{RESET}"
-    )
-    screen.line(f"\n{DIM}resultado da avaliação:{RESET} {verdict}", after=3.0)
+            show_turn(turn, screen)
+    screen.line(f"\n{DIM}resultado da avaliação:{RESET} {verdict_of(run)}", after=3.0)
+
+
+def card(lines: list[str], screen: Screen, clear: bool = True) -> None:
+    """The first line is the title. The rest says what to look at."""
+    title, *rest = lines
+    screen.line(f"{CLEAR if clear else ''}{BOLD}{CYAN}{'─' * WIDTH}{RESET}")
+    screen.line(f"{BOLD}{title}{RESET}\n")
+    for text in rest:
+        for line in wrapped(text, ""):
+            screen.line(line)
+    screen.line(f"{BOLD}{CYAN}{'─' * WIDTH}{RESET}", after=reading_time(" ".join(lines)) + 1)
+
+
+def cut(count: int, screen: Screen) -> None:
+    if count:
+        screen.line(f"\n{DIM}  (… {count} {'mensagem cortada' if count == 1 else 'mensagens cortadas'}){RESET}", after=0.8)
+
+
+def tell(story: dict, folder: Path, screen: Screen) -> None:
+    card(story["opening"], screen)
+    for number, chapter in enumerate(story["chapters"], 1):
+        run = json.loads((folder / f"{chapter['file']}.json").read_text(encoding="utf-8"))
+        wanted = [str(turn) for turn in chapter["turns"]]
+        turns = {f"{s}.{t}": turn for s, talk in enumerate(run["sessions"], 1) for t, turn in enumerate(talk["turns"], 1)}
+        if missing := [turn for turn in wanted if turn not in turns]:
+            raise ValueError(f"{chapter['file']} has no message {', '.join(missing)}")
+        card([f"{number}. {chapter['title']}", chapter["look"]], screen)
+        skipped, session = 0, "1"
+        for place, turn in turns.items():
+            if place not in wanted:
+                skipped += 1
+                continue
+            if place.split(".")[0] != session:
+                session = place.split(".")[0]
+                screen.line(f"\n{YELLOW}── outro dia ──{RESET}", after=1.0)
+            cut(skipped, screen)
+            skipped = 0
+            show_turn(turn, screen, reading_time(turn["reply"]))
+        cut(skipped, screen)
+        screen.line(
+            f"\n{DIM}{chapter['file']}, {run.get('model', '')}. resultado da avaliação da conversa inteira:{RESET} {verdict_of(run)}",
+            after=3.0,
+        )
+    card(story["closing"], screen)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("files", nargs="+", type=Path)
+    parser.add_argument("files", nargs="*", type=Path)
+    parser.add_argument("--story", type=Path, help="a file that says which messages of which conversations to show")
+    parser.add_argument("--from", dest="folder", type=Path, default=Path("."), help="where the conversations of the story are")
     parser.add_argument("--speed", type=float, default=1.0, help="2 plays twice as fast; 0 prints without pauses")
     args = parser.parse_args()
     screen = Screen(args.speed)
+    if args.story:
+        tell(yaml.safe_load(args.story.read_text(encoding="utf-8")), args.folder, screen)
+    elif not args.files:
+        parser.error("give a conversation file or a --story")
     for file in args.files:
         play(json.loads(file.read_text(encoding="utf-8")), screen)
         screen.line()
