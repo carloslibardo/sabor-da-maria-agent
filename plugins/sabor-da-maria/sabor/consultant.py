@@ -97,15 +97,31 @@ class Consultant:
             if stock_quantity is not None:
                 update["after_cooked"] = _last_cooked(state)
             state["pantry_updates"][found.key] = {**update, "quote": quote, "at": now()}
-        if stock_quantity is not None:
-            self._keep_purchases(books, found.key)
+        kept = {}
+        if stock_quantity is not None and not self._found_without_shopping(heard, found.key):
+            kept = self._keep_purchases(books, found.key)
         books = self.books()
         result = {"ok": True, "item": views.pantry_item(books.pantry.items[found.key], books.ledger)}
         if stock_quantity is not None:
             result |= views.counted(Decimal(update["stock"]), books.pantry.items[found.key], books.ledger)
+        if kept:
+            result["conferir"] = (
+                f"contei a compra de {found.name} como já feita. Se ela não disse que comprou, pergunte se já comprou; "
+                "se ainda não, chame de novo com a resposta dela na conversa, e o dinheiro volta"
+            )
         return {**result, "alertas": self.alerts(books)}
 
-    def _keep_purchases(self, before: Books, item: str) -> None:
+    def _found_without_shopping(self, heard: proof.Heard, item: str) -> bool:
+        """She found more at home and did not go shopping: a purchase that was only planned is not money spent."""
+        if not proof.did_not_buy(heard):
+            return False
+        with self.store.change("not_bought", {"item": item}) as state:
+            for dish in state["dishes"].values():
+                if "cooked" not in dish:
+                    dish.get("bought", {}).pop(item, None)
+        return True
+
+    def _keep_purchases(self, before: Books, item: str) -> dict:
         """A higher count must not erase a purchase of an accepted dish: the packages it no longer asks for are at home, paid."""
         after = self.books()
         gone = {}
@@ -114,12 +130,13 @@ class Consultant:
             if packs[0] > packs[1] and "cooked" not in after.state["dishes"][key]:
                 gone[key] = packs[0] - packs[1]
         if not gone:
-            return
+            return gone
         with self.store.change("bought", {"item": item, "packs": gone}) as state:
             for key, packs in gone.items():
                 bought = state["dishes"][key].setdefault("bought", {})
                 packs += bought.get(item, {}).get("packs", 0)
                 bought[item] = {**state["offers"][item], "packs": packs}
+        return gone
 
     def _pack(self, heard: proof.Heard, found: PantryItem, quantity: object, unit: str, before: dict) -> dict:
         if found.unit != "un" and not before.get("pack"):

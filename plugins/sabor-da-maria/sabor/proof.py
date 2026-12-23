@@ -1014,11 +1014,31 @@ def _about_cooking(heard: Heard, dish: str, others: list[str]) -> Refusal | None
     for first, last in _places(clauses, heard.quote):
         _, sentence, _ = _around(clauses, first, last)
         if _NOT_YET.search(" ".join(c.words for c in sentence).replace("mais ou menos", "")):
-            return Refusal("isso é um palpite, não o que aconteceu", "pergunte depois que ela fizer o prato")
+            return Refusal(
+                "isso é um palpite, não o que aconteceu", "se ela já fez, peça o número certo; se não fez, espere ela fazer"
+            )
     said = _stems(heard.message)
     if said & (_stems_of(others) - _stems(dish)) and not said & (_stems(dish) - _stems_of(others)):
         return Refusal(f"ela falou de outro prato, não de {dish}", "guarde no prato que ela citou, ou pergunte qual foi")
     return None
+
+
+_BOUGHT = re.compile(r"\b(comprei|compramos|trouxe|trouxemos|fui (no|ao) mercado|voltei do mercado|fiz (a|as) compras?)\b")
+_NOT_BOUGHT = re.compile(
+    r"\b(nao (comprei|compramos|fui|trouxe|fiz)|ainda nao|(achei|tinha|sobrou|encontrei) .*\b(aqui|em casa|armario|geladeira|freezer|despensa)"
+    r"|(achei|encontrei) mais|ja tinha)\b"
+)
+
+
+def did_not_buy(heard: Heard) -> bool:
+    """Her last words on the matter say that this came from home and not from the market."""
+    for text in reversed((heard.message, *heard.later)):
+        words = norm(text)
+        if _NOT_BOUGHT.search(words):
+            return True
+        if _BOUGHT.search(words):
+            return False
+    return False
 
 
 def _stems_of(names: list[str]) -> set[str]:

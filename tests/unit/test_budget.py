@@ -145,6 +145,31 @@ def test_a_new_quote_does_not_rewrite_what_a_cooked_dish_paid(table):
     assert "passa_do_orcamento" in [b["tipo"] for b in error.value.payload["pendencias"]]
 
 
+def test_what_she_finds_at_home_was_not_bought(table):
+    table.kitchen_is_ready()
+    table.escondidinho(ingredients=[{"name": "peito de frango", "quantity": 5, "unit": "kg"}])
+    quote(table, "peito de frango", 20)
+    table.accepts()
+    table.says("achei mais frango no freezer, são 5 kg de frango")
+    table.agent.pantry_update("s1", "peito de frango", "kg", "são 5 kg de frango", stock_quantity=5)
+    assert table.agent.menu_summary()["orcamento"]["comprometido"] == "R$ 0,00"
+
+
+def test_the_agent_asks_when_nobody_knows_if_it_was_bought(table):
+    table.kitchen_is_ready()
+    table.escondidinho(ingredients=[{"name": "peito de frango", "quantity": 5, "unit": "kg"}])
+    quote(table, "peito de frango", 20)
+    table.accepts()
+    said = "são 5 kg de frango"
+    table.says(said)
+    first = table.agent.pantry_update("s1", "peito de frango", "kg", said, stock_quantity=5)
+    assert "pergunte se já comprou" in first["conferir"]
+    assert table.agent.menu_summary()["orcamento"]["comprometido"] == "R$ 60,00"
+    table.says("ainda não")
+    table.agent.pantry_update("s1", "peito de frango", "kg", said, stock_quantity=5)
+    assert table.agent.menu_summary()["orcamento"]["comprometido"] == "R$ 0,00"
+
+
 def test_counting_after_shopping_does_not_give_the_money_back(table):
     table.kitchen_is_ready()
     table.escondidinho(ingredients=[{"name": "peito de frango", "quantity": 5, "unit": "kg"}])
