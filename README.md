@@ -184,10 +184,10 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.189 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.360 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade | 14 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3` |
+| Conversas reais | O comportamento com um modelo de verdade | 16 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | `python -m evals.second_reading` |
 
 Só as duas últimas camadas chamam modelo. Com `--auth claude-login` elas usam a assinatura do Claude já logada na máquina, sem chave de API; sem

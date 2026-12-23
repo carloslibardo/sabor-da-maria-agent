@@ -73,7 +73,7 @@ nos cenários 07 e 13, então a troca não é urgente.
 
 ## 5. Verificador por modelo para as provas
 
-**O problema.** Para aceitar "tenho forno e funciona", o código lê a frase dela com regras de linguagem. São 969 linhas em `proof.py` e 577
+**O problema.** Para aceitar "tenho forno e funciona", o código lê a frase dela com regras de linguagem. São 1.203 linhas em `proof.py` e 688
 testes, depois de 15 rodadas de correção. Regras de linguagem erram para os dois lados:
 
 - Recusam o que está certo. No cenário 10: "o forno funciona bem, esquenta direitinho. Mas essa receita de espinafre eu não faço". O "mas" foi lido

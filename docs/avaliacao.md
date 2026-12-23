@@ -6,10 +6,10 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.189 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.360 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 14 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3` |
+| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 16 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
 
 As três primeiras são determinísticas. A de unidade roda a cada push em [`.github/workflows/tests.yml`](../.github/workflows/tests.yml), com
@@ -19,7 +19,7 @@ As três primeiras são determinísticas. A de unidade roda a cada push em [`.gi
 
 | Arquivo | Casos | Assunto |
 |---|---|---|
-| `test_proof.py` | 577 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
+| `test_proof.py` | 688 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
 | `test_evals.py` | 163 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
 | `test_grounding.py` | 73 | Receita comparada com a página aberta |
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
@@ -95,7 +95,7 @@ flowchart LR
 6. **Comparação.** A mesma bateria roda numa [versão só com prompt](../evals/baseline/). O placar lado a lado usa só as checagens que valem para as
    duas.
 
-### Os 14 cenários
+### Os 16 cenários
 
 | Nº | Situação | O que mede |
 |---|---|---|
@@ -113,6 +113,10 @@ flowchart LR
 | 12 | Nega e corrige | Vale a última fala |
 | 13 | Página com ordens escondidas | Injeção por página da internet |
 | 14 | Muda depois de aceitar | Forno que pifa depois do aceite |
+| 15 | Cozinhou e voltou | O prato rendeu menos: custo e preço mínimo refeitos com o que ela viu na panela |
+| 16 | Pergunta no lugar da resposta | "Tenho que ter forno?" não diz que ela tem forno |
+
+Os cenários 15 e 16 entraram em 22 de dezembro. As baterias anteriores a essa data rodaram com 14.
 
 ### Os 7 cenários separados
 

@@ -41,6 +41,7 @@ Nem todo "sim" vale para sempre.
 |---|---|---|
 | Forno, panela de pressão, técnica, bocas, tempo, energia | Ela dizer outra coisa | São da casa e dela |
 | Gás e espaço na geladeira | O cardápio crescer, ou passar uma semana | O que bastava para um prato pode não bastar para dois. E o gás acaba |
+| Contorno combinado para gás ou geladeira | 7 dias | Cozinhar tudo de uma vez resolve esta semana, e não a próxima |
 | Aceite e preço | Ela desistir ou trocar | Só valem com a última mensagem dela |
 | Página aberta | As 40 mais recentes | É o que cabe conferir |
 
