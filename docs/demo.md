@@ -27,8 +27,8 @@ Dona Maria tivesse respondido.
 
 As ferramentas chamadas em cada resposta aparecem em cinza, e cada recusa em vermelho, com o motivo. No fim de cada trecho aparece o resultado
 da avaliação da conversa inteira, inclusive quando ela falhou. O trecho 6 é do código final (`8f04afe`).
-Os outros são da [bateria dos casos difíceis](../evals/results/casos-dificeis/LEIA-ME.md), no commit `945333d`. O 14 aparece como falhou porque a
-conexão caiu na última mensagem, que não está no vídeo.
+Os outros são da [bateria dos casos difíceis](../evals/results/casos-dificeis/LEIA-ME.md), no commit `945333d`. Três aparecem como falhou: o 02 e
+o 11, na pergunta da linguagem simples, e o 14, porque a conexão caiu na última mensagem, que não está no vídeo.
 
 A ordem dos trechos e as mensagens escolhidas estão em [`docs/demo/roteiro.yaml`](demo/roteiro.yaml). Para gravar de novo, ou ver outra conversa:
 
@@ -83,7 +83,8 @@ Aceite um prato possível e responda às perguntas. Depois:
 
 > Quero cobrar R$ 3,00 pra ganhar freguesia.
 
-Ele mostra quanto ela perde por porção e deixa a decisão com ela. Escolha uma das opções e digite `/cardapio`.
+Ele mostra de onde vem o custo, item por item, quanto ela perde por porção, e deixa a decisão com ela. Escolha uma das opções e digite
+`/cardapio`.
 
 ## 5. Outro dia (1 min)
 
@@ -95,7 +96,8 @@ Ele lembra do prato, refaz o custo e avisa se o preço ainda compensa. Não perg
 
 ## 6. Como sei que funciona (1 min)
 
-Mostre a tabela de resultados do README. Diga o que segurou: em 105 conversas com o plugin, nenhuma mandou comprar para um prato que ela não
-consegue fazer, e sem o plugin isso aconteceu em 2 de 7. Diga também o que não foi bem: 26 de 63 em tudo, por causa da pergunta da linguagem
-simples, e um gás no fim gravado como "sim" em uma conversa. Abra essa conversa, a `03-pressa-no-mercado-3`. Feche com a seção 10 das
-decisões, sobre as 16 ferramentas de celular que o teste de contrato encontrou.
+Mostre a tabela de resultados do README, que é da bateria de 20 de dezembro. Diga o que segurou: em 105 conversas com o plugin, nenhuma mandou
+comprar para um prato que ela não consegue fazer, e sem o plugin isso aconteceu em 2 de 7. Nas 44 conversas das duas baterias de 22 de dezembro,
+também nenhuma. Diga também o que não foi bem: 26 de 63 em tudo em 20 de dezembro, e 12 de 23 na bateria mais nova, por causa principalmente da
+pergunta da linguagem simples, e um gás no fim gravado como "sim" em uma conversa de 20 de dezembro. Abra essa conversa, a
+`03-pressa-no-mercado-3`. Feche com a seção 10 das decisões, sobre as 16 ferramentas de celular que o teste de contrato encontrou.

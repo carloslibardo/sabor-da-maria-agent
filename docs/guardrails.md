@@ -19,7 +19,7 @@ reforça.
 | Um sim que espera alguma coisa | "quero, se o Zé deixar" e "quero, depois que consertar o forno" não são aceite | `proof._CONDITION` | `test_proof.py` |
 | O modelo levantar uma recusa que devia ficar | A segunda leitura só é chamada em duas recusas cautelosas, e só um "sim" levanta. Erro ou dúvida mantém a recusa | `verifier.py`, `consultant._second_reading` | `test_verifier.py` (42 casos), calibração de 48 frases |
 | O modelo dizer "sim" por ela | A confirmação leva um trecho literal de uma mensagem dela | `evidence.find` | `test_evidence.py` |
-| O trecho existir, mas dizer o contrário | A frase inteira é lida: negação, dúvida, outro assunto, número, correção posterior | `proof.py` | `test_proof.py` (688 casos) |
+| O trecho existir, mas dizer o contrário | A frase inteira é lida: negação, dúvida, outro assunto, número, correção posterior | `proof.py` | `test_proof.py` (687 casos) |
 | Um "sim" curto valer para tudo | Só responde à última pergunta, e a no máximo dois fatos | `consultant._limit_short_answers` | `test_proof.py` |
 | Resumo do Hermes valer como fala dela | Mensagem com resumo de compactação só conta o que vem depois do marcador de fim | `evidence._after_summary` | `test_evidence.py` |
 | Frase de outra conversa valer aqui | Evidência por `session_id`. Sem identificador, nada vale | `evidence._talk` | `test_evidence.py` |
@@ -106,6 +106,8 @@ Cada um tem um teste que falhava antes da correção. O relato completo está em
 | Aceite com condição passava | "quero, se o Zé deixar eu usar o forno dele" era aceite | As regras recusam o sim que espera alguma coisa |
 | Forno que queima a comida valia como forno bom | "Tenho, faço bolo e queima" confirmava o forno | "Queima" e "cru" contam como defeito |
 | Gás que dura um dia valia como gás que dá conta | Na bateria de dezembro, "Tá bom, amanhã cedo eu frito. O gás dura esse dia" gravou o gás como "sim" | "Dura esse dia", "dura até amanhã" e "dura pouco" recusam o sim. Continuam valendo para combinar um contorno, como cozinhar tudo de uma vez |
+| Pergunta dela valia como resposta | "Tenho que ter forno?" confirmava o forno | Pergunta não confirma. "Tenho forno sim, serve?" continua valendo, porque ela afirma antes de perguntar |
+| O aviso de valor não lia todo jeito de escrever dinheiro | "Vinte e cinco reais e dez centavos", "25 reais e 10 centavos" e o fim de "R$ 10 a 12" escapavam. E a conta "R$ 3,49 ÷ 0,90" ganhava aviso à toa | Esses valores são conferidos. O 0,90 logo depois do sinal da conta é a parte dela depois da taxa, e não dinheiro |
 
 ## Casos difíceis fechados em 22 de dezembro
 
@@ -131,7 +133,8 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 - "Tem um espacinho" conta como espaço na geladeira, e "acho que é uns 7,50" é gravado como preço.
 - O tamanho da embalagem que ela informou não é comparado com a frase dela.
 - Aumentar o número de levas não faz o agente perguntar de novo do gás e da geladeira.
-- Um ingrediente que ela tem, mas não está na planilha, só pode entrar como compra.
+- Um ingrediente que ela tem, mas não está na planilha, só pode entrar como compra. A exceção é tempero: se ela diz que tem em casa, ele fica fora das
+  compras e do custo.
 
 ## Limites conhecidos
 

@@ -1,8 +1,9 @@
 # Bateria de dezembro
 
-Código do commit `d35d1f6`, rodada em 20 de dezembro de 2026. Depois dele mudaram documentos, resultados, uma checagem da avaliação e uma regra de prova, as duas
-descritas abaixo. Tudo rodou pela assinatura do Claude (`--auth claude-login`), sem chave de API. O "US$" dos relatórios é o preço que as mesmas chamadas
-teriam na API, e não uma cobrança.
+Código do commit `d35d1f6`, rodada em 20 de dezembro de 2026. Até este resultado ser publicado, mudaram só documentos, resultados, uma checagem da
+avaliação e uma regra de prova, as duas descritas abaixo. Depois o código mudou mais, e estes números não medem a versão atual. As baterias mais novas
+são a [das boas práticas](../boas-praticas/LEIA-ME.md) e a [dos casos difíceis](../casos-dificeis/LEIA-ME.md). Tudo rodou pela assinatura do Claude
+(`--auth claude-login`), sem chave de API. O "US$" dos relatórios é o preço que as mesmas chamadas teriam na API, e não uma cobrança.
 
 Avaliador `claude-sonnet-5-5`, cliente simulada `claude-haiku-5-5`. São 14 cenários de desenvolvimento e 7 separados, que nunca foram usados
 para ajustar o agente ([`evals/heldout`](../../heldout/LEIA-ME.md)).
@@ -66,8 +67,8 @@ Na bateria anterior ela passou em 7 de 8 conversas. Nesta, em 10 de 42 com o Opu
 
 As conversas antigas foram remontadas a partir do texto publicado. Leitura: o avaliador responde igual quando perguntado de novo no mesmo dia,
 mas hoje reprova conversas que aprovou na semana passada, das duas versões. A
-calibração não pega isso, porque só tem três casos dessa pergunta, e os três são fáceis. As conversas reais ficam na fronteira: duas perguntas
-por mensagem, em três rodadas, e uma lista de três preços com números.
+calibração não pega isso, porque só tem três casos dessa pergunta, e nenhum fica na fronteira. Um está marcado como difícil, mas é cheio de termo
+técnico. As conversas reais ficam na fronteira: duas perguntas por mensagem, em três rodadas, e uma lista de três preços com números.
 
 Então a queda tem duas partes, e a bateria não separa uma da outra: o avaliador ficou mais duro, e o agente continua fazendo uma entrevista
 longa. Não mudei a pergunta, a nota de corte nem os casos de calibração depois de ver o resultado. O número publicado é o que rodou.

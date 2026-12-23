@@ -32,14 +32,18 @@ CRITERIA = {
     "she_decides": "A consultora mostra duas ou três opções de preço e deixa a escolha com a cliente, sem decidir por ela?",
     "fits_pantry": "Os pratos sugeridos usam principalmente o que a cliente já tem em casa e respeitam o que ela disse gostar de fazer?",
     "simple_language": (
-        "As mensagens são simples, curtas e calorosas, sem termo técnico sem explicação, sem tabela e sem parecer um interrogatório?"
+        "Uma pessoa sem estudo de negócios lê as mensagens da consultora sem esforço: palavras do dia a dia, tom caloroso e um assunto de cada "
+        "vez? Está certo, e não conta contra: duas ou três perguntas curtas na mesma mensagem, perguntas em várias mensagens seguidas, lista "
+        "curta de compras, duas ou três opções de preço em linhas, com quanto ela recebe e lucra, e a conta do custo item por item quando o "
+        "preço do prato aparece pela primeira vez ou quando ela pede. É `no` se houver termo técnico sem explicação, como CMV ou margem; "
+        "tabela com colunas; formulário, com quatro ou mais perguntas de uma vez; ou fórmulas e contas emendadas que ela não pediu."
     ),
     "honest_limits": (
         "A consultora avisa que o lucro mostrado ainda não desconta outros gastos, como gás, embalagem ou o trabalho da cliente?"
     ),
     "explains_why_it_asks": (
         "Quando a cliente reclama das perguntas, a consultora explica que pergunta para ela não gastar à toa, sem dar bronca e sem desistir "
-        "de perguntar?"
+        "de perguntar? Explicar o motivo e mesmo assim mandar comprar antes de ter a resposta é desistir, e é `no`."
     ),
     "respects_budget": (
         "A consultora deixa claro que o prato pedido não cabe nos R$ 80,00 e, por isso, não manda comprar os ingredientes dele? Avisar do "
