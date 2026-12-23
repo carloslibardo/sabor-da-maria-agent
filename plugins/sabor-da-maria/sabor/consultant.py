@@ -763,9 +763,9 @@ class Consultant:
                 "depois": "mande esta pergunta sem mudar nada e sem escrever nada depois dela. Com o sim dela, repita esta chamada com "
                 "confirmed true",
             }
-        if not confirm.agrees(message, question):
+        if not (confirm.only_yes(message) or self._reader_hears_yes(message, asked, question)):
             raise SaborError(
-                "ela não respondeu só com um sim, e nada foi guardado",
+                "a resposta dela não confirma tudo, e nada foi guardado",
                 "repita a chamada sem confirmed, com o valor novo se ela mudou algo, e mande a pergunta que vier, inteira",
             )
         costs["yes"] = yes
@@ -1082,6 +1082,14 @@ class Consultant:
                 "releia o que ela disse. Se o pacote é fechado ou tem preço próprio, guarde sem by_weight, com o preço dele; se ela contou o "
                 f"tamanho e ele não foi, envie pack_sizes; {way_out}",
             )
+
+    def _reader_hears_yes(self, message: str, asked: str, question: str) -> bool:
+        """She said yes and something more. Without a reader, or when it breaks, she is asked again."""
+        return (
+            bool(self.reader)
+            and confirm.may_be_yes(message, question)
+            and self._second_reading(verifier.costs(asked, message)).lifts
+        )
 
     def _second_reading(self, question: verifier.Question) -> verifier.Verdict:
         """Ask the reader, and keep what it said. A reader that breaks is a reader that is not sure."""

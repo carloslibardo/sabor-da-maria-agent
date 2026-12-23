@@ -67,6 +67,8 @@ uma beleza". O modelo recebe a pergunta do agente, a mensagem dela, o trecho cit
 `incerto`. As mensagens vão marcadas como dado, e a instrução manda ignorar ordens dentro delas. Cada veredito fica em `verifier.jsonl`.
 Na compra por peso ele trabalha ao contrário: as regras já aceitaram, ele lê sempre, e só pode segurar a compra. Ver a
 [decisão 7](decisoes.md#7-custo-pelo-uso-orçamento-pela-embalagem).
+Nos gastos da cozinha, o sim puro vale na hora. O sim com mais texto só chega ao leitor se não trouxer número que a pergunta não tem, e só um "sim"
+do leitor guarda. Sem leitor, ou se ele falhar, o agente pergunta de novo. Ver a [decisão 24](decisoes.md#24-embalagem-gás-e-luz-são-uma-segunda-conta).
 `SABOR_VERIFIER=off` desliga. O porquê e a medida estão na [decisão 21](decisoes.md#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim).
 
 **O custo dessa escolha.** Regra de linguagem erra para os dois lados. Aqui ela erra para o lado de perguntar outra vez: no cenário 10 da rodada
@@ -140,8 +142,8 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 
 ## Limites conhecidos
 
-- **A trava tem uma parte que não é determinística.** A segunda leitura é um modelo. Ela só pode levantar duas recusas, foi medida em 48
-  frases e nunca inventa um sim, mas uma frase que ela leu certo uma vez pode ler errado em outra.
+- **A trava tem uma parte que não é determinística.** A segunda leitura é um modelo. Ela só pode levantar duas recusas e aceitar um sim aos gastos da
+  cozinha que veio com mais texto. Foi medida em 48 frases e 76 respostas e nunca inventa um sim, mas uma frase que ela leu certo uma vez pode ler errado em outra.
 
 - **O aviso de valor confere o número, e não o lugar.** Um valor verdadeiro usado no lugar errado passa.
 - **Recusar e desistir não pedem prova de sentido.** `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela. São a direção segura: nada é

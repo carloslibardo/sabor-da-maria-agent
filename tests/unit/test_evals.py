@@ -873,6 +873,19 @@ def test_the_calibration_of_the_purchase_by_weight():
     assert not [c["id"] for c in kept if second_reading.question(c)[1] == "accepts"], "nothing to stop may skip the reader"
 
 
+COSTS_SAID = second_reading.load(second_reading.COSTS) + second_reading.load(second_reading.COSTS_UNSEEN)
+
+
+def test_the_calibration_of_the_kitchen_costs():
+    kept = [c for c in COSTS_SAID if c["expect"] == "keep"]
+    assert len(COSTS_SAID) == len({c["id"] for c in COSTS_SAID}) and len(kept) > len(COSTS_SAID) / 2
+    routes = {c["id"]: second_reading.question(c)[1] for c in COSTS_SAID}
+    assert all(routes[c["id"]] == "reader" for c in COSTS_SAID if c["expect"] == "lift"), "a yes with more is for the reader"
+    assert sum(routes[c["id"]] == "reader" for c in kept) >= 20 and all(routes[c["id"]] != "accepts" for c in kept)
+    asked = [second_reading.question(c)[0] for c in COSTS_SAID]
+    assert all(q.kind == "kitchen_costs" and q.instructions == verifier.COSTS_INSTRUCTIONS for q in asked)
+
+
 def test_the_report_counts_the_purchases_by_weight_apart():
     run_ = graded("a", 1, True, True)
     run_["readings"] = [

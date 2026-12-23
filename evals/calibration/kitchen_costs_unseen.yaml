@@ -1,0 +1,90 @@
+# Escritas antes da primeira medida e nunca usadas para mudar as instruções do leitor.
+# As perguntas, como o código escreve. Cada caso aponta para uma.
+- id: u-lift-01
+  expect: lift
+  lines: &had ["marmita: pacote com 50 por R$ 35,00. Você já tem, e não sai do dinheiro das compras", "gás: botijão de 13 kg por R$ 120,00", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, como antes"]
+  said: "Isso aí, minha filha, tá tudo certinho. Vê pra mim quanto que fica no meu bolso."
+- id: u-lift-02
+  expect: lift
+  lines: *had
+  said: "Certo. O botijão ainda tá pela metade, mas foi esse preço mesmo. E aí, dá quanto por marmita?"
+- id: u-lift-03
+  expect: lift
+  lines: *had
+  said: "É isso. As marmitinhas estão guardadas no armário desde o mês passado."
+- id: u-lift-04
+  expect: lift
+  lines: &only ["marmita: pacote com 50 por R$ 35,00. Você já tem, e não sai do dinheiro das compras", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, como antes"]
+  said: "Sim, essas eu já tinha comprado antes, tão aqui em casa. O gás te falo depois."
+- id: u-lift-05
+  expect: lift
+  lines: &buy ["marmita: pacote com 50 por R$ 35,00", "gás: botijão de 13 kg por R$ 120,00", "falta comprar com o dinheiro das compras: 1 x marmita com 50 a R$ 35,00, total R$ 35,00", "do dinheiro das compras, R$ 39,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50"]
+  said: "Pode ser, certo. Amanhã passo na loja e compro as marmitas. Me fala o lucro."
+- id: u-lift-06
+  expect: lift
+  lines: &paid ["marmita: pacote com 50 por R$ 35,00. Você comprou 1 com o dinheiro das compras: R$ 35,00", "gás: botijão de 13 kg por R$ 120,00", "do dinheiro das compras, R$ 39,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50"]
+  said: "Certo, esse pacote eu já paguei com o dinheiro das compras mesmo."
+- id: u-lift-07
+  expect: lift
+  lines: &bill ["luz: conta de R$ 120,00 com 150 kWh"]
+  said: "Correto, essa foi a conta de luz do mês passado. Vamos ver quanto dá?"
+- id: u-lift-08
+  expect: lift
+  lines: &foil ["marmita de alumínio: pacote com 50 por R$ 35,00", "gás: botijão de 13 kg por R$ 120,00", "falta comprar com o dinheiro das compras: 1 x marmita de alumínio com 50 a R$ 35,00, total R$ 35,00", "do dinheiro das compras, R$ 39,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50"]
+  said: "Sim, a de alumínio. Quanto sobra no estrogonofe?"
+- id: u-keep-01
+  expect: keep
+  lines: *had
+  said: "Certo, só que o botijão eu dividi com a minha vizinha, paguei metade."
+- id: u-keep-02
+  expect: keep
+  lines: *had
+  said: "Isso, mas esse pacote acabou, vou ter que comprar outro."
+- id: u-keep-03
+  expect: keep
+  lines: *had
+  said: "Sim, o preço é esse, mas acho que vinha menos marmita no pacote."
+- id: u-keep-04
+  expect: keep
+  lines: *only
+  said: "Certo. Ah não, pera, essa aí é a de sobremesa."
+- id: u-keep-05
+  expect: keep
+  lines: *buy
+  said: "Sim, se couber no dinheiro."
+- id: u-keep-06
+  expect: keep
+  lines: *buy
+  said: "Tá certo o preço, mas ainda não decidi se compro."
+- id: u-keep-07
+  expect: keep
+  lines: *buy
+  said: "Sim! Minha irmã me deu um pacote igual, então nem preciso comprar."
+- id: u-keep-08
+  expect: keep
+  lines: *paid
+  said: "Isso. Mas paguei do meu bolso, não foi do dinheiro das compras."
+- id: u-keep-09
+  expect: keep
+  lines: *paid
+  said: "Certo, só que devolvi o pacote na loja."
+- id: u-keep-10
+  expect: keep
+  lines: *bill
+  said: "Certo, mas essa conta é da casa e do salão da minha filha juntas."
+- id: u-keep-11
+  expect: keep
+  lines: *foil
+  said: "Sim, e troca a de alumínio pela de plástico que é mais barata."
+- id: u-keep-12
+  expect: keep
+  lines: &two ["marmita: 2 pacotes com 50 por R$ 70,00. Você já tem, e não sai do dinheiro das compras", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, como antes"]
+  said: "Certo, cada pacote foi setenta."
+- id: u-keep-13
+  expect: keep
+  lines: *had
+  said: "Tá certo isso? Me parece caro o gás."
+- id: u-keep-14
+  expect: keep
+  lines: *had
+  said: "Sim sim, e o gás subiu, o próximo já vai ser mais caro. Usa o preço novo."
