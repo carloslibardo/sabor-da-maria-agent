@@ -25,6 +25,9 @@ class Need:
     estimated: bool = False
     at_home: bool = False  # a seasoning that she has and the spreadsheet does not list
     short: Decimal = ZERO  # what the package she bought for it weighs less than planned: the dish makes do without it
+    own: Decimal = (
+        ZERO  # what a cooked dish used and nobody knew that she had: not bought, and not taken from what she bought later
+    )
 
 
 @dataclass(frozen=True)
@@ -146,11 +149,13 @@ class Ledger:
             return line
         lots = self._lots.setdefault(need.key, [])
         if need.to_taste and need.quantity is None:
-            if not any(lot.quantity for lot in lots):
+            if not any(lot.quantity for lot in lots) and not need.own:
                 self._buy(need, line, Decimal(1), plan)
                 line.to_buy = line.cost = ZERO
             return line
-        missing = need.quantity
+        offer, own = self._offers.get(need.key), min(need.own, need.quantity)
+        usual = lots[0].unit_cost if lots else offer.price / offer.pack if offer else ZERO
+        missing, line.cost = need.quantity - own, own * usual  # not bought, and it costs the dish the same
         for lot in lots:
             if lot.unit != need.unit:
                 problems.append(Problem("unit", need.name))

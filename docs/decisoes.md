@@ -539,9 +539,21 @@ sequências sorteadas de compras, contagens, desistências e pratos feitos, o di
 
 **Compra em dúvida.** Se um item sai da lista e a conversa não diz se ela comprou, ele vira uma pergunta guardada no estado: "Você já comprou creme de
 leite: 1 embalagem(ns), R$ 4,50?". O alerta volta em toda mensagem até ela responder. Enquanto isso, o agente não aceita outro prato que só cabe se
-aquele dinheiro estiver livre.
+aquele dinheiro estiver livre. O agente só decide sozinho pela mensagem em que ela desiste, e só quando entende todas as palavras sobre a compra.
+Uma fala mais antiga pode ser de uma compra que já está na conta.
+
+**O que um "sim" e um "não" mudam.** Uma revisão independente achou 14 caminhos em que a primeira versão ainda errava, quase todos por usar uma resposta
+curta para mais do que foi perguntado. As regras que ficaram:
+
+- o "não" fecha só o que estava em aberto. Compra que ela já confirmou só sai se ela corrigir, como em "me enganei" ou "devolvi";
+- quando o "sim" serve para duas contas, como uma compra em dúvida e outra na lista nova, nada é guardado, e a pergunta passa a ser "quantas?";
+- cada compra guarda de que mensagem veio, então a mesma mensagem guardada duas vezes é uma compra só;
+- "no total comprei 3" substitui, "comprei mais 2" soma, e "não quero mais fazer" não é "comprei mais";
+- a comida entra na despensa uma vez, também quando ela conta e diz que comprou na mesma mensagem;
+- no que é vendido por peso, pagar menos não quer dizer que veio menos: o agente guarda o peso ou pergunta;
+- se o prato já foi feito com o que ela tinha em casa, o dinheiro volta, e aquela comida não é descontada do que ela comprar depois.
 
 **Pacote mais leve.** Até 15% abaixo do peso planejado, o pacote conta como o da lista. O que ainda falta para o prato não pede outra compra.
 
 **Limite.** A leitura de "comprei" e "não comprei" é por palavras. Na frase que não encaixa, entra a segunda leitura da decisão 21, e na falta dela o
-agente pergunta. Embalagem de entrega continua em `kitchen_costs`, com as compras próprias da decisão 24.
+agente pergunta. "Não lembro" não fecha uma dúvida: aquele dinheiro continua separado até ela dizer sim ou não. Embalagem de entrega continua em `kitchen_costs`, com as compras próprias da decisão 24.

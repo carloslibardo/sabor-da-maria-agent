@@ -6,7 +6,7 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 3.009 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 3.081 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 19 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
@@ -33,7 +33,7 @@ instalado, e por isso rodam na máquina de quem desenvolve.
 | `test_evidence.py` | 30 | O que conta como fala dela, incluindo resumo de compactação |
 | `test_pantry.py`, `test_pantry_tools.py` | 43 | Despensa e embalagens |
 | `test_price_by_weight.py`, `test_weighed_*.py` | 1.211 | Preço por quilo: a conversa que falhou, a compra no peso, os jeitos de esconder um pacote fechado e o que não serve de prova. 725 são as duas regras do “sim” e do “não” contra cada frase que já enganou a leitura |
-| `test_purchases.py` | 78 | Dinheiro já gasto: desistir depois de comprar, compra em dúvida, pacote mais leve, prato feito, e sequências sorteadas em que nada pode sumir |
+| `test_purchases.py`, `test_purchases_review.py` | 150 | Dinheiro já gasto: desistir depois de comprar, compra em dúvida, pacote mais leve, prato feito, cada achado da revisão, e sequências sorteadas em que nada pode sumir nem ser cobrado duas vezes |
 | `test_repeats.py` | 26 | Preço perguntado de novo |
 | Outros 13 arquivos | 154 | Unidades, texto, preço, orçamento, saldo, estado, planilha, envio para o Langfuse |
 

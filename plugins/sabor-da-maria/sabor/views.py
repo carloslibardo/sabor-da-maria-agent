@@ -41,7 +41,7 @@ CONTEXT_LIMIT = 2500
 def budget(books: Books) -> dict:
     view = {"limite": brl(BUDGET), "comprometido": brl(books.ledger.spent), "livre": brl(books.free)}
     paid = overheads.purchases(books.state["kitchen_costs"])
-    bought = purchases.shown(purchases.made(books.state))
+    bought = purchases.shown(books.state.get(purchases.PAID, []))
     return view | ({"ja_comprado": bought} if bought else {}) | ({"embalagem_ja_paga": paid} if paid else {})
 
 

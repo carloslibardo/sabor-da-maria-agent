@@ -200,7 +200,7 @@ TOOLS = [
         "description": (
             "She says that she bought something, or that she did not. Money spent stays out of the R$ 80 even if the dish leaves the "
             "menu. Call it whenever she says so, and with her answer to a `pergunte` or `conferir` about a purchase. Without items, it "
-            "covers everything she said about the shopping list. Packaging goes in kitchen_costs."
+            "covers everything she said about the shopping list. A refusal comes with the question to ask her. Packaging goes in kitchen_costs."
         ),
         "parameters": _object(
             {
@@ -215,8 +215,13 @@ TOOLS = [
                             "packs": {
                                 "type": "integer",
                                 "minimum": 1,
-                                "description": "Packages, when she says how many. Omit it for what the list asks.",
+                                "description": "Packages, only when she says how many. Omit it for what the list asks.",
                             },
+                            "amount": {
+                                "type": "number",
+                                "description": "How much came home, for what is sold by weight, when she says it.",
+                            },
+                            "unit": {"type": "string", "description": "Unit of amount: g, kg, ml or L."},
                             "paid": {
                                 "type": "number",
                                 "description": "What she paid in all for this item, only when she says it. Never your own sum.",

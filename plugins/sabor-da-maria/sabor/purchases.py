@@ -6,159 +6,16 @@ While nobody knows whether she bought something that left the list, it is a doub
 
 from __future__ import annotations
 
-import re
-from collections.abc import Collection, Iterable, Iterator
+from collections.abc import Collection, Iterable
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
-from itertools import groupby
 
-from . import confirm, proof
+from . import proof
 from .ledger import Line, Offer, Plan
 from .store import now
-from .text import CENT, brl, norm, plain_speech, qty
+from .text import CENT, brl, qty
 
 PAID, DOUBT, COUNT = "purchases", "maybe_bought", "purchase_count"
-BOUGHT, NOT_BOUGHT = "comprou", "nao comprou"
 LIGHT = Decimal("0.15")  # a package may weigh this much less than planned and still be the one of the list
-
-# ------------------------------------------------------------------- her words
-
-_DID = re.compile(
-    r"\b(comprei|compramos|trouxe|trouxemos|peguei|pegamos|paguei|pagamos|(ta|esta|tao|estao|foi|foram|ja) comprad[oa]s?"
-    r"|(fiz|fizemos) (a|as) compras?)\b"
-)
-_DID_NOT = re.compile(
-    r"\b(nao (\w+ )?(comprei|compramos|trouxe|trouxemos|peguei|pegamos|paguei|fui|fomos|achei|encontrei|tinha|(fiz|fizemos) (a|as) compras?)"
-    r"|nem (comprei|fui|peguei)|(nao|nem) (deu|deu tempo de) (pra |para )?comprar|devolvi|devolvemos|falt(a|ou) comprar|esqueci d[eoa])\b"
-)
-# "Se eu comprar", "vou comprar", "quase comprei", "comprei mês passado": not a purchase of this shopping.
-_NOT_NOW = re.compile(
-    r"\b(se|quando|caso|vou|vamos|queria|quero|ia|quase|talvez|acho que|(mes|semana|ano) passad[oa]|antigamente|sempre|costumo)\b"
-)
-_ASKED = re.compile(r"\b(comprou|compraram|trouxe|pegou|foi comprad[oa]|fez as compras|chegou a comprar)\b")
-_EXCEPT = re.compile(r"\b(menos|exceto|fora|tirando|so nao|so faltou|so falta)\b(.*)")
-_NOTHING_ELSE = re.compile(r"\b(mais nada|nada mais|so isso)\b")
-_MORE = re.compile(r"\b(mais|outr[oa]s?|de novo|tambem|alem)\b")
-_ONLY = re.compile(r"\b(so|somente|apenas)\b")
-_NO = {"nao", "ainda nao", "nao ainda", "nada", "nada ainda", "ainda nao comprei", "nao senhora", "nao nao"}
-_YES = {"ja", "ja sim", "sim ja", "tudo", "sim tudo", "tudo sim", "ja tudo"}
-_FILLER = set(
-    "a ao aqui agora ai ainda as compra compras da de do e entao eu fiz feira hoje ja la lista mas mercado na nada nao no o oi ola ontem os"
-    " pra para que sim so ta tem tudo tudinho todas todos viu voltei fui meu minha moca bom dia tarde noite cedo isso ne itens coisas"
-    " me enganei desculpa olha acougue".split()
-)
-
-
-def said(heard: proof.Heard, name: str, others: Collection[str] = ()) -> str:
-    """Did she buy it? ``BOUGHT``, ``NOT_BOUGHT``, or nothing when her words do not settle it. The last thing she said counts."""
-    now_said = _said(heard.message, heard.asked, name, others)
-    for text in heard.later:
-        now_said = _said(text, "", name, others) or now_said
-    return now_said
-
-
-def said_in(talk: list[tuple[str, str]], name: str, others: Collection[str] = ()) -> str:
-    """The same, from everything she said in this conversation: what she told once is not asked again."""
-    found = ""
-    for asked, message in talk:
-        found = _said(message, asked, name, others) or found
-    return found
-
-
-def talks_of_buying(heard: proof.Heard) -> bool:
-    words = norm(plain_speech(heard.message))
-    return bool(_DID.search(words) or _DID_NOT.search(words) or _ASKED.search(_question(heard.asked)))
-
-
-def bought_more(heard: proof.Heard) -> bool:
-    return bool(_MORE.search(norm(plain_speech(heard.message))))
-
-
-def _said(message: str, asked: str, name: str, others: Collection[str]) -> str:
-    asked = _question(asked)
-    about = bool(_ASKED.search(asked))
-    others = [o for o in others if norm(o) != norm(name)]
-    if about and _names(asked, others) and not _is_named(asked, name, others):
-        about, elsewhere = False, True
-    else:
-        elsewhere = False
-    found, verb = "", ""
-    sentence = -1
-    clauses = proof.clauses(message)
-    for clause, words in _pieces(clauses):
-        if clause.sentence != sentence:
-            sentence, verb = clause.sentence, ""
-        own = _verb(words)
-        if clause.question or _NOT_NOW.search(words):
-            verb = ""
-            continue
-        verb = own or verb
-        if left_out := _EXCEPT.search(words):
-            if verb and _is_named(left_out[2], name, others):
-                found = NOT_BOUGHT if verb == BOUGHT else BOUGHT
-                continue
-            words = words[: left_out.start()]
-        if _is_named(words, name, others):
-            if own or (verb and not _negates(words)):
-                found = verb
-            elif not verb and about and not _negates(words):
-                found = BOUGHT  # "Já comprou o creme e a manteiga?" "Só o creme"
-        elif own and not elsewhere and not _NOTHING_ELSE.search(words) and set(_without_verb(words).split()) <= _FILLER:
-            found = own
-    if found or any(_verb(c.words) for c in clauses) or not about:
-        return found
-    words = " ".join(c.words for c in clauses)
-    if _ONLY.search(words) and _names(words, others):
-        return NOT_BOUGHT
-    if words in _NO:
-        return NOT_BOUGHT
-    return BOUGHT if words in _YES or confirm.only_yes(message) else ""
-
-
-def _pieces(clauses: list) -> Iterator[tuple]:
-    """ "Comprei o frango e não achei o creme" says two things, one for each verb."""
-    for clause in clauses:
-        start = 0
-        for joint in re.finditer(r" e ", clause.words):
-            if _verb(clause.words[start : joint.start()]) and _verb(clause.words[joint.end() :]):
-                yield clause, clause.words[start : joint.start()]
-                start = joint.end()
-        yield clause, clause.words[start:]
-
-
-def _verb(words: str) -> str:
-    return NOT_BOUGHT if _DID_NOT.search(words) else BOUGHT if _DID.search(words) else ""
-
-
-def _without_verb(words: str) -> str:
-    return _DID.sub(" ", _DID_NOT.sub(" ", words))
-
-
-def _negates(words: str) -> bool:
-    return bool(re.search(r"\b(nao|nem|sem|falta|faltou)\b", words))
-
-
-def _question(asked: str) -> str:
-    """The last question of the agent, which is the one that a short answer replies to."""
-    questions = [match[1] for match in proof.sentences(asked) if "?" in match[2]]
-    return norm(questions[-1]) if questions else ""
-
-
-def _stems(text: str) -> set[str]:
-    return {w[:5].rstrip("s") for w in norm(text).split() if len(w) > 2 and w not in ("com", "sem", "dos", "das")}
-
-
-def _is_named(words: str, name: str, others: Iterable[str]) -> bool:
-    """She names it, and not another thing that shares a word with it: "leite" is not "creme de leite" when both are on the list."""
-    here = _stems(words)
-    mine = here & _stems(name)
-    return bool(mine) and not any(
-        mine < (here & _stems(o)) or (mine == here & _stems(o) and _stems(o) < _stems(name)) for o in others
-    )
-
-
-def _names(words: str, items: Iterable[str]) -> bool:
-    return any(_stems(words) & _stems(item) for item in items)
-
 
 # ------------------------------------------------------------------- the rows
 
@@ -173,9 +30,10 @@ def of_offer(item: str, offer: dict, packs: int, **more: object) -> dict:
     return row(item, offer, packs, packs * pack, packs * price, **more)
 
 
-def by_money(item: str, offer: dict, total: Decimal, **more: object) -> dict:
-    """What she paid for something weighed in the shop says how much came home."""
-    quantity = (total / Decimal(offer["price"]) * Decimal(offer["pack"])).quantize(Decimal(1), ROUND_HALF_UP)
+def weighed(item: str, offer: dict, quantity: Decimal, total: Decimal | None = None, **more: object) -> dict:
+    """Something sold by weight. Without what she paid, it costs what she told for a kilo."""
+    if total is None:
+        total = (quantity / Decimal(offer["pack"]) * Decimal(offer["price"])).quantize(CENT, ROUND_HALF_UP)
     return row(item, offer, 1, quantity, total, **more)
 
 
@@ -210,14 +68,32 @@ def paid_instead(old: list[dict], total: Decimal) -> dict:
     return {**first, "packs": packs, "quantity": str(quantity), "total": str(total), "pack": str(quantity), "price": str(total)}
 
 
-def add(state: dict, new: dict) -> None:
-    """Keep the purchase. The stock she had counted before it grows by what came home, and it is not counted twice."""
-    _put(state, {**new, "on_count": _move_counts(state, new["item"], Decimal(new["quantity"]))})
+def source(heard: proof.Heard) -> list:
+    """The message that a purchase came from. The text is there because a long conversation is summarised, and the positions change."""
+    return [heard.session, heard.index, heard.message]
 
 
-def _put(state: dict, new: dict) -> None:
+def add(state: dict, new: dict, counted_with_it: bool = False) -> None:
+    """Keep the purchase. The stock she had counted before it grows by what came home, unless that count already had it."""
     state[COUNT] = state.get(COUNT, 0) + 1
-    state.setdefault(PAID, []).append({**new, "id": f"i{state[COUNT]}"})
+    on_count = not counted_with_it and _move_counts(state, new["item"], Decimal(new["quantity"]))
+    state.setdefault(PAID, []).append({**new, "on_count": on_count, "id": f"i{state[COUNT]}"})
+
+
+def replace(state: dict, old: list[dict], new: list[dict], heard: proof.Heard) -> None:
+    """She told it better: ``new`` takes the place of ``old``, and the stock is not touched twice."""
+    count = state["pantry_updates"].get(new[0]["item"], {}) if new else {}
+    in_count = "stock" in count and (
+        count.get("from") == source(heard)
+        or any(not r.get("on_count") for r in old)
+        or any(r.get("in_count") for r in new)
+        or any(r.get("in_count") and not r["total"] for r in doubts(state, new[0]["item"]))
+    )
+    for one in old:
+        drop(state, one)
+    for one in new:
+        fields = {k: v for k, v in one.items() if k not in ("in_count", "extra", "doubt")}
+        add(state, {**fields, "told": True, "from": source(heard)}, in_count)
 
 
 def _move_counts(state: dict, item: str, quantity: Decimal) -> bool:
@@ -230,47 +106,54 @@ def _move_counts(state: dict, item: str, quantity: Decimal) -> bool:
 
 
 def counted(state: dict, item: str) -> None:
-    """She has just counted this item, so the number has every purchase in it already."""
-    for one in state.get(PAID, []):
-        if one["item"] == item:
-            one["on_count"] = False
+    """She has just counted this item, so the number has every purchase in it already, also the ones in doubt."""
+    for one in of_item(state, item):
+        one["on_count"] = False
+    for one in doubts(state, item):
+        one["in_count"] = True
 
 
-def made(state: dict) -> Iterator[dict]:
-    """Every purchase. Older files keep some inside the dish, with only the price and the packages."""
-    yield from state.get(PAID, [])
+def adopt(state: dict) -> None:
+    """Older files keep some purchases inside the dish, with only the price and the packages. From here on they are like the others."""
     for run in [*(d for d in state["dishes"].values() if d["status"] == "accepted"), *state.get("spent", [])]:
-        yield from _inside(run)
+        for item, saved in run.pop("bought", {}).items():
+            for old in [saved] if isinstance(saved, dict) else saved:
+                packs = Decimal(old["packs"])
+                total = (packs * Decimal(old["price"])).quantize(CENT, ROUND_HALF_UP)
+                shown = int(packs) if packs == packs.to_integral_value() else 1
+                used = {"cooked": True} if "cooked" in run else {}
+                new = row(item, old, shown, packs * Decimal(old["pack"]), total, told=False, **used)
+                add(state, new, counted_with_it=True)
 
 
-def _inside(run: dict) -> Iterator[dict]:
-    for item, saved in run.get("bought", {}).items():
-        for old in [saved] if isinstance(saved, dict) else saved:
-            packs = Decimal(old["packs"])
-            total = (packs * Decimal(old["price"])).quantize(CENT, ROUND_HALF_UP)
-            shown = int(packs) if packs == packs.to_integral_value() else 1
-            yield {**old, "item": item, "packs": shown, "quantity": str(packs * Decimal(old["pack"])), "total": str(total)}
-
-
-def move_out(state: dict, dish: dict) -> None:
-    """The dish leaves the menu, and what was bought for it stays."""
-    for old in _inside(dish):
-        _put(state, {"told": False, **old})
-    dish.pop("bought", None)
+def of_item(state: dict, item: str) -> list[dict]:
+    return [r for r in state.get(PAID, []) if r["item"] == item]
 
 
 def open_rows(state: dict, item: str) -> list[dict]:
-    """Purchases of an item that no cooked dish has used yet, so they can still be corrected."""
-    return [r for r in state.get(PAID, []) if r["item"] == item and not r.get("cooked")]
+    """Purchases of an item that no cooked dish has used yet."""
+    return [r for r in of_item(state, item) if not r.get("cooked")]
 
 
-def forget(state: dict, item: str, told: bool = True) -> bool:
-    """A purchase that did not happen gives the money back. Without ``told``, only those that nobody confirmed."""
-    gone = [r for r in open_rows(state, item) if told or not r.get("told")]
-    for one in gone:
+def told(rows: list[dict]) -> list[dict]:
+    return [r for r in rows if r.get("told")]
+
+
+def guessed(rows: list[dict]) -> list[dict]:
+    """The agent took them as made, and she has not confirmed them."""
+    return [r for r in rows if not r.get("told")]
+
+
+def confirm(rows: list[dict], heard: proof.Heard) -> None:
+    """She says that they happened."""
+    for one in guessed(rows):
+        one.update(told=True, **{"from": source(heard)})
+
+
+def forget(state: dict, rows: list[dict]) -> None:
+    """Purchases that did not happen give the money back."""
+    for one in rows:
         drop(state, one)
-    old = [d["bought"].pop(item) for d in state["dishes"].values() if "cooked" not in d and item in d.get("bought", {})]
-    return bool(gone or old)
 
 
 def drop(state: dict, one: dict) -> None:
@@ -295,16 +178,16 @@ def packages(rise: Decimal, pack: Decimal) -> int:
 
 
 def doubt(state: dict, rows: list[dict]) -> None:
-    state.setdefault(DOUBT, []).extend(rows)
+    state.setdefault(DOUBT, []).extend({**r, "doubt": True} for r in rows)
 
 
 def doubts(state: dict, item: str = "") -> list[dict]:
     return [r for r in state.get(DOUBT, []) if not item or r["item"] == item]
 
 
-def settled(state: dict, item: str, only_extra: bool = False) -> None:
+def settled(state: dict, item: str, unpriced_only: bool = False) -> None:
     if DOUBT in state:
-        state[DOUBT] = [r for r in state[DOUBT] if r["item"] != item or (only_extra and not r.get("extra"))]
+        state[DOUBT] = [r for r in state[DOUBT] if r["item"] != item or (unpriced_only and r["total"])]
 
 
 def covered(open_ones: list[dict], lines: list[Line]) -> list[dict]:
@@ -324,23 +207,43 @@ def at_risk(open_ones: list[dict]) -> Decimal:
     return sum((Decimal(r["total"]) for r in open_ones if r["total"]), Decimal(0))
 
 
-def question(open_ones: list[dict]) -> str:
-    """One question for everything still open. What she bought without a known price is asked first, because its yes is already known."""
+def question(state: dict, planned: Collection[str], item: str = "") -> str:
+    """One question for what is still open. What she bought without a known price is asked first, because its yes is already known."""
+    open_ones = doubts(state, item)
     if unpriced := [r["name"] for r in open_ones if not r["total"]]:
         return f"Quanto você pagou em {unpriced[0]}, e em que tamanho?"
-    if more := [r for r in open_ones if r.get("extra")]:
-        return f"Além do que estava na lista, você comprou mais {_shown(more[:1])}?"
-    return f"Você já comprou {'tudo isto: ' if len(_merged(open_ones)) > 1 else ''}{'; '.join(shown(open_ones))}?"
+    plain = []
+    for rows in _merged(open_ones):
+        key = rows[0]["item"]
+        if key in planned:
+            return how_many(state, rows[0])
+        if told(of_item(state, key)):
+            return f"Além do que você já tinha me contado, você comprou mais {_shown(rows)}?"
+        plain.append(rows)
+    return f"Você já comprou {'tudo isto: ' if len(plain) > 1 else ''}{'; '.join(_shown(rows) for rows in plain)}?"
 
 
-def alerts(open_ones: list[dict]) -> list[str]:
+def how_many(state: dict, offer: dict) -> str:
+    """For when a yes would not say how much money left."""
+    known = told(of_item(state, offer["item"]))
+    besides, already = ("Além do que você já tinha me contado, ", "") if known else ("", "já ")
+    if offer.get("by_weight"):
+        ask = f"{besides}quanto de {offer['name']} você {already}comprou, no peso, e quanto pagou?"
+    else:
+        ask = f"{besides}quantas embalagens de {offer['name']} você {already}comprou?"
+    return ask[0].upper() + ask[1:]
+
+
+def alerts(state: dict, planned: Collection[str]) -> list[str]:
     found = []
-    for _, rows in groupby(sorted(open_ones, key=lambda r: r["item"]), key=lambda r: r["item"]):
-        rows = list(rows)
+    for rows in sorted(_merged(doubts(state)), key=lambda same: same[0]["item"]):
+        name, ask = rows[0]["name"], question(state, planned, rows[0]["item"])
         if not all(r["total"] for r in rows):
-            found.append(f"Ela comprou {rows[0]['name']}, e falta saber quanto pagou. Pergunte: esse dinheiro sai dos R$ 80,00.")
+            found.append(f"Ela comprou {name}, e falta saber quanto pagou. Pergunte: esse dinheiro sai dos R$ 80,00.")
         else:
-            found.append(f"Falta saber se ela já comprou {_shown(rows)}. Pergunte: se comprou, esse dinheiro sai dos R$ 80,00.")
+            found.append(
+                f"Falta saber se ela já comprou {_shown(rows)}. Pergunte “{ask}”: se comprou, esse dinheiro sai dos R$ 80,00."
+            )
     return found
 
 

@@ -181,7 +181,8 @@ def test_the_total_by_weight_rounds_half_up():
     assert _empty(offer).plan([Need("queijo", "queijo", D(150), "g")]).purchase_total == D("5.00")  # 4.995
     old = {"name": "queijo", "pack": "1000", "unit": "g", "price": "33.30", "source": "maria", "packs": "0.15"}
     state = {"dishes": {"x": {"status": "accepted", "bought": {"queijo": old}}}}
-    assert [row["total"] for row in purchases.made(state)] == ["5.00"]
+    purchases.adopt(state)
+    assert [row["total"] for row in state[purchases.PAID]] == ["5.00"]
     ledger = _empty(offer)
     ledger.bought("queijo", D(150), D("5.00"), offer)
     assert (ledger.spent, ledger.available("queijo")) == (D("5.00"), 150)

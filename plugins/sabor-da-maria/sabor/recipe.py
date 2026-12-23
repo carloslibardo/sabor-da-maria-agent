@@ -274,8 +274,14 @@ def not_told(names: list[str], her_words: str) -> list[str]:
 
 def needs(dish: dict, pantry: Pantry, at_home: set[str]) -> list[Need]:
     needed = [_need(i, pantry, dish["batches"], at_home) for i in dish["ingredients"] if not _WATER.fullmatch(i["key"])]
-    short = dish.get("short", {})
-    return [replace(n, short=Decimal(short[n.key])) if n.key in short else n for n in needed]
+    short, own = dish.get("short", {}), {k: Decimal(v) for k, v in dish.get("own", {}).items()}
+    found = []
+    for need in needed:
+        mine = own.get(need.key, Decimal(0)) if need.quantity is None else min(own.get(need.key, Decimal(0)), need.quantity)
+        if mine:
+            own[need.key] -= mine
+        found.append(replace(need, short=Decimal(short.get(need.key, 0)), own=mine))
+    return found
 
 
 def _need(raw: dict, pantry: Pantry, batches: int, at_home: set[str]) -> Need:

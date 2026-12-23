@@ -83,10 +83,12 @@ def test_she_says_in_the_same_message_that_she_had_bought(accepted):
     assert result["orcamento"]["comprometido"] == "R$ 4,50" and result["alertas"] == []
 
 
-def test_what_she_told_before_giving_up_is_not_asked_again(accepted):
+def test_what_she_told_before_and_nobody_saved_is_asked_about(accepted):
+    """An older message may be about a purchase that is already in the account, so it does not charge her on its own."""
     accepted.says("comprei o creme de leite")
-    result = withdraw(accepted)
-    assert result["orcamento"]["comprometido"] == "R$ 4,50" and "pergunte" not in result
+    accepted.asks(withdraw(accepted)["pergunte"])
+    result = bought(accepted, "sim")
+    assert result["orcamento"]["comprometido"] == "R$ 4,50" and result["alertas"] == []
 
 
 def test_giving_up_before_shopping_gives_the_money_back(accepted):
@@ -441,23 +443,48 @@ def _act(table, r, kind, item, dish):
         table.says("aceito esse prato")
         table.agent.dish_decide("s1", dish, "accept", "aceito esse prato")
     elif kind == "withdraw":
-        table.new_session()
+        if r.random() < 0.5:
+            table.new_session()
         withdraw(table, f"desisti de {dish}", dish)
     elif kind == "bought":
         bought(table, f"comprei {item}", item)
+        _tells_again(table, item)
     elif kind == "bought more":
         packs = r.randint(1, 3)
         bought(table, f"comprei mais {packs} pacotes de {item}", item, packs=packs)
+        _tells_again(table, item, packs=packs)
     elif kind == "count":
         grams = r.choice([0, 400, 1100, 3000])
-        count(table, item, grams, "g", f"{r.choice(['', f'comprei {item}, '])}agora tenho {grams} g de {item}")
+        shopped = r.choice([False, True])
+        in_doubt = purchases.at_risk(purchases.doubts(table.agent.books().state, item))
+        count(table, item, grams, "g", f"{f'comprei {item}, ' if shopped else ''}agora tenho {grams} g de {item}")
+        books = table.agent.books()
+        if shopped and purchases.open_rows(books.state, item):
+            _tells_again(table, item)
+            return in_doubt - purchases.at_risk(purchases.doubts(books.state, item))  # she has just said how much she bought
     elif kind == "cook":
         words = f"fiz {dish} ontem, rendeu 6 porções"
         table.says(words)
         table.agent.dish_feedback("s1", dish, words, portions=6)
+    return 0
 
 
-@pytest.mark.parametrize("seed", range(8))
+def _tells_again(table, item, **numbers):
+    """The model saves the same message twice: the money and the food stay as they are."""
+
+    def account():
+        books = table.agent.books()
+        return books.ledger.spent, purchases.at_risk(purchases.doubts(books.state)), books.ledger.available(item)
+
+    before = account()
+    try:
+        table.agent.purchase_done("s1", True, table.history[-1]["content"], [{"ingredient": item, **numbers}])
+    except SaborError as refused:
+        raise AssertionError(f"{table.history[-1]}: {refused}") from refused
+    assert account() == before, table.history[-1]
+
+
+@pytest.mark.parametrize("seed", range(12))
 def test_no_order_of_events_loses_money(table, seed):
     """She never says that she did not buy, so what was spent, with what is in doubt, never goes down."""
     r = random.Random(seed)
@@ -475,11 +502,11 @@ def test_no_order_of_events_loses_money(table, seed):
         kind = r.choice([k for k in fits if fits[k]] * 2 + ["bought", "bought more", "count"])
         item, dish = r.choice(list(SHOP)), r.choice(fits.get(kind) or ["moqueca"])
         try:
-            _act(table, r, kind, item, dish)
+            before -= max(0, _act(table, r, kind, item, dish))
         except SaborError as refused:
             done.append(f"{kind} {item} {dish}: refused, {refused}")
         else:
             done.append(f"{kind} {item} {dish}")
         books = table.agent.books()
         assert books.ledger.spent + purchases.at_risk(purchases.doubts(books.state)) >= before, done
-        assert books.ledger.spent >= sum(Decimal(p["total"]) for p in purchases.made(books.state)), done
+        assert books.ledger.spent >= sum(Decimal(p["total"]) for p in books.state.get(purchases.PAID, [])), done

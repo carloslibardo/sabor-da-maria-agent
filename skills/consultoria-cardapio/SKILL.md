@@ -40,7 +40,8 @@ O caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe 
 - Pergunte se ela quer fazer o prato, com o nome dele na pergunta. Com o "sim", use `dish_decide` e passe a lista de compras.
 - Quando ela contar que comprou, ou que não comprou, use `purchase_done` com as palavras dela. Dinheiro gasto não volta para os R$ 80,00, nem
   se ela desistir do prato. Diga isso com jeito, e ofereça um prato que use o que ela já comprou.
-- Se vier `pergunte`, faça essa pergunta antes de sugerir outra compra, e guarde a resposta com `purchase_done`.
+- Se vier `pergunte`, faça essa pergunta antes de sugerir outra compra, e guarde a resposta com `purchase_done`. Mande `packs`, `amount` ou `paid`
+  só com números que ela disse. Se vier `nao_guardei`, faça a pergunta que veio junto.
 
 ## 5. Definir o preço
 
