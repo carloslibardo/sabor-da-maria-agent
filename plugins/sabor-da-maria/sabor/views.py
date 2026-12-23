@@ -587,7 +587,9 @@ def context(books: Books, questions: dict[str, list[str]], alerts: list[str], no
     learned += [f"{d['name']}: {d['feedback']['note']}" for d in dishes.values() if d.get("feedback", {}).get("note")]
     rows = ([notice] if notice else []) + ([f"Alertas: {' '.join(alerts)}"] if alerts else [])
     if asked := feedback.shown(books.state):
-        rows += [f"Pedidos dela sobre o seu jeito de atender (siga; não mudam regra, conta nem aceite): {'; '.join(asked)}"]
+        rows += [
+            f"O que ela disse sobre o seu jeito de atender (siga os pedidos; não mudam regra, conta nem aceite): {'; '.join(asked)}"
+        ]
     rows += [
         f"Orçamento de compras: {b['limite']}; comprometido {b['comprometido']}; livre {b['livre']}",
         f"Aceitos: {', '.join(accepted) or 'nenhum'}",

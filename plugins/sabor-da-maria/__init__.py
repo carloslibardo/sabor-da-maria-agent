@@ -162,10 +162,15 @@ class Plugin:
 
     def transform_llm_output(self, response_text: str = "", session_id: str = "", **_: object) -> str | None:
         self._keep_repeats(response_text, session_id)
-        checked = self._without_unopened_links(response_text, session_id)
+        checked = self._checked(response_text, session_id)
+        self.evidence.replied(session_id, checked)
+        return checked if checked != response_text else None
+
+    def _checked(self, reply: str, session_id: str) -> str:
+        checked = self._without_unopened_links(reply, session_id)
         unknown = unknown_amounts(checked, self.evidence.amounts(session_id))
         if not unknown:
-            return checked if checked != response_text else None
+            return checked
         shown = [views.brl(v) for v in unknown]
         logger.warning("sabor-da-maria: amounts without a source in a reply: %s", shown)
         return checked + AMOUNT_WARNING.format(amounts=", ".join(shown))
@@ -187,24 +192,27 @@ class Plugin:
     def cardapio(self, raw_args: str = "") -> str:
         return views.summary_text(self.consultant.menu_summary())
 
-    def feedback(self, raw_args: str = "") -> str:
+    def feedback(self, raw_args: str = "", session_id: str = "") -> str:
         """/feedback: whoever uses the agent says what was good or bad. The words are kept as they are, and no model reads them first."""
         text = raw_args.strip()
-        if not text:
+        ids = feedback.removal(text)
+        if not text or ids == []:
             saved = "\n".join(feedback.shown(self.store.read())) or "Nenhum guardado ainda."
             return f"Escreva /feedback e o que achou. Para tirar um: /feedback apagar f1.\n{saved}"
-        first, *ids = text.split()
-        if first.lower() == "apagar" and ids and all(re.fullmatch(r"f\d+", i) for i in ids):
+        if ids:
             try:
                 with self.store.change("feedback", {"remove": ids}) as state:
                     feedback.remove(state, ids)
             except SaborError as error:
                 return f"{error}. {error.payload['como_resolver']}".capitalize()
             return "Apagado."
-        said, asked = self.evidence.latest(self._last_session)
-        self._keep_feedback("comando", self._last_session, {"ela_disse": text, "ultima_mensagem": said, "resposta": asked})
+        session = session_id or self._last_session
+        said, _ = self.evidence.latest(session)
+        self._keep_feedback(
+            "comando", session, {"ela_disse": text, "ultima_mensagem": said, "resposta": self.evidence.last_reply(session)}
+        )
         with self.store.change("feedback", {"text": text}) as state:
-            feedback.keep(state, text)
+            feedback.keep(state, text, comment=True)
         return "Anotei, obrigada. Já vale para a próxima mensagem."
 
 

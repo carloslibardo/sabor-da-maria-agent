@@ -119,7 +119,7 @@ caso vira teste ou cenário, e só então algo muda. O cenário 17 nasceu assim.
 O que as pessoas dizem do agente vai para `feedback.jsonl`, sempre com a resposta que veio antes. São três origens:
 
 - **`/feedback` e o texto.** Para quem usa ou testa. O plugin guarda as palavras inteiras, sem passar pelo modelo, e o agente já as recebe na mensagem
-  seguinte. `/feedback` sozinho mostra os guardados, e `/feedback apagar f1` tira um.
+  seguinte. `/feedback` sozinho mostra os guardados, e `/feedback apagar f1` tira um. O registro guarda a resposta que a pessoa acabou de ler.
 - **Na conversa.** O que o agente guardou com `agent_feedback`.
 - **Reclamação percebida.** "Já te falei", "você não anotou", "não entendi": o plugin nota por palavras, anota, e avisa o modelo para olhar o estado
   antes de perguntar de novo. Nada é guardado como pedido dela só por isso.

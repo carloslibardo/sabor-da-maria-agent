@@ -115,6 +115,30 @@ def test_a_request_changes_no_rule(accepted):
         ("meu forno está errado, queima embaixo", ""),
         ("tenho forno sim", ""),
         ("não errei a receita", ""),
+        ("já passei no mercado hoje", ""),
+        ("já passei manteiga na forma", ""),
+        ("quantas vezes posso congelar?", ""),
+        ("quantas vezes por semana eu vendo?", ""),
+        ("é a mesma coisa que purê?", ""),
+        ("me explica mais", ""),
+        ("explica mais sobre o escondidinho", ""),
+        ("fala mais dessa receita", ""),
+        ("tenho muitas perguntas", ""),
+        ("pergunta muito boa", ""),
+        ("o forno tá confuso", ""),
+        # the first complaint, in other words
+        ("já te passei o preço", "repetiu"),
+        ("quantas vezes eu preciso dizer?", "repetiu"),
+        ("você já me perguntou isso", "repetiu"),
+        ("vc já perguntou isso", "repetiu"),
+        ("de novo essa pergunta?", "repetiu"),
+        ("sempre a mesma pergunta", "repetiu"),
+        ("tá repetindo", "repetiu"),
+        ("para de repetir", "repetiu"),
+        ("eu já tinha falado isso", "repetiu"),
+        ("fala curto", "jeito"),
+        ("tá muito comprido", "jeito"),
+        ("fala mais devagar", "jeito"),
     ],
 )
 def test_complaints(words, kind):
@@ -125,8 +149,8 @@ def test_a_complaint_is_noted_with_the_reply_that_caused_it(plugin, tmp_path):
     context = turn(plugin, "já te falei o preço!", "Quanto custa o parmesão?")
     (row,) = log(tmp_path)
     assert (row["tipo"], row["ela_disse"], row["resposta"]) == ("repetiu", "já te falei o preço!", "Quanto custa o parmesão?")
-    assert "Ela reclamou" in context
-    assert "Ela reclamou" not in turn(plugin, "tenho forno sim", "Você tem forno?") and len(log(tmp_path)) == 1
+    assert "Ela pode ter reclamado" in context
+    assert "Ela pode ter reclamado" not in turn(plugin, "tenho forno sim", "Você tem forno?") and len(log(tmp_path)) == 1
 
 
 def test_a_log_that_cannot_be_written_does_not_cost_her_the_answer(plugin, monkeypatch):
@@ -134,7 +158,7 @@ def test_a_log_that_cannot_be_written_does_not_cost_her_the_answer(plugin, monke
         raise OSError("disk full")
 
     monkeypatch.setattr(plugin.store, "note", broken)
-    assert "Ela reclamou" in turn(plugin, "já te falei!", "Tem forno?")
+    assert "Ela pode ter reclamado" in turn(plugin, "já te falei!", "Tem forno?")
 
 
 def test_what_the_tool_keeps_is_in_the_log_too(plugin, tmp_path):
@@ -143,7 +167,91 @@ def test_what_the_tool_keeps_is_in_the_log_too(plugin, tmp_path):
     assert [(r["origem"], r["ela_disse"]) for r in log(tmp_path)] == [("conversa", "me chama de Dona Maria")]
 
 
+def test_a_pasted_text_is_not_a_complaint(plugin, tmp_path):
+    turn(plugin, "Bolo de fubá. Misture tudo e asse. " * 30 + "Já te falei.")
+    assert log(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "keep", (lambda p, w: p.feedback(w), lambda p, w: p.handler("agent_feedback")({"quote": w}, session_id="s1"))
+)
+def test_an_amount_she_complains_about_is_still_checked(plugin, keep):
+    """The guard must not take a wrong amount as known because she reported it."""
+    words = "fala menos, você disse que o lucro era R$ 37,00"
+    turn(plugin, words)
+    keep(plugin, words)
+    assert "37,00" in turn(plugin, "oi", session="s9")
+    assert "R$ 37,00" in (plugin.transform_llm_output(response_text="O lucro é R$ 37,00.", session_id="s9") or "")
+
+
+def test_the_list_that_the_tool_returns_is_no_source_either(plugin):
+    plugin.feedback("disse que o lucro era R$ 37,00")
+    turn(plugin, SHORTER, session="s2")
+    result = plugin.handler("agent_feedback")({"quote": SHORTER}, session_id="s2")
+    assert "37,00" in result
+    plugin.post_tool_call(tool_name="agent_feedback", result=result, session_id="s2")
+    history = [
+        {"role": "user", "content": SHORTER},
+        {"role": "tool", "content": result},
+        {"role": "assistant", "content": "Tá bom."},
+    ]
+    assert plugin.transform_llm_output(response_text="O lucro é R$ 37,00.", session_id="s2")
+    plugin.pre_llm_call(session_id="s2", user_message="e aí?", conversation_history=history)
+    assert plugin.transform_llm_output(response_text="O lucro é R$ 37,00.", session_id="s2")
+
+
 # ------------------------------------------------------------------- /feedback
+
+
+def test_the_command_keeps_the_reply_she_comments_on(plugin, tmp_path):
+    turn(plugin, "100 reais o kg", "Quanto custa o queijo?")
+    plugin.transform_llm_output(response_text="Quanto custa o queijo mesmo?", session_id="s1")
+    plugin.feedback("perguntou o preço de novo")
+    assert log(tmp_path)[-1]["resposta"] == "Quanto custa o queijo mesmo?"
+
+
+def test_the_command_belongs_to_the_conversation_where_it_was_typed(plugin, tmp_path):
+    for session in "AB":
+        turn(plugin, f"fala {session}", session=session)
+        plugin.transform_llm_output(response_text=f"resposta {session}", session_id=session)
+    plugin.feedback("ruim", session_id="A")
+    row = log(tmp_path)[-1]
+    assert (row["session"], row["ultima_mensagem"], row["resposta"]) == ("A", "fala A", "resposta A")
+
+
+@pytest.mark.parametrize("words", ("apagar F1", "apagar f1, f2", "apagar f1.", "Apaga f1", "remover f1", "tirar f1 e f2"))
+def test_ways_to_ask_for_a_removal(plugin, words):
+    plugin.feedback("fala mais curto")
+    plugin.feedback("me chama de Maria")
+    assert plugin.feedback(words) == "Apagado."
+    assert "fala mais curto" not in plugin.feedback("")
+
+
+@pytest.mark.parametrize("words", ("apagar", "apagar tudo", "apagar o primeiro"))
+def test_a_removal_without_a_number_saves_nothing(plugin, tmp_path, words):
+    plugin.feedback("fala mais curto")
+    answer = plugin.feedback(words)
+    assert "/feedback apagar f1" in answer and "f1: “fala mais curto”" in answer and "f2" not in answer
+    assert len(log(tmp_path)) == 1
+
+
+def test_a_comment_that_starts_like_a_removal_is_a_comment(plugin):
+    assert "Anotei" in plugin.feedback("tirar foto do prato ajudaria muito na hora de vender")
+
+
+def test_comments_do_not_push_out_what_she_asked_in_the_conversation(plugin):
+    turn(plugin, SHORTER)
+    plugin.handler("agent_feedback")({"quote": SHORTER}, session_id="s1")
+    for i in range(feedback.KEPT + 2):
+        plugin.feedback(f"gostei da receita {i}")
+    context = turn(plugin, "oi", session="s2")
+    assert SHORTER in context and "receita 0" not in context and f"receita {feedback.KEPT + 1}" in context
+
+
+def test_comments_with_only_a_picture_are_two_comments(plugin):
+    plugin.feedback("👍")
+    plugin.feedback("👎")
+    assert "👍" in plugin.feedback("") and "👎" in plugin.feedback("")
 
 
 def test_the_command_keeps_the_words_without_the_model(plugin, tmp_path):
@@ -178,6 +286,15 @@ def test_tags_do_not_close_the_state_block(plugin):
 
 
 # ------------------------------------------------------------------- the report for a person
+
+
+def test_one_complaint_is_counted_once(plugin, tmp_path):
+    from evals import refusals
+
+    turn(plugin, "você pergunta demais")
+    plugin.handler("agent_feedback")({"quote": "pergunta demais"}, session_id="s1")
+    text = refusals.render_feedback(refusals.load(tmp_path, refusals.FEEDBACK))
+    assert "# 1 comentário sobre" in text and "jeito (1)" in text
 
 
 def test_the_report_groups_by_kind(plugin, tmp_path):

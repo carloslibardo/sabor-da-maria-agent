@@ -71,10 +71,17 @@ def render_repeats(rows: list[dict]) -> str:
     return "\n".join([*lines, ""])
 
 
+def _same_complaint(row: dict, noticed: dict) -> bool:
+    """The code noticed the message, and the model also saved a part of it."""
+    return row.get("session") == noticed.get("session") and row["ela_disse"].casefold() in noticed["ela_disse"].casefold()
+
+
 def render_feedback(rows: list[dict]) -> str:
     """What people said about the agent, with the reply that came before it. A person decides which ones become a test."""
     if not rows:
         return ""
+    noticed = [r for r in rows if r.get("origem") == "percebido"]
+    rows = [r for r in rows if r.get("origem") != "conversa" or not any(_same_complaint(r, n) for n in noticed)]
     groups: dict[str, list[dict]] = defaultdict(list)
     for row in rows:
         groups[row.get("tipo") or row.get("origem", "")].append(row)

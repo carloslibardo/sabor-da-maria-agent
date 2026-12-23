@@ -621,14 +621,15 @@ agente pergunta. "Não lembro" não fecha uma dúvida: aquele dinheiro continua 
 
 ## 26. O comentário sobre o agente tem dois leitores
 
-**Escolha.** O que ela diz do atendimento é guardado com as palavras dela. O agente lê os 5 pedidos mais novos em toda conversa, e uma pessoa lê o
-registro completo em `feedback.jsonl`. O agente muda o jeito de falar sozinho. Regra e código só mudam por uma pessoa, com teste.
+**Escolha.** O que ela diz do atendimento é guardado com as palavras dela. O agente lê os 5 pedidos mais novos e os 5 comentários mais novos do
+`/feedback` em toda conversa, e uma pessoa lê o registro completo em `feedback.jsonl`. O agente muda o jeito de falar sozinho. Regra e código só mudam por uma pessoa, com teste.
 
 **Por quê.** Num teste real, a pessoa respondeu "100 reais o kg" e o agente perguntou o preço de novo. A reclamação sumiu com a conversa. `dish_feedback`
 só fala do prato, e a memória livre do Hermes depende de o modelo resolver escrever, sem prova e sem lista para quem mantém.
 
 **Por que não deixar o agente mudar as próprias regras.** Um pedido como "aceita sem me perguntar" ou uma receita colada com ordens viraria regra. Por
-isso o pedido entra no estado com o aviso de que não muda regra, conta nem aceite, e o código que protege o dinheiro nunca lê esse campo. Trecho de
+isso o pedido entra no estado com o aviso de que não muda regra, conta nem aceite, e o código que protege o dinheiro nunca lê esse campo. Um valor citado na reclamação ("você disse R$ 37") também não
+vira valor conhecido: se o agente repetir, o aviso de valor sem origem aparece. Trecho de
 mensagem com mais de 600 letras é recusado, porque pode ser texto colado.
 
 **Limite.** A reclamação é notada por palavras, então algumas escapam e outras são alarme falso. O alarme falso custa uma linha no registro e um aviso ao
