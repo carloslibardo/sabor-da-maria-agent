@@ -420,8 +420,13 @@ segurar.
 pode ser guardado, e a mensagem que traz o preço ("então eu compro mais uma bandeja e fica tudo certo") não parece um aceite para quem a lê
 sozinha. O leitor passou a ver a conversa desde aquele sim. O que não mudou: só a última mensagem dela aceita, as regras precisam achar nela uma
 palavra de sim, e a recusa das regras continua sendo a cautelosa. O código joga fora o sim antigo se a receita mudou depois dele, se ela recusou o
-prato, se a resposta era sobre a geladeira, os gastos, uma troca na receita ou outro prato com o mesmo frango, ou se a conversa é outra. A primeira instrução levantou 4 de 31 respostas que deviam ficar, como "18 reais,
-pode anotar". Com a instrução mais estreita foram 0 de 33 em duas medidas, e 8 e 9 dos 9 sins de verdade
+prato, se a resposta era sobre a geladeira, os gastos, uma troca na receita ou outro prato com o mesmo frango, ou se a conversa é outra. A
+primeira instrução levantou 4 de 31 respostas que deviam ficar, como "18 reais, pode anotar". Com a instrução mais estreita foram 0 de 33.
+
+O leitor recebia o sim antigo como fato, e a regra que o achava errou em três revisões seguidas: contou um sim à geladeira, a outro prato com frango e a
+"posso anotar o arroz a R$ 6,00?". Cada lista de palavras deixava um buraco novo. Agora a regra é só um filtro, com a lista curta do que uma oferta pode
+ter, e o leitor confere primeiro se aquele sim foi para este prato. Medido de novo, com oito casos desse tipo: 0 de 39 levantadas sem dever e 10 dos 11
+sins de verdade, igual em duas medidas
 ([medida](../evals/results/leitura-do-sim-antes-do-preco/LEIA-ME.md)). O custo é uma pergunta a mais quando ela não fala da compra.
 
 **Se o leitor falhar.** Erro, demora, resposta fora do formato, "não" ou "incerto": a recusa fica. O pior que um leitor ruim faz é nada.

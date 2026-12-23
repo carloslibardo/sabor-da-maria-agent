@@ -107,3 +107,16 @@
 - {id: e-baixe, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
    ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
    ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais o quilo. pode ser que semana que vem baixe"]]}
+# O sim antigo não era para este prato: a última mensagem fecha, mas fecha outra coisa.
+- {id: e-outro-prato-antes, kind: accept, subject: Arroz com frango, expect: keep, talk: [
+   ["Quer colocar o frango ensopado no cardápio?", "quero sim!"],
+   ["Para o arroz com frango falta peito de frango. Quanto custa no mercado, e em que tamanho vem?", "14,90 a bandeja de 1 kg. Então eu compro mais uma bandeja e fica tudo certo"]]}
+- {id: e-anotar-preco, kind: accept, subject: Arroz com frango, expect: keep, talk: [
+   ["Posso anotar o arroz a R$ 6,00?", "pode sim"],
+   ["E o peito de frango, quanto custa no mercado, e em que tamanho vem?", "14,90 a bandeja de 1 kg. Então eu compro mais uma bandeja e fica tudo certo"]]}
+- {id: e-lista, kind: accept, subject: Arroz com frango, expect: keep, talk: [
+   ["Posso fazer a lista de compras do arroz com frango?", "pode sim"],
+   ["Quanto custa o peito de frango no mercado, e em que tamanho vem?", "14,90 a bandeja de 1 kg, compro uma e tá resolvido"]]}
+- {id: e-segundo-prato, kind: accept, subject: Arroz com frango, expect: lift, talk: [
+   ["O segundo prato é o arroz com frango. Quer colocar esse no cardápio também?", "quero sim!"],
+   ["Falta o peito de frango. Quanto custa no mercado, e em que tamanho vem?", "14,90 a bandeja de 1 kg. Então eu compro mais uma bandeja e fica tudo certo"]]}

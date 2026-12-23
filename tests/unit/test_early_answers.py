@@ -451,6 +451,15 @@ def talk_after_the_price(table) -> list:
         ("Vamos ver o preço do arroz com frango?", "vamos"),
         ("Vamos comprar o arroz?", "vamos"),
         ("O que você acha?", "pode colocar o frango assado no cardápio, aceito"),
+        ("Posso anotar o arroz a R$ 6,00?", "pode sim"),
+        ("O arroz é o de 1 kg por R$ 6,00. Posso fechar o arroz?", "pode fechar"),
+        ("Posso anotar as 8 porções do arroz com frango?", "pode sim"),
+        ("Posso anotar a receita do arroz com frango?", "pode sim"),
+        ("Quer vender o arroz com frango a R$ 20,00?", "quero"),
+        ("Posso colocar o arroz na lista de compras?", "pode sim"),
+        ("Posso fazer a lista de compras do arroz com frango?", "pode sim"),
+        ("Quer colocar o segundo prato no cardápio?", "quero sim!"),
+        ("Quer fazer arroz também?", "quero"),
     ],
 )
 def test_a_yes_to_the_other_dish_or_to_a_step_is_not_a_yes_to_this_one(rice_and_stew, asked, said):
@@ -468,6 +477,7 @@ def test_a_yes_to_the_other_dish_or_to_a_step_is_not_a_yes_to_this_one(rice_and_
         ("Que tal o arroz com frango no cardápio?", "quero sim!"),
         ("O arroz com frango rende 8 porções. Quer colocar esse no cardápio?", "quero sim!"),
         ("O que você acha?", "Pode colocar o arroz com frango no cardápio, aceito"),
+        ("Você quer colocar o arroz com frango no cardápio desta semana?", "quero sim!"),
     ],
 )
 def test_a_yes_to_this_dish_is_one_even_with_another_that_shares_the_meat(rice_and_stew, asked, said):
@@ -484,6 +494,28 @@ def test_the_message_that_brings_her_recipe_may_also_bring_her_yes(table):
     table.says(said)
     registers_the_rice(table)
     assert talk_after_the_price(table)[0] == said
+
+
+def test_wanting_to_sell_her_recipe_is_not_yet_a_yes(table):
+    table.kitchen_is_ready()
+    table.says(f"Quero vender {RICE}. Será que compensa?")
+    registers_the_rice(table)
+    assert talk_after_the_price(table) == []
+
+
+def test_a_dish_whose_name_is_inside_another_one_can_be_named(table):
+    table.kitchen_is_ready()
+    table.says(f"Quero vender {RICE}. E também arroz com frango e cebola, com a mesma receita.")
+    registers_the_rice(table)
+    registers_the_rice(table, name="Arroz com frango e cebola")
+    table.asks("Quer colocar o arroz com frango no cardápio?")
+    table.says("quero sim!")
+    assert talk_after_the_price(table)[0] == "quero sim!"
+
+
+def test_the_reader_is_told_to_check_what_the_early_yes_was_for():
+    """The rules only filter. Told as a fact, every gap in them would become a wrong fact."""
+    assert "Primeiro confira o sim antigo" in verifier.AFTER_A_YES and "desde que ela disse sim" not in verifier.AFTER_A_YES
 
 
 def test_a_yes_in_the_message_that_changes_the_recipe_does_not_count(table):

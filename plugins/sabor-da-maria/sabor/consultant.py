@@ -291,7 +291,8 @@ class Consultant:
         if same and self.evidence.since(session, before.get("registered_in")) is not None:
             dish["registered_in"] = before["registered_in"]
         else:  # her own recipe is new to nobody: "leva 1 kg de arroz, pode colocar no cardápio" is a yes to it
-            dish["registered_in"] = self.evidence.newest(session, included=her_own and not before)
+            first = her_own and not before
+            dish["registered_in"] = self.evidence.newest(session, included=first) | {"opening": first}
         with self.store.change("recipe_register", {"dish": key, "source": source}) as state:
             state["dishes"][key] = dish
         result = {**self.dish_check(session, key), "ingredientes_registrados": [views.registered(i) for i in dish["ingredients"]]}
@@ -664,7 +665,7 @@ class Consultant:
         return result
 
     def _since_her_yes(self, heard: proof.Heard, dish: dict, others: list[str]) -> list[tuple[str, str]]:
-        """The talk since she said yes to this dish, when a price was still missing and the dish could not be accepted.
+        """The talk since what looks like her yes to this dish, when a price was still missing and the dish could not be accepted.
 
         That yes accepts nothing. It only lets the reader understand "então eu compro mais uma bandeja e fica tudo certo".
         """
@@ -672,15 +673,15 @@ class Consultant:
         registered = self.evidence.since(heard.session, dish.get("registered_in"))
         if registered is None:
             return []
+        opening = registered if dish["registered_in"].get("opening") else -1
+        foods = [i["name"] for i in dish["ingredients"]]
         undone = self.evidence.position(heard.session, dish.get("decision", {}).get("quote", ""))
         for at in range(heard.index - 1, max(undone, registered - 1, heard.index - 1 - verifier.EARLIER_YES), -1):
             asked, said = talk[at]
             if overheads.is_ours(asked):
                 continue  # that yes was for the costs of the kitchen
-            parts = re.split(r"[.!?\n]+", said)
-            if any(
-                proof.took_it(replace(heard, index=at, quote=p, message=said, asked=asked), dish["name"], others) for p in parts
-            ):
+            then = [replace(heard, index=at, quote=part, message=said, asked=asked) for part in re.split(r"[.!?\n]+", said)]
+            if any(proof.took_it(part, dish["name"], others, foods, at == opening) for part in then):
                 return talk[at : heard.index + 1]
         return []
 

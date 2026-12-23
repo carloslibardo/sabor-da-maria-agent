@@ -87,7 +87,11 @@ _PRICE_TALK = re.compile(r"\b(precos?|valor(es)?|contas?|lucr\w+|ganh\w+|quanto(
 _TO_SEE = re.compile(r"\b(ver|mostr\w+|saber|calcul\w+|explic\w+|qual|quais|fazer (a|as|uma|umas) contas?)\b")
 _TO_TAKE = re.compile(r"\b(cardapio|fazer(?! (a|as|uma|umas) contas?\b)|faco|coloc\w+|aceit\w+)\b")
 _OFFERS = re.compile(r"\b(quer|queria|gostaria|posso|podemos|vamos|topa|aceita|que tal)\b")
-_IN_AN_OFFER = set("quer queria gostaria posso podemos topa aceita que tal voce entao seu sua dona maria sim ja".split())
+# All that an offer of a dish may have besides its name. "Anotar", "lista", "receita" or a number make it a question about a step.
+_IN_AN_OFFER = set(
+    "quer queria gostaria posso podemos vamos topa aceita que tal voce senhora a o os as um uma de do da no na em pra para com e entao ja agora"
+    " mesmo fazer colocar botar incluir por fechar cardapio prato esse essa este esta seu sua hoje amanha sexta sabado domingo semana desta dessa".split()
+)
 _THIS_ONE = re.compile(r"\b(ess[ea]|est[ea])\b")
 _OFFER = re.compile(r"\b(prato|receita|fazer|fazemos|cardapio|lista|compras?)\b")
 _PICK = re.compile(
@@ -439,44 +443,41 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
     return cautious
 
 
-def took_it(heard: Heard, dish: str, others: list[str]) -> bool:
-    """An earlier message in which she took this dish: a yes to an offer of it, or words that name it.
+def took_it(heard: Heard, dish: str, others: list[str], foods: list[str], opening: bool = False) -> bool:
+    """An earlier message that looks like a yes to this dish: a yes to an offer of it, or words that name it.
 
-    ``accepts`` is not enough for that. A "sim" to a question about the fridge that names the dish passes there, because whoever calls it also
-    has the newest message to go by. Here a word that two dishes share ("frango") names neither, and an offer with anything else in it
-    ("trocar a cebola do arroz?", "uma lasanha no cardápio?") is not an offer of this dish.
+    It is a filter, not a proof: the reader sees the conversation from here on, and judges first if that yes was for this dish. ``foods`` are
+    the ingredients: "arroz" alone may be the food and not the "arroz com frango". In the ``opening`` message, the one that brings her recipe,
+    "quero vender" is the subject of the talk and not a yes.
     """
     if not norm(plain_speech(heard.quote)) or accepts(heard, dish, others) is not None:
         return False
-    shared = set().union(*(_stems(name) for name in others or []))
-    only_here, elsewhere = _stems(dish) - shared, shared - _stems(dish)
+    mine, shared = _stems(dish), _stems_of(others)
+    alone = mine - shared - _stems_of(foods)  # words that only this dish has
 
     def names_it(text: str) -> bool:
-        return bool(_stems(text) & only_here) and not _stems(text) & elsewhere
+        said = _stems(text)
+        return not said & (shared - mine) and bool(said & alone or mine <= said)
 
     said = norm(heard.quote)
-    if _stems(said) & elsewhere:
+    if _stems(said) & (shared - mine):
         return False
     takes = _TO_TAKE.search(said) or (_WISH.search(said) and not _TO_BUY.search(said))
+    if opening:
+        takes = _FIRM.search(said) or "cardapio" in said
     if takes and (names_it(said) or (_THIS_ONE.search(said) and names_it(heard.message))):
-        return not _names_a_variation(said, dish)
+        return True
     questions = [norm(q) for q in re.findall(r"[^.!?\n]+(?=\?)", heard.asked)]
-    return any(_offers(q, dish) and (names_it(q) or (not _stems(q) & shared and names_it(heard.asked))) for q in questions)
+    return any(
+        _offers(q, mine) and (names_it(q) or (not _stems(q) & (mine | shared) and names_it(heard.asked))) for q in questions
+    )
 
 
-def _offers(question: str, dish: str) -> bool:
-    """ "Quer colocar o arroz com frango no cardápio?", "Vamos de arroz com frango?": an offer of the dish and of nothing else."""
-    if not (opening := _OFFERS.search(question)):
-        return False
-    offer = question[opening.start() :]
-    wanted = _TO_TAKE.search(offer) or (_stems(offer) & _stems(dish) and not _TO_BUY.search(offer) and not _TO_SEE.search(offer))
-    return bool(wanted) and not _unknown(offer.split(), dish, _WITH_A_YES | _IN_AN_OFFER)
-
-
-def _names_a_variation(said: str, dish: str) -> bool:
-    """ "frango assado" when the dish is "arroz com frango"."""
-    words = said.split()
-    return any(_stems(w) & _stems(dish) and _unknown([after], dish, _WITH_A_YES) for w, after in pairwise(words))
+def _offers(question: str, dish: set[str]) -> bool:
+    """ "Quer colocar o arroz com frango no cardápio?", "Vamos de arroz com frango?": every other word makes it a question about something else."""
+    opening = _OFFERS.search(question)
+    words = question[opening.start() :].split() if opening else []
+    return bool(words) and all(w in _IN_AN_OFFER or _stems(w) & dish for w in words)
 
 
 def _about_another(said: str, asked: str, dish: str, others: list[str] | None) -> bool:

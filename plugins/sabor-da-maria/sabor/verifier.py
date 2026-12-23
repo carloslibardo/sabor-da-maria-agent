@@ -53,8 +53,12 @@ EARLIER_YES = 4  # how many messages back a yes to the dish may be, and still ex
 AFTER_A_YES = (
     INSTRUCTIONS
     + """
-Aqui vem a conversa desde que ela disse sim a este prato. Naquela hora ainda faltava saber o preço de alguma compra, e por isso o prato não
-entrou no cardápio. O que decide é a última mensagem dela, lida com esse sim.
+Aqui vem um pedaço da conversa. Na primeira mensagem dela parece haver um sim a este prato, dado quando ainda faltava saber o preço de alguma
+compra. O que decide é a última mensagem dela, lida com esse sim.
+
+Primeiro confira o sim antigo. Ele só vale se foi para fazer ou colocar no cardápio ESTE prato. Não vale se foi para outro prato, mesmo com um
+ingrediente igual, nem para um passo da conversa: anotar um preço, uma receita ou uma quantidade, montar a lista, comprar, trocar um ingrediente,
+responder sobre a cozinha. Se ele não vale, responda "incerto", a não ser que a última mensagem, sozinha, aceite este prato pelo nome.
 
 Responda "sim" só quando, na última mensagem, ela diz de novo que vai em frente: que ela vai comprar, que com isso está resolvido ou fechado, ou
 que pode seguir com o prato. Agradecer ou se despedir não muda isso.
@@ -182,7 +186,7 @@ Reader = Callable[[Question], Verdict]
 
 
 def acceptance(heard: Heard, dish: str, refused: str, talk: list[tuple[str, str]] = ()) -> Question:
-    """``talk`` starts at a yes that she gave to this dish before its price was known, when there is one."""
+    """``talk`` starts at what looks like her yes to this dish, given before its price was known, when there is one."""
     claim = f"Ela aceitou colocar no cardápio dela o prato que está no cadastro como “{dish}”."
     instructions = AFTER_A_YES if talk else INSTRUCTIONS
     return Question("accept", claim, heard.asked, heard.message, heard.quote, refused, tuple(talk), instructions)
