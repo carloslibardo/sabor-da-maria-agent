@@ -686,7 +686,7 @@ class Consultant:
                 raise SaborError(f"na lista só falta embalagem: {packaging}", _packaging_status(bought))
             if not names:
                 raise SaborError("não há nada em aberto na lista de compras", "envie em items o que ela comprou ou não comprou")
-            clear = {k: n for k, n in names.items() if shopping_talk.said(heard, n, others) == wanted}
+            clear = {k: n for k, n in names.items() if self._verdict(heard, n, others, wanted) == wanted}
             if not clear:
                 self._she_says(heard, names, others, wanted)
             names = clear or names
@@ -701,9 +701,10 @@ class Consultant:
                     unsaved.append(refused)
             if not saved:
                 raise unsaved[0]
-        books = self.books()
+        before, books = books, self.books()
         return {
             "ok": True,
+            **_left_the_account(before, books),
             "ela_comprou" if bought else "ela_nao_comprou": saved,
             **({"nao_guardei": [r.payload for r in unsaved]} if unsaved else {}),
             "orcamento": views.budget(books),
@@ -715,10 +716,18 @@ class Consultant:
 
     @staticmethod
     def _still_open(state: dict, planned: dict[str, dict], heard: proof.Heard, bought: bool) -> dict[str, str]:
-        """What "comprei tudo" and "não comprei nada" are about: the list and what is in doubt, and not what she had already told."""
-        rows = state.get(purchases.PAID, [])
-        mine = [r for r in rows if not r.get("cooked")]
-        still_open = [*planned.values(), *purchases.doubts(state), *purchases.guessed(mine)]
+        """What "comprei tudo" and "não comprei nada" are about: the list and what is in doubt, and not what she had already told.
+
+        A loose "não" does not reach a purchase that the account has: she may have made it on another day.
+        """
+        others = Consultant._names(state)
+        mine = [r for r in state.get(purchases.PAID, []) if not r.get("cooked")]
+        guesses, doubts = purchases.guessed(mine), purchases.doubts(state)
+        if not bought:
+            guesses = [r for r in guesses if shopping_talk.speaks_of(heard, r["name"], others)]
+            if shopping_talk.about_today(heard):
+                doubts = [r for r in doubts if shopping_talk.speaks_of(heard, r["name"], others)]
+        still_open = [*planned.values(), *doubts, *guesses]
         if not still_open and (bought or shopping_talk.corrects(heard)):
             still_open = mine
         return {r["item"]: r["name"] for r in still_open}
@@ -730,7 +739,7 @@ class Consultant:
                 raise SaborError(f"{name} é embalagem", _packaging_status(bought))
 
     def _she_says(self, heard: proof.Heard, names: dict[str, str], others: set[str], wanted: str) -> None:
-        verdicts = {name: shopping_talk.said(heard, name, others) for name in names.values()}
+        verdicts = {name: self._verdict(heard, name, others, wanted) for name in names.values()}
         unclear = [name for name, verdict in verdicts.items() if verdict != wanted]
         if not unclear:
             return
@@ -741,6 +750,12 @@ class Consultant:
             soft=not any(verdicts[name] for name in unclear) and shopping_talk.talks_of_buying(heard),
         )
         self._accept_proof(refusal, lambda r: verifier.purchase(heard, unclear, yes, r.problem))
+
+    @staticmethod
+    def _verdict(heard: proof.Heard, name: str, others: set[str], wanted: str) -> str:
+        """ "Não, comprei só 1" is a yes about the first package and a no about another one, so both readings of the model are right."""
+        verdict = shopping_talk.said(heard, name, others)
+        return wanted if verdict and shopping_talk.only_those(heard) else verdict
 
     def _save_purchase(
         self,
@@ -1381,6 +1396,16 @@ def _had(run: dict, item: str, quantity: Decimal) -> None:
     if quantity > 0:
         own = run.setdefault("own", {})
         own[item] = str(Decimal(own.get(item, 0)) + quantity)
+
+
+def _left_the_account(before: Books, after: Books) -> dict:
+    """Money never leaves in silence: if the reading of her words was wrong, she sees it at once."""
+    if after.ledger.spent >= before.ledger.spent:
+        return {}
+    gone, was, now_is = (brl(v) for v in (before.ledger.spent - after.ledger.spent, before.ledger.spent, after.ledger.spent))
+    return {
+        "saiu_da_conta": f"{gone}: o comprometido era {was} e agora é {now_is}. Conte isso a ela, para ela corrigir se não for isso"
+    }
 
 
 def _packaging_status(bought: bool) -> str:

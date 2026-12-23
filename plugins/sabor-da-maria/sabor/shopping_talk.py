@@ -14,52 +14,67 @@ from .text import norm, plain_speech
 
 BOUGHT, NOT_BOUGHT = "comprou", "nao comprou"
 
-_FAMILY = (
-    r"marido|esposo|esposa|mulher|filh[oa]s?|genro|nora|irma|irmao|mae|pai|net[oa]s?|menin[oa]s?|sobrinh[oa]|ele|ela|eles|elas"
-)
+_FAMILY = r"marido|esposo|esposa|mulher|filh[oa]s?|genro|nora|irma|irmao|mae|pai|net[oa]s?|menin[oa]s?|sobrinh[oa]|cunhad[oa]|vizinh[oa]|amig[oa]|gente|ele|ela|eles|elas"
 _SHOPPED = r"(fiz|fizemos) (a|as) (compras?|feira)"
 _DID = re.compile(
-    r"\b(comprei|compramos|trouxe|trouxemos|peguei|pegamos|paguei|pagamos|(acabei|acabamos) de comprar|(consegui|deu pra) comprar"
+    r"\b(comprei|compramos|trouxe|trouxemos|peguei|pegamos|paguei|pagamos|(acabei|acabamos) (de comprar|comprando|trazendo)"
+    r"|(consegui|deu pra) comprar|(levei|levamos)(?!.* (pra|para)\b)(?! \w+ (min|minutos?|horas?)\b)"
+    r"|(gastei|gastamos)(?= [\d., ]+((reais|real|contos?) )?(n[oa]s?|com|em)\b)"
     rf"|(ta|esta|tao|estao|foi|foram|ja)( tudo| todos| todas)? comprad[oa]s?|{_SHOPPED}"
-    rf"|({_FAMILY}) (\w+ )?(comprou|compraram|trouxe|trouxeram|pegou))\b"
+    rf"|({_FAMILY}) (\w+ )?(comprou|compraram|trouxe|trouxeram|pegou|pegaram|acabou comprando))\b"
 )
 _AT_HOME = r"(?!.*\b(em casa|aqui|armario|geladeira|freezer|despensa)\b)"
 _DID_NOT = re.compile(
-    rf"\b(nao (\w+ )?(comprei|compramos|trouxe|trouxemos|peguei|pegamos|paguei|fui|fomos|achei|encontrei|{_SHOPPED})"
+    rf"\b((({_FAMILY}) )?(nao|nem) (?!so )(\w+ )?(comprei|compramos|comprou|compraram|trouxe|trouxemos|trouxeram|peguei|pegamos|pegou"
+    rf"|paguei|levei|fui|fomos|achei|encontrei|(ta|esta|tao|estao|foi|foram)( \w+)? comprad[oa]s?|{_SHOPPED})"
     rf"|nao (\w+ )?tinha\b{_AT_HOME}|(comprei|compramos|trouxe|peguei) (nada|nao(?! sei))"
-    r"|nao (\w+ )?(consegui|conseguimos|cheguei a|pude|deu|deu tempo de)( pra| para)? comprar|nem (comprei|fui|peguei|deu tempo de comprar)"
-    r"|devolvi|devolvemos|falt(a|ou) comprar|esqueci (de (comprar|trazer|pegar)|d?[oa]s?))\b"
+    r"|nao (\w+ )?(consegui|conseguimos|cheguei a|pude|deu|deu tempo de)( pra| para)? comprar|nem deu tempo de comprar"
+    r"|(acabei|acabamos) (nao comprando|sem comprar)"
+    r"|devolvi|devolvemos|falt(a|ou) comprar|(?<!nao )(?<!nao me )esqueci (de (comprar|trazer|pegar)|d?[oa]s?))\b"
 )
 # "Se eu comprar", "vou comprar", "quase comprei", "da última vez paguei": not a purchase of this shopping.
 _NOT_NOW = re.compile(
     r"\b(se|quando|caso|vou|vamos|queria|quero|ia|quase|talvez|acho que|(mes|semana|ano) passad[oa]|(ultima|outra) vez|antigamente|sempre"
     r"|costumo)\b"
 )
+_LATER = re.compile(r"\b(compro|deixei|deixo|fica|ficou|acabou|tava|estava)\b")  # why something was not bought yet
+# "Achei por 4,50" may be only the price of the shelf, so it is for the reader to say.
+_MAYBE = re.compile(r"\b(achei|encontrei|consegui) (.+ )?por \d")
 _UNSURE = re.compile(r"\b(nao (me )?(lembro|sei|tenho certeza)|sei la|acho|talvez)\b")
 _TODAY = re.compile(r"\b(hoje|agora|desta vez|dessa vez)\b")
 _HAVE = re.compile(r"\b(tenho|temos|sobrou|sobraram|ficou|ficaram|fiquei)\b")  # what is in the kitchen, and not what she bought
 _GIVES_UP = re.compile(r"\b(desist\w+|cancel\w+|nao vou( mais)? fazer|tir[ae]\w*)\b")
-_ASKED = re.compile(r"\b(comprou|compraram|trouxe|pegou|pagou|foi comprad[oa]|fez as compras|chegou a comprar)\b")
+_ASKED = re.compile(
+    r"\b(comprou|(ficou|ficaram) com voce|compraram|trouxe|pegou|pagou|foi comprad[oa]|fez as compras|chegou a comprar)\b"
+)
 _HOW_MANY = re.compile(r"\bquant[oa]s?\b")
 _NONE = re.compile(r"\b(nenhum|nenhuma|zero|0|nada)\b")
 _EXCEPT = re.compile(r"\b(menos|exceto|fora|tirando|so nao|so faltou|so falta)\b(.*)")
 _NOTHING_ELSE = re.compile(r"\b(mais nada|nada mais|so isso)\b")
-_MORE = re.compile(r"\b(mais(?! (ou menos|barat\w+|car[oa]s?|cedo|tarde|nada))|outr[oa]s?|de novo)\b")
+_MORE = re.compile(r"\b(mais(?! (ou menos|que|do que|barat\w+|car[oa]s?|cedo|tarde|nada))|outr[oa]s?|de novo)\b")
+_MORE_COUNT = re.compile(r"\b(?:mais (\w+)|(outr[oa])\b)")
 _MORE_ASKED = re.compile(r"\b(alem d[oae]\w*|comprou mais)\b")
 _TOTAL = re.compile(r"\b(no total|ao todo|no todo|tudo junto|somando)\b")
 _MONEY = re.compile(r"\b(pag(uei|amos|ou)|gast\w+|reais|real|contos?|deu|custou)\b")
-_CORRECTS = re.compile(r"\b(me enganei|errei|engano|na verdade|corrig\w+|quer dizer|falei errado|devolvi|devolvemos)\b")
+_CORRECTS = re.compile(
+    r"\b(me enganei|errei|engano|na verdade|corrig\w+|quer dizer|falei errado|devolvi|devolvemos"
+    r"|e nao (so )?(\d+|uma?|dois|duas|tres|quatro|cinco|seis))\b"
+)
+_AGAIN = re.compile(r"\bafinal\b")  # the agent asks once more about something that she had already told
+_EACH = re.compile(r"\bcada\b")
 _ONLY = re.compile(r"\b(so|somente|apenas)\b")
 _NO = {"nao", "ainda nao", "nao ainda", "nada", "nada ainda", "ainda nao comprei", "nao senhora", "nao nao", "nenhum", "nenhuma"}
 _YES = {"ja", "ja sim", "sim ja", "tudo", "sim tudo", "tudo sim", "ja tudo"}
 _FILLER = set(
     "a ao aqui agora ai ainda as compra compras da de do e entao eu fiz feira hoje ja la lista mas mercado na nada nao no o oi ola ontem os"
     " pra para que sim so ta tem tudo tudinho todas todos viu voltei fui meu minha moca bom dia tarde noite cedo isso ne itens coisas"
-    " me enganei desculpa olha acougue".split()
+    " me enganei desculpa olha acougue tambem mais outro outra mim verdade".split()
 )
 _PACKAGE = r"(?:pacot|pct|caix|lata|latinha|vidr|embalage|unidade|pote|sac[oh]|saquinh|garraf|bandej|sache|barr|tablet)\w*"
-_PACKAGES = re.compile(rf"\b(\w+) {_PACKAGE}(?: d[eoa]s? (\w+))?")
+_WERE = re.compile(rf"\b(foi|foram|era|eram) (so |apenas |somente )?\w+ {_PACKAGE}")
+_PACKAGES = re.compile(rf"\b(\w+)(?: d[oa]s)? {_PACKAGE}(?: d[eoa]s? (\w+))?")
 _AMOUNT = re.compile(r"\b(\d+ ?(kg|g|ml|l)|\w+ (quilos?|gramas?|litros?)|mei[oa] (kg|quilo|litro))\b")
+_PRICE = re.compile(r"\b(?:(?:paguei|pagamos|por|deu|gastei|custou) \d+(?: \d+)?|\d+(?: \d+)? (?:reais|real|contos?))\b")
 _COUNTING = re.compile(
     rf"\d+(kg|g|ml|l)?|{_PACKAGE}|kg|g|ml|l|quilos?|gramas?|litros?|mei[oa]|reais|real|centavos|contos?|cada|por|em|um|uma"
 )
@@ -86,7 +101,13 @@ def plainly(heard: proof.Heard, name: str, others: Collection[str] = ()) -> str:
 
 def talks_of_buying(heard: proof.Heard) -> bool:
     words = norm(plain_speech(heard.message))
-    return bool(_DID.search(words) or _DID_NOT.search(words) or _ASKED.search(_question(heard.asked)))
+    return bool(
+        _DID.search(words)
+        or _DID_NOT.search(words)
+        or _MAYBE.search(words)
+        or corrects(heard)
+        or _ASKED.search(_question(heard.asked))
+    )
 
 
 def answers(heard: proof.Heard, name: str, others: Iterable[str]) -> bool:
@@ -95,10 +116,47 @@ def answers(heard: proof.Heard, name: str, others: Iterable[str]) -> bool:
     return bool(_ASKED.search(asked)) and (_is_named(asked, name, others) or not _names(asked, others))
 
 
-def more(heard: proof.Heard) -> bool:
-    """Another purchase, besides the ones she told about. "Não quero mais fazer, mas comprei 1" is not."""
-    said_more = any(_verb(words) == BOUGHT and _MORE.search(words) for words in _now(heard.message))
-    return not in_all(heard) and not corrects(heard) and (said_more or asked_for_more(heard))
+def speaks_of(heard: proof.Heard, name: str, others: Collection[str]) -> bool:
+    """This item, by its name or in answer to a question about it. "Não comprei nada" is about the list."""
+    others = [o for o in others if norm(o) != norm(name)]
+    return _is_named(norm(plain_speech(heard.message)), name, others) or answers(heard, name, others)
+
+
+def about_today(heard: proof.Heard) -> bool:
+    return bool(_TODAY.search(norm(plain_speech(heard.message))))
+
+
+def more(heard: proof.Heard, name: str, others: Collection[str], packs: int | None = None) -> bool:
+    """Another purchase, besides the ones she told about. "Não quero mais fazer, mas comprei 1" is not.
+
+    ``packs`` is what the model understood. In "comprei mais 2, no total são 3" it says which of the two numbers is being saved.
+    """
+    said_more = _pieces_with_more(heard, BOUGHT, name, others)
+    if said_more:
+        counts = {_more_count(words) for words in said_more} - {None}
+        return not (_TOTAL.search(norm(heard.message)) and packs and counts and packs not in counts)
+    return asked_for_more(heard) and not in_all(heard) and not corrects(heard)
+
+
+def no_more(heard: proof.Heard, name: str, others: Collection[str]) -> bool:
+    """She bought nothing besides what she had told: "não comprei outro", or a no to "você comprou mais?"."""
+    if _pieces_with_more(heard, NOT_BOUGHT, name, others):
+        return True
+    return asked_for_more(heard) and not corrects(heard)
+
+
+def only_those(heard: proof.Heard) -> bool:
+    """ "Você comprou mais?" "Não, comprei só 1": she repeats what she had told, and it is not another one."""
+    asked, bought = _question(heard.asked), [w for w in _now(heard.message) if _verb(w) == BOUGHT]
+    if not asked_for_more(heard) or _HOW_MANY.search(asked) or any(_MORE.search(w) for w in bought):
+        return False
+    return any(_ONLY.search(words) for words in bought)
+
+
+def unclear_only(heard: proof.Heard) -> bool:
+    """ "Além disso, quantas você comprou?" "Só 2": two more, or two in all."""
+    asked, words = _question(heard.asked), norm(plain_speech(heard.message))
+    return bool(asked_for_more(heard) and _HOW_MANY.search(asked) and _ONLY.search(words) and not _MORE.search(words))
 
 
 def asked_for_more(heard: proof.Heard) -> bool:
@@ -110,7 +168,7 @@ def in_all(heard: proof.Heard) -> bool:
     """She counts every package she bought: "no total comprei 3"."""
     asked = _question(heard.asked)
     said = any(_TOTAL.search(words) and not _MONEY.search(words) for words in _now(heard.message))
-    return said or bool(_ASKED.search(asked) and _TOTAL.search(asked))
+    return said or only_those(heard) or bool(_ASKED.search(asked) and _TOTAL.search(asked))
 
 
 def paid_in_all(heard: proof.Heard) -> bool:
@@ -118,7 +176,17 @@ def paid_in_all(heard: proof.Heard) -> bool:
 
 
 def corrects(heard: proof.Heard) -> bool:
-    return bool(_CORRECTS.search(norm(plain_speech(heard.message))))
+    return bool(_CORRECTS.search(norm(plain_speech(heard.message)))) or asked_again(heard)
+
+
+def asked_again(heard: proof.Heard) -> bool:
+    asked = _question(heard.asked)
+    return bool(_ASKED.search(asked) and _AGAIN.search(asked))
+
+
+def for_each(heard: proof.Heard) -> bool:
+    """The price she tells is of one package: "3 pacotes, 18 reais cada um"."""
+    return any(_EACH.search(words) for words in _now(heard.message))
 
 
 def only_pays(heard: proof.Heard) -> bool:
@@ -137,8 +205,8 @@ def had_at_home(heard: proof.Heard) -> bool:
     return bool(re.search(r"\b(ja tinha|tinha (\w+ )*(em casa|aqui))\b", norm(plain_speech(heard.message))))
 
 
-def packages(heard: proof.Heard, name: str, others: Iterable[str]) -> int | None:
-    """How many packages of this she says that she bought."""
+def packages(heard: proof.Heard, name: str, others: Iterable[str], paid: object = None) -> int | None:
+    """How many packages of this she says that she bought. A number that is money, as ``paid`` is, does not count them."""
     text = " ".join(_brought(heard.message))
     alone = not _names(text, [o for o in others if not _stems(o) & _stems(name)])
     for count, what in _PACKAGES.findall(text):
@@ -146,7 +214,8 @@ def packages(heard: proof.Heard, name: str, others: Iterable[str]) -> int | None
         if value is not None and (_stems(what) & _stems(name) or (alone and (not what or not _is_product(what)))):
             return value
     if alone and _HOW_MANY.search(_question(heard.asked)):
-        return next((v for w in text.split() if (v := proof.number_word(w)) is not None), None)
+        text = _PRICE.sub(" ", text)
+        return next((v for w in text.split() if (v := proof.number_word(w)) is not None and v != paid), None)
     return None
 
 
@@ -164,28 +233,39 @@ def _said(message: str, asked: str, name: str, others: Collection[str]) -> str:
     others = [o for o in others if norm(o) != norm(name)]
     elsewhere = bool(_ASKED.search(asked)) and _names(asked, others) and not _is_named(asked, name, others)
     about = bool(_ASKED.search(asked)) and not elsewhere
-    found, verb, sentence = "", "", -1
+    found, verb, sentence, last = "", "", -1, False  # ``last``: this item was the last thing that the sentence named
     clauses = proof.clauses(message)
+    fixes = bool(_CORRECTS.search(norm(plain_speech(message))))
     for clause, words in _pieces(clauses):
         if clause.sentence != sentence:
-            sentence, verb = clause.sentence, ""
-        own = _verb(words)
+            sentence, verb, last = clause.sentence, "", False
+        own = _verb(words) or (BOUGHT if fixes and _WERE.search(words) else "")  # "Na verdade foram 2 pacotes"
+        named = _is_named(words, name, others)
+        repeats = bool(own) and last and not _unknown(_without_verb(words), counts=True)  # "Não comprei 3, comprei 2"
+        last = named or (last and not _names(words, others))
         if clause.question or _NOT_NOW.search(words):
             verb = ""
             continue
         verb = own or verb
-        if left_out := _EXCEPT.search(words):
+        left_out = _EXCEPT.search(words)
+        if left_out and not (own == NOT_BOUGHT and left_out[1] == "so nao"):  # "só não achei" has its own verb
+            if left_out[1].startswith("so falt") and _is_named(left_out[2], name, others):
+                found = NOT_BOUGHT
+                continue
             if verb and _is_named(left_out[2], name, others):
                 found = NOT_BOUGHT if verb == BOUGHT else BOUGHT
                 continue
             words = words[: left_out.start()]
-        if _is_named(words, name, others):
+            named = _is_named(words, name, others)
+        if named:
             if not own and verb == NOT_BOUGHT and _ONLY.search(words):
                 found = BOUGHT  # "Não achei a batata, só o creme"
-            elif own or (verb and not _negates(words)):
+            elif own or (verb and not _negates(words) and (verb == NOT_BOUGHT or _only_lists(words, name, others))):
                 found = verb
             elif not verb and about and not _negates(words):
                 found = BOUGHT  # "Já comprou o creme e a manteiga?" "Só o creme"
+        elif repeats:
+            found = own
         elif own and not elsewhere and not _NOTHING_ELSE.search(words) and not _unknown(_without_verb(words), counts=about):
             found = own
     return found or (_answer(message, clauses, asked, others) if about else "")
@@ -244,16 +324,36 @@ def _now(message: str) -> list[str]:
 
 
 def _brought(message: str) -> list[str]:
-    return [words for words in _now(message) if _verb(words) or not _HAVE.search(words)]
+    """Without what she has at home, and without what she did not buy when she also says what she did."""
+    found = [words for words in _now(message) if _verb(words) or not _HAVE.search(words)]
+    bought = [words for words in found if _verb(words) != NOT_BOUGHT]
+    return bought if any(_verb(words) for words in bought) else found
+
+
+def _pieces_with_more(heard: proof.Heard, verb: str, name: str, others: Collection[str]) -> list[str]:
+    others = [o for o in others if norm(o) != norm(name)]
+    pieces = [words for words in _now(heard.message) if _verb(words) == verb and _MORE.search(words)]
+    return [words for words in pieces if _is_named(words, name, others) or not _names(words, others)]
+
+
+def _more_count(words: str) -> int | None:
+    found = _MORE_COUNT.search(words)
+    return None if not found else 1 if found[2] else proof.number_word(found[1])
+
+
+def _only_lists(words: str, name: str, others: Collection[str]) -> bool:
+    """One verb covers a list of things. "Comprei o creme, o camarão tava caro" is not a list."""
+    known = _stems(name).union(*(_stems(o) for o in others))
+    return not _unknown(" ".join(w for w in words.split() if not _stems(w) & known), counts=True)
 
 
 def _pieces(clauses: list) -> Iterator[tuple]:
     """ "Comprei o frango e não achei o creme" says two things, one for each verb."""
     for clause in clauses:
         start = 0
-        for joint in re.finditer(r" (?:e|mas) ", clause.words):
+        for joint in re.finditer(r" (?:(?:e|mas) |(?=so nao ))", clause.words):
             before, after = clause.words[start : joint.start()], clause.words[joint.end() :]
-            if (_verb(before) or _GIVES_UP.search(before)) and (_verb(after) or _GIVES_UP.search(after)):
+            if (_verb(before) or _GIVES_UP.search(before)) and (_verb(after) or _GIVES_UP.search(after) or _LATER.search(after)):
                 yield clause, before
                 start = joint.end()
         yield clause, clause.words[start:]

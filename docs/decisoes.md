@@ -553,6 +553,17 @@ curta para mais do que foi perguntado. As regras que ficaram:
 - no que é vendido por peso, pagar menos não quer dizer que veio menos: o agente guarda o peso ou pergunta;
 - se o prato já foi feito com o que ela tinha em casa, o dinheiro volta, e aquela comida não é descontada do que ela comprar depois.
 
+Uma segunda revisão achou mais 15 casos graves ou médios, sete deles com dinheiro sumindo ou contado duas vezes. A causa comum era o código escolher sozinho qual compra
+um "não" ou um número atingia. As regras que entraram:
+
+- "ainda não comprei" fala da lista. Não alcança o que um prato já feito usou, nem uma compra de outro dia;
+- a compra seguinte soma à do prato já feito, e não toma o lugar dela;
+- devolver ou corrigir uma parte não apaga o resto: a pergunta é quantas ficaram;
+- "não, comprei só 1" repete a compra que já estava na conta. "Só 2", em resposta a "quantas a mais?", vira pergunta;
+- o verbo de um item não passa para o seguinte: em "comprei o creme, o camarão tava caro", só o creme foi comprado;
+- quando o comprometido diminui depois de uma resposta dela, a ferramenta devolve `saiu_da_conta`, com o valor de antes e o de agora, e o agente
+  conta isso a ela. Se a leitura de uma frase estiver errada, ela vê na hora e corrige.
+
 **Pacote mais leve.** Até 15% abaixo do peso planejado, o pacote conta como o da lista. O que ainda falta para o prato não pede outra compra.
 
 **Limite.** A leitura de "comprei" e "não comprei" é por palavras. Na frase que não encaixa, entra a segunda leitura da decisão 21, e na falta dela o

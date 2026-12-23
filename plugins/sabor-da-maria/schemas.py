@@ -224,7 +224,7 @@ TOOLS = [
                             "unit": {"type": "string", "description": "Unit of amount: g, kg, ml or L."},
                             "paid": {
                                 "type": "number",
-                                "description": "What she paid in all for this item, only when she says it. Never your own sum.",
+                                "description": "What she paid in all for this item, only when she says it. Never your own sum, unless a refusal gives it.",
                             },
                         },
                         ["ingredient"],
