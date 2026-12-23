@@ -104,7 +104,6 @@ evals/
 ├── results/                 # curated, committed results
 └── *.py                     # driver, persona, graders, judge, report
 docs/
-├── desafio.md               # challenge text
 ├── decisoes.md              # decision records with evidence (pt-BR)
 └── demo.md                  # video script and transcript
 README.md                    # pt-BR

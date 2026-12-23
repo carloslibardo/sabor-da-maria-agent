@@ -6,7 +6,7 @@
 
 **Status**: Ready for planning
 
-**Input**: `docs/desafio.md` (technical challenge) and `data/despensa_dona_maria.xlsx`, plus the request: "consider evals,
+**Input**: the technical challenge and `data/despensa_dona_maria.xlsx`, plus the request: "consider evals,
 guardrails and the best memory, self learning and best output result; evaluate your decisions".
 
 ## User Scenarios & Testing *(mandatory)*

@@ -1,7 +1,7 @@
 # Sabor da Maria: consultora de cardápio e preço
 
 Agente de IA que acompanha a Dona Maria da despensa até o preço no delivery. Ele é um perfil do
-[Hermes Agent](https://github.com/nousresearch/hermes-agent), feito para o [desafio técnico](docs/desafio.md).
+[Hermes Agent](https://github.com/nousresearch/hermes-agent), feito para um desafio técnico.
 
 **Vídeo:** [docs/demo/demo.mp4](docs/demo/demo.mp4), 6 min 18 s, com nove trechos de conversas reais. Sem narração. O que olhar em cada trecho está em
 [docs/demo.md](docs/demo.md).
@@ -243,7 +243,6 @@ A lista inteira, com o que não foi corrigido e em que ordem eu corrigiria, est�
 | [alternativas.md](docs/alternativas.md) | Outras arquiteturas: MCP, grafo, vários agentes, verificador por modelo, memória vetorial |
 | [revisao.md](docs/revisao.md) | Revisão de dezembro: o que foi verificado, corrigido e recomendado |
 | [demo.md](docs/demo.md) | Roteiro da demonstração e a gravação de conversas reais |
-| [desafio.md](docs/desafio.md) | O enunciado |
 
 ## Onde está cada coisa
 
