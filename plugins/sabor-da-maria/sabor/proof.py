@@ -967,3 +967,88 @@ def _written(value: Decimal) -> str:
 
 def number_word(word: str) -> int | None:
     return int(word) if word.isdigit() else _WORDS.get(word)
+
+
+# ------------------------------------------------------------------- after cooking
+
+_NOT_YET = re.compile(
+    r"\b(acho|talvez|nao sei|sei la|sera que|deve|devem|(vai|vao) (render|dar|sair|levar|demorar)|renderia|daria|e se|se eu"
+    r"|ainda nao (fiz|cozinhei|preparei))\b"
+)
+_EACH = re.compile(r"\b(cada (receita|leva|uma|vez|fornada)|por (receita|leva|fornada))\b")
+_YIELD_TALK = re.compile(r"\brend\w+|\bporc(ao|oes)\b")
+
+
+def yielded(heard: Heard, value: int, dish: str, others: list[str], batches: int = 1) -> Refusal | None:
+    """The total that she got of this dish: cooked, not guessed, and not corrected afterwards."""
+    if refusal := _about_cooking(heard, dish, others):
+        return refusal
+    said = numbers(heard.message) | _dozens(heard.message)
+    if batches > 1 and _EACH.search(norm(heard.message)):
+        if value % batches == 0 and value // batches in said:
+            return None
+        return Refusal(f"ela contou o rendimento de cada leva, e são {batches}", "envie o total das levas")
+    for text in heard.later:
+        words = norm(text)
+        if not _YIELD_TALK.search(words) or money_in(text) or "?" in text or (_stems_of(others) & _stems(text)):
+            continue
+        if (newer := numbers(text) | _dozens(text)) and value not in newer:
+            return Refusal(f"depois disso ela disse “{text.strip()}”", "vale o último número dela")
+    return None if value in _dozens(heard.message) else said_number(heard, value)
+
+
+def took(heard: Heard, minutes: int, dish: str, others: list[str]) -> Refusal | None:
+    """The time she spent. "3 horas" is 180 minutes, and never 3."""
+    if refusal := _about_cooking(heard, dish, others):
+        return refusal
+    times = {_in_minutes(f) for f in figures(heard.message) if _is_time(f.unit)}
+    if not times:
+        return said_number(heard, minutes)
+    if minutes in times:
+        return None
+    return Refusal(f"ela não disse {minutes} minutos", "converta o tempo que ela falou para minutos, ou pergunte de novo")
+
+
+def _about_cooking(heard: Heard, dish: str, others: list[str]) -> Refusal | None:
+    clauses = _clauses(heard.message)
+    for first, last in _places(clauses, heard.quote):
+        _, sentence, _ = _around(clauses, first, last)
+        if _NOT_YET.search(" ".join(c.words for c in sentence).replace("mais ou menos", "")):
+            return Refusal(
+                "isso é um palpite, não o que aconteceu", "se ela já fez, peça o número certo; se não fez, espere ela fazer"
+            )
+    said = _stems(heard.message)
+    if said & (_stems_of(others) - _stems(dish)) and not said & (_stems(dish) - _stems_of(others)):
+        return Refusal(f"ela falou de outro prato, não de {dish}", "guarde no prato que ela citou, ou pergunte qual foi")
+    return None
+
+
+_BOUGHT = re.compile(r"\b(comprei|compramos|trouxe|trouxemos|fui (no|ao) mercado|voltei do mercado|fiz (a|as) compras?)\b")
+_NOT_BOUGHT = re.compile(
+    r"\b(nao (comprei|compramos|fui|trouxe|fiz)|ainda nao|(achei|tinha|sobrou|encontrei) .*\b(aqui|em casa|armario|geladeira|freezer|despensa)"
+    r"|(achei|encontrei) mais|ja tinha)\b"
+)
+
+
+def did_not_buy(heard: Heard) -> bool:
+    """Her last words on the matter say that this came from home and not from the market."""
+    for text in reversed((heard.message, *heard.later)):
+        words = norm(text)
+        if _NOT_BOUGHT.search(words):
+            return True
+        if _BOUGHT.search(words):
+            return False
+    return False
+
+
+def _stems_of(names: list[str]) -> set[str]:
+    return set().union(*(_stems(name) for name in names))
+
+
+def _dozens(text: str) -> set[Decimal]:
+    """ "Uma dúzia" is 12, "meia dúzia" 6, "duas dúzias e meia" 30."""
+    found = set()
+    for count, half in re.findall(r"(?:\b(\w+) )?\bduzias?\b( e meia)?", norm(text)):
+        many = Decimal("0.5") if count == "meia" else Decimal(number_word(count) or 1)
+        found.add(12 * many + (6 if half else 0))
+    return found

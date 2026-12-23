@@ -115,3 +115,34 @@ def test_only_seasoning_can_be_free(ready):
         ready.agent.pantry_update("s1", "camarão", quote="tenho camarão em casa", has_at_home=True)
     with pytest.raises(SaborError, match="disse que não"):
         ready.agent.pantry_update("s1", "pimenta", quote="tenho pimenta", has_at_home=True)
+
+
+def test_a_wrong_pack_size_can_be_corrected(table):
+    table.says("tenho 2 potes de cobertura, cada um de 500 g")
+    table.agent.pantry_update("s1", "Cobertura de chocolate", "un", "tenho 2 potes de cobertura", stock_quantity=2)
+    table.agent.pantry_update("s1", "Cobertura de chocolate", "g", "cada um de 500 g", pack_quantity=500)
+    table.says("ih, errei, o pote de cobertura é de 1 kg")
+    table.agent.pantry_update("s1", "Cobertura de chocolate", "kg", "é de 1 kg", pack_quantity=1)
+    assert left(table, "Cobertura de chocolate") == "2 kg"
+
+
+def test_a_seasoning_she_had_can_run_out(ready):
+    ready.says("orégano eu tenho")
+    ready.agent.pantry_update("s1", "orégano", quote="orégano eu tenho", has_at_home=True)
+    ready.says("ih, acabou o orégano, não tenho mais")
+    ready.agent.pantry_update("s1", "orégano", "g", "acabou o orégano", stock_quantity=0)
+    result = ready.escondidinho(ingredients=[{"name": "orégano", "quantity": 1, "unit": "colher de chá"}])
+    assert result["pendencias"]
+
+
+def test_leftover_of_a_bought_item_can_be_counted(table):
+    table.kitchen_is_ready()
+    table.escondidinho(name="Moqueca", ingredients=[{"name": "camarão", "quantity": 200, "unit": "g"}])
+    said = "camarão de 1 kg custa 60 reais"
+    table.says(said)
+    offer = {"ingredient": "camarão", "pack_quantity": 1, "pack_unit": "kg", "price": 60, "source": "maria", "quote": said}
+    table.agent.purchase_quote("s1", [offer])
+    table.accepts("moqueca")
+    table.says("fiz a moqueca, o resto do camarão estragou, sobrou 0 g de camarão")
+    result = table.agent.pantry_update("s1", "camarão", "g", "sobrou 0 g de camarão", stock_quantity=0, cooked_dishes=["Moqueca"])
+    assert result["item"]["sobra"] == "0 g"

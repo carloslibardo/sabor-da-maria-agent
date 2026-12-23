@@ -83,16 +83,26 @@ class Ledger:
         """What a dish takes from the pantry, what it buys and what it costs. Changes nothing."""
         return copy.deepcopy(self).commit(needs)
 
-    def commit(self, needs: list[Need]) -> Plan:
-        plan = Plan()
+    def bought(self, key: str, packs: int, offer: Offer) -> None:
+        """Packages she already brought home: paid once, at that price, whatever is quoted later."""
+        self._lots.setdefault(key, []).append(Lot(packs * offer.pack, offer.unit, offer.price / offer.pack))
+        self.spent += packs * offer.price
+
+    def commit(self, needs: list[Need], paid: dict[str, Offer] | None = None) -> Plan:
+        """``paid`` holds the prices of a dish already cooked."""
+        plan, current = Plan(), self._offers
+        self._offers = current | (paid or {})
         for need in needs:
             plan.lines.append(self._take(need, plan.problems))
+        self._offers = current
         self.spent += plan.purchase_total
         return plan
 
     def count(self, key: str, quantity: Decimal) -> None:
         """She counted what is left. Less than expected comes off the oldest lot; more has the cost of the pantry."""
-        lots, extra = self._lots[key], quantity - self.available(key)
+        lots, extra = self._lots.get(key), quantity - self.available(key)
+        if not lots:  # never bought and not in the spreadsheet
+            return
         if extra >= 0:
             lots[0].quantity += extra
             return
