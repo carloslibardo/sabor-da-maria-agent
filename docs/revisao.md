@@ -1,7 +1,7 @@
 # Revisão de dezembro
 
 Revisão do projeto inteiro antes da entrega: arquitetura, memória, aprendizado, proteções, testes e avaliação, conferidos contra o
-[desafio](desafio.md). Este documento diz o que foi verificado, o que foi corrigido, o que ficou como recomendação e por quê.
+desafio. Este documento diz o que foi verificado, o que foi corrigido, o que ficou como recomendação e por quê.
 
 ## Veredito
 
