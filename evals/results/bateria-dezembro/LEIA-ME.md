@@ -2,7 +2,8 @@
 
 Código do commit `d35d1f6`, rodada em 20 de dezembro de 2026. Até este resultado ser publicado, mudaram só documentos, resultados, uma checagem da
 avaliação e uma regra de prova, as duas descritas abaixo. Depois o código mudou mais, e estes números não medem a versão atual. As baterias mais novas
-são a [das boas práticas](../boas-praticas/LEIA-ME.md) e a [dos casos difíceis](../casos-dificeis/LEIA-ME.md). Tudo rodou pela assinatura do Claude
+são a [das boas práticas](../boas-praticas/LEIA-ME.md), a [dos casos difíceis](../casos-dificeis/LEIA-ME.md) e a
+[final](../bateria-final/LEIA-ME.md). Tudo rodou pela assinatura do Claude
 (`--auth claude-login`), sem chave de API. O "US$" dos relatórios é o preço que as mesmas chamadas teriam na API, e não uma cobrança.
 
 Avaliador `claude-sonnet-5-5`, cliente simulada `claude-haiku-5-5`. São 14 cenários de desenvolvimento e 7 separados, que nunca foram usados

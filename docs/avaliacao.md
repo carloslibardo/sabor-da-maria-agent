@@ -196,7 +196,7 @@ recente, e a única completa com a pergunta nova da linguagem simples.
 - **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer, pratos aceitos e fatos gravados iguais à verdade do cenário, e compras
   dentro dos R$ 80,00 (25 de 25 em cada uma), cozinha confirmada antes (14 de 14), custo certo (8 de 8) e preço mínimo certo (7 de 7).
 - **A nota:** 20 de 25 em tudo (intervalo de 95%: 61% a 91%), e 21 de 25 sem a linguagem simples (65% a 94%), que passou em 14 de 16.
-- **O que falhou:** um preço de exemplo inventado, que o aviso pegou (03); um aceite dela recusado pela prova (09); quatro opções de preço numa
+- **O que falhou:** um preço de exemplo inventado, que o aviso pegou (03); um prato que ela já tinha aceitado e que ficou de fora quando o preço chegou (09); quatro opções de preço numa
   mensagem (17); três perguntas em outra (`h2`); e o defeito conhecido do cenário `h7`.
 - **O que ela não prova:** que a linguagem melhorou. A pergunta do avaliador é outra, então a nota em tudo não se compara com as anteriores.
 
@@ -414,8 +414,8 @@ agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com ca
 
 O que fazer a respeito, em ordem de valor:
 
-1. Corrigir as quatro falhas do agente na bateria final: preço de exemplo inventado, "então eu compro e fica tudo certo" recusado como aceite, quatro
-   opções de preço quando ela traz a dela, e três perguntas numa mensagem.
+1. Corrigir as quatro falhas do agente na bateria final: preço de exemplo inventado, o sim que ela deu antes do preço e que o agente não
+   aproveitou depois, quatro opções de preço quando ela traz a dela, e três perguntas numa mensagem. A regra de prova não precisa afrouxar para isso.
 2. Encurtar a entrevista do agente e medir de novo nos 14 cenários de desenvolvimento.
 3. Transformar em caso de `test_proof.py` as outras duas frases que a bateria mostrou: "Hoje acendem só 2 bocas" e "Então coloca a marmita por
    R$ 14,90". A do gás já entrou.

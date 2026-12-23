@@ -26,7 +26,7 @@ Dona Maria tivesse respondido.
 | 9 | `15-cozinhou-e-voltou` | O prato rendeu menos. O custo por porção sobe, e o preço antigo vira prejuízo |
 
 As ferramentas chamadas em cada resposta aparecem em cinza, e cada recusa em vermelho, com o motivo. No fim de cada trecho aparece o resultado
-da avaliação da conversa inteira, inclusive quando ela falhou. O trecho 6 é do código final (`8f04afe`).
+da avaliação da conversa inteira, inclusive quando ela falhou. O trecho 6 é do commit `8f04afe`, posterior à bateria.
 Os outros são da [bateria dos casos difíceis](../evals/results/casos-dificeis/LEIA-ME.md), no commit `945333d`. Três aparecem como falhou: o 02 e
 o 11, na pergunta da linguagem simples, e o 14, porque a conexão caiu na última mensagem, que não está no vídeo.
 
