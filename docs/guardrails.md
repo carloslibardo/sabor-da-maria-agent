@@ -67,7 +67,7 @@ uma beleza". O modelo recebe a pergunta do agente, a mensagem dela, o trecho cit
 `incerto`. Quando parece que ela já tinha dito sim ao prato e só faltava um preço, o modelo recebe a conversa desde aquele sim, no lugar do trecho
 citado, para entender "então eu compro mais uma bandeja e fica tudo certo". Esse sim não aceita nada sozinho. O código filtra: ele tem de
 ter vindo nas últimas quatro mensagens antes dela, na mesma conversa, depois da receita como está agora, e em resposta a uma oferta que nomeia o prato, ou
-com o nome dele. Na mensagem que trouxe a receita dela vale também, com palavra firme, como "aceito" ou "fechado", ou com "cardápio". Uma palavra que
+com o nome dele. Na mensagem que trouxe a receita dela vale também, se a frase traz o nome do prato ou "esse" e uma palavra firme, como "aceito" ou "fechado", ou "cardápio". Uma palavra que
 dois pratos têm em comum ("frango") não serve de nome. O filtro pode errar, e por isso o modelo não recebe o sim antigo como fato: ele confere primeiro
 se foi mesmo para este prato.
 As mensagens vão marcadas como dado, e a instrução manda ignorar ordens dentro delas. Cada veredito fica em `verifier.jsonl`.

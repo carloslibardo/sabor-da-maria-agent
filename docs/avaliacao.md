@@ -210,11 +210,11 @@ Cada falha, relatório e conversas: [evals/results/bateria-final](../evals/resul
 
 ### Falhas da bateria final, depois dos consertos
 
-Commit `e8ad8cf`, na tarde de 23 de dezembro: só os quatro cenários com falha do agente ou das regras (03, 09, 17 e `h2`), três conversas em cada, com o Opus. Uma da `h2` não
-começou, por falha da máquina.
+Commit `e8ad8cf`, na tarde de 23 de dezembro: só os quatro cenários com falha do agente ou das regras (03, 09, 17 e `h2`), três conversas em cada, com o Opus.
 
-- **A nota:** 10 de 11 em tudo (intervalo de 95%: 62% a 98%). Nenhuma das quatro falhas antigas voltou.
-- **O que falhou:** "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair daqui" foi gravado como gás que ela já tem (03).
+- **A nota:** 10 de 12 em tudo (intervalo de 95%: 55% a 95%). Nenhuma das quatro falhas antigas voltou.
+- **O que falhou:** "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair daqui" foi gravado como gás que ela já tem (03), e linguagem simples em
+  uma `h2`: links que ela não conseguiu abrir e contas demais na mensagem do preço.
 - **O que as checagens não pegaram:** um sim claro que a regra recusou duas vezes por causa de "antes da escola", e uma por "acho que é um preço justo" (`h2`).
 - **O que ela não prova:** nenhuma das conversas usou o conserto do sim que vem antes do preço. Ele se apoia nos testes e na medida do leitor. Os
   outros 21 cenários não rodaram neste código.

@@ -164,7 +164,7 @@ A lista completa, com o código e o teste de cada uma, está em [docs/guardrails
 
 Das cinco reprovadas, uma é defeito do cenário. As outras são do agente e das regras dele: um preço inventado como exemplo, que o aviso pegou; um prato que
 ela já tinha aceitado e que ficou de fora quando o preço chegou; quatro opções de preço numa mensagem; e três perguntas em outra. [Cada falha](evals/results/bateria-final/LEIA-ME.md). As quatro foram
-corrigidas, e os mesmos cenários, com até três conversas cada, passaram em [10 de 11](evals/results/falhas-da-bateria/LEIA-ME.md). A nota em
+corrigidas, e os mesmos cenários, com três conversas cada, passaram em [10 de 12](evals/results/falhas-da-bateria/LEIA-ME.md). A nota em
 tudo não se compara com as de baixo, porque a pergunta da linguagem simples foi reescrita antes desta bateria. Sem ela são 21 de 25.
 
 **A bateria maior,** com três conversas por cenário e três modelos, é a de 20 de dezembro, no commit `d35d1f6`, toda pela
