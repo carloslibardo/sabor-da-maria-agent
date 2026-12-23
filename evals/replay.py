@@ -207,11 +207,15 @@ def scenes(chapter: dict, run: dict) -> Iterator[Scene]:
     for index, (place, turn) in enumerate(every):
         if place not in wanted:
             continue
-        if index > start:
-            yield cut_between(start, index - 1)
         if place.split(".")[0] != day:
             day = place.split(".")[0]
+            first = next(i for i, (other, _) in enumerate(every) if other.split(".")[0] == day)
+            if first > start:
+                yield cut_between(start, first - 1)
             yield Scene("day")
+            start = first
+        if index > start:
+            yield cut_between(start, index - 1)
         yield Scene("turn", turn=turn, skim=place in skim)
         start = index + 1
     if start < len(every):

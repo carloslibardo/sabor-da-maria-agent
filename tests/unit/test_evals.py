@@ -910,6 +910,12 @@ def test_a_cut_does_not_link_a_question_to_what_she_says_on_another_day():
     assert [s.notes for s in replay.scenes({"file": "x", "turns": ["1.1"]}, run) if s.kind == "cut"] == [[]]
 
 
+def test_a_cut_over_two_days_is_told_on_each_day():
+    run = {"sessions": [*_talk(("oi", "a"), ("sim", "b"))["sessions"], *_talk(("Voltei", "c"), ("Fiz", "d"))["sessions"]]}
+    steps = list(replay.scenes({"file": "x", "turns": ["1.1", "2.2"]}, run))
+    assert [(s.kind, s.count) for s in steps] == [("turn", 0), ("cut", 1), ("day", 0), ("cut", 1), ("turn", 0)]
+
+
 def test_a_long_quote_keeps_whole_sentences_and_says_it_was_shortened():
     text = replay.shortened("Uma frase inteira aqui. " * 20)
     assert text.endswith("aqui. (…)") and len(text) <= replay.QUOTE + 4
