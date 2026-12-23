@@ -34,9 +34,11 @@ One question confirms everything in the call. It costs one more turn, only for t
   each pack"), so it is not refused when she did not say it. When she told only the total, `total` says that the price is of all the packs.
 - **A price or a quantity nobody said is refused.** She must have said the number, or the total of the packs. This stops a guess from being
   suggested to her. It does not read what the number was about: the question does that.
-- **After the yes she may repeat the facts of the question or ask to see the result**, and nothing else: "Sim, está certo! Marmita já tenho, e o
-  botijão eu paguei R$ 120,00. Agora me diz quanto sobra". Each number has to be the one that the question has for the same thing, and of a
-  packaging only "já tenho" can be repeated. In real conversations people answer like this, and a rule of only "sim" asked them up to five times.
+- **With the yes she may repeat the facts of the question or ask to see the result**, and nothing else: "Sim, está certo! Marmita já tenho, e o
+  botijão eu paguei R$ 120,00. Agora me diz quanto sobra". In real conversations people answer like this, and a rule of only "sim" asked them up
+  to five times. The rule knows whole clauses, not loose words: each one tells one thing, with the number that the question has for it. A list of
+  allowed words was tried first, and it also accepted "a marmita fica pra depois, quero ver a conta".
+- **A purchase cannot be told again.** Beside "falta comprar" or "você comprou", "a marmita já tenho" is a change, so it is asked again.
 - **One yes confirms one call once.** The key is the position of her answer in the session and the question, not her words. Ids are never used again.
 - **Each effect has its own line**: a plan that ends, a packaging that leaves, two packagings in each portion, and the money before and after.
 - **Every packaging line says what happens to the money**, also when nothing happens.

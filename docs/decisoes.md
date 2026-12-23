@@ -497,8 +497,10 @@ devolve uma pergunta pronta, com uma linha para cada efeito, e só guarda depois
 >
 > Está certo?
 
-O sim só vale se a pergunta foi enviada inteira, sozinha e no fim da mensagem, e se tudo o que ela escreveu depois é só um sim. "Sim, mas vem 50"
-não guarda nada. Esse sim também não serve de resposta para a cozinha, para o preço nem para o prato.
+O sim só vale se a pergunta foi enviada inteira, sozinha e no fim da mensagem, e se o que ela escreveu depois é um sim sem nada novo. Junto dele ela
+pode repetir os dados da pergunta ("o botijão eu paguei R$ 120,00") ou pedir o resultado ("agora me diz quanto sobra"). "Sim, mas vem 50" não guarda
+nada. Esse sim também não serve de resposta para a cozinha, para o preço nem para o prato. A primeira regra aceitava só o sim puro, e em conversa real
+ela teve de confirmar até cinco vezes.
 
 **Por que não a prova por frase, como no resto do agente.** Foi a primeira versão. Três revisões seguidas acharam erros nela: preço de um gasto no
 lugar de outro, compra perdida, resposta comum recusada. Aqui uma fala traz vários números de coisas diferentes, e português falado tem mais jeitos do
