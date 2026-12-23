@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 from . import schemas
-from .sabor import verifier, views
+from .sabor import repeats, verifier, views
 from .sabor.consultant import Consultant, SaborError
 from .sabor.evidence import Evidence, canonical_url, unknown_amounts
 from .sabor.store import StateError, Store
@@ -55,7 +55,7 @@ def _reader(llm: object) -> verifier.Reader | None:
 
     def read(question: verifier.Question) -> verifier.Verdict:
         result = llm.complete_structured(
-            instructions=verifier.INSTRUCTIONS,
+            instructions=question.instructions,
             input=[{"type": "text", "text": question.text()}],
             json_schema=verifier.SCHEMA,
             schema_name="veredito",
@@ -98,6 +98,15 @@ class Plugin:
         except OSError as error:  # the note is for people; the answer to the model does not depend on it
             logger.warning("sabor-da-maria: a refusal could not be noted: %s", error)
 
+    def _keep_repeats(self, reply: str, session_id: str) -> None:
+        """A price asked twice is a mistake that no tool refuses. It is noted for a person, and the reply stays as it is."""
+        try:
+            for repeat in self.consultant.prices_asked_again(reply):
+                said, _ = self.evidence.latest(session_id)
+                self.store.note(repeats.LOG, {"session": session_id, **repeat, "ela_disse": said, "resposta": reply})
+        except Exception as error:  # a note for a person must never cost her the reply
+            logger.warning("sabor-da-maria: a repeated question could not be noted: %s", error)
+
     def pre_llm_call(
         self, session_id: str = "", user_message: object = "", conversation_history: list | None = None, **_: object
     ) -> dict:
@@ -129,6 +138,7 @@ class Plugin:
                 self.store.save_page(url, page.get("title") or "", content)
 
     def transform_llm_output(self, response_text: str = "", session_id: str = "", **_: object) -> str | None:
+        self._keep_repeats(response_text, session_id)
         checked = self._without_unopened_links(response_text, session_id)
         unknown = unknown_amounts(checked, self.evidence.amounts(session_id))
         if not unknown:

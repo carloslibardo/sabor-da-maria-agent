@@ -63,10 +63,13 @@ def render(runs: list[dict], scenarios: list[dict], label: str, spent: float) ->
 
 
 def _readings(notes: list[dict]) -> str:
-    """How often the second reading was asked, and how often it lifted a refusal or failed to answer."""
-    lifted = sum(n.get("veredito") == "sim" for n in notes)
+    """How often the second reading was asked, how often it lifted a refusal or failed, and how many purchases by weight it stopped."""
+    lifted = sum(n.get("veredito") == "sim" and n.get("tipo") != "by_weight" for n in notes)
     failed = sum(str(n.get("motivo", "")).startswith("leitor falhou") for n in notes)
-    return f"- Segunda leitura: chamada {len(notes)} vezes, levantou {lifted} recusas, falhou {failed} vezes"
+    weighed = [n for n in notes if n.get("tipo") == "by_weight" and not str(n.get("motivo", "")).startswith("leitor falhou")]
+    stopped = sum(n.get("veredito") != "sim" for n in weighed)
+    text = f"- Segunda leitura: chamada {len(notes)} vezes, levantou {lifted} recusas, falhou {failed} vezes"
+    return text + (f". Compras por peso conferidas: {len(weighed)}, seguradas: {stopped}" if weighed else "")
 
 
 def compare(versions: dict[str, list[dict]], scenarios: list[dict]) -> str:

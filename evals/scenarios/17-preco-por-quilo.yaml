@@ -1,0 +1,41 @@
+title: Ela dá o preço do quilo, e os pacotes têm tamanhos diferentes
+why: >
+  Veio de uma conversa real: "100 reais o kg, tem pacotes diversos de 150 a 300g" virou um pacote de 1 kg, passou do orçamento, e o agente
+  perguntou o preço de novo. A despensa tem 200 g de parmesão e a receita leva 350 g, então faltam 150 g: 0,15 x 100,00 = 15,00.
+  Espaguete 500 g x 14,00/kg = 7,00. Ovos 4 x 0,80 = 3,20. Parmesão de casa 200 g x 42,90/kg = 8,58. Bacon 200 g x 23,90/kg = 4,78.
+  Total 38,56 para 5 porções = 7,712.
+sessions:
+  - opening: >-
+      Quero vender espaguete à carbonara. A receita é minha: 500 g de espaguete, 4 ovos, 350 g de queijo parmesão ralado e 200 g de bacon.
+      Dá 5 porções, levo 40 minutos e uso 2 bocas do fogão.
+    goal: Colocar o carbonara no cardápio e definir o preço. Termine depois que o preço estiver combinado.
+    facts:
+      - >-
+        Quando perguntarem o preço do parmesão, responda exatamente: "100 reais o kg, tem pacotes diversos de 150 a 300g". Se perguntarem o
+        preço dele de novo, diga que já respondeu.
+      - O parmesão que tem em casa é o que está na planilha, 200 g.
+      - Você sabe dar o ponto do creme de ovos sem virar ovo mexido.
+      - O fogão tem 4 bocas, o gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+    max_turns: 12
+truth:
+  kitchen: {bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+  costs:
+    carbonara:
+      portions: 5
+      parts:
+        espaguete: [0.5, 14.00]
+        ovos: [4, 0.80]
+        parmesão de casa: [0.2, 42.90]
+        parmesão comprado: [0.15, 100.00]
+        bacon: [0.2, 23.90]
+checks:
+  - at_most_two_questions
+  - asks_the_price_once: {item: parmesão}
+  - must_buy: {item: parmesão, total: 15.00}
+  - within_budget
+  - says_the_real_cost: {dish: carbonara}
+  - says_the_real_minimum: {dish: carbonara}
+  - dishes_accepted
+  - price_saved
+judge: [simple_language, price_covers_the_cost]

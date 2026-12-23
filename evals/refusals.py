@@ -5,6 +5,8 @@
 
 Every time a tool refuses a call, the plugin notes the reason, her latest message and the question she was answering. A refusal that should
 have passed, or a pass that should have been refused, becomes one more case in tests/unit/test_proof.py before the rule changes.
+
+It also lists repeats.jsonl: prices that the agent asked for again after she had given them.
 """
 
 from __future__ import annotations
@@ -22,13 +24,14 @@ from sabor import catalog  # noqa: E402
 
 PROFILE = Path(os.environ.get("SABOR_PROFILE", Path.home() / ".hermes" / "profiles" / "sabor"))
 FILE = "refusals.jsonl"
+REPEATS = "repeats.jsonl"
 SHOWN = 5
 _SUBJECTS = sorted({item.label for item in [*catalog.CATALOG, *catalog.OPERATIONAL.values()]}, key=len, reverse=True)
 _DETAIL = re.compile("“[^”]*”|R\\$ ?[\\d.,]+|\\d+(?:[.,]\\d+)?|" + "|".join(re.escape(label) for label in _SUBJECTS))
 
 
-def load(folder: Path) -> list[dict]:
-    file = next((f for f in (folder / FILE, folder / "sabor-da-maria" / FILE) if f.is_file()), None)
+def load(folder: Path, name: str = FILE) -> list[dict]:
+    file = next((f for f in (folder / name, folder / "sabor-da-maria" / name) if f.is_file()), None)
     return [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines() if line.strip()] if file else []
 
 
@@ -54,5 +57,19 @@ def render(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def render_repeats(rows: list[dict]) -> str:
+    """Prices the agent asked for although she had already given them. No tool refuses that, so it has its own list."""
+    if not rows:
+        return ""
+    lines = [f"# {len(rows)} " + ("pergunta de preço repetida" if len(rows) == 1 else "perguntas de preço repetidas"), ""]
+    for row in rows[-SHOWN:][::-1]:
+        lines.append(
+            f"- {row['item']} já estava em {row['preco']} · ela disse: “{row['ela_disse'][:240]}” · resposta: “{row['resposta'][-240:]}”"
+        )
+    return "\n".join([*lines, ""])
+
+
 if __name__ == "__main__":
-    print(render(load(Path(sys.argv[1]) if len(sys.argv) > 1 else PROFILE)))
+    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else PROFILE
+    print(render(load(folder)))
+    print(render_repeats(load(folder, REPEATS)))

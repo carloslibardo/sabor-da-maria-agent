@@ -38,8 +38,8 @@ flowchart TD
 | Procedimentos | `skills/` | Quatro roteiros: conduzir, pesquisar, entrevistar, precificar. As 42 skills que o Hermes traz ficam de fora | Entram no contexto só quando são necessários, e podem evoluir com aprovação |
 | Configuração | `config.yaml` | Modelo, lista fechada de ferramentas, memória, aprovação de skills | Tira do agente tudo o que ele não precisa: terminal, arquivos, navegador |
 | Adaptador | `plugins/sabor-da-maria/__init__.py` | Liga as regras ao Hermes: ferramentas, três ganchos, `/cardapio` e a chamada ao modelo da segunda leitura | Só ele importa o Hermes. Trocar de agente é trocar este arquivo |
-| Regras | `plugins/sabor-da-maria/sabor/` | Despensa, receita, cozinha, compras, preço e prova | Python puro, sem Hermes e sem pacote externo. É o que os 1.636 testes de unidade exercitam |
-| Estado | `<perfil>/sabor-da-maria/` | `state.json`, `events.jsonl`, `pages.json`, `refusals.jsonl`, `verifier.jsonl` | Fato que custa dinheiro fica em arquivo conferido, e não na memória do modelo |
+| Regras | `plugins/sabor-da-maria/sabor/` | Despensa, receita, cozinha, compras, preço e prova | Python puro, sem Hermes e sem pacote externo. É o que os 2.812 testes de unidade exercitam |
+| Estado | `<perfil>/sabor-da-maria/` | `state.json`, `events.jsonl`, `pages.json`, `refusals.jsonl`, `repeats.jsonl`, `verifier.jsonl` | Fato que custa dinheiro fica em arquivo conferido, e não na memória do modelo |
 
 ### Dentro de `sabor/`
 
@@ -52,9 +52,11 @@ flowchart TD
 | `catalog.py` | O que uma receita pode exigir: equipamento, técnica e os cinco fatos operacionais |
 | `evidence.py` | O que ela escreveu em cada conversa, e os valores em reais que têm origem conhecida |
 | `proof.py` | Diz se a frase citada prova o que o modelo quer gravar |
-| `verifier.py` | A segunda leitura: monta a pergunta para o modelo da conversa em duas recusas cautelosas. Só um "sim" levanta a recusa |
+| `weighed.py` | Diz se o preço é do quilo e se ela pode comprar menos que isso |
+| `verifier.py` | A segunda leitura: monta a pergunta para o modelo da conversa em duas recusas cautelosas, e só um "sim" levanta a recusa. Na compra por peso é o contrário: as regras já aceitaram, e ele só pode segurar |
 | `checks.py` | A recusa com o motivo e o caminho para resolver, e a conferência dos números que o modelo envia |
-| `ledger.py` | Lotes de estoque, compra por embalagem, sobra e custo do prato |
+| `ledger.py` | Lotes de estoque, compra por embalagem ou por peso, sobra e custo do prato |
+| `repeats.py` | Acha na resposta um preço perguntado de novo |
 | `pricing.py` | Taxa de 10%, preço mínimo, lucro e as opções de preço |
 | `overheads.py` | A segunda conta: embalagem, gás e luz por porção, e o consumo médio usado na estimativa |
 | `confirm.py` | A pergunta pronta dos gastos da cozinha, e a leitura do sim: só vale para a pergunta inteira, e só se for só um sim |

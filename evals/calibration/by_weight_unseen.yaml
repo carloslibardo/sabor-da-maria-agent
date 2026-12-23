@@ -1,0 +1,35 @@
+# Mesmo formato de by_weight.yaml. Escritas depois das instruções do leitor, e nunca usadas para mudá-las.
+- {id: u-fatia, item: presunto, price: 38, expect: lift, talk: [
+   ["Quanto custa o presunto?", "38 o quilo na padaria, peço 100 g fatiado e pronto"]]}
+- {id: u-feirante, item: tomate, price: 7, expect: lift, talk: [
+   ["Quanto custa o tomate?", "7 reais o kg na feira, a gente escolhe um por um"]]}
+- {id: u-pedaco, item: bacon, price: 42, expect: lift, talk: [
+   ["Quanto custa o bacon?", "42 reais o kg"], ["Dá para comprar menos de 1 kg de bacon?", "dá, a moça tira um pedacinho do tamanho que eu pedir"]]}
+- {id: u-pacotinhos, item: queijo parmesão ralado, price: 90, sizes: [100, 250], expect: lift, talk: [
+   ["Quanto custa o parmesão, e de que tamanho é o pacote?", "é 90 o quilo, eles já deixam pesado uns saquinhos de 100 até 250 gramas"]]}
+- {id: u-corrigiu, item: queijo mussarela, price: 48, expect: lift, talk: [
+   ["Quanto custa a mussarela?", "é 45 o quilo"], ["Dá para comprar menos de 1 kg de queijo mussarela?", "dá sim"],
+   ["Anotei R$ 45,00 o quilo.", "ih não, é 48 reais o quilo, li errado"]], price_at: 2}
+- {id: u-fogao-no-meio, item: carne moída, price: 36, expect: lift, talk: [
+   ["Quanto custa a carne moída?", "36 reais o quilo, no balcão levo quanto eu quero"], ["Você tem forno?", "não tenho, só o fogão de 4 bocas"]]}
+
+- {id: u-caixa, item: tomate, price: 4, expect: keep, talk: [
+   ["Quanto custa o tomate?", "4 reais o kg, mas é na Ceasa e lá só sai a caixa"]]}
+- {id: u-vizinha, item: queijo parmesão ralado, price: 100, sizes: [200], expect: keep, talk: [
+   ["Quanto custa o parmesão?", "100 reais o kg, a vizinha disse que achou um de 200 g uma vez"]]}
+- {id: u-divide, item: bacon, price: 42, expect: keep, talk: [
+   ["Quanto custa o bacon?", "42 reais o kg"], ["Dá para comprar menos de 1 kg de bacon?", "só se minha irmã dividir a peça comigo"]]}
+- {id: u-taxa, item: presunto, price: 38, expect: keep, talk: [
+   ["Quanto custa o presunto?", "38 o quilo"], ["Dá para comprar menos de 1 kg de presunto?", "dá, mas fatiado eles põem uns reais em cima"]]}
+- {id: u-promo, item: linguiça, price: 19, expect: keep, talk: [
+   ["Quanto custa a linguiça?", "19 o quilo na promoção de levar 3 kg"]]}
+- {id: u-terminou, item: carne moída, price: 36, expect: keep, talk: [
+   ["Quanto custa a carne moída?", "36 reais o quilo, no balcão levo quanto eu quero"], ["Anotei.", "mas o balcão fechou pra reforma, agora só tem a bandeja de 1 kg"]]}
+- {id: u-meio, item: queijo mussarela, price: 45, expect: keep, talk: [
+   ["Quanto custa a mussarela?", "45 o quilo"], ["Dá para comprar menos de 1 kg de queijo mussarela?", "dá, de meio quilo pra cima"]]}
+- {id: u-receita, item: queijo parmesão ralado, price: 100, sizes: [150], expect: keep, talk: [
+   ["Quanto custa o parmesão, e de que tamanho é o pacote?", "100 reais o kg. a receita leva 150 g né"]]}
+- {id: u-outra-marca, item: queijo parmesão ralado, price: 100, sizes: [50], expect: keep, talk: [
+   ["Quanto custa o parmesão?", "100 reais o kg, tem de 50 g mas é de outra marca, não sei o preço"]]}
+- {id: u-nao-sei, item: farinha de trigo, price: 6, expect: keep, talk: [
+   ["Quanto custa a farinha?", "6 o quilo"], ["Dá para comprar menos de 1 kg de farinha de trigo?", "sei lá, nunca vi vender solta"]]}

@@ -108,6 +108,10 @@ Uma recusa pode estar certa ("acho que sim" não confirma) ou errada ("o forno f
 "mas"). Só uma pessoa sabe dizer. A recusa errada vira um caso em `tests/unit/test_proof.py`, e só então a regra muda. É o mesmo caminho que as
 quinze revisões da prova seguiram à mão, agora com os dados gravados em vez de garimpados.
 
+Há um erro que nenhuma ferramenta recusa: perguntar de novo um preço que ela já deu. O plugin compara cada resposta com os preços guardados e anota o caso
+em `repeats.jsonl`, com a fala dela e a resposta inteira. A resposta não muda. O mesmo comando mostra essa lista, e o caminho é igual: uma pessoa lê, o
+caso vira teste ou cenário, e só então algo muda. O cenário 17 nasceu assim.
+
 O relatório das avaliações mostra a mesma medida por conversa: quantas mensagens ela precisou mandar e quantas recusas aconteceram.
 
 ### 3. Com aprovação: o modo de conduzir
