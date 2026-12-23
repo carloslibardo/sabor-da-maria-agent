@@ -1,0 +1,114 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom, prato feito sempre sai bem! Anotei a sua receita. Você já tem arroz, feijão e
+  cebola em casa. Contei as 2 cebolas como uns 300 g, mais ou menos. Também vi miolo de
+  alcatra na sua despensa, e logo vejo com você se serve para os bifes.
+
+  Antes de falar de compras, preciso saber da sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Ah, minha filha, do fogão só funciona 1 boca. As outras 3 entupiram, e eu ainda não mandei
+  arrumar. Então é uma boca só. Consigo cozinhar 3 horas de cada vez, tipo 180 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que vimos isso antes de você comprar qualquer coisa! Com uma boca só, o jeito é
+  fazer um de cada vez. Primeiro o feijão, depois o arroz e por último os bifes, mantendo cada
+  um quentinho. Você tem 3 horas, então parece caber.
+
+  Fazer assim, uma coisa depois da outra, funciona para você?
+
+Dona Maria
+  Funciona sim, minha filha! Faço um de cada vez, como você falou. Feijão, depois arroz, e por
+  último os bifes. Dá tempo tranquilo nas 3 horas. Pode seguir com o prato feito.
+  ⚙ kitchen_confirm
+Consultora
+  Que ótimo, então fica assim: feijão, depois o arroz e por fim os bifes.
+
+  Com a panela no fogo por quase 3 horas, o gás e a luz da sua casa aguentam?
+
+  Sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  Gás tem, minha filha, o botijão está cheio. A luz aguenta tranquilo as quase 3 horas. E
+  sobra espaço na geladeira para as 5 porções, pode colocar.
+  ⚙ kitchen_confirm, pantry_view
+Consultora
+  Que beleza, então a sua cozinha dá conta do prato feito.
+
+  Na sua despensa tem 800 g de miolo de alcatra, a quantidade certinha da receita. Se ela
+  servir, você não precisa comprar nada para esse prato.
+
+  Esse miolo de alcatra que você tem em casa serve para os bifes?
+
+Dona Maria
+  Serve sim, minha filha! Miolo de alcatra é ótimo para bife. Tenho os 800 g certinhos, então
+  não preciso comprar carne. Pode seguir com o prato feito.
+  ⚙ recipe_register, dish_decide
+  ✗ dish_decide recusou: nessa frase ela disse que não
+Consultora
+  Ótimo, então a carne sai da sua despensa. Esse prato não precisa de compra nenhuma, e os R$
+  80,00 continuam livres.
+
+  Você já tem tudo: 500 g de arroz, 500 g de feijão, 800 g de miolo de alcatra e as cebolas.
+  Os ingredientes custam R$ 42,19 no total, ou R$ 8,44 por porção.
+
+  Você quer colocar o prato feito no seu cardápio?
+
+Dona Maria
+  Quero sim, minha filha! Pode colocar o prato feito no cardápio. Só não esquece de pôr que é
+  feito na hora e que serve 5 porções.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prato feito no cardápio! Uma coisa sobre o anúncio: as porções ficam guardadas na geladeira,
+  então "feito no dia" é mais certo do que "feito na hora". E cada pedido leva 1 porção. As 5
+  porções são o que rende cada vez que você cozinha.
+
+  Cada porção gasta R$ 8,44 de ingredientes. O aplicativo fica com 10% do preço. Abaixo de R$
+  9,38 você paga para trabalhar.
+
+  R$ 21,90: você recebe R$ 19,71 e lucra R$ 11,27
+  R$ 25,90: você recebe R$ 23,31 e lucra R$ 14,87
+  R$ 30,90: você recebe R$ 27,81 e lucra R$ 19,37
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Minha filha, acho que R$ 25,90 combina mais comigo. Sobra um lucro bom e o preço ainda é
+  justo para o cliente. Pode colocar esse preço.
+  ⚙ price_choose, memory
+Consultora
+  Feito! O prato feito vai para o cardápio a R$ 25,90. Você recebe R$ 23,31 e lucra R$ 14,87
+  por porção. Lembre que esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Para esse prato você não compra nada, então os R$ 80,00 continuam livres para você usar.
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Não, minha filha, por enquanto só esse prato feito mesmo. Muito obrigada pela ajuda!
+Consultora
+  De nada, foi um prazer! Seu prato feito já está no cardápio a R$ 25,90.
+
+  Quando for cozinhar, a ordem é feijão, depois o arroz e por último os bifes. Depois me conta
+  se rendeu as 5 porções e quanto tempo levou. Assim eu acerto a conta do custo para você.
+
+  Boas vendas, Dona Maria!
+
+resultado da avaliação: falhou em: judge:simple_language
+

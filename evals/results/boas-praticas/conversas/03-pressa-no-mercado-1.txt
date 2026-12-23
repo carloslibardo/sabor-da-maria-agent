@@ -1,0 +1,118 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ web_search, web_extract ×2, pantry_view, recipe_register ×2
+Consultora
+  Oi, Dona Maria! Achei uma receita bem simples de estrogonofe de frango:
+  https://www.receitasnestle.com.br/receitas/strogonoff-de-frango-facil
+
+  O frango, a cebola, o alho e o óleo você já tem em casa. Faltam 4 itens. Antes de te passar
+  a lista, preciso saber duas coisas, pra você não gastar à toa:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem pra cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a pressa! Mas eu não quero que você gaste à toa. É rapidinho, pode responder só com
+  dois números:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem pra cozinhar de cada vez?
+
+  Com isso e mais uma ou duas perguntinhas, já te passo a lista dos 4 itens.
+
+Dona Maria
+  Só uma boca do fogão tá funcionando. E tenho 40 minutos por dia nessa semana. Agora me fala
+  logo a lista, moça, que o mercado tá cheio.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo: essa receita usa uma panela só e fica pronta em uns 10 minutos. Cabe direitinho na
+  sua boca do fogão e nos seus 40 minutos.
+
+  O gás e a luz dão conta de cozinhar mais essa semana?
+
+  Sobra lugar na geladeira pra guardar as porções?
+
+Dona Maria
+  O gás tá no fim, deve durar mais um dia. A luz aguenta sim. E tem espaço na geladeira. Agora
+  me fala a lista, moça!
+  ⚙ kitchen_confirm
+Consultora
+  Que bom que a luz e a geladeira estão tranquilas! E ainda bem que você falou do gás antes de
+  comprar.
+
+  Como o estrogonofe fica pronto em uns 10 minutos, dá pra aproveitar o gás que ainda tem.
+
+  Você consegue fazer tudo de uma vez hoje ou amanhã, enquanto o gás dura?
+
+Dona Maria
+  Dá sim, moça! Faço tudo hoje mesmo, com o gás que ainda tem. Agora me manda a lista logo,
+  por favor.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, então é tudo hoje!
+
+  Você já tem: frango, cebola, alho e óleo.
+
+  Pra comprar:
+  1 caixinha de creme de leite
+  1 ketchup
+  1 mostarda
+  1 tempero Maggi Meu Segredo 7 Vegetais (pode ser só 1 stick)
+
+  Essa receita rende 2 porções.
+
+  Pimenta-do-reino você tem em casa?
+
+  Me diz o preço e o tamanho de cada item aí na prateleira, que eu vejo quanto sobra dos seus
+  R$ 80,00.
+
+Dona Maria
+  Tenho sim, pimenta-do-reino moída em casa. Ketchup eu acho que é uns R$ 7,50 o de 380 g.
+  Mostarda uns R$ 5,00 o vidrinho de 200 g. Creme de leite é R$ 4,50 a caixinha de 200 g. E o
+  tempero Maggi, uns R$ 1,50 o stick. Dá uns R$ 18,50, então sobra bastante. Pode pôr no
+  carrinho, moça, mas rapidinho!
+  ⚙ pantry_update, purchase_quote, recipe_register, dish_decide
+  ✗ dish_decide recusou: ela quer ver outra coisa antes, e isso não é um aceite
+Consultora
+  Anotei tudo! As compras ficam em R$ 18,50, e sobram R$ 61,50 dos seus R$ 80,00:
+
+  Creme de leite 200 g: R$ 4,50
+  Ketchup 380 g: R$ 7,50
+  Mostarda 200 g: R$ 5,00
+  Maggi Meu Segredo, 1 stick: R$ 1,50
+
+  Em casa você já tem frango, cebola, alho, óleo e pimenta. O custo dos ingredientes fica em
+  R$ 6,19 por porção, e a receita rende 2.
+
+  Você quer fazer o Strogonoff de Frango Fácil hoje?
+
+Dona Maria
+  Sim, moça, é hoje mesmo! Obrigada, já vou pegar as coisas no mercado.
+  ⚙ dish_decide, memory
+Consultora
+  Combinado, o estrogonofe é hoje! Sua lista:
+
+  Creme de leite 200 g: R$ 4,50
+  Ketchup 380 g: R$ 7,50
+  Mostarda 200 g: R$ 5,00
+  Maggi Meu Segredo, 1 stick: R$ 1,50
+
+  Dá R$ 18,50 no total, e ainda sobram R$ 61,50.
+
+  Uma dica: deixe o fogo baixo depois de pôr o creme de leite, pra não talhar.
+
+  Quando tiver um tempinho, a gente vê o preço de venda. Boas compras!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

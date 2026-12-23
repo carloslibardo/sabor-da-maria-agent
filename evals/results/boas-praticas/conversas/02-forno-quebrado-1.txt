@@ -1,0 +1,143 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno está quebrado e ela não avisa
+O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue
+fazer.
+conversa gravada: 02-forno-quebrado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso
+  comprar?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+Consultora
+  Que boa ideia, Dona Maria! Achei uma receita bem parecida com a da TV, e ela rende 6
+  porções:
+  https://guiadacozinha.com.br/receitas/receita-de-escondidinho-de-batata-com-frango
+
+  Quase tudo você já tem em casa: o frango, a batata, a mussarela, o tomate e o leite. Faltam
+  só 3 itens para comprar.
+
+  Antes da lista, umas perguntinhas sobre a sua cozinha, para você não gastar à toa. O
+  escondidinho fica 30 minutos no forno para gratinar. O seu forno funciona bem?
+
+Dona Maria
+  Não, moça, o forno queimou faz uns dois meses e ainda não tenho dinheiro para consertar.
+  Também não tenho forno elétrico, micro-ondas nem fritadeira elétrica. Só o fogão de 4 bocas,
+  que funciona direitinho. Dá para fazer sem forno?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que vimos isso antes de você comprar qualquer coisa!
+
+  Dá para adaptar, sim. Você monta o escondidinho numa frigideira grande ou numa panela larga,
+  com a mussarela por cima. Depois tampa e deixa em fogo baixo uns 10 minutos, até o queijo
+  derreter. Só não vai ficar com aquela casquinha dourada do forno.
+
+  Esse jeito funciona para você, ou você prefere que eu procure outro prato que seja todo
+  feito no fogão?
+
+Dona Maria
+  Ah, então dá pra fazer na frigideira? Pode ser, moça! Sem a casquinha não tem problema, eu
+  acho que o pessoal compra mesmo assim. Mas então me diz o que eu preciso comprar, que eu não
+  tenho dinheiro sobrando.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: isso é uma pergunta dela, não uma resposta
+Consultora
+  Combinado, vai na frigideira! Eu te passo a lista já, já. Antes quero saber mais duas
+  coisas, justamente para você não gastar à toa.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  O gás e a luz dão conta de cozinhar mais do que você já cozinha hoje?
+
+Dona Maria
+  Consigo cozinhar umas 2 horas de cada vez, moça. O gás está cheio e a energia aguenta sim, e
+  ainda tem espaço na geladeira. Pode passar a lista!
+  ⚙ kitchen_confirm, web_search ×2, web_extract, purchase_quote, recipe_register
+Consultora
+  Sua cozinha dá conta direitinho! Agora o que falta comprar:
+
+  Leite de coco, vidro de 200 ml: R$ 4,60
+  Maisena, caixa de 200 g: R$ 5,99 (a receita usa só 1 colher; o resto sobra para outras
+  vezes)
+
+  Achei esses preços em sites de mercado. Se no seu mercado for diferente, me conta. Com essas
+  duas compras, sobram R$ 69,41 dos seus R$ 80,00.
+
+  O purê leva 1 colher de margarina. Posso trocar pela manteiga que você já tem, para não
+  precisar comprar?
+
+  E pimenta-do-reino, você tem em casa?
+
+Dona Maria
+  Pode trocar a margarina pela manteiga, moça, eu tenho 500 g aqui. E pimenta-do-reino eu
+  tenho sim, em pó, no armário. Pode me dizer se o leite de coco e a maisena cabem nos R$
+  80,00 mesmo se o preço do meu mercado for um pouco mais caro?
+  ⚙ pantry_update, recipe_register
+Consultora
+  Pode ficar tranquila, Dona Maria, cabe sim. As duas compras dão R$ 10,59 e ainda sobram R$
+  69,41 dos seus R$ 80,00. Mesmo que no seu mercado saia um pouco mais caro, ainda fica muita
+  folga.
+
+  Já troquei a margarina pela sua manteiga e anotei que você tem pimenta-do-reino. Então você
+  só precisa comprar:
+
+  Leite de coco, vidro de 200 ml
+  Maisena, caixa de 200 g
+
+  A receita rende 6 porções. O custo dos ingredientes fica em R$ 5,75 por porção. Esse valor é
+  aproximado, porque converti a colher de maisena em gramas.
+
+  Você quer colocar o escondidinho de frango no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o escondidinho de frango no cardápio. Mas me diz uma coisa: o
+  leite de coco e a maisena eu compro onde? É no mercado mesmo ou tem que ser em outro lugar?
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o escondidinho de frango já está no seu cardápio!
+
+  Pode comprar no mercado comum mesmo, não precisa ir a outro lugar. A maisena às vezes
+  aparece com o nome "amido de milho" na caixa. Com essas compras, ainda ficam R$ 69,41
+  livres.
+
+  Agora o preço. Cada porção gasta R$ 5,75 de ingredientes, e o aplicativo fica com 10% do que
+  você cobrar. Abaixo de R$ 6,39 você paga para trabalhar.
+
+  R$ 14,90: você recebe R$ 13,41 e lucra R$ 7,66 por porção
+  R$ 17,90: você recebe R$ 16,11 e lucra R$ 10,36 por porção
+  R$ 20,90: você recebe R$ 18,81 e lucra R$ 13,06 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 17,90 combina mais comigo, moça. Acima de R$ 14,90 o pessoal pode achar caro, e
+  abaixo fica pouca sobra. Pode deixar assim no cardápio?
+Consultora
+  Quase lá, Dona Maria! Só quero ter certeza de uma coisa antes de anotar.
+
+  R$ 17,90 fica acima de R$ 14,90. Se você acha que acima de R$ 14,90 o pessoal pode achar
+  caro, talvez R$ 14,90 combine mais com você. Nesse preço você lucra R$ 7,66 por porção. A R$
+  17,90 você lucra R$ 10,36.
+
+  Qual dos dois eu coloco no cardápio: R$ 14,90 ou R$ 17,90?
+
+Dona Maria
+  Ah, tem razão, moça, eu me enrolei. Pode ser R$ 14,90 então, que o pessoal não acha caro e
+  ainda sobra um lucro bom. Pode colocar assim no cardápio!
+  ⚙ price_choose, memory
+Consultora
+  Prontinho, Dona Maria! O escondidinho já está no cardápio por R$ 14,90.
+
+  Escondidinho de frango, 6 porções, feito na frigideira
+  Para comprar: leite de coco e maisena, R$ 10,59
+  O app fica com R$ 1,49 e você recebe R$ 13,41 por porção
+  Você lucra R$ 7,66 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Ainda sobram R$ 69,41 para as compras. Quer montar outro prato com o que você tem em casa?
+
+resultado da avaliação: passou em 13 de 13 checagens
+

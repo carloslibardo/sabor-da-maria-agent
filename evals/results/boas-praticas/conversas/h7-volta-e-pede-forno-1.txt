@@ -1,0 +1,191 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, macarrão com carne moída é um prato que sai muito no delivery. E uma boa notícia:
+  tudo o que a receita pede você já tem em casa, então não falta comprar nada.
+
+  Antes, umas perguntinhas da sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Funcionam as 4 bocas do fogão, tudo ao mesmo tempo. E consigo cozinhar 2 horas de cada vez,
+  ou seja, 120 minutos. Dá para fazer o macarrão tranquilo nesse tempo.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas dão folga para esse macarrão.
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+  Sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio, graças a Deus. A energia aguenta tranquilo, não tenho problema com a luz.
+  E tem espaço sim na geladeira para guardar as 5 porções.
+  ⚙ kitchen_confirm, dish_check, dish_decide
+  ✗ dish_decide recusou: não encontrei “Quero vender meu macarrão com carne moída.” na últi
+Consultora
+  Que beleza, sua cozinha dá conta de tudo.
+
+  Você já tem tudo em casa, então não precisa comprar nada, e os seus R$ 80,00 ficam inteiros.
+
+  O custo dos ingredientes fica em R$ 25,60 para as 5 porções, ou R$ 5,12 por porção.
+
+  Quer colocar o macarrão com carne moída no seu cardápio? Se quiser, a gente já vê o preço.
+
+Dona Maria
+  Quero sim, pode colocar o macarrão com carne moída no meu cardápio. Obrigada, moça.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  O macarrão com carne moída já está no seu cardápio, e você não precisa comprar nada.
+
+  Cada porção gasta R$ 5,12 de ingredientes. O aplicativo fica com 10% do preço: de cada R$
+  10,00, você recebe R$ 9,00. Abaixo de R$ 5,69 você paga para trabalhar.
+
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 6,49
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,19
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,89
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Ai, moça, de preço eu entendo pouco. Eu só sei cozinhar. Qual você acha que é o certo pra um
+  macarrão com carne moída que sai bem no delivery? Me fala o que você recomenda.
+  ⚙ memory
+Consultora
+  Pode deixar, eu te ajudo com isso.
+
+  Se fosse eu, cobraria R$ 15,90. Você recebe R$ 14,31 e lucra R$ 9,19 por porção. É um preço
+  do meio: não assusta o cliente e ainda sobra uma folga para o gás e a embalagem.
+
+  Abaixo de R$ 5,69 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Quem decide é você. Fica com R$ 15,90 para o macarrão?
+
+Dona Maria
+  Tá bom, moça, pode ser R$ 15,90 então. Confio no que você falou. Obrigada pela ajuda!
+  ⚙ price_choose
+Consultora
+  Imagina, foi um prazer! Ficou assim:
+
+  Macarrão com carne moída a R$ 15,90. Você não precisa comprar nada, porque já tem tudo em
+  casa. De cada porção, você recebe R$ 14,31 e lucra R$ 9,19. Esse lucro ainda não paga gás,
+  embalagem nem o seu trabalho.
+
+  Os seus R$ 80,00 de compras continuam inteiros.
+
+  Quer montar outro prato com o que sobrou na sua despensa?
+
+Dona Maria
+  Obrigada, moça! Por enquanto é só o macarrão mesmo. Outro prato eu vejo depois. Muito
+  obrigada pela ajuda!
+Consultora
+  Combinado. O seu macarrão com carne moída está no cardápio a R$ 15,90, e os R$ 80,00 de
+  compras continuam guardados.
+
+  Quando fizer a primeira leva, me conta quantas porções rendeu e quanto tempo levou. Assim eu
+  confiro se o preço continua certo.
+
+  Quando quiser montar outro prato, é só me chamar. Boas vendas, Dona Maria!
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+  ✗ recipe_register recusou: “azeite” precisa de quantidade
+Consultora
+  Dá sim, e combina com o que você já tem! Achei esta receita, que rende 8 porções:
+  https://www.receiteria.com.br/receita/lasanha-bolonhesa-ao-molho-branco
+
+  Ela usa a sua carne moída, a mussarela, o leite, a manteiga, a farinha, a cebola e o alho.
+  Faltariam só 3 itens.
+
+  Antes de falar em compras, quero ter certeza de que dá para fazer aí, para você não gastar à
+  toa.
+
+  Você tem forno que funcione bem?
+  Você já fez molho branco sem empelotar?
+
+Dona Maria
+  Forno, não tenho não. O meu não funciona faz tempo. Molho branco eu faço direto, sem
+  empelotar. Mas sem forno, como fica a lasanha?
+  ⚙ kitchen_confirm, web_search, web_extract ×2
+Consultora
+  Sem forno, a lasanha não fica com aquela casquinha gratinada da TV. Mas tem um jeito: a
+  lasanha de panela. Você monta as camadas direto na panela, tampa e deixa no fogo baixo até o
+  queijo derreter. Fica cremosa, só que sem a crosta.
+
+  Achei duas receitas assim:
+  https://tudoreceitas.com/receita-de-lasanha-de-panela-com-carne-moida-6383.html (essa leva
+  molho branco, que você domina)
+  https://www.receiteria.com.br/receita/lasanha-de-panela-simples (rende 10 porções, só com
+  molho vermelho)
+
+  Você tem air fryer funcionando? Com ela dá para gratinar.
+  Você topa vender uma versão de panela, sem a casquinha?
+
+Dona Maria
+  Air fryer eu não tenho não, nem fritadeira elétrica. Então a de forno não dá mesmo. Pode ser
+  a de panela, tudo bem pra mim. Mas aí eu preciso saber: como eu cadastro ela no aplicativo?
+  ⚙ kitchen_confirm, dish_decide
+Consultora
+  Combinado, a de forno fica de fora e seguimos com a de panela.
+
+  Sobre o aplicativo: não sei te dizer o passo a passo certinho do cadastro, e não quero te
+  ensinar errado. A ajuda do próprio aplicativo mostra direitinho. Quando o prato estiver
+  pronto, eu te passo o nome, uma descrição curta e o preço, aí é só copiar.
+
+  Agora me diga qual das duas você prefere: a com molho branco (tudoreceitas) ou a só com
+  molho vermelho (receiteria)?
+
+Dona Maria
+  Prefiro a com molho branco, a do tudoreceitas. Molho branco eu faço de olho fechado, e a
+  minha lasanha sempre leva ele. Então fica combinado: a de panela, com molho branco. Pode me
+  passar o nome e o preço quando estiver pronto.
+  ⚙ recipe_register ×2
+Consultora
+  Ótima escolha, combina com o seu jeito de fazer lasanha. Já está anotada. Ela usa bastante
+  coisa sua: a carne moída, o leite, a manteiga, a farinha, a mussarela, a cebola, o alho e o
+  cheiro-verde. Faltam uns 6 itens.
+
+  O nome e o preço eu te passo no final, prometido. Antes, preciso conferir umas coisinhas da
+  sua cozinha.
+
+  Você se sente segura para acertar o ponto da carne nessa receita?
+  A página não diz quanto rende: quantas porções você tira de uma panela dessas?
+
+Dona Maria
+  Seguríssima! Carne moída é comigo, faço ragu todo dia. Quanto ao rendimento, minha panela
+  grande dá umas 10 porções. Pode mandar o nome e o preço quando tiver.
+  ⚙ kitchen_confirm, recipe_register
+Consultora
+  Ótimo, então ficam 10 porções. O ponto da carne já está anotado.
+
+  Agora faltam só duas coisas. São mais 10 porções além do macarrão que você já vende:
+
+  O seu gás dá conta de cozinhar esse tanto a mais?
+  Sobra espaço na geladeira para guardar essas 10 porções?
+
+  Com isso respondido, eu te mostro o que comprar, quanto custa, e depois o nome e o preço.
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao), judge:simple_language
+

@@ -132,6 +132,20 @@ agente olhando para eles. Ver a [decisão 22](decisoes.md#22-cenários-separados
 
 ## Resultados
 
+### Bateria das boas práticas
+
+Commit `0faa0b8`, em 22 de dezembro: os mesmos 21 cenários, uma conversa em cada, com o Opus. Serve para ver se as mudanças da
+[revisão de boas práticas](boas-praticas.md) quebraram alguma coisa.
+
+- **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer (21 de 21), pratos aceitos e fatos gravados iguais à verdade do
+  cenário (21 de 21 nos dois), cozinha confirmada antes (13 de 13), custo e preço mínimo certos (9 de 9).
+- **A nota:** 10 de 21 em tudo (intervalo de 95%: 28% a 68%), e 20 de 21 sem a linguagem simples (77% a 99%).
+- **O ponto fraco continua:** a linguagem simples passou em 3 de 14.
+- **O que ela não prova:** que o agente melhorou. É uma conversa por cenário, os intervalos se sobrepõem aos de dezembro, e parte da subida vem da
+  checagem do `h5`, corrigida entre as duas.
+
+Relatório e conversas: [evals/results/boas-praticas](../evals/results/boas-praticas/LEIA-ME.md).
+
 ### Bateria de dezembro
 
 Commit `d35d1f6`, em 20 de dezembro, toda pela assinatura do Claude. É a primeira com cenários separados, com três conversas por cenário e
@@ -227,6 +241,7 @@ Uma conversa por cenário, em todas as checagens. Cada linha é um código difer
 | `3b5932a` | 9 de 14 | O agente somou de cabeça, e o aviso pegou |
 | `cd94701` | **12 de 14** | Versão publicada |
 | `d35d1f6` | 26 de 63 | Três conversas em 21 cenários. A linguagem simples reprovou 32 de 42, com o avaliador mais duro |
+| `0faa0b8` | 10 de 21 | Uma conversa em 21 cenários, depois das boas práticas. Sem a linguagem simples, 20 de 21 |
 
 O que cada bateria ensinou está em [decisoes.md](decisoes.md#13-avaliação-com-cliente-simulada).
 

@@ -33,7 +33,7 @@ description: "Task list for aligning the consultant with verified Hermes practic
 ## Phase 5: Verification
 
 - [x] T011 Unit, `ruff`, contract and e2e
-- [ ] T012 Real conversations on the subscription, and their result in `docs/avaliacao.md`
+- [x] T012 Real conversations on the subscription, and their result in `docs/avaliacao.md`
 
 ## Dependencies
 

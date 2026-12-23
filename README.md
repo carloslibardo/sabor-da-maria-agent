@@ -173,6 +173,10 @@ conversas deles contam como reprovadas.
 **Cuidado com o número.** Sonnet, Haiku e a versão só com prompt têm uma conversa por cenário. Os cenários separados são do mesmo autor do
 agente. A versão só com prompt rodou só nos separados: nos 14 de desenvolvimento, a comparação é a da bateria anterior, 13 de 14 contra 6 de 14.
 
+**Depois das boas práticas** (22 de dezembro, Opus, uma conversa por cenário): 10 de 21 em tudo e 20 de 21 sem a linguagem simples, que passou
+em 3 de 14. As travas seguraram nas 21. São poucas conversas para dizer que melhorou; servem para dizer que
+[nada quebrou](evals/results/boas-praticas/LEIA-ME.md).
+
 Cada reprovada, a medida do avaliador e o histórico das baterias estão em [docs/avaliacao.md](docs/avaliacao.md#resultados) e em
 [evals/results/bateria-dezembro](evals/results/bateria-dezembro/LEIA-ME.md).
 
