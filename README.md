@@ -1,7 +1,7 @@
 # Sabor da Maria: consultora de cardápio e preço
 
 Agente de IA que acompanha a Dona Maria da despensa até o preço no delivery. Ele é um perfil do
-[Hermes Agent](https://github.com/nousresearch/hermes-agent), feito para o [desafio técnico](docs/desafio.md).
+[Hermes Agent](https://github.com/nousresearch/hermes-agent), feito para um desafio técnico.
 
 **Vídeo:** [docs/demo/demo.mp4](docs/demo/demo.mp4), 6 min 18 s, com nove trechos de conversas reais. Sem narração. O que olhar em cada trecho está em
 [docs/demo.md](docs/demo.md).
@@ -194,12 +194,12 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.812 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.914 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade | 18 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | `python -m evals.second_reading` |
-| Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 51 conversas | `python -m evals.second_reading --set by-weight` |
+| Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 71 conversas | `python -m evals.second_reading --set by-weight` |
 
 Só as duas últimas camadas chamam modelo. Com `--auth claude-login` elas usam a assinatura do Claude já logada na máquina, sem chave de API; sem
 isso, usam `ANTHROPIC_API_KEY`, e a conta vem por uso. O `evals.run` para quando chega ao `--max-usd` (10 dólares, se não for informado); a segunda
@@ -246,7 +246,6 @@ A lista inteira, com o que não foi corrigido e em que ordem eu corrigiria, est�
 | [alternativas.md](docs/alternativas.md) | Outras arquiteturas: MCP, grafo, vários agentes, verificador por modelo, memória vetorial |
 | [revisao.md](docs/revisao.md) | Revisão de dezembro: o que foi verificado, corrigido e recomendado |
 | [demo.md](docs/demo.md) | Roteiro da demonstração e a gravação de conversas reais |
-| [desafio.md](docs/desafio.md) | O enunciado |
 
 ## Onde está cada coisa
 

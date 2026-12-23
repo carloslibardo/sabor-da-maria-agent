@@ -154,7 +154,7 @@ TOOLS = [
             "the price; 'estimate' is allowed only to show her a number, and blocks acceptance until she confirms it. "
             "A weaker source never replaces a better one. "
             "For a price per kilo or litre, send that price with by_weight: the tool works out what she pays, so never ask her for the "
-            "price of the package."
+            "price of the package, unless a refusal tells you to."
         ),
         "parameters": _object(
             {

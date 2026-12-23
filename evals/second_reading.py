@@ -65,14 +65,14 @@ def _by_weight(case: dict) -> tuple[verifier.Question, str]:
     talk, at = [tuple(turn) for turn in case["talk"]], case.get("price_at", 0)
     name, price, sizes = case["item"], Decimal(str(case["price"])), [Decimal(s) for s in case.get("sizes", [])]
     heard = proof.Heard("calibration", at, talk[at][1], talk[at][1], talk[at][0])
-    asked = verifier.by_weight(talk, at, name, price, KILO, sizes)
     others = {c["item"] for c in load(BY_WEIGHT) + load(UNSEEN)} | {"bacon", "queijo", "batata palha"}
     others = {other for other in others - {name} if any(other in f"{a} {b}".lower() for a, b in talk)}
+    asked = verifier.by_weight(talk, at, name, price, KILO, sizes, weighed.about(talk, at, *KILO, name, others, price))
     if weighed.said_per(heard, price, *KILO, talk[at + 1 :], name, others) or weighed.said_how_sold(
         talk, at, *KILO, sizes, name, others, price
     ):
         return asked, "refuses"
-    return asked, "accepts" if weighed.is_plain(talk, at, *KILO, sizes, name) else "reader"
+    return asked, "accepts" if weighed.is_plain(talk, at, *KILO, sizes, name, others, price) else "reader"
 
 
 def read(reader, case: dict) -> dict:

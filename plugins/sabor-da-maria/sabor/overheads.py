@@ -108,7 +108,7 @@ def answered(heard: proof.Heard) -> bool:
     """She said yes to a question about these costs, so that yes is no answer to anything else."""
     asked = norm(heard.asked)
     ours = _OF_COSTS.search(asked) or any(asked.endswith(norm(confirm.question([line]))) for line in _OVEN.values())
-    return bool(ours) and confirm.is_question(heard.asked) and confirm.only_yes(heard.message)
+    return bool(ours) and confirm.is_question(heard.asked) and confirm.agrees(heard.message, heard.asked)
 
 
 def save(costs: dict, raw: dict, hers: set[Decimal], portions: int) -> list[str]:

@@ -33,3 +33,15 @@
    ["Quanto custa o parmesão?", "100 reais o kg, tem de 50 g mas é de outra marca, não sei o preço"]]}
 - {id: u-nao-sei, item: farinha de trigo, price: 6, expect: keep, talk: [
    ["Quanto custa a farinha?", "6 o quilo"], ["Dá para comprar menos de 1 kg de farinha de trigo?", "sei lá, nunca vi vender solta"]]}
+
+# Escritas depois da regra de que o sim fala só da quantidade.
+- {id: u-moer, item: carne moída, price: 36, expect: keep, talk: [
+   ["Quanto custa a carne moída?", "36 o quilo, pra moer eles põem 3 reais"], ["Dá para comprar menos de 1 kg de carne moída?", "sim"]]}
+- {id: u-manta, item: bacon, price: 42, expect: keep, talk: [
+   ["Quanto custa o bacon?", "42 o quilo levando a manta"], ["Dá para comprar menos de 1 kg de bacon?", "dá sim"]]}
+- {id: u-saco-antes, item: batata, price: 6, expect: keep, talk: [
+   ["Onde você compra a batata?", "no sacolão, é saco de 5 quilos fechado"], ["Quanto custa?", "6 reais o quilo"], ["Dá para comprar menos de 1 kg de batata?", "não sei, acho que sim"]], price_at: 1}
+- {id: u-tenho-em-casa, item: linguiça, price: 24, expect: lift, talk: [
+   ["Quanto custa a linguiça?", "24 o quilo"], ["Você ainda tem linguiça em casa?", "tenho uns 300 g no congelador"], ["Dá para comprar menos de 1 kg de linguiça?", "dá sim"]]}
+- {id: u-receita-pede, item: presunto, price: 38, expect: lift, talk: [
+   ["Quanto custa o presunto?", "38 o quilo, mas a receita leva 200 g só"], ["Dá para comprar menos de 1 kg de presunto?", "claro"]]}

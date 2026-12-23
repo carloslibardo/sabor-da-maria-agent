@@ -855,3 +855,97 @@ def test_one_pack_of_a_total_keeps_the_price_she_confirmed(accepted):
     assert committed(accepted) == "R$ 54,50"
     with pytest.raises(SaborError, match="não disse R. 16,60"):
         accepted.agent.kitchen_costs("s1", prices=[pack(16.60, 50, "bought")])
+
+
+# ------------------------------------------------------- a yes, the same facts again and what she wants to see
+
+HAD_AND_GAS = {"prices": [pack(35, 50), {"kind": "gas", "price": 120}]}
+SAME_FACTS = [  # the first five are from real conversations, where each one was refused and she was asked up to five times
+    "Tá certo sim, moça. A marmita já tá em casa e o botijão é o comum de 13 kg, R$ 120,00. Agora me mostra quanto sobra pra mim, por favor.",
+    "Sim, moça, está certo. Marmita já tenho em casa e o botijão é o comum de 13 kg, R$ 120,00. Agora me mostra quanto sobra pra mim por"
+    " porção, por favor.",
+    "Isso mesmo, está certo. A marmita eu já tenho e o botijão eu paguei R$ 120,00. Agora me diz quanto sobra por porção depois da embalagem"
+    " e do gás.",
+    "Sim, está certo! Marmita já tenho, e o botijão de 13 kg eu paguei R$ 120,00. Agora pode fazer a conta e me dizer quanto sobra por porção.",
+    "Sim, está certo. Pode fazer a conta e me dizer quanto sobra por porção.",
+    "Sim, pode fazer a conta",
+    "sim, agora me diz quanto sobra",
+    "Sim. O gás foi 120 reais.",
+    "Isso. O pacote de 50 marmitas foi R$ 35,00.",
+    "Certo!\nMe mostra a conta",
+]
+SOMETHING_ELSE = [
+    "Sim. O botijão foi R$ 125,00.",
+    "Sim. O botijão foi R$ 35,00.",
+    "Sim. A marmita foi R$ 120,00.",
+    "Sim. A marmita foi 50.",
+    "Sim. O pacote vem com 35 marmitas.",
+    "Sim. A marmita vem com 13.",
+    "Sim. O botijão é de 45 kg.",
+    "Sim. O botijão foi cento e trinta.",
+    "Sim. A marmita eu já comprei.",
+    "Sim. A marmita eu não tenho.",
+    "Sim. Marmita eu ainda vou comprar.",
+    "Sim. A sacola eu já tenho.",
+    "Sim. A luz foi R$ 120,00.",
+    "Sim. A marmita é R$ 35,00 por porção.",
+    "Sim. São 2 pacotes de marmita.",
+    "Sim. Paguei R$ 120,00.",
+    "Sim. O botijão foi R$ 120,00, mas faz tempo.",
+    "Sim. Faz a conta sem o gás.",
+    "Sim. Faz a conta só da marmita.",
+    "Sim. Faz a conta com 60 marmitas.",
+    "Sim. Quanto sobra?",
+    "Agora me diz quanto sobra.",
+    "A marmita já tenho e o botijão foi R$ 120,00.",
+    "Não. Agora me diz quanto sobra.",
+    "Sim. Na verdade não.",
+    "Sim, quer dizer, faz a conta de novo.",
+    "Acho que sim. Me mostra a conta.",
+]
+
+
+@pytest.mark.parametrize("answer", SAME_FACTS)
+def test_a_yes_with_the_same_facts_or_a_request_to_see_the_result(accepted, answer):
+    accepted.says("35 reais, vêm 50, já tenho. O gás foi 120")
+    assert confirms(accepted, answer, **HAD_AND_GAS)["guardado"]
+    with pytest.raises(SaborError, match="esse sim foi para os gastos"):
+        accepted.agent._require_quote("s1", answer, latest=True)
+
+
+@pytest.mark.parametrize("answer", SOMETHING_ELSE)
+def test_a_yes_with_anything_else_saves_nothing(accepted, answer):
+    accepted.says("35 reais, vêm 50, já tenho. O gás foi 120")
+    before = accepted.store.read()
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        confirms(accepted, answer, **HAD_AND_GAS)
+    assert accepted.store.read() == before
+
+
+@pytest.mark.parametrize("status", ["bought", "to_buy"])
+def test_already_having_it_is_not_what_a_purchase_says(accepted, status):
+    accepted.says("35 reais, vêm 50")
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        confirms(accepted, "Sim. A marmita eu já tenho em casa.", prices=[pack(35, 50, status)])
+
+
+@pytest.mark.parametrize(
+    ("answer", "saved"), [("Sim. A marmita grande eu já tenho.", True), ("Sim. A marmita eu já tenho.", False)]
+)
+def test_a_name_that_two_packagings_share_says_which_one_only_when_whole(accepted, answer, saved):
+    accepted.says("a grande é 35 com 50, a pequena é 20 com 100")
+    call = {"prices": [pack(35, 50, name="marmita grande"), pack(20, 100, name="marmita pequena")]}
+    if saved:
+        assert confirms(accepted, answer, **call)["guardado"]
+    else:
+        with pytest.raises(SaborError, match="nada foi guardado"):
+            confirms(accepted, answer, **call)
+
+
+def test_what_she_wrote_after_the_yes_counts_too(accepted):
+    accepted.says("35 reais, vêm 50, já tenho. O gás foi 120")
+    shown(accepted, **HAD_AND_GAS)
+    accepted.says("Sim. Me mostra a conta.")
+    accepted.says("O botijão foi 130")
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        accepted.agent.kitchen_costs("s1", **HAD_AND_GAS, confirmed=True)
