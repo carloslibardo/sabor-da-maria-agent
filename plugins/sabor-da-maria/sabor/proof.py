@@ -1023,8 +1023,8 @@ def _about_cooking(heard: Heard, dish: str, others: list[str]) -> Refusal | None
     return None
 
 
-_BOUGHT = re.compile(r"\b(comprei|compramos|trouxe|trouxemos|fui (no|ao) mercado|voltei do mercado|fiz (a|as) compras?)\b")
-_NOT_BOUGHT = re.compile(
+_WENT_SHOPPING = re.compile(r"\b(comprei|compramos|trouxe|trouxemos|fui (no|ao) mercado|voltei do mercado|fiz (a|as) compras?)\b")
+_FOUND_AT_HOME = re.compile(
     r"\b(nao (comprei|compramos|fui|trouxe|fiz)|ainda nao|(achei|tinha|sobrou|encontrei) .*\b(aqui|em casa|armario|geladeira|freezer|despensa)"
     r"|(achei|encontrei) mais|ja tinha)\b"
 )
@@ -1034,9 +1034,9 @@ def did_not_buy(heard: Heard) -> bool:
     """Her last words on the matter say that this came from home and not from the market."""
     for text in reversed((heard.message, *heard.later)):
         words = norm(text)
-        if _NOT_BOUGHT.search(words):
+        if _FOUND_AT_HOME.search(words):
             return True
-        if _BOUGHT.search(words):
+        if _WENT_SHOPPING.search(words):
             return False
     return False
 
