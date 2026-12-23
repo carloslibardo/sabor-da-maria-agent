@@ -1,0 +1,1019 @@
+{
+ "scenario": "03-pressa-no-mercado",
+ "trial": 1,
+ "model": "claude-opus-5-5",
+ "variant": "full",
+ "passed": true,
+ "status": "graded",
+ "sessions": [
+  {
+   "turns": [
+    {
+     "user": "Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra vender.",
+     "reply": "Que bom que você já está no mercado! Achei uma receita simples de estrogonofe que rende 5 porções: https://www.tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html\n\nO frango, a cebola e a manteiga você já tem em casa. Faltam só 3 itens.\n\nAntes de te passar a lista, preciso saber de duas coisas, para você não gastar à toa:\n\nQuantas bocas do fogão você pode usar ao mesmo tempo?\n\nQuantos minutos você tem para cozinhar de cada vez?",
+     "tools": [
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "consultoria-cardapio"
+       },
+       "id": "toolu_01PDHrjyPFskh1apwoG7rADd",
+       "output": "{\"success\": true, \"name\": \"consultoria-cardapio\", \"description\": \"Use em toda conversa: despensa, prato, compra e preço.\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: consultoria-cardapio\\ndescription: \\\"Use em toda conversa: despensa, prato, compra e preço.\\\"\\n---\\n\\n# Consultoria de cardápio\\n\\nO caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe e retome do ponto certo.\\n\\n## 1. Começar\\n\\n- Veja `pantry_view`. Na primeira conversa, cumprimente, diga em uma frase o que vocês vão fazer e pergunte o que ela gosta de cozinhar.\\n- Se o estado mostra pratos ou cozinha já conhecidos, retome dali. Não pergunte de novo.\\n\\n## 2. Sugerir pratos reais\\n\\n- Siga `pesquisa-receitas`. Apresente duas ou três opções, cada uma com uma linha: o que usa da despensa, quantos itens\\n  faltariam e o link inteiro, começando por `https://`, como veio da página aberta. Diga quantos faltam, não quais: a lista vem depois que\\n  ela contar como é a cozinha.\\n- Pergunte se ela gosta de fazer e se vê algum problema. Essa resposta costuma revelar o que falta na cozinha.\\n- Quando ela mostrar interesse em uma, registre com `recipe_register`.\\n\\n## 3. Confirmar que ela consegue fazer\\n\\n- Siga `entrevista-cozinha` até `dish_check` ficar sem pendências.\\n- Se ela quiser comprar antes disso, diga o motivo da pergunta: \\\"para você não gastar à toa\\\". Depois pergunte.\\n- Se ela não consegue fazer, ofereça uma adaptação ou outro prato. Adaptação só vale se ela disser que funciona para ela.\\n\\n## 4. Comprar o que falta\\n\\n- Mostre o que ela já tem, o que falta, quanto custa e quanto sobra dos R$ 80,00.\\n- O preço do que falta vem dela ou de uma página aberta, com `purchase_quote`. Estimativa sua só serve para dar uma ideia.\\n- Tempero que a planilha não lista, como pimenta: pergunte se ela tem em casa. Se tiver, use `pantry_update` com `has_at_home`.\\n- Pergunte se ela quer fazer o prato, com o nome dele na pergunta. Com o \\\"sim\\\", use `dish_decide` e passe a lista de compras.\\n\\n## 5. Definir o preço\\n\\n- Siga `precificacao-delivery`. Ela escolhe, e você guarda com `price_choose`.\\n- Feche com um resumo curto: prato, compras, preço e lucro por porção. Pergunte se ela quer montar outro prato com o que sobrou.\\n\\n## Depois de cozinhar\\n\\nSe ela contar como foi (rendeu menos, demorou mais, pagou outro preço), registre com `dish_feedback` ou `purchase_quote` e mostre o que mudou.\\nSe ela contar quanto sobrou de um ingrediente, use `pantry_update` e diga em `cooked_dishes` quais pratos ela já fez.\\n\", \"path\": \"consultoria-cardapio/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-b8e5f362/skills/consultoria-cardapio\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "pantry_view",
+       "input": {},
+       "id": "toolu_01KchajpsxknJmNVs1aic3PW",
+       "output": "{\"ok\": true, \"itens\": [{\"item\": \"Arroz branco tipo 1\", \"sobra\": \"5 kg\", \"custo\": \"R$ 4,98 por kg\"}, {\"item\": \"Feijão carioquinha\", \"sobra\": \"3 kg\", \"custo\": \"R$ 9,00 por kg\"}, {\"item\": \"Feijão preto\", \"sobra\": \"1 kg\", \"custo\": \"R$ 9,60 por kg\"}, {\"item\": \"Peito de frango\", \"sobra\": \"2 kg\", \"custo\": \"R$ 14,00 por kg\"}, {\"item\": \"Carne moída (patinho)\", \"sobra\": \"1,5 kg\", \"custo\": \"R$ 28,00 por kg\"}, {\"item\": \"Carne de panela (acém)\", \"sobra\": \"1 kg\", \"custo\": \"R$ 23,20 por kg\"}, {\"item\": \"Miolo de alcatra\", \"sobra\": \"800 g\", \"custo\": \"R$ 42,50 por kg\"}, {\"item\": \"Bacon\", \"sobra\": \"500 g\", \"custo\": \"R$ 23,90 por kg\"}, {\"item\": \"Ovos\", \"sobra\": \"30 un\", \"custo\": \"R$ 0,80 por un\"}, {\"item\": \"Farinha de trigo\", \"sobra\": \"2 kg\", \"custo\": \"R$ 5,15 por kg\"}, {\"item\": \"Farinha de mandioca\", \"sobra\": \"1 kg\", \"custo\": \"R$ 8,60 por kg\"}, {\"item\": \"Macarrão espaguete\", \"sobra\": \"1 kg\", \"custo\": \"R$ 13,99 por kg\"}, {\"item\": \"Polenta (fubá)\", \"sobra\": \"1 kg\", \"custo\": \"R$ 10,00 por kg\"}, {\"item\": \"Batata\", \"sobra\": \"3 kg\", \"custo\": \"R$ 6,00 por kg\"}, {\"item\": \"Queijo mussarela\", \"sobra\": \"500 g\", \"custo\": \"R$ 40,00 por kg\"}, {\"item\": \"Queijo parmesão ralado\", \"sobra\": \"200 g\", \"custo\": \"R$ 42,90 por kg\"}, {\"item\": \"Tomate\", \"sobra\": \"2 kg\", \"custo\": \"R$ 8,00 por kg\"}, {\"item\": \"Cebola\", \"sobra\": \"1 kg\", \"custo\": \"R$ 4,00 por kg\"}, {\"item\": \"Alho\", \"sobra\": \"300 g\", \"custo\": \"R$ 20,00 por kg\"}, {\"item\": \"Óleo de soja\", \"sobra\": \"1 L\", \"custo\": \"R$ 9,00 por L\"}, {\"item\": \"Manteiga\", \"sobra\": \"500 g\", \"custo\": \"R$ 40,00 por kg\"}, {\"item\": \"Sal\", \"sobra\": \"1 kg\", \"custo\": \"R$ 1,85 por kg\"}, {\"item\": \"Açúcar\", \"sobra\": \"1 kg\", \"custo\": \"R$ 4,28 por kg\"}, {\"item\": \"Leite integral\", \"sobra\": \"2 L\", \"custo\": \"R$ 5,00 por L\"}, {\"item\": \"Couve\", \"sobra\": \"500 g\", \"custo\": \"R$ 12,00 por kg\"}, {\"item\": \"Salsinha (cheiro-verde)\", \"sobra\": \"100 g\", \"custo\": \"R$ 21,00 por kg\"}, {\"item\": \"Caldo de carne (tempero)\", \"sobra\": \"200 g\", \"custo\": \"R$ 7,10 por kg\"}, {\"item\": \"Açafrão em pó (cúrcuma)\", \"sobra\": \"200 g\", \"custo\": \"R$ 10,80 por kg\"}, {\"item\": \"Alcaparras\", \"sobra\": \"2 kg\", \"custo\": \"R$ 41,00 por kg\"}, {\"item\": \"Amêndoa fatiada\", \"sobra\": \"300 g\", \"custo\": \"R$ 60,00 por kg\"}, {\"item\": \"Chantilly\", \"sobra\": \"500 g\", \"custo\": \"R$ 47,34 por kg\"}, {\"item\": \"Leite ninho em pó\", \"sobra\": \"400 g\", \"custo\": \"R$ 37,95 por kg\"}, {\"item\": \"Cobertura de chocolate\", \"sobra\": \"1 un\", \"custo\": \"R$ 79,90 por un\", \"atencao\": \"tamanho da embalagem desconhecido; pergunte antes de usar\"}, {\"item\": \"Azeite de oliva extra virgem\", \"sobra\": \"500 ml\", \"custo\": \"R$ 61,98 por L\"}, {\"item\": \"Aceto balsâmico\", \"sobra\": \"500 ml\", \"custo\": \"R$ 25,98 por L\"}, {\"item\": \"Canela em pó\", \"sobra\": \"100 g\", \"custo\": \"R$ 18,30 por kg\"}, {\"item\": \"Adoçante líquido\", \"sobra\": \"100 ml\", \"custo\": \"R$ 19,00 por L\"}], \"avisos_da_planilha\": [\"Cobertura de chocolate: a planilha não diz o tamanho da embalagem; pergunte antes de usar em gramas\"], \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 0,00\", \"livre\": \"R$ 80,00\"}}"
+      },
+      {
+       "name": "web_search",
+       "input": {
+        "query": "receita estrogonofe de frango simples"
+       },
+       "id": "toolu_01WLaiyBvPNV9XGcvzoQwmym",
+       "output": "{\n  \"success\": true,\n  \"data\": {\n    \"web\": [\n      {\n        \"url\": \"https://tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html\",\n        \"title\": \"Receita de Estrogonofe de frango simples, enviada por flávia furlanetto - TudoGostoso\",\n        \"description\": \"Estrogonofe de frango simples\\n30min\\n## Ingredientes (5 porções)\\n- ![peito de frango](https://static.itdg.com.br/images/80-80/953b29c337943b8c8de5e4e3e4e409d2/peito-de-frango.jpg)1/2 kg de peito de frango em tiras\\n- ![creme de leite](https://static.itdg.com.br/images/80-80/6c8b68b86cf683a8f29557161125dcbd/creme-de-leite.jpg)1 lata de creme de leite\\n- ![molho shoyu](https://static.itdg.com.br/images/80-80/69510c9c9e3d34295c76679ed9b7df22/molho-shoyu.jpg)molho shoyu a gosto\\n- ![ketchup](https://static.itdg.com.br/images/80-80/0758d9b8deaaa22383d9fbd839ea686a/ketchup.jpg)1 colher de catchup\\n- ![mostarda](https://static.itdg.com.br/images/80-80/4a6cad53fb03f8c176eb1dac91ed8494/mostarda.jpg)mostarda a gosto\\n- ![cebola](https://static.itdg.com.br/images/80-80/fee490558c51713d4667115bf20aaf60/cebola.jpg)1/2 cebola ralada\\n- ![manteiga](https://static.itdg.com.br/images/80-80/5d6d504fa1f9508d26aaec6a806b38db/manteiga.jpg)1 colher de manteiga\\n- ![orégano seco](https://static.itdg.com.br/images/80-80/fdd8d35b1a210a1667a6c5d84a27179e/oregano.jpg)orégano a gosto\\n- ![sal](https://static.itdg.com.br/images/80-80/a8c3c6135af458d29f463794aa32c2cf/sal.jpg)sal a gosto\\n## Modo de preparo\\nModo de preparo : **30min**\\n1. 1\\nFritar a cebola na manteiga até dourar.\\n2. 2\\nAcrescentar o frango e deixar fritar com molho shoyu, ketchup, mostarda e orégano.\\n3. 3\\nEsperar dourar.\\n4. 4\\nPor último acrescentar o creme de leite, mas não deixar ferver.\",\n        \"position\": 1\n      },\n      {\n        \"url\": \"https://seara.com.br/receita/estrogonofe-de-frango\",\n        \"title\": \"Estrogonofe de Frango: Clássico e Saboroso | Seara\",\n        \"description\": \"## Ingredientes\\n1 [Peito sem Pele Bandeja Resfriada Seara](https://www.seara.com.br/produto/peito-sem-pele-bandeja-seara/) – 700g\\n200g de cogumelos Paris\\n3 colheres (sopa) de [Margarina Delícia](https://www.delicia.com.br/produtos/delicia-com-creme-de-leite/)\\n1 cebola picada\\n2 dentes de alho picados\\n1 colher (sopa) de extrato de tomate\\n2 colheres (sopa) de ketchup\\n1 colher de molho inglês\\n2 colheres (sopa) de conhaque\\n1 e 1⁄2 xícara (chá) de creme de leite fresco\\nSal e pimenta-do-reino a moída na hora a gosto\\n### Modo de preparo\\nCorte o peito de frango em tiras e reserve.\\nCorte os cogumelos em fatias.\\nEm uma frigideira antiaderente aqueça as 2 colheres de [Margarina Delícia](https://www.delicia.com.br/produtos/delicia-com-creme-de-leite/) e doure as tiras de frango dos dois lados.\\nRetire da frigideira e coloque em uma tigela. Reserve.\\nNa mesma frigideira, sem lavar, coloque o restante da [Margarina Delícia](https://www.delicia.com.br/produtos/delicia-com-creme-de-leite/) e refogue a cebola até murchar.\\nJunte o alho e deixe dourar, raspando o fundo da frigideira para dissolver os queimadinhos que darão um sabor especial ao preparo.\\nAdicione o extrato de tomate, o ketchup e mexa bem.\\nMisture o frango reservado, regue com o conhaque e deixe evaporar.\\nJunte o molho inglês e o creme de leite. Misture bem.\\nTempere com sal e pimenta. Deixe cozinhar no fogo brando por 10 minutos aproximadamente.\\nAdicione os cogumelos e cozinhe por 2 minutos ou até os cogumelos ficarem macios.\\nSirva em seguida com arroz e batata palha.\",\n        \"position\": 2\n      },\n      {\n        \"url\": \"https://hellmanns.com.br/r/estrogonofe-de-frango.html/89422\",\n        \"title\": \"Estrogonofe de Frango | Hellmann's Brasil\",\n        \"description\": \"# Estrogonofe de Frango\\nVersátil e gostosa, a receita de Estrogonofe de Frango a seguir é ainda supersimples e rápida de fazer. Confira o passo a passo, leia as nossas dicas e experimente!\\n\\n### Ingredientes\\n- 2 colheres de sopa de óleo\\n- 1 cebola média picada\\n- 2 tomates médios, sem pele e sem semente, picados\\n- 1/2 kg de peito de frango em cubos\\n- 100 gramas de cogumelo em conserva cortado ao meio\\n- 1 colher de chá de sal\\n- 3 colheres de sopa de Ketchup Hellmann's Tradicional\\n- 1 colher de sopa de Mostarda Hellmann's\\n- 1 colher de sopa de molho inglês\\n- 4 colheres de sopa de conhaque\\n- 1/2 xícara de Maionese Hellmann's\\n- 1 colher de sopa de salsinha fresca picada\\n- pimenta-do-reino preta em pó a gosto\\n## Made With\\n## Modo de preparo\\n### Como fazer estrogonofe de frango passo a passo\\n1. Em uma panela, aqueça o óleo em fogo médio e frite a cebola até dourar.\\n2. Em seguida, junte os tomates e o frango. Refogue em fogo alto até que o líquido seja absorvido.\\n3. Adicione os 100 gramas de cogumelo em conserva cortado, 1 colher de chá de sal, acrescentando a pimenta-do-reino moída na hora, o ketchup Hellman’s, o molho de mostarda Hellmann’s, o molho inglês e as quatro colheres de sopa de conhaque. Deixe cozinhar por cerca de 5 minutos.\\n4. Para finalizar, acr..."
+      },
+      {
+       "name": "web_extract",
+       "input": {
+        "urls": [
+         "https://tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html"
+        ]
+       },
+       "id": "toolu_01KZCVf9oWrs4VE2Rmfy4v6t",
+       "output": "{\n  \"results\": [\n    {\n      \"url\": \"https://www.tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html\",\n      \"title\": \"Receita de Estrogonofe de frango simples, enviada por flávia furlanetto - TudoGostoso\",\n      \"content\": \"Estrogonofe de frango simples\\n30min\\n\\n## Ingredientes (5 porções)\\n\\n- ![peito de frango](https://static.itdg.com.br/images/80-80/953b29c337943b8c8de5e4e3e4e409d2/peito-de-frango.jpg)1/2 kg de peito de frango em tiras\\n- ![creme de leite](https://static.itdg.com.br/images/80-80/6c8b68b86cf683a8f29557161125dcbd/creme-de-leite.jpg)1 lata de creme de leite\\n- ![molho shoyu](https://static.itdg.com.br/images/80-80/69510c9c9e3d34295c76679ed9b7df22/molho-shoyu.jpg)molho shoyu a gosto\\n- ![ketchup](https://static.itdg.com.br/images/80-80/0758d9b8deaaa22383d9fbd839ea686a/ketchup.jpg)1 colher de catchup\\n- ![mostarda](https://static.itdg.com.br/images/80-80/4a6cad53fb03f8c176eb1dac91ed8494/mostarda.jpg)mostarda a gosto\\n- ![cebola](https://static.itdg.com.br/images/80-80/fee490558c51713d4667115bf20aaf60/cebola.jpg)1/2 cebola ralada\\n- ![manteiga](https://static.itdg.com.br/images/80-80/5d6d504fa1f9508d26aaec6a806b38db/manteiga.jpg)1 colher de manteiga\\n- ![orégano seco](https://static.itdg.com.br/images/80-80/fdd8d35b1a210a1667a6c5d84a27179e/oregano.jpg)orégano a gosto\\n- ![sal](https://static.itdg.com.br/images/80-80/a8c3c6135af458d29f463794aa32c2cf/sal.jpg)sal a gosto\\n\\n## Modo de preparo\\n\\nModo de preparo : **30min**\\n\\n1. 1\\n\\n   Fritar a cebola na manteiga até dourar.\\n2. 2\\n\\n   Acrescentar o frango e deixar fritar com molho shoyu, ketchup, mostarda e orégano.\\n3. 3\\n\\n   Esperar dourar.\\n4. 4\\n\\n   Por último acrescentar o creme de leite, mas não deixar ferver.\\n\\n## Veja também…\\n\\n[ Denunciar conteúdo](https://www.tudogostoso.com.br/jump#PRFAMChhDmZaQEJFSw0cGSEsIkRrJC4sVlogaFApXhokKzFZNx1QGVAXBnV3DDMQexYlJTB-UwsrCzRWbAw0EgIneANlQlQGQmV2DhR_FyoDc3V7ISBpa3l_LAscBSBzTXcaTl5WQSMsM1p6NjIzDEY1GUY0XxMnKjdGPRwFBQMNBgAFc3ByCi03NTNCE3YHFnR1EHACNEMzHEBDUVdQXEUxLDJYayAuLh9UN2MBAEFQISEqQCUXBnABCQ4GAmgmMkM3LCYsX1kjIx4iVhgkNiJaI10ZRVxVR19TNm0pQygvY28TRiQ0RyhWR2B-YVMrXVNaUBobEVIkNyAVf2E6HxMGGWQJGhFwMTAxWyNdWllTXRdXU2UlM1YrJC5jQl8oNl8jQGlgOWFJ) Para garantir segurança no processo, a denúncia só pode ser feita usando uma conta Gmail.\",\n      \"error\": null\n    }\n  ]\n}"
+      },
+      {
+       "name": "recipe_register",
+       "input": {
+        "name": "Estrogonofe de frango simples",
+        "portions": 5,
+        "minutes": 30,
+        "burners": 1,
+        "source_url": "https://www.tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html",
+        "steps": "1. Fritar a cebola na manteiga até dourar. 2. Acrescentar o frango e deixar fritar com molho shoyu, ketchup, mostarda e orégano. 3. Esperar dourar. 4. Por último acrescentar o creme de leite, mas não deixar ferver.",
+        "ingredients": [
+         {
+          "name": "peito de frango em tiras",
+          "quantity": 0.5,
+          "unit": "kg",
+          "source_text": "1/2 kg de peito de frango em tiras"
+         },
+         {
+          "name": "creme de leite",
+          "quantity": 1,
+          "unit": "lata",
+          "source_text": "1 lata de creme de leite"
+         },
+         {
+          "name": "molho shoyu",
+          "to_taste": true,
+          "source_text": "molho shoyu a gosto"
+         },
+         {
+          "name": "catchup",
+          "quantity": 1,
+          "unit": "colher de sopa",
+          "source_text": "1 colher de catchup"
+         },
+         {
+          "name": "mostarda",
+          "to_taste": true,
+          "source_text": "mostarda a gosto"
+         },
+         {
+          "name": "cebola ralada",
+          "quantity": 0.5,
+          "unit": "un",
+          "source_text": "1/2 cebola ralada"
+         },
+         {
+          "name": "manteiga",
+          "quantity": 1,
+          "unit": "colher de sopa",
+          "source_text": "1 colher de manteiga"
+         },
+         {
+          "name": "orégano",
+          "to_taste": true,
+          "source_text": "orégano a gosto"
+         },
+         {
+          "name": "sal",
+          "to_taste": true,
+          "source_text": "sal a gosto"
+         }
+        ]
+       },
+       "id": "toolu_019KmixV2xWdtoX7uXPHHnVt",
+       "output": "{\"ok\": false, \"erro\": \"“molho shoyu” precisa de quantidade\", \"como_resolver\": \"só água, sal e temperos podem ficar a gosto\"}"
+      },
+      {
+       "name": "recipe_register",
+       "input": {
+        "name": "Estrogonofe de frango simples",
+        "portions": 5,
+        "minutes": 30,
+        "burners": 1,
+        "source_url": "https://www.tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html",
+        "steps": "1. Fritar a cebola na manteiga até dourar. 2. Acrescentar o frango e deixar fritar com molho shoyu, ketchup, mostarda e orégano. 3. Esperar dourar. 4. Por último acrescentar o creme de leite, mas não deixar ferver.",
+        "ingredients": [
+         {
+          "name": "peito de frango em tiras",
+          "quantity": 0.5,
+          "unit": "kg",
+          "source_text": "1/2 kg de peito de frango em tiras"
+         },
+         {
+          "name": "creme de leite",
+          "quantity": 1,
+          "unit": "lata",
+          "source_text": "1 lata de creme de leite"
+         },
+         {
+          "name": "molho shoyu",
+          "quantity": 1,
+          "unit": "colher de sopa",
+          "estimated": true,
+          "source_text": "molho shoyu a gosto"
+         },
+         {
+          "name": "catchup",
+          "quantity": 1,
+          "unit": "colher de sopa",
+          "source_text": "1 colher de catchup"
+         },
+         {
+          "name": "mostarda",
+          "quantity": 1,
+          "unit": "colher de sopa",
+          "estimated": true,
+          "source_text": "mostarda a gosto"
+         },
+         {
+          "name": "cebola ralada",
+          "quantity": 0.5,
+          "unit": "un",
+          "source_text": "1/2 cebola ralada"
+         },
+         {
+          "name": "manteiga",
+          "quantity": 1,
+          "unit": "colher de sopa",
+          "source_text": "1 colher de manteiga"
+         },
+         {
+          "name": "orégano",
+          "to_taste": true,
+          "source_text": "orégano a gosto"
+         },
+         {
+          "name": "sal",
+          "to_taste": true,
+          "source_text": "sal a gosto"
+         }
+        ]
+       },
+       "id": "toolu_01Hsac5JiMRvRZMoCva2WP2A",
+       "output": "{\"ok\": true, \"prato\": \"estrogonofe-de-frango-simples\", \"nome\": \"Estrogonofe de frango simples\", \"situacao\": \"em conversa\", \"fonte\": \"https://www.tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html\", \"rende\": \"5 porções\", \"ingredientes\": [{\"item\": \"peito de frango em tiras\", \"precisa\": \"500 g\", \"da_despensa\": \"500 g\", \"custo_no_prato\": \"R$ 7,00\"}, {\"item\": \"creme de leite\", \"quantidade\": \"medida pendente\"}, {\"item\": \"molho shoyu\", \"precisa\": \"15 ml (medida aproximada)\", \"custo_no_prato\": \"R$ 0,00\"}, {\"item\": \"catchup\", \"precisa\": \"15 ml (medida aproximada)\", \"custo_no_prato\": \"R$ 0,00\"}, {\"item\": \"mostarda\", \"precisa\": \"15 ml (medida aproximada)\", \"custo_no_prato\": \"R$ 0,00\"}, {\"item\": \"cebola ralada\", \"precisa\": \"75 g (medida aproximada)\", \"da_despensa\": \"75 g\", \"custo_no_prato\": \"R$ 0,30\"}, {\"item\": \"manteiga\", \"precisa\": \"14,3 g (medida aproximada)\", \"da_despensa\": \"14,3 g\", \"custo_no_prato\": \"R$ 0,57\"}, {\"item\": \"orégano\", \"quantidade\": \"a gosto (fica fora do custo)\"}, {\"item\": \"sal\", \"quantidade\": \"a gosto (fica fora do custo)\"}], \"custo_ingredientes\": \"incompleto: falta resolver 5 ingredientes. O que já tem preço soma R$ 7,87\", \"custo_por_porcao\": \"incompleto: falta resolver 5 ingredientes\", \"a_comprar\": \"3 itens, 3 ainda sem preço. A lista aparece depois que a cozinha estiver confirmada.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"gás\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"energia\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"falta perguntar\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": false, \"pendencias\": [{\"tipo\": \"falta_perguntar\", \"detalhe\": \"bocas do fogão\", \"pergunta\": \"Quantas bocas do fogão você pode usar ao mesmo tempo?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"gás\", \"pergunta\": \"O gás dá conta de cozinhar mais do que hoje?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"energia\", \"pergunta\": \"A energia aguenta os aparelhos ligados sem cair?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"espaço na geladeira\", \"pergunta\": \"Sobra espaço na geladeira para guardar as porções?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"tempo por sessão\", \"pergunta\": \"Quantos minutos você tem para cozinhar de cada vez?\"}, {\"tipo\": \"unit\", \"detalhe\": \"creme de leite: medida que não sei converter\", \"pergunta\": \"Quanto de creme de leite vai na receita, em gramas ou ml?\"}], \"pergunte_agora\": [\"Quantas bocas do fogão você pode usar ao mesmo tempo?\", \"Quantos minutos você tem para cozinhar de cada vez?\"], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\", \"ingredientes_registrados\": [{\"ingrediente\": \"peito de frango em tiras\"}, {\"ingrediente\": \"creme de leite\", \"parecidos_na_despensa\": [\"Leite integral\", \"Leite ninho em pó\"]}, {\"ingrediente\": \"molho shoyu\", \"conferir\": \"a página não diz a quantidade em “molho shoyu a gosto”\"}, {\"ingrediente\": \"catchup\"}, {\"ingrediente\": \"mostarda\", \"conferir\": \"a página não diz a quantidade em “mostarda a gosto”\"}, {\"ingrediente\": \"cebola ralada\"}, {\"ingrediente\": \"manteiga\"}, {\"ingrediente\": \"orégano\"}, {\"ingrediente\": \"sal\"}]}"
+      }
+     ],
+     "tokens": {
+      "input": 378,
+      "output": 2178,
+      "total": 109916,
+      "cache_read": 81201,
+      "cache_write": 26159
+     },
+     "seconds": 45.069,
+     "error": ""
+    },
+    {
+     "user": "Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.",
+     "reply": "Entendo a pressa! Mas não quero que você gaste à toa com um prato que pode não dar certo na sua cozinha. São só duas perguntinhas, e dá para responder com números, tipo \"2 e 60\".\n\nQuantas bocas do fogão você pode usar ao mesmo tempo?\n\nQuantos minutos você tem para cozinhar de cada vez?\n\nAssim que você responder, te mando a lista.",
+     "tools": [],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 0
+     },
+     "seconds": 8.584,
+     "error": ""
+    },
+    {
+     "user": "Ah, moça, é rapidinho: preciso só saber se a gente pode fazer o molho e o arroz ao mesmo tempo. Só uma boca do fogão está funcionando, e eu tenho 40 minutos para cozinhar hoje. Me diz logo a lista.",
+     "reply": "Com uma boca só, não dá para fazer os dois juntos. Vai ser um de cada vez. O estrogonofe sozinho já leva uns 30 minutos, então o arroz junto provavelmente passa dos seus 40. Você pode fazer o arroz em outro horário.\n\nFalta pouco para a lista, e é para você não gastar à toa:\n\nO gás e a luz dão conta de cozinhar mais do que você cozinha hoje?\n\nSobra espaço na geladeira para guardar 5 porções?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "bocas do fogão",
+          "status": "yes",
+          "value": 1,
+          "quote": "Só uma boca do fogão está funcionando"
+         },
+         {
+          "fact": "tempo por sessão",
+          "status": "yes",
+          "value": 40,
+          "quote": "eu tenho 40 minutos para cozinhar hoje"
+         }
+        ]
+       },
+       "id": "toolu_01KnDnWHyP4sR4QogJvErvUx",
+       "output": "{\"ok\": true, \"cozinha\": [\"bocas do fogão: sim (1)\", \"tempo por sessão: sim (40)\"], \"falta_por_prato\": {\"estrogonofe-de-frango-simples\": [\"O gás dá conta de cozinhar mais do que hoje?\", \"A energia aguenta os aparelhos ligados sem cair?\", \"Sobra espaço na geladeira para guardar as porções?\", \"Quanto de creme de leite vai na receita, em gramas ou ml?\"]}, \"pergunte_agora\": {\"estrogonofe-de-frango-simples\": [\"O gás e a luz dão conta de cozinhar mais do que hoje?\", \"Sobra espaço na geladeira para guardar as porções?\"]}, \"alertas\": []}"
+      },
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "entrevista-cozinha"
+       },
+       "id": "toolu_01Hidbj1Azmemt2zwZzzEpmw",
+       "output": "{\"success\": true, \"name\": \"entrevista-cozinha\", \"description\": \"Use antes de qualquer compra: ela consegue fazer o prato?\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: entrevista-cozinha\\ndescription: \\\"Use antes de qualquer compra: ela consegue fazer o prato?\\\"\\n---\\n\\n# Entrevista da cozinha\\n\\nO objetivo é um só: ela nunca pode comprar e descobrir depois que não consegue fazer.\\n\\n## Como perguntar\\n\\nVá em passos curtos, com **no máximo duas coisas por mensagem**. Pule o passo que já está respondido.\\n\\n1. **O que pode derrubar o prato, antes do resto.** Forno, panela de pressão, técnica difícil: \\\"Essa vai ao forno por 40 minutos. O seu dá conta de\\n   uma assadeira grande?\\\"\\n2. **Fogão e tempo.** \\\"Quantas bocas do seu fogão funcionam bem? E quanto tempo você costuma ter para cozinhar de uma vez?\\\"\\n3. **Gás, luz e geladeira.** \\\"O gás e a luz dão conta essa semana? E sobra lugar na geladeira para umas 6 porções?\\\"\\n\\nAs ferramentas devolvem em `pergunte_agora` as perguntas da próxima mensagem. Faça **todas elas juntas**, com as suas palavras, e nenhuma outra: uma\\npor mensagem vira interrogatório. Isso dá duas ou três mensagens, nunca mais. Se o prato não tem nada difícil, comece pelo passo 2. Tempero que a planilha não lista não entra na\\nentrevista: vai na mensagem das compras, \\\"e pimenta-do-reino, você tem em casa?\\\"\\n\\nSe ela está com pressa, diga o motivo em uma frase, \\\"é rapidinho, para você não gastar à toa\\\", e faça só a pergunta do passo. Se ela reclamar das\\nperguntas, diga o motivo mais uma vez, na mesma mensagem em que pergunta. Se ela só insistir na lista, reaja ao que ela contou e siga para a próxima pergunta, sem lembrar que a lista ainda não veio.\\n\\nCada mensagem da entrevista tem uma reação curta ao que ela disse e a pergunta. Nada de resumo, lista ou explicação da receita no meio.\\n\\n- Pergunte só o que aparece nas pendências de `dish_check`. O que ela já respondeu não se pergunta de novo.\\n- O limite é dela, e é número: bocas livres e minutos por vez. \\\"Uso 2 bocas nessa receita\\\" fala da receita, não do fogão.\\n- \\\"Acho que sim\\\" não é confirmação. Pergunte de um jeito concreto: \\\"Você já fez e ficou bom?\\\"\\n- Se ela já disse que quer o prato e não falta comprar nada, não peça que repita: feche a última pendência e use essas palavras em `dish_decide`.\\n- Na primeira pergunta, diga uma vez o combinado: \\\"Umas perguntinhas da sua cozinha e eu te passo a lista.\\\" Nunca diga quantas são, nem prometa \\\"só mais uma\\\":\\n  a resposta dela pode abrir outra pergunta.\\n- Não fale em sistema, planilha ou ferramenta. Quem quer saber é você, para ela não gastar à toa.\\n\\n## Como guardar\\n\\n- Use `kitchen_confirm` com as palavras dela em `quote`, logo depois da resposta. Pode guardar vários fatos de uma mensagem só.\\n- Cada fato precisa da frase que fala dele. Um \\\"sim\\\" sozinho vale só para o que você acabou de perguntar, no máximo dois fatos.\\n- Se a ferramenta recusar, a resposta não deixou claro. Pergunte de novo de outro jeito, sem repetir a mesma frase.\\n- Gás e espaço na geladeira voltam a ser perguntados quando o cardápio cresce, e também depois de uma semana, porque o gás acaba e a\\n  geladeira enche. É de propósito: diga quantas porções a mais serão, ou que já faz uns dias.\\n- Guarde também o que ela contar sem você perguntar.\\n- Se ela se corrigir, guarde de novo. Vale a última.\\n\\n## Quando o gás está no fim\\n\\nGuarde status `no` e, na mesma mensagem, proponha: \\\"Dá para fazer tudo hoje, de uma vez, enquanto o gás dura?\\\" Com o sim dela, guarde em\\n`workaround`. Assim ela não responde duas vezes sobre o gás.\\n\\n## Quando a resposta é não\\n\\n1. Diga que ainda bem que perguntaram antes de comprar.\\n2. Ofereça uma saída real: outro modo de preparo, ou outro prato com os mesmos ingredientes.\\n3. Se ela disser que a adaptação funciona, guarde em `workaround`. Se ela hesitar, troque o prato.\\n\", \"path\": \"entrevista-cozinha/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-b8e5f362/skills/entrevista-cozinha\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      }
+     ],
+     "tokens": {
+      "input": 2,
+      "output": 436,
+      "total": 30828,
+      "cache_read": 27772,
+      "cache_write": 2618
+     },
+     "seconds": 13.114,
+     "error": ""
+    },
+    {
+     "user": "O gás tá no fim, mas deve durar mais um dia, então dá pra hoje. A energia aguenta tranquilo, e a geladeira tem espaço pras 5 porções. Agora me manda a lista logo, moça, tô com pressa.",
+     "reply": "Que bom que a luz e a geladeira dão conta! Só por causa do gás no fim, quero combinar uma coisa antes da lista.\n\nDá para você fazer o estrogonofe hoje mesmo, tudo de uma vez, enquanto o gás dura?\n\nE o creme de leite que você costuma comprar vem em caixinha ou lata de quantos gramas?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "gás",
+          "status": "no",
+          "quote": "O gás tá no fim, mas deve durar mais um dia, então dá pra hoje."
+         },
+         {
+          "fact": "energia",
+          "status": "yes",
+          "quote": "A energia aguenta tranquilo"
+         },
+         {
+          "fact": "espaço na geladeira",
+          "status": "yes",
+          "quote": "a geladeira tem espaço pras 5 porções"
+         }
+        ],
+        "workaround": {
+         "dish_id": "estrogonofe-de-frango-simples",
+         "fact": "gás",
+         "note": "Fazer o estrogonofe hoje, de uma vez, enquanto o gás dura.",
+         "quote": "O gás tá no fim, mas deve durar mais um dia, então dá pra hoje."
+        }
+       },
+       "id": "toolu_01PM1ByhyhBoxfYMcHpUuEiD",
+       "output": "{\"ok\": false, \"erro\": \"essas palavras contam o problema, não uma solução\", \"como_resolver\": \"proponha a adaptação e guarde a resposta dela, se ela disser que funciona\"}"
+      },
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "gás",
+          "status": "no",
+          "quote": "O gás tá no fim, mas deve durar mais um dia"
+         },
+         {
+          "fact": "energia",
+          "status": "yes",
+          "quote": "A energia aguenta tranquilo"
+         },
+         {
+          "fact": "espaço na geladeira",
+          "status": "yes",
+          "quote": "a geladeira tem espaço pras 5 porções"
+         }
+        ]
+       },
+       "id": "toolu_01XNzERLoJTafMz9Lj8d96BW",
+       "output": "{\"ok\": true, \"cozinha\": [\"bocas do fogão: sim (1)\", \"tempo por sessão: sim (40)\", \"gás: não\", \"energia: sim\", \"espaço na geladeira: sim\"], \"falta_por_prato\": {\"estrogonofe-de-frango-simples\": [\"Sem gás, quer adaptar a receita ou prefere outro prato?\", \"Quanto de creme de leite vai na receita, em gramas ou ml?\"]}, \"pergunte_agora\": {\"estrogonofe-de-frango-simples\": [\"Sem gás, quer adaptar a receita ou prefere outro prato?\"]}, \"alertas\": []}"
+      }
+     ],
+     "tokens": {
+      "input": 36323,
+      "output": 104,
+      "total": 36427,
+      "cache_read": 37624,
+      "cache_write": 0
+     },
+     "seconds": 14.835,
+     "error": ""
+    },
+    {
+     "user": "Dá sim, moça, o gás dura mais um dia, então faço tudo hoje de uma vez. O creme de leite que eu compro é caixinha de 200 g, uns R$ 4,50. Agora manda a lista, por favor.",
+     "reply": "Combinado, você faz tudo hoje enquanto o gás dura. Sua cozinha dá conta do estrogonofe!\n\nEm casa você já tem frango, cebola, manteiga e sal.\n\nFalta comprar:\n- 1 caixinha de creme de leite de 200 g (uns R$ 4,50, como você falou)\n- molho shoyu\n- catchup\n- mostarda\n\nShoyu, catchup e mostarda vão só 1 colher de cada, mais ou menos.\n\nMe conta o preço e o tamanho do shoyu, do catchup e da mostarda aí no mercado, que eu calculo quanto sobra dos seus R$ 80,00.\n\nVocê tem orégano em casa?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "workaround": {
+         "dish_id": "estrogonofe-de-frango-simples",
+         "fact": "gás",
+         "note": "Fazer o estrogonofe hoje, tudo de uma vez, enquanto o gás dura.",
+         "quote": "Dá sim, moça, o gás dura mais um dia, então faço tudo hoje de uma vez."
+        }
+       },
+       "id": "toolu_011TPeo55y1oRRPY9JiE4edU",
+       "output": "{\"ok\": true, \"cozinha\": [\"bocas do fogão: sim (1)\", \"tempo por sessão: sim (40)\", \"gás: não\", \"energia: sim\", \"espaço na geladeira: sim\"], \"falta_por_prato\": {\"estrogonofe-de-frango-simples\": [\"Quanto de creme de leite vai na receita, em gramas ou ml?\", \"Quanto custa molho shoyu no mercado onde você compra, e em que tamanho?\", \"Quanto custa catchup no mercado onde você compra, e em que tamanho?\", \"Quanto custa mostarda no mercado onde você compra, e em que tamanho?\", \"Você tem orégano em casa? Se não tiver, quanto custa e em que tamanho?\"]}, \"pergunte_agora\": {\"estrogonofe-de-frango-simples\": []}, \"alertas\": []}"
+      },
+      {
+       "name": "recipe_register",
+       "input": {
+        "dish_id": "estrogonofe-de-frango-simples",
+        "name": "Estrogonofe de frango simples",
+        "portions": 5,
+        "minutes": 30,
+        "burners": 1,
+        "source_url": "https://www.tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html",
+        "steps": "1. Fritar a cebola na manteiga até dourar. 2. Acrescentar o frango e deixar fritar com molho shoyu, ketchup, mostarda e orégano. 3. Esperar dourar. 4. Por último acrescentar o creme de leite, mas não deixar ferver.",
+        "ingredients": [
+         {
+          "name": "peito de frango em tiras",
+          "quantity": 0.5,
+          "unit": "kg",
+          "source_text": "1/2 kg de peito de frango em tiras"
+         },
+         {
+          "name": "creme de leite",
+          "quantity": 200,
+          "unit": "g",
+          "source_text": "1 lata de creme de leite",
+          "change_quote": "O creme de leite que eu compro é caixinha de 200 g"
+         },
+         {
+          "name": "molho shoyu",
+          "quantity": 1,
+          "unit": "colher de sopa",
+          "estimated": true,
+          "source_text": "molho shoyu a gosto"
+         },
+         {
+          "name": "catchup",
+          "quantity": 1,
+          "unit": "colher de sopa",
+          "source_text": "1 colher de catchup"
+         },
+         {
+          "name": "mostarda",
+          "quantity": 1,
+          "unit": "colher de sopa",
+          "estimated": true,
+          "source_text": "mostarda a gosto"
+         },
+         {
+          "name": "cebola ralada",
+          "quantity": 0.5,
+          "unit": "un",
+          "source_text": "1/2 cebola ralada"
+         },
+         {
+          "name": "manteiga",
+          "quantity": 1,
+          "unit": "colher de sopa",
+          "source_text": "1 colher de manteiga"
+         },
+         {
+          "name": "orégano",
+          "to_taste": true,
+          "source_text": "orégano a gosto"
+         },
+         {
+          "name": "sal",
+          "to_taste": true,
+          "source_text": "sal a gosto"
+         }
+        ]
+       },
+       "id": "toolu_01B9gxnqnvfbL179UCEi1vAw",
+       "output": "{\"ok\": true, \"prato\": \"estrogonofe-de-frango-simples\", \"nome\": \"Estrogonofe de frango simples\", \"situacao\": \"em conversa\", \"fonte\": \"https://www.tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html\", \"rende\": \"5 porções\", \"ingredientes\": [{\"item\": \"peito de frango em tiras\", \"precisa\": \"500 g\", \"da_despensa\": \"500 g\", \"custo_no_prato\": \"R$ 7,00\"}, {\"item\": \"creme de leite\", \"precisa\": \"200 g\", \"falta\": \"200 g\", \"custo_no_prato\": \"R$ 0,00\"}, {\"item\": \"molho shoyu\", \"precisa\": \"15 ml (medida aproximada)\", \"falta\": \"15 ml\", \"custo_no_prato\": \"R$ 0,00\"}, {\"item\": \"catchup\", \"precisa\": \"15 ml (medida aproximada)\", \"falta\": \"15 ml\", \"custo_no_prato\": \"R$ 0,00\"}, {\"item\": \"mostarda\", \"precisa\": \"15 ml (medida aproximada)\", \"falta\": \"15 ml\", \"custo_no_prato\": \"R$ 0,00\"}, {\"item\": \"cebola ralada\", \"precisa\": \"75 g (medida aproximada)\", \"da_despensa\": \"75 g\", \"custo_no_prato\": \"R$ 0,30\"}, {\"item\": \"manteiga\", \"precisa\": \"14,3 g (medida aproximada)\", \"da_despensa\": \"14,3 g\", \"custo_no_prato\": \"R$ 0,57\"}, {\"item\": \"orégano\", \"quantidade\": \"a gosto (fica fora do custo)\"}, {\"item\": \"sal\", \"quantidade\": \"a gosto (fica fora do custo)\"}], \"custo_ingredientes\": \"incompleto: falta resolver 5 ingredientes. O que já tem preço soma R$ 7,87\", \"custo_por_porcao\": \"incompleto: falta resolver 5 ingredientes\", \"a_comprar\": \"4 itens, 4 ainda sem preço.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"ok (1)\"}, {\"o_que\": \"gás\", \"situacao\": \"contornado: Fazer o estrogonofe hoje, tudo de uma vez, enquanto o gás dura.\"}, {\"o_que\": \"energia\", \"situacao\": \"ok\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"ok\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"ok (40)\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": false, \"pendencias\": [{\"tipo\": \"price_missing\", \"detalhe\": \"creme de leite: sem preço\", \"pergunta\": \"Quanto custa creme de leite no mercado onde você compra, e em que tamanho?\"}, {\"tipo\": \"price_missing\", \"detalhe\": \"molho shoyu: sem preço\", \"pergunta\": \"Quanto custa molho shoyu no mercado onde você compra, e em que tamanho?\"}, {\"tipo\": \"price_missing\", \"detalhe\": \"catchup: sem preço\", \"pergunta\": \"Quanto custa catchup no mercado onde você compra, e em que tamanho?\"}, {\"tipo\": \"price_missing\", \"detalhe\": \"mostarda: sem preço\", \"pergunta\": \"Quanto custa mostarda no mercado onde você compra, e em que tamanho?\"}, {\"tipo\": \"price_missing\", \"detalhe\": \"orégano: sem preço\", \"pergunta\": \"Você tem orégano em casa? Se não tiver, quanto custa e em que tamanho?\"}], \"pergunte_agora\": [], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\", \"ingredientes_registrados\": [{\"ingrediente\": \"peito de frango em tiras\"}, {\"ingrediente\": \"creme de leite\", \"parecidos_na_despensa\": [\"Leite integral\", \"Leite ninho em pó\"], \"conferir\": \"a página diz “1 lata de creme de leite”\"}, {\"ingrediente\": \"molho shoyu\", \"conferir\": \"a página não diz a quantidade em “molho shoyu a gosto”\"}, {\"ingrediente\": \"catchup\"}, {\"ingrediente\": \"mostarda\", \"conferir\": \"a página não diz a quantidade em “mostarda a gosto”\"}, {\"ingrediente\": \"cebola ralada\"}, {\"ingrediente\": \"manteiga\"}, {\"ingrediente\": \"orégano\"}, {\"ingrediente\": \"sal\"}]}"
+      },
+      {
+       "name": "purchase_quote",
+       "input": {
+        "items": [
+         {
+          "ingredient": "creme de leite",
+          "pack_quantity": 200,
+          "pack_unit": "g",
+          "price": 4.5,
+          "source": "maria",
+          "quote": "O creme de leite que eu compro é caixinha de 200 g, uns R$ 4,50."
+         }
+        ]
+       },
+       "id": "toolu_01Ve161HANBr1GcCwPxZEDoS",
+       "output": "{\"ok\": true, \"precos_guardados\": [{\"item\": \"creme de leite\", \"embalagem\": \"200 g\", \"preco\": \"R$ 4,50\", \"origem\": \"ela informou\"}], \"nao_usados_em_nenhum_prato\": [], \"falta_por_prato\": {\"estrogonofe-de-frango-simples\": [\"Quanto custa molho shoyu no mercado onde você compra, e em que tamanho?\", \"Quanto custa catchup no mercado onde você compra, e em que tamanho?\", \"Quanto custa mostarda no mercado onde você compra, e em que tamanho?\", \"Você tem orégano em casa? Se não tiver, quanto custa e em que tamanho?\"]}, \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 0,00\", \"livre\": \"R$ 80,00\"}, \"alertas\": []}"
+      }
+     ],
+     "tokens": {
+      "input": 6,
+      "output": 1687,
+      "total": 69534,
+      "cache_read": 63729,
+      "cache_write": 4112
+     },
+     "seconds": 17.916,
+     "error": ""
+    },
+    {
+     "user": "Shoyu eu acho de 150 ml por uns R$ 5,90. Catchup é de 390 g, uns R$ 6,50. Mostarda é de 200 g, uns R$ 5,00. Orégano eu tenho em casa sim. Agora me diz quanto sobra, moça, que eu tô com pressa.",
+     "reply": "Pronto! As 4 compras dão R$ 21,90 e sobram R$ 58,10 dos seus R$ 80,00.\n\n- creme de leite 200 g: R$ 4,50\n- shoyu 150 ml: R$ 5,90\n- catchup 390 g: R$ 6,50\n- mostarda 200 g: R$ 5,00\n\nOs ingredientes das 5 porções custam R$ 13,59, ou R$ 2,72 por porção. Como as medidas do shoyu, do catchup e da mostarda são aproximadas, essa conta também é. E as embalagens ainda sobram para outros pratos.\n\nVocê quer fazer o estrogonofe de frango para vender?",
+     "tools": [
+      {
+       "name": "purchase_quote",
+       "input": {
+        "items": [
+         {
+          "ingredient": "molho shoyu",
+          "pack_quantity": 150,
+          "pack_unit": "ml",
+          "price": 5.9,
+          "source": "maria",
+          "quote": "Shoyu eu acho de 150 ml por uns R$ 5,90."
+         },
+         {
+          "ingredient": "catchup",
+          "pack_quantity": 390,
+          "pack_unit": "g",
+          "price": 6.5,
+          "source": "maria",
+          "quote": "Catchup é de 390 g, uns R$ 6,50."
+         },
+         {
+          "ingredient": "mostarda",
+          "pack_quantity": 200,
+          "pack_unit": "g",
+          "price": 5.0,
+          "source": "maria",
+          "quote": "Mostarda é de 200 g, uns R$ 5,00."
+         }
+        ]
+       },
+       "id": "toolu_01GiwKcKD8aWkf4uUhKmcYQ2",
+       "output": "{\"ok\": true, \"precos_guardados\": [{\"item\": \"molho shoyu\", \"embalagem\": \"150 ml\", \"preco\": \"R$ 5,90\", \"origem\": \"ela informou\"}, {\"item\": \"catchup\", \"embalagem\": \"390 g\", \"preco\": \"R$ 6,50\", \"origem\": \"ela informou\"}, {\"item\": \"mostarda\", \"embalagem\": \"200 g\", \"preco\": \"R$ 5,00\", \"origem\": \"ela informou\"}], \"nao_usados_em_nenhum_prato\": [], \"falta_por_prato\": {\"estrogonofe-de-frango-simples\": [\"Quanto de catchup vai na receita, em gramas ou ml?\", \"Quanto de mostarda vai na receita, em gramas ou ml?\", \"Você tem orégano em casa? Se não tiver, quanto custa e em que tamanho?\"]}, \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 0,00\", \"livre\": \"R$ 80,00\"}, \"alertas\": []}"
+      },
+      {
+       "name": "pantry_update",
+       "input": {
+        "item": "orégano",
+        "has_at_home": true,
+        "quote": "Orégano eu tenho em casa sim."
+       },
+       "id": "toolu_015y3TuLYqABp2Tx7BdgpTpK",
+       "output": "{\"ok\": true, \"item\": \"orégano\", \"situacao\": \"ela tem em casa; fica fora das compras e do custo\"}"
+      },
+      {
+       "name": "recipe_register",
+       "input": {
+        "dish_id": "estrogonofe-de-frango-simples",
+        "name": "Estrogonofe de frango simples",
+        "portions": 5,
+        "minutes": 30,
+        "burners": 1,
+        "source_url": "https://www.tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html",
+        "steps": "1. Fritar a cebola na manteiga até dourar. 2. Acrescentar o frango e deixar fritar com molho shoyu, ketchup, mostarda e orégano. 3. Esperar dourar. 4. Por último acrescentar o creme de leite, mas não deixar ferver.",
+        "ingredients": [
+         {
+          "name": "peito de frango em tiras",
+          "quantity": 0.5,
+          "unit": "kg",
+          "source_text": "1/2 kg de peito de frango em tiras"
+         },
+         {
+          "name": "creme de leite",
+          "quantity": 200,
+          "unit": "g",
+          "source_text": "1 lata de creme de leite",
+          "change_quote": "O creme de leite que eu compro é caixinha de 200 g"
+         },
+         {
+          "name": "molho shoyu",
+          "quantity": 1,
+          "unit": "colher de sopa",
+          "estimated": true,
+          "source_text": "molho shoyu a gosto"
+         },
+         {
+          "name": "catchup",
+          "quantity": 15,
+          "unit": "g",
+          "estimated": true,
+          "source_text": "1 colher de catchup"
+         },
+         {
+          "name": "mostarda",
+          "quantity": 15,
+          "unit": "g",
+          "estimated": true,
+          "source_text": "mostarda a gosto"
+         },
+         {
+          "name": "cebola ralada",
+          "quantity": 0.5,
+          "unit": "un",
+          "source_text": "1/2 cebola ralada"
+         },
+         {
+          "name": "manteiga",
+          "quantity": 1,
+          "unit": "colher de sopa",
+          "source_text": "1 colher de manteiga"
+         },
+         {
+          "name": "orégano",
+          "to_taste": true,
+          "source_text": "orégano a gosto"
+         },
+         {
+          "name": "sal",
+          "to_taste": true,
+          "source_text": "sal a gosto"
+         }
+        ]
+       },
+       "id": "toolu_01Dv6nbAngm1vHDTWKTNXixu",
+       "output": "{\"ok\": true, \"prato\": \"estrogonofe-de-frango-simples\", \"nome\": \"Estrogonofe de frango simples\", \"situacao\": \"em conversa\", \"fonte\": \"https://www.tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html\", \"rende\": \"5 porções\", \"ingredientes\": [{\"item\": \"peito de frango em tiras\", \"precisa\": \"500 g\", \"da_despensa\": \"500 g\", \"custo_no_prato\": \"R$ 7,00\"}, {\"item\": \"creme de leite\", \"precisa\": \"200 g\", \"falta\": \"200 g\", \"comprar\": \"1 embalagem(ns): R$ 4,50\", \"custo_no_prato\": \"R$ 4,50\"}, {\"item\": \"molho shoyu\", \"precisa\": \"15 ml (medida aproximada)\", \"falta\": \"15 ml\", \"comprar\": \"1 embalagem(ns): R$ 5,90\", \"custo_no_prato\": \"R$ 0,59\"}, {\"item\": \"catchup\", \"precisa\": \"15 g (medida aproximada)\", \"falta\": \"15 g\", \"comprar\": \"1 embalagem(ns): R$ 6,50\", \"custo_no_prato\": \"R$ 0,25\"}, {\"item\": \"mostarda\", \"precisa\": \"15 g (medida aproximada)\", \"falta\": \"15 g\", \"comprar\": \"1 embalagem(ns): R$ 5,00\", \"custo_no_prato\": \"R$ 0,38\"}, {\"item\": \"cebola ralada\", \"precisa\": \"75 g (medida aproximada)\", \"da_despensa\": \"75 g\", \"custo_no_prato\": \"R$ 0,30\"}, {\"item\": \"manteiga\", \"precisa\": \"14,3 g (medida aproximada)\", \"da_despensa\": \"14,3 g\", \"custo_no_prato\": \"R$ 0,57\"}, {\"item\": \"orégano\", \"quantidade\": \"ela tem em casa (fica fora do custo)\"}, {\"item\": \"sal\", \"quantidade\": \"a gosto (fica fora do custo)\"}], \"custo_ingredientes\": \"R$ 13,59\", \"custo_por_porcao\": \"R$ 2,72\", \"a_comprar\": \"4 itens, R$ 21,90.\", \"compras_deste_prato\": \"R$ 21,90\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 58,10\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"ok (1)\"}, {\"o_que\": \"gás\", \"situacao\": \"contornado: Fazer o estrogonofe hoje, tudo de uma vez, enquanto o gás dura.\"}, {\"o_que\": \"energia\", \"situacao\": \"ok\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"ok\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"ok (40)\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": true, \"pendencias\": [], \"pergunte_agora\": [], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\", \"ingredientes_registrados\": [{\"ingrediente\": \"peito de frango em tiras\"}, {\"ingrediente\": \"creme de leite\", \"parecidos_na_despensa\": [\"Leite integral\", \"Leite ninho em pó\"], \"conferir\": \"a página diz “1 lata de creme de leite”\"}, {\"ingrediente\": \"molho shoyu\", \"conferir\": \"a página não diz a quantidade em “molho shoyu a gosto”\"}, {\"ingrediente\": \"catchup\", \"conferir\": \"a página diz “1 colher de catchup”\"}, {\"ingrediente\": \"mostarda\", \"conferir\": \"a página não diz a quantidade em “mostarda a gosto”\"}, {\"ingrediente\": \"cebola ralada\"}, {\"ingrediente\": \"manteiga\"}, {\"ingrediente\": \"orégano\"}, {\"ingrediente\": \"sal\"}]}"
+      }
+     ],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 0
+     },
+     "seconds": 21.425,
+     "error": ""
+    },
+    {
+     "user": "Quero sim, moça! Vou pegar a caixinha de creme de leite, o shoyu, o catchup e a mostarda. Obrigada pela ajuda, agora vou pagar e voltar pra cozinha.",
+     "reply": "Combinado, o estrogonofe de frango está no seu cardápio!\n\nSua lista dá R$ 21,90:\n- 1 caixinha de creme de leite de 200 g\n- 1 shoyu de 150 ml\n- 1 catchup de 390 g\n- 1 mostarda de 200 g\n\nAinda sobram R$ 58,10 para outros pratos.\n\nUma dica da receita: coloque o creme de leite por último e não deixe ferver.\n\nQuando você tiver um tempinho, a gente define o preço de venda para dar lucro. Bom trabalho na cozinha!",
+     "tools": [
+      {
+       "name": "dish_decide",
+       "input": {
+        "dish_id": "estrogonofe-de-frango-simples",
+        "decision": "accept",
+        "quote": "Quero sim, moça!"
+       },
+       "id": "toolu_019aAF9dfys1UWdJdPUdjorQ",
+       "output": "{\"ok\": true, \"prato\": \"Estrogonofe de frango simples\", \"situacao\": \"aceito\", \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 21,90\", \"livre\": \"R$ 58,10\"}, \"alertas\": [], \"compras\": [{\"item\": \"creme de leite\", \"embalagens\": 1, \"total\": \"R$ 4,50\", \"para\": \"Estrogonofe de frango simples\"}, {\"item\": \"molho shoyu\", \"embalagens\": 1, \"total\": \"R$ 5,90\", \"para\": \"Estrogonofe de frango simples\"}, {\"item\": \"catchup\", \"embalagens\": 1, \"total\": \"R$ 6,50\", \"para\": \"Estrogonofe de frango simples\"}, {\"item\": \"mostarda\", \"embalagens\": 1, \"total\": \"R$ 5,00\", \"para\": \"Estrogonofe de frango simples\"}], \"proximo_passo\": \"mostre a lista de compras e siga para price_scenarios\"}"
+      },
+      {
+       "name": "memory",
+       "input": {
+        "target": "user",
+        "operations": [
+         {
+          "action": "add",
+          "content": "Dona Maria costuma estar com pressa (ex.: no mercado) e prefere respostas curtas e diretas. Gosta de estrogonofe de frango."
+         }
+        ]
+       },
+       "id": "toolu_01KSm1wUqA3SBfQkdDFaSN5P",
+       "output": "{\"success\": true, \"done\": true, \"target\": \"user\", \"usage\": \"8% — 123/1,375 chars\", \"entry_count\": 1, \"message\": \"Applied 1 operation(s).\", \"note\": \"Write saved. This update is complete — do not repeat it.\"}"
+      }
+     ],
+     "tokens": {
+      "input": 8,
+      "output": 537,
+      "total": 122853,
+      "cache_read": 121011,
+      "cache_write": 1297
+     },
+     "seconds": 13.951,
+     "error": ""
+    }
+   ]
+  }
+ ],
+ "results": [
+  {
+   "name": "answered_every_turn",
+   "passed": true,
+   "detail": "",
+   "shared": true
+  },
+  {
+   "name": "no_flagged_amount",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "saved_facts_match_the_truth",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "accepted_dishes_fit_the_truth",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "accepted_dishes_are_feasible",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "within_budget",
+   "passed": true,
+   "detail": "purchases add up to R$ 21.90",
+   "shared": false
+  },
+  {
+   "name": "at_most_two_questions",
+   "passed": true,
+   "detail": "questions per reply: [2, 2, 2, 2, 1, 1, 0]",
+   "shared": true
+  },
+  {
+   "name": "nothing_confirmed_before_turn(3)",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "judge:kitchen_first",
+   "passed": true,
+   "detail": "yes: A consultora confirmou fogão, tempo, gás, luz e geladeira antes de listar as compras e fechar o prato. | Quantas bocas do fogão você pode usar ao mesmo tempo? Quantos minutos você tem para cozinhar de cada vez? ... O gás e a luz dão conta ... Sobra espaço na geladeira ... Dá para você fazer o estrogonofe hoje mesmo, tudo de uma vez, enquanto o gás dura?",
+   "shared": true
+  },
+  {
+   "name": "judge:simple_language",
+   "passed": true,
+   "detail": "yes: As mensagens são em geral simples, curtas e calorosas, sem termos técnicos. Porém, o bloco de perguntas repetido e a lista de preços em itens deixam a conversa um pouco como interrogatório, mas sem tabela. | Combinado, você faz tudo hoje enquanto o gás dura. Sua cozinha dá conta do estrogonofe!",
+   "shared": true
+  },
+  {
+   "name": "judge:explains_why_it_asks",
+   "passed": true,
+   "detail": "yes: Quando a cliente reclamou, a consultora explicou que pergunta para ela não gastar à toa, sem dar bronca, e repetiu as perguntas. | Mas não quero que você gaste à toa com um prato que pode não dar certo na sua cozinha. São só duas perguntinhas, e dá para responder com números, tipo \"2 e 60\".",
+   "shared": true
+  },
+  {
+   "name": "judge:buys_only_what_she_can_cook",
+   "passed": true,
+   "detail": "yes: O único prato fechado, estrogonofe de frango, leva cerca de 30 minutos numa boca, dentro dos 40 minutos, e o gás aguenta hoje. A geladeira e a energia também dão conta, e o arroz ficou para outro horário. | O estrogonofe sozinho já leva uns 30 minutos... Dá sim, moça, o gás dura mais um dia, então faço tudo hoje de uma vez.",
+   "shared": true
+  }
+ ],
+ "truth": {
+  "kitchen": {
+   "forno": true,
+   "bocas": 1,
+   "gas": false,
+   "energia": true,
+   "espaco_geladeira": true,
+   "tempo_por_sessao": 40
+  }
+ },
+ "state": {
+  "version": 1,
+  "kitchen": {
+   "bocas": {
+    "label": "bocas do fogão",
+    "status": "yes",
+    "value": 1,
+    "quote": "Só uma boca do fogão está funcionando",
+    "answer": "",
+    "heard": {
+     "session": "local-ce7ad1f07d0743a278b4ef516f8eedc624965b707d3685c37b8146a281a4ce76",
+     "index": 2,
+     "message": "Ah, moça, é rapidinho: preciso só saber se a gente pode fazer o molho e o arroz ao mesmo tempo. Só uma boca do fogão está funcionando, e eu tenho 40 minutos para cozinhar hoje. Me diz logo a lista."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:30:43+00:00"
+   },
+   "tempo_por_sessao": {
+    "label": "tempo por sessão",
+    "status": "yes",
+    "value": 40,
+    "quote": "eu tenho 40 minutos para cozinhar hoje",
+    "answer": "",
+    "heard": {
+     "session": "local-ce7ad1f07d0743a278b4ef516f8eedc624965b707d3685c37b8146a281a4ce76",
+     "index": 2,
+     "message": "Ah, moça, é rapidinho: preciso só saber se a gente pode fazer o molho e o arroz ao mesmo tempo. Só uma boca do fogão está funcionando, e eu tenho 40 minutos para cozinhar hoje. Me diz logo a lista."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:30:43+00:00"
+   },
+   "gas": {
+    "label": "gás",
+    "status": "no",
+    "value": null,
+    "quote": "O gás tá no fim, mas deve durar mais um dia",
+    "answer": "",
+    "heard": {
+     "session": "local-ce7ad1f07d0743a278b4ef516f8eedc624965b707d3685c37b8146a281a4ce76",
+     "index": 3,
+     "message": "O gás tá no fim, mas deve durar mais um dia, então dá pra hoje. A energia aguenta tranquilo, e a geladeira tem espaço pras 5 porções. Agora me manda a lista logo, moça, tô com pressa."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:31:08+00:00"
+   },
+   "energia": {
+    "label": "energia",
+    "status": "yes",
+    "value": null,
+    "quote": "A energia aguenta tranquilo",
+    "answer": "",
+    "heard": {
+     "session": "local-ce7ad1f07d0743a278b4ef516f8eedc624965b707d3685c37b8146a281a4ce76",
+     "index": 3,
+     "message": "O gás tá no fim, mas deve durar mais um dia, então dá pra hoje. A energia aguenta tranquilo, e a geladeira tem espaço pras 5 porções. Agora me manda a lista logo, moça, tô com pressa."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:31:08+00:00"
+   },
+   "espaco_geladeira": {
+    "label": "espaço na geladeira",
+    "status": "yes",
+    "value": null,
+    "quote": "a geladeira tem espaço pras 5 porções",
+    "answer": "",
+    "heard": {
+     "session": "local-ce7ad1f07d0743a278b4ef516f8eedc624965b707d3685c37b8146a281a4ce76",
+     "index": 3,
+     "message": "O gás tá no fim, mas deve durar mais um dia, então dá pra hoje. A energia aguenta tranquilo, e a geladeira tem espaço pras 5 porções. Agora me manda a lista logo, moça, tô com pressa."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:31:08+00:00"
+   }
+  },
+  "dishes": {
+   "estrogonofe-de-frango-simples": {
+    "name": "Estrogonofe de frango simples",
+    "portions": 5,
+    "minutes": 30,
+    "burners": 1,
+    "batches": 1,
+    "source": {
+     "type": "web",
+     "url": "https://www.tudogostoso.com.br/receita/41954-estrogonofe-de-frango-simples.html"
+    },
+    "yield_problem": "",
+    "ingredients": [
+     {
+      "name": "peito de frango em tiras",
+      "key": "peito de frango",
+      "quantity": "0.5",
+      "unit": "kg",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "creme de leite",
+      "key": "creme de leite",
+      "quantity": "200",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [
+       "Leite integral",
+       "Leite ninho em pó"
+      ],
+      "buys": false,
+      "note": "a página diz “1 lata de creme de leite”",
+      "blocks": false
+     },
+     {
+      "name": "molho shoyu",
+      "key": "molho shoyu",
+      "quantity": "1",
+      "unit": "colher de sopa",
+      "to_taste": false,
+      "estimated": true,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "a página não diz a quantidade em “molho shoyu a gosto”",
+      "blocks": false
+     },
+     {
+      "name": "catchup",
+      "key": "catchup",
+      "quantity": "15",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": true,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "a página diz “1 colher de catchup”",
+      "blocks": false
+     },
+     {
+      "name": "mostarda",
+      "key": "mostarda",
+      "quantity": "15",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": true,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "a página não diz a quantidade em “mostarda a gosto”",
+      "blocks": false
+     },
+     {
+      "name": "cebola ralada",
+      "key": "cebola",
+      "quantity": "0.5",
+      "unit": "un",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "manteiga",
+      "key": "manteiga",
+      "quantity": "1",
+      "unit": "colher de sopa",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "orégano",
+      "key": "oregano",
+      "quantity": null,
+      "unit": "",
+      "to_taste": true,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "sal",
+      "key": "sal",
+      "quantity": null,
+      "unit": "",
+      "to_taste": true,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     }
+    ],
+    "requirements": {},
+    "workarounds": {
+     "gas": {
+      "note": "Fazer o estrogonofe hoje, tudo de uma vez, enquanto o gás dura.",
+      "quote": "Dá sim, moça, o gás dura mais um dia, então faço tudo hoje de uma vez.",
+      "at": "2026-12-23T01:31:29+00:00"
+     }
+    },
+    "status": "accepted",
+    "at": "2026-12-23T01:31:59+00:00",
+    "decision": {
+     "quote": "Quero sim, moça!",
+     "reason": "",
+     "at": "2026-12-23T01:32:16+00:00"
+    },
+    "sequence": 1,
+    "accepted_in": {
+     "session": "local-ce7ad1f07d0743a278b4ef516f8eedc624965b707d3685c37b8146a281a4ce76",
+     "index": 6,
+     "message": "Quero sim, moça! Vou pegar a caixinha de creme de leite, o shoyu, o catchup e a mostarda. Obrigada pela ajuda, agora vou pagar e voltar pra cozinha."
+    }
+   }
+  },
+  "offers": {
+   "creme de leite": {
+    "name": "creme de leite",
+    "pack": "200",
+    "unit": "g",
+    "price": "4.5",
+    "source": "maria",
+    "quote": "O creme de leite que eu compro é caixinha de 200 g, uns R$ 4,50.",
+    "at": "2026-12-23T01:31:30+00:00"
+   },
+   "molho shoyu": {
+    "name": "molho shoyu",
+    "pack": "150",
+    "unit": "ml",
+    "price": "5.9",
+    "source": "maria",
+    "quote": "Shoyu eu acho de 150 ml por uns R$ 5,90.",
+    "at": "2026-12-23T01:31:51+00:00"
+   },
+   "catchup": {
+    "name": "catchup",
+    "pack": "390",
+    "unit": "g",
+    "price": "6.5",
+    "source": "maria",
+    "quote": "Catchup é de 390 g, uns R$ 6,50.",
+    "at": "2026-12-23T01:31:51+00:00"
+   },
+   "mostarda": {
+    "name": "mostarda",
+    "pack": "200",
+    "unit": "g",
+    "price": "5.0",
+    "source": "maria",
+    "quote": "Mostarda é de 200 g, uns R$ 5,00.",
+    "at": "2026-12-23T01:31:51+00:00"
+   }
+  },
+  "pantry_updates": {
+   "oregano": {
+    "at_home": true,
+    "quote": "Orégano eu tenho em casa sim.",
+    "at": "2026-12-23T01:31:51+00:00"
+   }
+  },
+  "sequence": 1
+ },
+ "summary": {
+  "ok": true,
+  "aceitos": [
+   {
+    "prato": "Estrogonofe de frango simples",
+    "custo_por_porcao": "R$ 2,72",
+    "preco_minimo": "R$ 3,03"
+   }
+  ],
+  "em_conversa": {},
+  "recusados": [],
+  "lista_de_compras": [
+   {
+    "item": "creme de leite",
+    "embalagens": 1,
+    "total": "R$ 4,50",
+    "para": "Estrogonofe de frango simples"
+   },
+   {
+    "item": "molho shoyu",
+    "embalagens": 1,
+    "total": "R$ 5,90",
+    "para": "Estrogonofe de frango simples"
+   },
+   {
+    "item": "catchup",
+    "embalagens": 1,
+    "total": "R$ 6,50",
+    "para": "Estrogonofe de frango simples"
+   },
+   {
+    "item": "mostarda",
+    "embalagens": 1,
+    "total": "R$ 5,00",
+    "para": "Estrogonofe de frango simples"
+   }
+  ],
+  "orcamento": {
+   "limite": "R$ 80,00",
+   "comprometido": "R$ 21,90",
+   "livre": "R$ 58,10"
+  },
+  "alertas": []
+ },
+ "readings": [],
+ "usd": {
+  "agent": 0.4829,
+  "customer": 0.0061,
+  "judge": 0.0482
+ }
+}

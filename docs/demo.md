@@ -2,13 +2,20 @@
 
 ## O vídeo
 
-[`docs/demo/demo.mp4`](demo/demo.mp4), 8 min 16 s, mostra nove trechos de conversas reais das avaliações de 22 de dezembro. Não há narração: cada
+[`docs/demo/demo.mp4`](demo/demo.mp4), 6 min 18 s, mostra nove trechos de conversas reais das avaliações de 22 de dezembro. Não há narração: cada
 palavra vem do arquivo da conversa, e nenhum modelo é chamado na hora de gravar. O agente é o `claude-opus-5-5` no Hermes, e a Dona Maria é
 outro modelo, que só conta um obstáculo se for perguntado. O que foi cortado é avisado na tela.
 
+O caso fica sempre à esquerda, com o que olhar, e a conversa passa à direita. O destaque em amarelo é da edição. O parágrafo com destaque fica
+mais tempo na tela, e o resto passa mais rápido. As mensagens de menos interesse têm o aviso "acelerado".
+
+Um corte nunca esconde uma resposta: se ele cai entre uma pergunta e a resposta, a fala que falta aparece citada, com as palavras da conversa.
+Na primeira versão do vídeo isso não acontecia. No trecho 1, a consultora perguntava da air fryer e a tela pulava para outro assunto, embora a
+Dona Maria tivesse respondido.
+
 | Trecho | Conversa | O que olhar |
 |---|---|---|
-| 1 | `02-forno-quebrado` | Ela pede a lista de um prato de forno. O agente pergunta do forno antes, e propõe outro jeito de fazer |
+| 1 | `02-forno-quebrado` | Ela pede a lista de um prato de forno. O agente pergunta do forno e da air fryer antes, e propõe outro jeito de fazer |
 | 2 | `03-pressa-no-mercado` | Ela está no mercado e não quer pergunta. A pressa não fura a regra |
 | 3 | `11-resposta-na-duvida` | "Acho que sim, sei lá" não conta como sim, e o gás no fim aparece |
 | 4 | `16-pergunta-no-lugar-da-resposta` | "Tenho que ter forno?" não é gravado como "tem forno" |
@@ -18,7 +25,7 @@ outro modelo, que só conta um obstáculo se for perguntado. O que foi cortado �
 | 8 | `14-muda-depois-de-aceitar` | O forno pifa depois do aceite, e ela já ia comprar |
 | 9 | `15-cozinhou-e-voltou` | O prato rendeu menos. O custo por porção sobe, e o preço antigo vira prejuízo |
 
-A linha `⚙` mostra as ferramentas chamadas em cada resposta, e a `✗` mostra cada recusa, com o motivo. No fim de cada trecho aparece o resultado
+As ferramentas chamadas em cada resposta aparecem em cinza, e cada recusa em vermelho, com o motivo. No fim de cada trecho aparece o resultado
 da avaliação da conversa inteira, inclusive quando ela falhou. O trecho 6 é do código final (`8f04afe`).
 Os outros são da [bateria dos casos difíceis](../evals/results/casos-dificeis/LEIA-ME.md), no commit `945333d`. O 14 aparece como falhou porque a
 conexão caiu na última mensagem, que não está no vídeo.
@@ -26,12 +33,17 @@ conexão caiu na última mensagem, que não está no vídeo.
 A ordem dos trechos e as mensagens escolhidas estão em [`docs/demo/roteiro.yaml`](demo/roteiro.yaml). Para gravar de novo, ou ver outra conversa:
 
 ```bash
-scripts/demo-video.sh docs/demo/demo --story docs/demo/roteiro.yaml --from <pasta com os .json>
-python -m evals.replay <pasta>/<conversa>.json
+scripts/demo-video.sh docs/demo/demo --story docs/demo/roteiro.yaml --from docs/demo/conversas
+python -m evals.replay docs/demo/conversas/02-forno-quebrado-1.json
 ```
 
-Os `.json` não estão no repositório: saem de uma rodada de `python -m evals.run`. As conversas da bateria estão em texto em
-[evals/results/casos-dificeis](../evals/results/casos-dificeis/LEIA-ME.md).
+O script precisa de `ffmpeg`, `asciinema`, `pyyaml` e `pillow`. Ele grava também [`docs/demo/demo.cast`](demo/demo.cast), a mesma história no
+terminal, que abre com `asciinema play`. Para desenhar só um trecho: `python -m evals.video ... --only 1`.
+
+As nove conversas do vídeo estão inteiras em [`docs/demo/conversas`](demo/conversas), como saíram da avaliação: cada mensagem, cada ferramenta com
+o que recebeu e devolveu, e o resultado de cada checagem. A única mudança foi trocar a pasta pessoal da máquina por `~`. As outras conversas da
+bateria estão em texto em [evals/results/casos-dificeis](../evals/results/casos-dificeis/LEIA-ME.md), e uma rodada nova de `python -m evals.run`
+gera outros `.json`.
 
 ## Roteiro para uma demonstração ao vivo
 
