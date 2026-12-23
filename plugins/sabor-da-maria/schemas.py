@@ -281,14 +281,20 @@ TOOLS = [
                                     "(omit when price is already the price of one kWh)."
                                 ),
                             },
-                            "she_buys": {
-                                "type": "boolean",
+                            "status": {
+                                "type": "string",
+                                "enum": ["to_buy", "bought", "had"],
                                 "description": (
-                                    "Packaging only: true when she still has to buy it, so it comes out of her budget; false when she has "
-                                    "it. Omit it when she only corrects the price."
+                                    "Packaging only. to_buy: she still has to buy it. bought: she paid for it with the money of the "
+                                    "shopping. Both come out of her budget. had: she had it before, or never bought it. Omit it when "
+                                    "she only corrects the price or the units."
                                 ),
                             },
                             "quote": QUOTE,
+                            "quantity_quote": {
+                                "type": "string",
+                                "description": "Her exact words with the quantity, only when she told it in another message.",
+                            },
                         },
                         ["kind", "price", "quote"],
                     ),

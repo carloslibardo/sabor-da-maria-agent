@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -650,20 +651,17 @@ class Consultant:
         if not (prices or oven or use or remove):
             raise SaborError("nada para guardar", "envie prices, oven, use ou remove")
         state = self.store.read()
-        costs = {**state["kitchen_costs"], overheads.PACKAGING: dict(state["kitchen_costs"].get(overheads.PACKAGING, {}))}
-        portions, replaced = self.books(state).portions, []
+        costs = {overheads.PACKAGING: {}, overheads.PAID: [], **copy.deepcopy(state["kitchen_costs"])}
+        portions, tell = self.books(state).portions, []
         for raw in remove or []:
-            overheads.drop_pack(
-                self._require_quote(session, raw.get("quote", "")), costs[overheads.PACKAGING], raw.get("name", "")
-            )
+            overheads.drop_pack(self._require_quote(session, raw.get("quote", "")), costs, raw.get("name", ""))
         for raw in prices or []:
             heard = self._require_quote(session, raw.get("quote", ""))
-            kind, found = overheads.price(heard, raw)
+            counted = self._require_quote(session, raw["quantity_quote"]) if raw.get("quantity_quote") else None
+            kind, found = overheads.price(heard, raw, counted)
             found |= {"quote": raw["quote"], "at": now()}
             if kind == overheads.PACKAGING:
-                had_it = proof.did_not_buy(heard)
-                if old := overheads.keep_pack(costs[kind], found, raw.get("she_buys"), had_it, portions):
-                    replaced.append(f"“{found['name']}” entrou no lugar de “{old}”")
+                tell += overheads.keep_pack(costs, found, raw.get("status"), heard, portions)
             else:
                 costs[kind] = found
         if oven:
@@ -689,7 +687,7 @@ class Consultant:
         return {
             "ok": True,
             "ja_sei": overheads.known(costs),
-            **({"trocou": replaced} if replaced else {}),
+            **({"confira": tell} if tell else {}),
             "pratos": [views.dish_after_kitchen(books.state["dishes"][k], *self._cost_and_extras(books, k)) for k in shown],
             "orcamento": views.budget(books),
             "alertas": self.alerts(books),

@@ -1061,6 +1061,10 @@ def clauses(message: str) -> list[_Clause]:
     return _clauses(message)
 
 
+def dozens(text: str) -> set[Decimal]:
+    return _dozens(text)
+
+
 def _clauses(message: str) -> list[_Clause]:
     found = []
     for number, match in enumerate(_SENTENCES.finditer(_THEN_WHAT.sub(". ", plain_speech(message)))):

@@ -452,10 +452,14 @@ forno a gás: potência comum de modelos domésticos.
 **Uma fala, vários gastos.** "O botijão foi 120 e a luz eu não sei" tem um preço certo e uma dúvida, de coisas diferentes. O código corta a frase onde
 ela muda de assunto, e cada preço só vale para o gasto que ela nomeou no mesmo trecho. Pergunta, suposição e preço da vizinha não contam. A primeira
 versão procurava as palavras na mensagem inteira, e a revisão mostrou o erro: aceitava "não sei" como forno a gás e o preço do frango como o do botijão.
+O preço e a quantidade podem vir em duas respostas ("35 reais", depois "100"): cada uma é conferida com a sua própria pergunta.
 
-**Embalagem comprada não volta para os R$ 80,00.** Quando ela conta que comprou, o dinheiro continua gasto. Só volta se ela disser que não comprou ou que
-já tinha. Se ela parar de usar uma embalagem já paga, ela sai do custo da porção e continua no gasto.
+**Embalagem comprada não volta para os R$ 80,00.** Cada compra vira uma linha com o valor pago naquele dia, separada do preço atual da embalagem.
+Trocar de embalagem, mudar o tamanho ou parar de usar não mexe nessa linha. Ela só sai quando a Dona Maria diz que não comprou aquela embalagem, ou que
+já tinha. A primeira versão guardava só quantos pacotes ela pagou, e a revisão mostrou o erro: ao trocar de marmita, o dinheiro da antiga voltava.
+Se ela conta uma compra que o orçamento não conhece, o agente pergunta de onde saiu o dinheiro.
 
 **Limite.** Todas as embalagens guardadas entram em toda porção, então dois tamanhos de marmita não convivem: o novo toma o lugar do antigo, e o agente
-avisa. O trabalho dela, a água e o desgaste ficam de fora. Os minutos de fogo e de forno vêm da receita, lidos pelo modelo, e o código só
+avisa. Marmita e pote juntos contam os dois, e o agente pergunta se ela usa mesmo os dois. O gás é só o de botijão: gás encanado fica de fora.
+"Acho que foi 120" e "uns 120" valem como preço, porque é assim que ela fala de preço. O trabalho dela, a água e o desgaste ficam de fora. Os minutos de fogo e de forno vêm da receita, lidos pelo modelo, e o código só
 confere se cabem no tempo total.

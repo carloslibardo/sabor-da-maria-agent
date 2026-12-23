@@ -173,10 +173,10 @@ def test_the_use_cannot_pass_the_recipe(accepted, use, why):
 
 def test_packaging_she_still_has_to_buy_comes_out_of_the_budget(accepted):
     """4.50 of cream and 35.00 of packaging."""
-    assert packaging(accepted, she_buys=True)["orcamento"]["comprometido"] == "R$ 39,50"
+    assert packaging(accepted, status="to_buy")["orcamento"]["comprometido"] == "R$ 39,50"
     summary = accepted.agent.menu_summary()
     assert {"item": "marmita", "embalagens": 1, "total": "R$ 35,00", "para": "todos os pratos"} in summary["lista_de_compras"]
-    packaging(accepted, "já comprei as 100 marmitas, foi 35 reais", she_buys=False)
+    packaging(accepted, "já comprei as 100 marmitas, foi 35 reais", status="bought")
     summary = accepted.agent.menu_summary()
     assert summary["orcamento"]["comprometido"] == "R$ 39,50"  # bought is not given back
     assert "marmita" not in [row["item"] for row in summary["lista_de_compras"]]
@@ -184,20 +184,20 @@ def test_packaging_she_still_has_to_buy_comes_out_of_the_budget(accepted):
 
 def test_packaging_that_does_not_fit_the_budget_is_refused(accepted):
     with pytest.raises(SaborError, match=r"passam R\$ 14,50 dos R\$ 80,00"):
-        packaging(accepted, "o pacote com 300 marmitas é 90 reais", 90, 300, she_buys=True)
+        packaging(accepted, "o pacote com 300 marmitas é 90 reais", 90, 300, status="to_buy")
     assert accepted.agent.menu_summary()["orcamento"]["comprometido"] == "R$ 4,50"
 
 
 def test_packs_follow_the_portions_on_the_menu(accepted):
     """Five in a pack and six portions: two packs."""
     assert (
-        packaging(accepted, "o pacote com 5 marmitas é 4 reais", 4, 5, she_buys=True)["orcamento"]["comprometido"] == "R$ 12,50"
+        packaging(accepted, "o pacote com 5 marmitas é 4 reais", 4, 5, status="to_buy")["orcamento"]["comprometido"] == "R$ 12,50"
     )
 
 
 def test_a_dish_that_needs_one_more_pack_must_fit_the_budget(ready):
     """One pack of six is 40.00. The dish has six portions, so another six would take a second pack: 80.00 plus the cream."""
-    packaging(ready, "o pacote com 6 marmitas é 40 reais", 40, 6, she_buys=True)
+    packaging(ready, "o pacote com 6 marmitas é 40 reais", 40, 6, status="to_buy")
     ready.accepts()
     ready.escondidinho(name="Escondidinho da festa")
     with pytest.raises(SaborError):
@@ -249,7 +249,7 @@ def test_a_price_that_pays_everything_is_not_warned(accepted):
 
 
 def test_the_packs_of_a_cooked_dish_stay_paid_after_it_leaves_the_menu(accepted):
-    packaging(accepted, "o pacote com 5 marmitas é 4 reais", 4, 5, she_buys=True)
+    packaging(accepted, "o pacote com 5 marmitas é 4 reais", 4, 5, status="to_buy")
     accepted.says("fiz ontem, rendeu 6 porções")
     accepted.agent.dish_feedback("s1", DISH, "rendeu 6 porções", portions=6)
     before = accepted.agent.menu_summary()["orcamento"]["comprometido"]
@@ -430,37 +430,37 @@ def committed(table):
 
 def test_what_she_bought_stays_spent_and_a_second_pack_is_refused(accepted):
     """4.50 of cream and 70.00 of packaging: 74.50. Another 70.00 does not fit."""
-    packaging(accepted, "vou comprar o pacote com 100 marmitas, 70 reais", 70, she_buys=True)
-    packaging(accepted, "comprei as 100 marmitas hoje, foi 70 reais", 70, she_buys=False)
+    packaging(accepted, "vou comprar o pacote com 100 marmitas, 70 reais", 70, status="to_buy")
+    packaging(accepted, "comprei as 100 marmitas hoje, foi 70 reais", 70, status="bought")
     assert committed(accepted) == "R$ 74,50"
     words = "vou comprar 50 sacolas, 70 reais"
     accepted.says(words)
-    bags = {"kind": "embalagem", "name": "sacola", "price": 70, "quantity": 50, "she_buys": True, "quote": words}
+    bags = {"kind": "embalagem", "name": "sacola", "price": 70, "quantity": 50, "status": "to_buy", "quote": words}
     with pytest.raises(SaborError, match="passam"):
         accepted.agent.kitchen_costs("s1", prices=[bags])
 
 
 def test_a_corrected_price_keeps_the_money_reserved(accepted):
-    packaging(accepted, "vou comprar o pacote com 100 marmitas, 70 reais", 70, she_buys=True)
+    packaging(accepted, "vou comprar o pacote com 100 marmitas, 70 reais", 70, status="to_buy")
     packaging(accepted, "errei, o pacote com 100 marmitas é 72 reais", 72)
     assert committed(accepted) == "R$ 76,50"
 
 
 def test_the_money_comes_back_when_she_already_had_it(accepted):
-    packaging(accepted, "vou comprar o pacote com 100 marmitas, 35 reais", she_buys=True)
-    packaging(accepted, "não comprei, já tinha 100 marmitas aqui, paguei 35 reais", she_buys=False)
+    packaging(accepted, "vou comprar o pacote com 100 marmitas, 35 reais", status="to_buy")
+    packaging(accepted, "não comprei, já tinha 100 marmitas aqui, paguei 35 reais", status="had")
     assert committed(accepted) == "R$ 4,50"
 
 
 def test_what_she_had_before_never_touches_the_budget(accepted):
-    packaging(accepted, "já tenho, o pacote com 100 marmitas foi 35 reais", she_buys=False)
+    packaging(accepted, "já tenho, o pacote com 100 marmitas foi 35 reais", status="had")
     assert committed(accepted) == "R$ 4,50"
 
 
 def test_more_portions_than_the_paid_packs_ask_for_another_one(accepted):
     """Six portions and packs of six: one is paid. The dish came out with nine portions, so it takes a second one."""
-    packaging(accepted, "vou comprar o pacote com 6 marmitas, 10 reais", 10, 6, she_buys=True)
-    packaging(accepted, "comprei as 6 marmitas, foi 10 reais", 10, 6, she_buys=False)
+    packaging(accepted, "vou comprar o pacote com 6 marmitas, 10 reais", 10, 6, status="to_buy")
+    packaging(accepted, "comprei as 6 marmitas, foi 10 reais", 10, 6, status="bought")
     accepted.says("fiz ontem, rendeu 9 porções")
     accepted.agent.dish_feedback("s1", DISH, "rendeu 9 porções", portions=9)
     rows = {row["item"]: row for row in accepted.agent.menu_summary()["lista_de_compras"]}
@@ -473,7 +473,7 @@ def test_the_same_packaging_under_another_name_is_replaced_and_not_added(accepte
     accepted.says(words)
     lid = {"kind": "embalagem", "name": "marmita com tampa", "price": 40, "quantity": 100, "quote": words}
     result = accepted.agent.kitchen_costs("s1", prices=[lid])
-    assert result["trocou"] == ["“marmita com tampa” entrou no lugar de “marmita”"]
+    assert result["confira"] == ["“marmita com tampa” entrou no lugar de “marmita”"]
     assert result["pratos"][0]["contas"] == ["Marmita com tampa: R$ 40,00 ÷ 100 = R$ 0,40 por porção"]
 
 
@@ -491,18 +491,18 @@ def drops(table, words, name="marmita"):
 
 
 def test_packaging_she_gave_up_leaves_the_account_and_the_budget(accepted):
-    packaging(accepted, "vou comprar o pacote com 100 marmitas, 35 reais", she_buys=True)
+    packaging(accepted, "vou comprar o pacote com 100 marmitas, 35 reais", status="to_buy")
     assert drops(accepted, "não vou mais comprar a marmita")["ja_sei"] == []
     assert committed(accepted) == "R$ 4,50"
 
 
 def test_packaging_already_paid_leaves_the_account_and_stays_spent(accepted):
-    packaging(accepted, "vou comprar o pacote com 100 marmitas, 35 reais", she_buys=True)
-    packaging(accepted, "comprei as 100 marmitas, foi 35 reais", she_buys=False)
+    packaging(accepted, "vou comprar o pacote com 100 marmitas, 35 reais", status="to_buy")
+    packaging(accepted, "comprei as 100 marmitas, foi 35 reais", status="bought")
     dropped = drops(accepted, "não uso mais essa marmita")
     assert dropped["ja_sei"] == [] and dropped["pratos"][0]["contas"] == []
     assert committed(accepted) == "R$ 39,50"
-    packaging(accepted, "comprei outro pacote com 100 marmitas, 20 reais", 20, she_buys=True)
+    packaging(accepted, "comprei outro pacote com 100 marmitas, 20 reais", 20, status="bought")
     assert committed(accepted) == "R$ 59,50"
 
 
@@ -517,3 +517,359 @@ def test_only_saved_packaging_can_leave(accepted):
     packaging(accepted)
     with pytest.raises(SaborError, match="não guardei a embalagem"):
         drops(accepted, "não uso mais sacola", "sacola")
+
+
+# ------------------------------------------------- money already paid keeps the price of the day it was paid
+
+FIRST = [
+    ("vou comprar o pacote com 100 marmitas, 60 reais", 60, 100, "to_buy"),
+    ("comprei as 100 marmitas, 60 reais", 60, 100, "bought"),
+]
+
+
+@pytest.mark.parametrize(
+    ("steps", "spent"),
+    [
+        # 4.50 of cream + 60 paid + the new pack
+        ([*FIRST, ("vou comprar marmita com divisória, 10 por 5 reais", 5, 10, "to_buy")], "R$ 69,50"),
+        ([*FIRST, ("vou usar a marmita que eu já tinha, 50 por 20 reais", 20, 50, "had")], "R$ 64,50"),
+        ([*FIRST, ("errei, o pacote com 100 marmitas foi 62 reais", 62, 100, None)], "R$ 66,50"),
+        ([*FIRST, ("errei, no pacote vêm 90 marmitas, 60 reais", 60, 90, None)], "R$ 64,50"),
+        ([*FIRST, ("comprei as 100 marmitas, 60 reais", 60, 100, "bought")], "R$ 64,50"),
+        ([*FIRST, ("não comprei, já tinha 100 marmitas aqui, 60 reais", 60, 100, "had")], "R$ 4,50"),
+        (
+            [
+                ("comprei 100 marmitas, 20 reais", 20, 100, "bought"),
+                ("vou comprar mais um pacote de 100 marmitas, agora tá 30 reais", 30, 100, "to_buy"),
+            ],
+            "R$ 54,50",
+        ),
+        (
+            [
+                ("comprei 100 marmitas, 20 reais", 20, 100, "bought"),
+                ("comprei mais um pacote de 100 marmitas, agora foi 30 reais", 30, 100, "bought"),
+            ],
+            "R$ 54,50",
+        ),
+        # bought before the agent knew about it
+        ([("comprei ontem com o dinheiro das compras, 100 marmitas por 35 reais", 35, 100, "bought")], "R$ 39,50"),
+        # planned one size, bought another
+        (
+            [
+                ("vou comprar o pacote com 100 marmitas, 60 reais", 60, 100, "to_buy"),
+                ("comprei o de 50 marmitas, 30 reais", 30, 50, "bought"),
+            ],
+            "R$ 34,50",
+        ),
+        # only planned: another plan takes its place
+        (
+            [
+                ("vou comprar o pacote com 100 marmitas, 60 reais", 60, 100, "to_buy"),
+                ("vou comprar o de 50 marmitas, 30 reais", 30, 50, "to_buy"),
+            ],
+            "R$ 34,50",
+        ),
+    ],
+)
+def test_the_money_of_the_packaging(accepted, steps, spent):
+    for words, price, quantity, status in steps:
+        packaging(accepted, words, price, quantity, **({"status": status} if status else {}))
+    assert committed(accepted) == spent
+
+
+def test_a_new_size_does_not_make_room_with_money_already_spent(accepted):
+    """4.50 + 60 paid + 30 is more than 80."""
+    for words, price, quantity, status in FIRST:
+        packaging(accepted, words, price, quantity, status=status)
+    with pytest.raises(SaborError, match="passam"):
+        packaging(accepted, "vou comprar outras menores, 50 marmitas por 30 reais", 30, 50, status="to_buy")
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "comprei as 100 marmitas, 35 reais, mas ainda não comprei o frango",
+        "comprei as 100 marmitas, 35 reais, mas não comprei o frango",
+        "comprei as 100 marmitas por 35 reais. A sacola não comprei",
+        "comprei as 100 marmitas, 35 reais, ainda não abri o pacote",
+    ],
+)
+@pytest.mark.parametrize("status", ["bought", "had"])
+def test_what_she_did_not_buy_is_another_thing(accepted, words, status):
+    packaging(accepted, "vou comprar o pacote com 100 marmitas, 35 reais", status="to_buy")
+    packaging(accepted, words, status=status)
+    assert committed(accepted) == "R$ 39,50"
+
+
+def test_a_later_answer_about_food_does_not_return_the_packaging(accepted):
+    packaging(accepted, "vou comprar o pacote com 100 marmitas, 35 reais", status="to_buy")
+    words = "comprei as 100 marmitas, foi 35 reais"
+    accepted.says(words)
+    accepted.asks("E o creme de leite?")
+    accepted.says("ainda não comprei")
+    item = {"kind": "embalagem", "name": "marmita", "price": 35, "quantity": 100, "status": "had", "quote": words}
+    accepted.agent.kitchen_costs("s1", prices=[item])
+    assert committed(accepted) == "R$ 39,50"
+
+
+def test_a_purchase_the_budget_does_not_know_is_asked(accepted):
+    told = packaging(accepted, "comprei 100 marmitas por 35 reais")["confira"]
+    assert "Pergunte se saiu do dinheiro das compras" in told[0]
+    assert "confira" not in packaging(accepted, "o pacote com 100 marmitas é 35 reais")
+
+
+@pytest.mark.parametrize("more", [{}, {"status": "had"}])
+def test_a_plan_to_buy_needs_the_budget(accepted, more):
+    with pytest.raises(SaborError, match="ainda vai comprar"):
+        packaging(accepted, "vou comprar o pacote com 100 marmitas, 35 reais", **more)
+
+
+def test_money_of_dropped_packs_is_never_overwritten(accepted):
+    """10 and 12 paid and dropped, 15 planned: 4.50 + 37."""
+    bag = "vou comprar 50 sacolas por 5 reais"
+    packaging(accepted, "comprei 100 marmitas por 10 reais", 10, status="bought")
+    drops(accepted, "não uso mais essa marmita")
+    packaging(accepted, "comprei 100 marmitas por 12 reais", 12, status="bought")
+    accepted.says(bag)
+    accepted.agent.kitchen_costs(
+        "s1", prices=[{"kind": "embalagem", "name": "sacola", "price": 5, "quantity": 50, "status": "to_buy", "quote": bag}]
+    )
+    drops(accepted, "não vou mais comprar a sacola", "sacola")
+    drops(accepted, "não uso mais essa marmita")
+    packaging(accepted, "vou comprar 100 marmitas por 15 reais", 15, status="to_buy")
+    assert committed(accepted) == "R$ 41,50"
+
+
+# ------------------------------------------------------------------------ the quantity in another answer
+
+
+@pytest.mark.parametrize(
+    ("turns", "item", "saved"),
+    [
+        (
+            [("Quanto custa o pacote de embalagem?", "35 reais"), ("E quantas vêm no pacote?", "100")],
+            {"kind": "embalagem", "name": "marmita", "price": 35, "quantity": 100},
+            "marmita R$ 35,00 com 100",
+        ),
+        (
+            [("", "o pacote de marmita é 35 reais"), ("", "vêm 100")],
+            {"kind": "embalagem", "name": "marmita", "price": 35, "quantity": 100},
+            "marmita R$ 35,00 com 100",
+        ),
+        (
+            [("Qual foi o valor da conta de luz?", "190 reais"), ("E quantos kWh deu?", "200")],
+            {"kind": "energia", "price": 190, "quantity": 200},
+            "luz R$ 0,95 por kWh",
+        ),
+        (
+            [("Quanto você pagou no último botijão de gás?", "90 reais"), ("É o de 13 quilos?", "não, é o botijão de 8 kg")],
+            {"kind": "gas", "price": 90, "quantity": 8},
+            "botijão de 8 kg R$ 90,00",
+        ),
+    ],
+)
+def test_the_price_and_the_quantity_may_come_in_two_answers(accepted, turns, item, saved):
+    for asked, words in turns:
+        accepted.asks(asked)
+        accepted.says(words)
+    quotes = {"quote": turns[0][1], "quantity_quote": turns[1][1]}
+    assert accepted.agent.kitchen_costs("s1", prices=[item | quotes])["ja_sei"] == [saved]
+    with pytest.raises(SaborError):
+        accepted.agent.kitchen_costs("s1", prices=[item | {"quote": turns[0][1]}])
+
+
+@pytest.mark.parametrize(
+    ("asked", "words"), [("Quantas porções rendeu?", "100"), ("E quantas vêm no pacote?", "50"), ("", "o frango deu 100")]
+)
+def test_the_quantity_comes_from_an_answer_about_it(accepted, asked, words):
+    accepted.asks(QUESTION["embalagem"])
+    accepted.says("35 reais")
+    accepted.asks(asked)
+    accepted.says(words)
+    item = {"kind": "embalagem", "price": 35, "quantity": 100, "quote": "35 reais", "quantity_quote": words}
+    with pytest.raises(SaborError):
+        accepted.agent.kitchen_costs("s1", prices=[item])
+
+
+# --------------------------------------------------------------------------- which price is of which cost
+
+
+@pytest.mark.parametrize(
+    ("asked", "words", "right", "wrong"),
+    [
+        ("both", "120 de gás e 190 de luz, 200 kWh", ("energia", 190, 200), ("gas", 190, None)),
+        ("both", "gastei 120 de gás e 190 de luz, deu 200 kWh", ("energia", 190, 200), ("gas", 190, None)),
+        ("both", "120 de gás, 190 de luz, 200 kWh", ("energia", 190, 200), ("gas", 190, None)),
+        ("both", "120 de gás e 190 de luz, 200 kWh", ("gas", 120, None), ("energia", 120, 200)),
+        ("both", "pago 35 em 100 marmitas, 120 de gás e 190 de luz, 200 kWh", ("gas", 120, None), ("embalagem", 120, 100)),
+        ("both", "pago 35 em 100 marmitas, 120 de gás e 190 de luz, 200 kWh", ("embalagem", 35, 100), ("energia", 120, 200)),
+        ("embalagem", "35 reais com 100, o frango 20", ("embalagem", 35, 100), ("embalagem", 20, 100)),
+        ("embalagem", "35 com 100, e paguei 60 na carne", ("embalagem", 35, 100), ("embalagem", 60, 100)),
+        ("embalagem", "o pacote é 35 com 100, a entrega 10", ("embalagem", 35, 100), ("embalagem", 10, 100)),
+        ("embalagem", "100 por 35, frete 12", ("embalagem", 35, 100), ("embalagem", 12, 100)),
+        ("energia", "a luz veio 190 com 200 kWh, a água 90", ("energia", 190, 200), ("energia", 90, 200)),
+        ("energia", "190 com 200 kWh, o mês passado foi 150", ("energia", 190, 200), ("energia", 150, 200)),
+        ("", "comprei dois botijões por 240 reais", ("gas", 120, None), ("gas", 240, None)),
+        ("", "comprei 2 pacotes de 50 marmitas, deu 40 reais", ("embalagem", 40, 100), ("embalagem", 40, 50)),
+        ("", "comprei 2 pacotes de 50 marmitas, deu 40 reais", ("embalagem", 20, 50), ("embalagem", 20, 100)),
+        ("", "comprei 2 pacotes de 50 marmitas, 20 reais cada", ("embalagem", 20, 50), ("embalagem", 20, 100)),
+        ("", "duas dúzias de marmita por 20 reais", ("embalagem", 20, 24), ("embalagem", 24, 20)),
+        ("", "uma dúzia de marmita por 12 reais", ("embalagem", 12, 12), ("embalagem", 12, 10)),
+        ("", "o pote de feijão com 50 custa 35 reais", ("embalagem", 35, 50), ("embalagem", 50, 35)),
+        ("", "comprei na internet o pacote de 100 marmitas por 35 reais", ("embalagem", 35, 100), ("embalagem", 100, 35)),
+        ("", "o botijão tá 120, dura um mês", ("gas", 120, None), ("gas", 100, None)),
+        ("", "gasto um botijão de 120 reais por mês", ("gas", 120, None), ("gas", 100, None)),
+        ("gas", "118 com entrega", ("gas", 118, None), ("gas", 120, None)),
+        ("embalagem", "35 com 100. vendo 20 marmitas a 15 reais", ("embalagem", 35, 100), ("embalagem", 15, 20)),
+    ],
+)
+def test_each_number_goes_with_its_own_cost(accepted, asked, words, right, wrong):
+    def sent(kind, price, quantity):
+        return [{"kind": kind, "price": price, "quote": words} | ({"quantity": quantity} if quantity else {})]
+
+    accepted.asks(QUESTION.get(asked, asked))
+    accepted.says(words)
+    with pytest.raises(SaborError):
+        accepted.agent.kitchen_costs("s1", prices=sent(*wrong))
+    assert accepted.agent.kitchen_costs("s1", prices=sent(*right))["ok"]
+
+
+@pytest.mark.parametrize(
+    ("words", "price"),
+    [
+        ("aqui é gás encanado, a conta vem uns 80 reais", 80),
+        ("não uso botijão, é gás encanado, 80 reais por mês", 80),
+        ("gasto 80 reais por mês de gás", 80),
+        ("minha irmã disse que tá 120", 120),
+        ("na internet tá 120", 120),
+        ("deve ser uns 120", 120),
+        ("entre 110 e 130", 110),
+        ("ano passado o gás foi 100", 100),
+        ("queria pagar 90", 90),
+        ("o vizinho pagou 90", 90),
+    ],
+)
+def test_piped_gas_and_guesses_are_not_a_cylinder_she_paid(accepted, words, price):
+    accepted.asks(QUESTION["gas"])
+    with pytest.raises(SaborError):
+        gas(accepted, words, price)
+
+
+def test_her_correction_wins_over_the_older_message(accepted):
+    accepted.says("o botijão foi 120 reais")
+    accepted.says("ih, errei, foi 135 reais o gás")
+    with pytest.raises(SaborError, match="corrigiu"):
+        accepted.agent.kitchen_costs("s1", prices=[{"kind": "gas", "price": 120, "quote": "o botijão foi 120 reais"}])
+    assert gas(accepted, "ih, errei, foi 135 reais o gás", 135)["ok"]
+
+
+# --------------------------------------------------------------------------------- leaving and names
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "deixei de usar a marmita",
+        "troquei a marmita pelo pote",
+        "vou trocar a marmita por pote",
+        "a marmita saiu, agora é pote",
+        "não trabalho mais com marmita",
+        "agora só uso pote, marmita não",
+        "mudei da marmita pro pote",
+        "a marmita é ruim, não uso mais",
+        "não quero mais marmita",
+        "pode tirar a marmita",
+        "desisti da marmita",
+    ],
+)
+def test_common_ways_to_say_that_a_packaging_is_out(accepted, words):
+    packaging(accepted)
+    assert drops(accepted, words)["ja_sei"] == []
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "não uso mais sacola, só marmita",
+        "parei de usar a sacola, a marmita continua",
+        "não uso mais a tampa da marmita",
+        "não vou comprar marmita hoje, só amanhã",
+        "a marmita não vai ao forno",
+        "troquei o pote pela marmita",
+    ],
+)
+def test_another_thing_that_is_out_does_not_take_the_packaging(accepted, words):
+    packaging(accepted)
+    with pytest.raises(SaborError, match="não disse que deixou"):
+        drops(accepted, words)
+
+
+def test_a_yes_to_the_question_takes_the_packaging_out(accepted):
+    packaging(accepted)
+    accepted.asks("Quer que eu tire a marmita da conta?")
+    assert drops(accepted, "pode")["ja_sei"] == []
+
+
+def named(table, name, words, price=35, quantity=100):
+    table.says(words)
+    item = {"kind": "embalagem", "name": name, "price": price, "quantity": quantity, "quote": words}
+    return table.agent.kitchen_costs("s1", prices=[item])
+
+
+@pytest.mark.parametrize(("first", "second"), [("embalagem", "marmita"), ("quentinha", "marmita"), ("potinho", "pote")])
+def test_two_names_of_one_packaging_count_once(accepted, first, second):
+    named(accepted, first, f"a {first} é 35 reais com 100")
+    told = named(accepted, second, f"a {second} com 100 é 36 reais, eu errei", 36)
+    assert len(told["pratos"][0]["contas"]) == 1
+    assert told["confira"] == [f"“{second}” entrou no lugar de “{first}”"]
+
+
+def test_two_pots_with_different_contents_both_count_and_are_asked(accepted):
+    named(accepted, "pote de feijão", "o pote de feijão com 100 é 35 reais")
+    told = named(accepted, "pote de molho", "o pote de molho com 100 é 20 reais", 20)
+    assert len(told["pratos"][0]["contas"]) == 2
+    assert "contam juntas" in told["confira"][0]
+
+
+# --------------------------------------------------------------------------------------- the oven again
+
+GAS_AND_OVEN = "Quanto você pagou no último botijão de gás? E o seu forno é a gás ou elétrico?"
+
+
+@pytest.mark.parametrize(
+    ("asked", "words", "fuel"),
+    [
+        (GAS_AND_OVEN, "120 no gás, e o forno é elétrico", "eletrico"),
+        (GAS_AND_OVEN, "120 de gás e o forno é elétrico", "eletrico"),
+        (GAS_AND_OVEN, "foi 120, é a gás", "gas"),
+        (OVEN, "é o do fogão, a gás", "gas"),
+        (OVEN, "é o forno do fogão, a gás", "gas"),
+        (OVEN, "tenho fogão a gás com forno", "gas"),
+        (OVEN, "o forno e o fogão são a gás", "gas"),
+        (OVEN, "gás né", "gas"),
+        (OVEN, "troquei meu forno a gás por um elétrico", "eletrico"),
+        (OVEN, "o elétrico queimou, agora é a gás", "gas"),
+    ],
+)
+def test_other_ways_to_tell_the_oven(accepted, asked, words, fuel):
+    test_the_oven_is_the_one_she_described(accepted, asked, words, fuel)
+
+
+@pytest.mark.parametrize(
+    ("asked", "words"),
+    [
+        (GAS_AND_OVEN, "paguei 120 no gás"),
+        (GAS_AND_OVEN, "gastei 120 de gás"),
+        (GAS_AND_OVEN, "120 de gás"),
+        (GAS_AND_OVEN, "o de gás foi 120"),
+        ("O seu forno é a gás?", "é velho"),
+        ("O seu forno é a gás?", "é da minha irmã"),
+        ("O seu forno é a gás?", "e quanto custa"),
+        ("O seu forno é a gás?", "isso importa"),
+        (OVEN, "tenho batedeira elétrica"),
+        (OVEN, "o liquidificador gasta luz"),
+    ],
+)
+@pytest.mark.parametrize("fuel", ["gas", "eletrico"])
+def test_money_and_other_appliances_say_nothing_of_the_oven(accepted, asked, words, fuel):
+    test_the_oven_is_never_taken_from_something_else(accepted, asked, words, fuel)
