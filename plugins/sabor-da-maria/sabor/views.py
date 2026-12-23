@@ -37,7 +37,9 @@ CONTEXT_LIMIT = 2500
 
 
 def budget(books: Books) -> dict:
-    return {"limite": brl(BUDGET), "comprometido": brl(books.ledger.spent), "livre": brl(books.free)}
+    view = {"limite": brl(BUDGET), "comprometido": brl(books.ledger.spent), "livre": brl(books.free)}
+    paid = overheads.purchases(books.state["kitchen_costs"])
+    return view | ({"embalagem_ja_paga": paid} if paid else {})
 
 
 def pantry_item(item: PantryItem, ledger: Ledger) -> dict:

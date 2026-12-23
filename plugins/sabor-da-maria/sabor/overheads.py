@@ -10,11 +10,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from decimal import ROUND_CEILING, Decimal
 
-from . import catalog, proof, said_costs
+from . import catalog, proof
 from .checks import SaborError, positive, whole
-from .said_costs import ENERGY, FUELS, GAS, PACKAGING
+from .store import now
 from .text import CENT, brl, norm
 
+PACKAGING, GAS, ENERGY = "embalagem", "gas", "energia"
+FUELS = ("gas", "eletrico")
+_OVEN = {"gas": "forno: a gás", "eletrico": "forno: elétrico"}
 KINDS = (PACKAGING, GAS, ENERGY)
 LABOUR = "o seu trabalho"
 
@@ -63,114 +66,135 @@ class Extras:
             self.counted.append(kind)
 
 
-# ------------------------------------------------------------------ what she said
+# ---------------------------------------------------------------- what changes, one line each
 
 
-def price(heard: proof.Heard, raw: dict, counted: proof.Heard | None = None) -> tuple[str, dict]:
-    """One price she told, checked against her words about that cost alone. Returns the kind and what to save.
+# How she gets the packaging. Only the first two take money of the budget.
+TO_BUY, BOUGHT, HAD = "to_buy", "bought", "had"
+STATUS = (TO_BUY, BOUGHT, HAD)
+COUNT = "compras_contadas"  # how many purchases were ever saved, so that an id is never used again
+PAID = "embalagem_paga"  # what she paid with the money of the shopping: one row for each purchase, at the price of that day
+_MONEY = "com o dinheiro das compras"
+_IN_WORDS = {"meio cento": 50, "cento": 100, "centena": 100, "milheiro": 1000}
 
-    ``counted`` is the other answer of hers, when the units, the kilos or the kWh came in a separate message.
-    """
+
+def her_numbers(text: str) -> set[Decimal]:
+    """Every number she said, with dozens, hundreds and cents. It only stops a number that nobody said."""
+    found: set[Decimal] = set()
+    for line in text.splitlines():
+        words, values = norm(line), proof.prices(line)
+        found |= values | {Decimal(n) for n in proof.dozens(line)} | {Decimal(n) for w, n in _IN_WORDS.items() if w in words}
+        if "centavo" in words:
+            found |= {v / 100 for v in values if v < 100}
+    return found
+
+
+def save(costs: dict, raw: dict, hers: set[Decimal], portions: int) -> list[str]:
+    """Put one price in ``costs`` and return what she has to confirm, one line for each effect."""
     kind = raw["kind"]
     if kind not in KINDS:
         raise SaborError(f"não conheço o gasto “{kind}”", f"use {', '.join(KINDS)}")
-    own, nothing = said_costs.about(heard, kind)
-    if nothing == "other":
-        raise SaborError(f"essas palavras não falam de {_NAME[kind]}", "copie a frase em que ela falou desse preço")
-    if nothing:
-        raise SaborError(f"ela não contou quanto paga de {_NAME[kind]}", "pergunta, suposição e preço de outra pessoa não valem")
-    size = own
-    if counted:
-        size = said_costs.count_of(counted, kind)
-        if not size:
-            raise SaborError(f"quantity_quote não fala de {_NAME[kind]}", "copie a resposta em que ela disse a quantidade")
     paid = positive(raw["price"], f"preço de {_NAME[kind]}")
-    if said_costs.corrected(heard, kind, paid):
-        raise SaborError(f"ela corrigiu {brl(paid)} depois", "use o preço da última mensagem dela sobre isso")
+    many = whole(raw.get("packs") or 1, "pacotes")
+    before = costs[PACKAGING].get(norm(raw.get("name") or _NAME[kind]), {}) if kind == PACKAGING else costs.get(kind) or {}
+    _hers(paid, hers | {paid for n in (2, 3, many) if paid * n in hers}, before, brl(paid), "o preço")
     if kind == PACKAGING:
-        name = str(raw.get("name") or "").strip() or said_costs.packaging_name(own.message) or "embalagem"
-        return kind, {"name": name, "price": str(paid), "units": _units(own, size, paid, raw.get("quantity"))}
+        return _save_pack(costs, raw, paid, many, hers, portions)
     if kind == GAS:
-        if said_costs.piped(own.message):
-            raise SaborError("o gás dela é encanado, e a conta só sabe calcular botijão", "deixe o gás de fora e diga isso a ela")
-        many = said_costs.cylinders(own.message)
-        if many > 1 and not said_costs.each(own.message):
-            _said(own, paid * many, f"ela pagou isso em {many} botijões: envie o preço de um só")
-        else:
-            _said(own, paid)
-        kilos = _kilos(size, raw.get("quantity"))
+        kilos = positive(raw.get("quantity") or CYLINDER_KG, "quilos do botijão")
+        _hers(kilos, hers | {CYLINDER_KG}, before, f"{_plain(kilos)} kg", "o tamanho do botijão")
         _within(paid / kilos, _GAS_PER_KG, f"{brl(paid)} por {_plain(kilos)} kg de gás", "o preço do botijão e o tamanho dele")
-        return kind, {"price": str(paid), "kg": str(kilos)}
-    _said(own, paid)
-    used = positive(raw["quantity"], "kWh") if raw.get("quantity") else Decimal(1)
-    if used != 1:
-        _refuse(proof.said_quantity(size, used, "kWh"), _TWO_ANSWERS)
+        costs[GAS] = {"price": str(paid), "kg": str(kilos)}
+        return [f"gás: botijão de {_plain(kilos)} kg por {brl(paid)}"]
+    used = positive(raw.get("quantity") or 1, "kWh")
+    _hers(used, hers | {Decimal(1)}, before, f"{_plain(used)} kWh", "quantos kWh deu na conta")
     _within(paid / used, _PER_KWH, f"{brl(paid / used)} por kWh", "o valor da conta e quantos kWh ela traz")
-    return kind, {"price": str(paid), "kwh": str(used)}
+    costs[ENERGY] = {"price": str(paid), "kwh": str(used)}
+    return [f"luz: conta de {brl(paid)} com {_plain(used)} kWh" if used != 1 else f"luz: {brl(paid)} por kWh"]
 
 
-_TWO_ANSWERS = "se ela disse a quantidade em outra mensagem, copie essa mensagem em quantity_quote. Senão, pergunte"
-
-
-def _said(own: proof.Heard, paid: Decimal, fix: str = "") -> None:
-    if refusal := proof.said_price(own, paid):
-        doubt = "peça para ela conferir. Sem o valor, deixe este gasto de fora e diga isso"
-        raise SaborError(refusal.problem, fix or (doubt if "certeza" in refusal.problem else refusal.fix))
-
-
-def _units(own: proof.Heard, size: proof.Heard, paid: Decimal, sent: object) -> int:
-    """The units in the pack. In "2 pacotes de 50 por 40 reais", 40 pays for 100 units, or 20 for 50."""
-    units, each = whole(sent, "unidades no pacote"), said_costs.each(own.message)
-    if several := said_costs.several_packs(size.message):
-        many, inside = several
-        whole_buy = paid / many if each else paid
-        one_pack = paid if each else paid * many
-        if units not in (inside, many * inside):
-            raise SaborError(f"ela falou de {many} pacotes de {inside}", f"envie o preço dos {many} e quantity {many * inside}")
-        _said(
-            own,
-            one_pack if units == inside else whole_buy,
-            f"são {many} pacotes: envie o preço de todos e quantity {many * inside}",
+def _save_pack(costs: dict, raw: dict, paid: Decimal, many: int, hers: set[Decimal], portions: int) -> list[str]:
+    """``bought`` adds a purchase, ``to_buy`` sets the plan, ``had`` clears it. Without a status the money stays as it was."""
+    name, status = str(raw.get("name") or _NAME[PACKAGING]).strip(), raw.get("status")
+    if status not in (None, *STATUS):
+        raise SaborError(f"status “{status}” não serve", f"use {', '.join(STATUS)}")
+    key, units = norm(name), whole(raw.get("quantity") or 1, "unidades no pacote")
+    before = costs[PACKAGING].get(key, {})
+    if not before and not status:
+        raise SaborError(
+            f"não sei de onde vem {name}", "pergunte se ela já tem, se já comprou com o dinheiro das compras ou se vai comprar"
         )
-        return units
-    _said(own, paid)
-    if (units == 1 and each) or units in proof.dozens(size.message):
-        return units
-    _refuse(proof.said_number(size, units), _TWO_ANSWERS)
-    both = own.message if size is own else f"{own.message}. {size.message}"
-    if said_costs.swapped(both, paid, units):
-        raise SaborError(f"{brl(paid)} e {units} parecem trocados", "price é o que ela paga no pacote, quantity é quantas vêm")
-    return units
+    _hers(Decimal(units), hers | {Decimal(1)}, before, f"{units} em um pacote", "quantas vêm no pacote")
+    planned, same = before.get("plan", 0), before.get("units") == units
+    lines = [] if same or not planned else [f"sai da lista de compras: {_packs(planned, name, before['units'], before['price'])}"]
+    plan = planned if same else 0
+    if status == TO_BUY:
+        plan = many
+    elif status == HAD:
+        plan = 0
+    elif status == BOUGHT:
+        costs[COUNT] = costs.get(COUNT, 0) + 1
+        row = {"id": f"c{costs[COUNT]}", "pack": key, "name": name, "units": units, "packs": many, "price": str(paid)}
+        costs[PAID].append(row | {"at": now()})
+        plan = max(0, plan - many)
+    costs[PACKAGING][key] = {"name": name, "price": str(paid), "units": units, "plan": plan}
+    line = f"{name}: pacote com {units} por {brl(paid)}" if units > 1 else f"{name}: {brl(paid)} cada"
+    left = _to_buy(costs, key, portions)
+    missing = f"Falta comprar {left} {_MONEY}: {brl(left * paid)}"
+    if status == BOUGHT:
+        line += f". Você comprou {many} {_MONEY}: {brl(many * paid)}" + (f". {missing}" if left else "")
+    elif left:
+        line += f". {missing}"
+    elif status == HAD:
+        line += ". Você já tem, e não sai do dinheiro das compras"
+    else:
+        line += ". Só muda o preço da porção, e não o dinheiro das compras"
+    return [line, *lines]
 
 
-def _kilos(own: proof.Heard, sent: object) -> Decimal:
-    """The usual cylinder has 13 kg. That is only the answer while she names no other size."""
-    named = said_costs.cylinder(own.message)
-    if not sent:
-        if len(named) > 1:
-            raise SaborError("ela falou de mais de um tamanho de botijão", "pergunte qual ela usa e envie em quantity")
-        return next(iter(named), CYLINDER_KG)
-    kilos = positive(sent, "quilos do botijão")
-    if named and kilos not in named:
-        raise SaborError(f"ela disse botijão de {_plain(min(named))} kg", "envie em quantity o tamanho que ela falou")
-    if kilos != CYLINDER_KG and kilos not in named:
-        _refuse(proof.said_quantity(own, kilos, "kg"), _TWO_ANSWERS)
-    return kilos
+def undo(costs: dict, purchase: str) -> str:
+    """A purchase that did not happen, or that was told wrong, leaves the budget."""
+    row = next((r for r in costs[PAID] if r["id"] == purchase), None)
+    if not row:
+        raise SaborError(f"não achei a compra “{purchase}”", f"compras guardadas: {'; '.join(purchases(costs)) or 'nenhuma'}")
+    costs[PAID].remove(row)
+    return f"sai do orçamento a compra de {_bought(row)}"
 
 
-def oven_fuel(heard: proof.Heard, fuel: str) -> str:
+def drop_pack(costs: dict, name: str) -> str:
+    """The packaging leaves the portion, and its plan with it. What she paid for it stays spent."""
+    saved, key = costs[PACKAGING], norm(name)
+    if key not in saved:
+        names = ", ".join(p["name"] for p in saved.values()) or "nenhuma"
+        raise SaborError(f"não guardei a embalagem “{name}”", f"guardadas: {names}")
+    pack = saved.pop(key)
+    plan = f", e da lista de compras: {_packs(pack['plan'], pack['name'], pack['units'], pack['price'])}" if pack["plan"] else ""
+    return f"{pack['name']} sai da conta de cada porção{plan}"
+
+
+def set_oven(costs: dict, fuel: str) -> str:
     if fuel not in FUELS:
         raise SaborError(f"forno “{fuel}” não serve", f"use {' ou '.join(FUELS)}")
-    found, nothing = said_costs.oven_fuels(heard)
-    if nothing:
-        raise SaborError("ela disse que não tem forno", "confira a cozinha dela com kitchen_confirm antes desta conta")
-    if len(found) > 1:
-        raise SaborError("ela falou de um forno a gás e de um elétrico", "pergunte em qual deles ela faz este prato")
-    if fuel not in found:
-        if found:
-            raise SaborError(f"ela disse que o forno é {next(iter(found))}", f"use {next(iter(found))}")
-        raise SaborError(f"ela não disse que o forno é {fuel}", "pergunte: o seu forno é a gás ou elétrico?")
-    return fuel
+    costs["oven"] = {"fuel": fuel}
+    return _OVEN[fuel]
+
+
+def together(costs: dict) -> list[str]:
+    """Two packagings in use go in each portion. She reads it, so that a box counted twice is seen."""
+    names = [p["name"] for p in in_use(costs)]
+    return [f"em cada porção entram juntas: {_and(names)}"] if len(names) > 1 else []
+
+
+def _hers(value: Decimal, said: set[Decimal], before: dict, shown: str, what: str) -> None:
+    """A number that nobody said is never suggested to her. What was already saved had her yes."""
+    known_before = {Decimal(str(before[k])) for k in ("price", "units", "kg", "kwh") if k in before}
+    if value not in said | known_before:
+        raise SaborError(
+            f"ela não disse {shown}", f"pergunte {what}. De vários pacotes, envie o preço de um e o número deles em packs"
+        )
+
+
+# --------------------------------------------------------------------- the time of the recipe
 
 
 def cooking(dish: dict, burner_minutes: object, oven_minutes: object = 0, appliances: list[dict] | None = None) -> dict:
@@ -208,110 +232,24 @@ def still_fits(before: dict, dish: dict) -> dict:
 # -------------------------------------------------------------------- the account
 
 
-# How she gets the packaging. Only the first two take money of the budget.
-TO_BUY, BOUGHT, HAD = "to_buy", "bought", "had"
-STATUS = (TO_BUY, BOUGHT, HAD)
-PAID = "embalagem_paga"  # what she paid with the money of the shopping: one row for each purchase, at the price of that day
-
-
 def in_use(costs: dict) -> list[dict]:
     return list(costs.get(PACKAGING, {}).values())
 
 
-def keep_pack(costs: dict, pack: dict, status: str | None, heard: proof.Heard, portions: int) -> list[str]:
-    """Save a pack and return what the agent has to know about it.
-
-    Money already paid is a row of its own. It keeps the price of that day when the pack changes, and it only leaves when she says
-    that she did not buy this packaging.
-    """
-    if status not in (None, *STATUS):
-        raise SaborError(f"status “{status}” não serve", f"use {', '.join(STATUS)}")
-    saved, paid, key = costs[PACKAGING], costs[PAID], norm(pack["name"])
-    old = key if key in saved else next((k for k in saved if said_costs.same_thing(k, key)), "")
-    before = saved.get(old, {})
-    if status in (None, HAD) and not before and said_costs.will_buy(heard.message):
-        raise SaborError(f"ela disse que ainda vai comprar {pack['name']}", f"envie status {TO_BUY}")
-    same = bool(before) and before["units"] == pack["units"]
-    mine = [row for row in paid if before and row["pack"] == old]
-    planned, tell = bool(before.get("to_buy")), []
-    returned = status == HAD and said_costs.did_not_buy(heard, pack["name"])
-    if status is None:  # she only corrects the price or the units
-        for row in mine:
-            row["price"] = pack["price"]
-    elif returned:
-        planned = False
-        if same:
-            paid[:] = [row for row in paid if row not in mine]
-            mine = []
-    elif status == BOUGHT or planned and status == HAD:
-        many = _to_buy(costs, old, portions) if planned and same else 1
-        again = not mine or planned or not same or said_costs.another(heard.message)
-        if again:
-            paid.append({"pack": key, "name": pack["name"], "packs": many, "price": pack["price"]})
-        else:
-            mine[-1]["price"] = pack["price"]
-        planned = False
-    elif status == TO_BUY:
-        planned = True
-    for row in mine:
-        row["pack"] = key if same or status is None else ""  # another product: that money stays spent, and those packs are gone
-    if before:
-        del saved[old]
-        if old != key:
-            tell.append(f"“{pack['name']}” entrou no lugar de “{before['name']}”")
-        elif not same:
-            tell.append(f"“{pack['name']}” com {pack['units']} entrou no lugar da de {before['units']}")
-    if not before and status != BOUGHT and not planned and said_costs.says_bought(heard.message):
-        tell.append(
-            f"ela disse que comprou {pack['name']}. Pergunte se saiu do dinheiro das compras; se saiu, envie status {BOUGHT}"
-        )
-    if (
-        not before
-        and said_costs.holds_food(key)
-        and (others := [p["name"] for k, p in saved.items() if said_costs.holds_food(k)])
-    ):
-        tell.append(f"{_and([*others, pack['name']])} contam juntas em cada porção. Se ela usa uma só, tire a outra com remove")
-    saved[key] = pack | {"to_buy": planned}
-    return tell
-
-
-def drop_pack(heard: proof.Heard, costs: dict, name: str) -> None:
-    """The packaging leaves the portion. What she paid for it stays spent."""
-    saved, key = costs[PACKAGING], norm(name)
-    if key not in saved:
-        names = ", ".join(p["name"] for p in saved.values()) or "nenhuma"
-        raise SaborError(f"não guardei a embalagem “{name}”", f"guardadas: {names}")
-    if not said_costs.stopped(heard, name):
-        raise SaborError(f"ela não disse que deixou de usar {name}", "pergunte se é para tirar da conta")
-    del saved[key]
-    for row in costs[PAID]:
-        if row["pack"] == key:
-            row["pack"] = ""
-
-
-def packs(pack: dict, portions: int) -> int:
-    """Packs for what is on the menu. The first one is reserved as soon as she says she will buy it."""
-    return max(1, -(-portions // pack["units"]))
-
-
-def _paid_packs(costs: dict, key: str) -> int:
-    return sum(row["packs"] for row in costs.get(PAID, []) if row["pack"] == key)
-
-
 def _to_buy(costs: dict, key: str, portions: int) -> int:
-    """Packs she still has to pay for: the one she plans, and those the menu asks for beyond the ones she paid."""
-    pack, paid = costs[PACKAGING][key], _paid_packs(costs, key)
-    if not (paid or pack["to_buy"]):
+    """Packs she still has to pay for: those she plans, or those the menu asks for beyond the ones she paid."""
+    pack = costs[PACKAGING][key]
+    paid = sum(r["packs"] * r["units"] for r in costs.get(PAID, []) if r["pack"] == key and r["units"] == pack["units"])
+    if not (paid or pack["plan"]):
         return 0
-    return max(packs(pack, portions), paid + pack["to_buy"]) - paid
+    return max(pack["plan"], -(-max(0, portions - paid) // pack["units"]))
 
 
 def to_pay(costs: dict, portions: int) -> Decimal:
     """Packaging bought with the same money as the ingredients, already paid or not."""
-    paid = sum((row["packs"] * Decimal(row["price"]) for row in costs.get(PAID, [])), Decimal(0))
-    return paid + sum(
-        (_to_buy(costs, k, portions) * Decimal(p["price"]) for k, p in costs.get(PACKAGING, {}).items()), Decimal(0)
-    )
+    paid = sum((r["packs"] * Decimal(r["price"]) for r in costs.get(PAID, [])), Decimal(0))
+    packs = costs.get(PACKAGING, {})
+    return paid + sum((_to_buy(costs, k, portions) * Decimal(p["price"]) for k, p in packs.items()), Decimal(0))
 
 
 def shopping(costs: dict, portions: int) -> list[dict]:
@@ -320,6 +258,20 @@ def shopping(costs: dict, portions: int) -> list[dict]:
         for k, p in costs.get(PACKAGING, {}).items()
         if (n := _to_buy(costs, k, portions))
     ]
+
+
+def purchases(costs: dict) -> list[str]:
+    """Each purchase inside the budget, with the id that ``undo`` takes."""
+    return [f"{r['id']}: {_bought(r)}" for r in costs.get(PAID, [])]
+
+
+def _bought(row: dict) -> str:
+    return _packs(row["packs"], row["name"], row["units"], row["price"])
+
+
+def _packs(many: int, name: str, units: int, price: str) -> str:
+    what = f"{many} x {name}" + (f" com {units}" if units > 1 else "")
+    return f"{what} a {brl(Decimal(price))}, total {brl(many * Decimal(price))}"
 
 
 def of_portion(costs: dict, dish: dict, servings: int) -> Extras:
@@ -378,31 +330,20 @@ def profit_note(extras: Extras, usual: str) -> str:
 def known(costs: dict) -> list[str]:
     """What she already told, in one line each, so that it is not asked again in another conversation."""
     rows = [
-        f"{p['name']} {brl(Decimal(p['price']))} com {p['units']}"
-        + (
-            " (ainda vai comprar)"
-            if p["to_buy"]
-            else " (já comprada com o dinheiro das compras)"
-            if _paid_packs(costs, k)
-            else ""
-        )
-        for k, p in costs.get(PACKAGING, {}).items()
+        f"{p['name']} {brl(Decimal(p['price']))} com {p['units']}" + (f" (falta comprar {p['plan']})" if p["plan"] else "")
+        for p in in_use(costs)
     ]
+    rows += [f"compra já paga {row}" for row in purchases(costs)]
     if gas := costs.get(GAS):
         rows.append(f"botijão de {_plain(Decimal(gas['kg']))} kg {brl(Decimal(gas['price']))}")
     if energy := costs.get(ENERGY):
         rows.append(f"luz {brl(Decimal(energy['price']) / Decimal(energy['kwh']))} por kWh")
     if oven := costs.get("oven"):
-        rows.append(f"forno {'a gás' if oven['fuel'] == 'gas' else 'elétrico'}")
+        rows.append(_OVEN[oven["fuel"]])
     return rows
 
 
 # ------------------------------------------------------------------------ helpers
-
-
-def _refuse(refusal: proof.Refusal | None, fix: str = "") -> None:
-    if refusal:
-        raise SaborError(refusal.problem, fix or refusal.fix)
 
 
 def _within(value: Decimal, limits: tuple[Decimal, Decimal], shown: str, what: str) -> None:

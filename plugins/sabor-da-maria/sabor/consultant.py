@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -10,7 +11,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from . import catalog, overheads, proof, recipe, verifier, views
+from . import catalog, confirm, overheads, proof, recipe, verifier, views
 from .checks import SaborError, positive, whole
 from .evidence import Evidence, canonical_url
 from .ledger import BUDGET, Ledger, Offer, Plan
@@ -643,52 +644,90 @@ class Consultant:
         self,
         session: str | None,
         prices: list[dict] | None = None,
-        oven: dict | None = None,
+        oven: str | None = None,
         use: dict | None = None,
-        remove: list[dict] | None = None,
+        remove: list[str] | None = None,
+        undo: list[str] | None = None,
+        confirmed: bool = False,
     ) -> dict:
-        """Packaging, gas and electricity: a second calculation beside the one of the challenge, which stays as it is."""
-        if not (prices or oven or use or remove):
-            raise SaborError("nada para guardar", "envie prices, oven, use ou remove")
+        """Packaging, gas and electricity: a second calculation beside the one of the challenge, which stays as it is.
+
+        Nothing of hers is saved before she says yes to a question, written here, with every number.
+        """
+        if not (prices or oven or use or remove or undo):
+            raise SaborError("nada para guardar", "envie prices, oven, use, remove ou undo")
+        if use:
+            self._save_use(use)
+        if not (prices or oven or remove or undo):
+            return self._kitchen_view(use)
+        message, asked, at = self.evidence.answer(session)
+        call = json.dumps([prices, oven, remove, undo], sort_keys=True, default=str)
+        yes = {"session": session, "at": at, "call": call}
+        if confirmed and self.store.read()["kitchen_costs"].get("yes") == yes:  # the same call again, with the same answer
+            return {"guardado": True, **self._kitchen_view(use)}
+        costs, lines = self._with_costs(session, prices or [], oven, remove or [], undo or [])
+        question = confirm.question(lines)
+        if not (confirmed and confirm.was_asked(asked, question)):
+            return {
+                "ok": True,
+                "guardado": False,
+                "pergunte_assim": question,
+                "depois": "mande esta pergunta sem mudar nada e sem escrever nada depois dela. Com o sim dela, repita esta chamada com "
+                "confirmed true",
+            }
+        if not confirm.only_yes(message):
+            raise SaborError(
+                "ela não respondeu só com um sim, e nada foi guardado",
+                "se ela mudou algo, repita a chamada com o valor novo e sem confirmed. Se não mudou, pergunte de novo",
+            )
+        costs["yes"] = yes
+        with self.store.change("kitchen_costs", {"costs": costs, "quote": message}) as saved:
+            saved["kitchen_costs"] = costs
+        return {"guardado": True, **self._kitchen_view(use)}
+
+    def _save_use(self, use: dict) -> None:
+        """The minutes come from the recipe, so they do not wait for her."""
+        key, dish = _find(self.store.read(), use["dish_id"])
+        cooking = overheads.cooking(dish, use["burner_minutes"], use.get("oven_minutes", 0), use.get("appliances"))
+        with self.store.change("kitchen_use", {"dish": key, "cooking": cooking}) as saved:
+            saved["dishes"][key]["cooking"] = cooking
+
+    def _with_costs(
+        self, session: str | None, prices: list[dict], oven: str | None, remove: list[str], undo: list[str]
+    ) -> tuple[dict, list[str]]:
+        """The costs after this call, and one line for each effect of it. Nothing is saved here."""
         state = self.store.read()
         costs = {overheads.PACKAGING: {}, overheads.PAID: [], **copy.deepcopy(state["kitchen_costs"])}
-        portions, tell = self.books(state).portions, []
-        for raw in remove or []:
-            overheads.drop_pack(self._require_quote(session, raw.get("quote", "")), costs, raw.get("name", ""))
-        for raw in prices or []:
-            heard = self._require_quote(session, raw.get("quote", ""))
-            counted = self._require_quote(session, raw["quantity_quote"]) if raw.get("quantity_quote") else None
-            kind, found = overheads.price(heard, raw, counted)
-            found |= {"quote": raw["quote"], "at": now()}
-            if kind == overheads.PACKAGING:
-                tell += overheads.keep_pack(costs, found, raw.get("status"), heard, portions)
-            else:
-                costs[kind] = found
-        if oven:
-            fuel = overheads.oven_fuel(self._require_quote(session, oven.get("quote", "")), oven.get("fuel", ""))
-            costs["oven"] = {"fuel": fuel, "quote": oven["quote"], "at": now()}
-        after = self.books({**state, "kitchen_costs": costs})
-        if after.ledger.spent > max(BUDGET, self.books(state).ledger.spent):
-            over = after.ledger.spent - BUDGET
+        before = self.books(state)
+        hers = overheads.her_numbers(self.evidence.everything(session))
+        lines = [overheads.undo(costs, purchase) for purchase in undo]
+        lines += [overheads.drop_pack(costs, name) for name in remove]
+        for raw in prices:
+            lines += overheads.save(costs, raw, hers, before.portions)
+        lines += [overheads.set_oven(costs, oven)] if oven else []
+        if not (undo or remove or any(raw["kind"] == overheads.PACKAGING for raw in prices)):
+            return costs, lines
+        old, new = before.ledger.spent, self.books({**state, "kitchen_costs": costs}).ledger.spent
+        if new > max(BUDGET, old) and any(raw.get("status") == overheads.TO_BUY for raw in prices):
             raise SaborError(
-                f"com essa embalagem as compras passam {brl(over)} dos {brl(BUDGET)}",
+                f"com essa embalagem as compras passam {brl(new - BUDGET)} dos {brl(BUDGET)}",
                 "conte isso a ela e pergunte se existe um pacote menor ou se ela já tem embalagem em casa",
             )
-        key, cooking = "", {}
-        if use:
-            key, dish = _find(state, use["dish_id"])
-            cooking = overheads.cooking(dish, use["burner_minutes"], use.get("oven_minutes", 0), use.get("appliances"))
-        with self.store.change("kitchen_costs", {"costs": costs, "dish": key, "cooking": cooking}) as saved:
-            saved["kitchen_costs"] = costs
-            if key:
-                saved["dishes"][key]["cooking"] = cooking
+        was = f", e antes eram {brl(old)}" if new != old else ", como antes"
+        return costs, [
+            *lines,
+            *overheads.together(costs),
+            f"do dinheiro das compras, {brl(new)} de {brl(BUDGET)} já têm destino{was}",
+        ]
+
+    def _kitchen_view(self, use: dict | None) -> dict:
         books = self.books()
-        shown = [key] if key else [k for k, d in books.state["dishes"].items() if d["status"] != "rejected"]
+        dishes = books.state["dishes"]
+        shown = [_find(books.state, use["dish_id"])[0]] if use else [k for k, d in dishes.items() if d["status"] != "rejected"]
         return {
             "ok": True,
-            "ja_sei": overheads.known(costs),
-            **({"confira": tell} if tell else {}),
-            "pratos": [views.dish_after_kitchen(books.state["dishes"][k], *self._cost_and_extras(books, k)) for k in shown],
+            "ja_sei": overheads.known(books.state["kitchen_costs"]),
+            "pratos": [views.dish_after_kitchen(dishes[k], *self._cost_and_extras(books, k)) for k in shown],
             "orcamento": views.budget(books),
             "alertas": self.alerts(books),
         }
@@ -958,6 +997,8 @@ class Consultant:
 
     def _require_quote(self, session: str | None, quote: str, latest: bool = False) -> proof.Heard:
         if heard := self.evidence.find(session, quote, latest=latest):
+            if confirm.is_question(heard.asked) and confirm.only_yes(heard.message):
+                raise SaborError("esse sim foi para os gastos da cozinha, e não para isto", "pergunte isto a ela em separado")
             return heard
         where = "na última mensagem dela" if latest else "nas mensagens dela"
         raise SaborError(f"não encontrei “{quote}” {where}", "pergunte para ela e copie as palavras exatas da resposta")

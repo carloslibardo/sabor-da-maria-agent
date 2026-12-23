@@ -94,6 +94,15 @@ class Evidence:
         talk = self._talk(session_id)
         return (talk.messages[-1], talk.asked[-1]) if talk and talk.messages else ("", "")
 
+    def answer(self, session_id: str | None) -> tuple[str, str, int]:
+        """Everything she wrote since the last message of the agent, that message, and the position of her answer."""
+        talk = self._talk(session_id)
+        if not talk or not talk.messages:
+            return "", "", -1
+        newest = len(talk.messages) - 1
+        first = next((i for i in range(newest, -1, -1) if talk.asked[i].strip()), 0)
+        return " ; ".join(talk.messages[first:]), talk.asked[first], first
+
     def position(self, session_id: str | None, quote: str) -> int:
         """Index of her newest message with these words, however short. -1 when they are from another conversation."""
         talk = self._talk(session_id)

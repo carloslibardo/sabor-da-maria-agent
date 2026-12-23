@@ -10,7 +10,7 @@ One new pure module, `sabor/overheads.py`, and one new tool, `kitchen_costs`. Th
 
 | Principle | Result |
 |---|---|
-| Code decides, the model converses | Pass. The model sends minutes from the recipe and her words. The code does the account |
+| Code decides, the model converses | Pass. The model sends the minutes of the recipe and her numbers. The code writes the question, checks her yes and does the account |
 | No purchase before proof | Pass. Packaging is one more thing that must fit the budget |
 | Every claim has a source | Pass. Prices are hers. The average use has its source in `docs/decisoes.md` |
 | Test first, then evaluate | Unit tests with numbers made by hand, then a real conversation (scenario 18) |

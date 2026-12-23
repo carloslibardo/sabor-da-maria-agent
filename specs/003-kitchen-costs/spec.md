@@ -45,7 +45,7 @@ She tells what she paid for the cylinder and what her bill says. The consultant 
 ## Requirements *(mandatory)*
 
 - **FR-001**: The ingredient cost, minimum price and first profit MUST NOT change.
-- **FR-002**: Every price MUST be proven by her words.
+- **FR-002**: Every price MUST be a number she said, and is saved only after her yes to a question that shows it.
 - **FR-003**: What she did not tell MUST be shown as missing.
 - **FR-004**: Packaging still to be bought MUST come out of the R$ 80.00.
 - **FR-005**: Gas and electricity MUST be called estimates.

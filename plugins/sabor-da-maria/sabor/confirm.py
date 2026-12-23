@@ -1,0 +1,58 @@
+"""A question that the code wrote, and her yes to it.
+
+Free speech has more forms than any list. A yes to a question that shows every number is a proof that needs only a short list.
+"""
+
+from __future__ import annotations
+
+import re
+
+from .text import norm, plain_speech
+
+ASK = "Está certo?"
+_YES = set(
+    "sim isso certo certa certinho certinha exato exatamente correto correta confirmo confirmado perfeito beleza blz ok okay claro positivo".split()
+)
+_YES_ALONE = {
+    "e",
+    "ta",
+    "foi",
+    "pode",
+    "pode sim",
+    "ta bom",
+    "tudo bem",
+    "pode anotar",
+    "pode guardar",
+    "pode salvar",
+    "e sim",
+    "foi sim",
+}
+_BESIDE_A_YES = set(
+    "e eh ta esta tudo bem bom mesmo foi pode anotar anota guardar guarda salvar salva senhora senhor obrigada obrigado brigada querida ai"
+    " viu ne ah opa oi maria dona com certeza por favor".split()
+)
+_OPENING = "Anotei assim:"
+
+
+def question(lines: list[str]) -> str:
+    return "\n".join([_OPENING, *(f"- {line}" for line in lines), "", ASK])
+
+
+def was_asked(asked: str, wanted: str) -> bool:
+    """She read this whole question, last in the message and alone. Bold, bullets, line breaks and a kind word before it do not matter."""
+    before, found, after = norm(asked).rpartition(norm(wanted))
+    return bool(found) and not after.strip() and asked.count("?") == 1 and not re.search(r"\d", before)
+
+
+def is_question(asked: str) -> bool:
+    return norm(_OPENING) in norm(asked) and norm(asked).endswith(norm(ASK))
+
+
+def only_yes(message: str) -> bool:
+    """A yes and nothing else. "Sim, mas vem 50" changes something, and so may any word that is not in the lists."""
+    words = norm(plain_speech(message)).split()
+    if "?" in message or not words:
+        return False
+    if " ".join(words) in _YES_ALONE:
+        return True
+    return bool(_YES & set(words)) and set(words) <= _YES | _BESIDE_A_YES

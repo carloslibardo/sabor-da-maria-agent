@@ -442,24 +442,37 @@ os ingredientes e o que sobra de verdade.
 **O que é exato e o que é estimativa.** A embalagem é exata. O preço do gás e da luz é dela, e o consumo vem de médias em potência máxima, então a
 conta erra para mais. O agente diz "uns". Cada parte é arredondada para cima.
 
-**O que ela não sabe fica de fora.** O agente não tem preço padrão de gás nem de luz. O preço passa pela mesma prova das outras falas, e um valor
-fora do comum, como a conta de luz no lugar do kWh, é recusado com o motivo.
+**O que ela não sabe fica de fora.** O agente não tem preço padrão de gás nem de luz. Um número que ela não disse é recusado, e um valor fora do
+comum, como a conta de luz no lugar do kWh, também.
 
 **De onde vêm as médias.** Aparelhos: [tabela da Eletrobras, publicada pela Unesp](https://igce.rc.unesp.br/Home/ComissaoSupervisora-old/ConservacaodeEnergiaCICE/tabela_consumo.pdf).
 A air fryer não está nela, e usa o meio da faixa de 1.000 a 1.800 W dos modelos à venda. O mixer também não, e usa o valor do liquidificador. Fogão e
 forno a gás: potência comum de modelos domésticos.
 
-**Uma fala, vários gastos.** "O botijão foi 120 e a luz eu não sei" tem um preço certo e uma dúvida, de coisas diferentes. O código corta a frase onde
-ela muda de assunto, e cada preço só vale para o gasto que ela nomeou no mesmo trecho. Pergunta, suposição e preço da vizinha não contam. A primeira
-versão procurava as palavras na mensagem inteira, e a revisão mostrou o erro: aceitava "não sei" como forno a gás e o preço do frango como o do botijão.
-O preço e a quantidade podem vir em duas respostas ("35 reais", depois "100"): cada uma é conferida com a sua própria pergunta.
+**Ela confirma os números, o código não interpreta a fala.** O agente lê os números na conversa e chama a ferramenta. O código não guarda nada:
+devolve uma pergunta pronta, com uma linha para cada efeito, e só guarda depois de um sim.
 
-**Embalagem comprada não volta para os R$ 80,00.** Cada compra vira uma linha com o valor pago naquele dia, separada do preço atual da embalagem.
-Trocar de embalagem, mudar o tamanho ou parar de usar não mexe nessa linha. Ela só sai quando a Dona Maria diz que não comprou aquela embalagem, ou que
-já tinha. A primeira versão guardava só quantos pacotes ela pagou, e a revisão mostrou o erro: ao trocar de marmita, o dinheiro da antiga voltava.
-Se ela conta uma compra que o orçamento não conhece, o agente pergunta de onde saiu o dinheiro.
+> Anotei assim:
+> - marmita: pacote com 50 por R$ 20,00. Você comprou 2 com o dinheiro das compras: R$ 40,00
+> - gás: botijão de 13 kg por R$ 120,00
+> - do dinheiro das compras, R$ 44,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50
+>
+> Está certo?
 
-**Limite.** Todas as embalagens guardadas entram em toda porção, então dois tamanhos de marmita não convivem: o novo toma o lugar do antigo, e o agente
-avisa. Marmita e pote juntos contam os dois, e o agente pergunta se ela usa mesmo os dois. O gás é só o de botijão: gás encanado fica de fora.
-"Acho que foi 120" e "uns 120" valem como preço, porque é assim que ela fala de preço. O trabalho dela, a água e o desgaste ficam de fora. Os minutos de fogo e de forno vêm da receita, lidos pelo modelo, e o código só
-confere se cabem no tempo total.
+O sim só vale se a pergunta foi enviada inteira, sozinha e no fim da mensagem, e se tudo o que ela escreveu depois é só um sim. "Sim, mas vem 50"
+não guarda nada. Esse sim também não serve de resposta para a cozinha, para o preço nem para o prato.
+
+**Por que não a prova por frase, como no resto do agente.** Foi a primeira versão. Três revisões seguidas acharam erros nela: preço de um gasto no
+lugar de outro, compra perdida, resposta comum recusada. Aqui uma fala traz vários números de coisas diferentes, e português falado tem mais jeitos do
+que qualquer lista. A pergunta custa uma mensagem a mais, só nesta segunda conta, e apagou um módulo inteiro de leitura de frases. O raciocínio está em
+[`design-review.md`](../specs/003-kitchen-costs/design-review.md).
+
+**Embalagem comprada não volta para os R$ 80,00.** Cada compra é uma linha com código (`c1`), número de pacotes e o valor pago. Mudar o preço, o tamanho
+ou a embalagem não mexe nela. Ela só sai pelo código, com o sim dela. Uma compra já feita é guardada mesmo acima de R$ 80,00, com aviso, porque o
+dinheiro já saiu. Só um plano de compra é recusado.
+
+**Limite.** Todas as embalagens guardadas entram em toda porção, então o mesmo nome com outro tamanho toma o lugar do antigo, e a pergunta mostra quando
+duas contam juntas. Quando as porções do cardápio passam dos pacotes que ela tem, a conta reserva mais um pacote: é um valor calculado, que aparece na
+lista de compras e muda com o cardápio. Ela pode dizer sim sem ler, como em qualquer recibo. O gás é só o de botijão: gás encanado fica de fora. O
+trabalho dela, a água e o desgaste também. Os minutos de fogo e de forno vêm da receita, lidos pelo modelo, e o código só confere se cabem no tempo
+total.

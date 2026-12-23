@@ -10,4 +10,5 @@ description: "Task list for the second calculation: packaging, gas and electrici
 - [x] T004 [US1] Warning when the chosen price does not pay for them
 - [x] T005 Tool `kitchen_costs`, views and the pricing procedure
 - [x] T006 Scenario 18, its check and its judge question with labelled cases
+- [x] T008 Design review after three code reviews: she confirms the numbers, and the sentence reader is deleted
 - [ ] T007 Real conversation, contract and end-to-end tests
