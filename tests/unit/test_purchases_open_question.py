@@ -2,6 +2,7 @@
 
 import pytest
 
+from sabor import proof, shopping_talk
 from sabor.consultant import SaborError
 
 from .test_purchases import CHICKEN, chicken, money, price, tells, withdraw  # noqa: F401
@@ -331,3 +332,167 @@ def test_a_part_given_back_is_never_asked_as_you_already_bought(told, bought, wo
     else:
         reply(told, "isso", CHICKEN)
     assert purchases_of(told, "frango") == [(2, "40")]
+
+
+# ------------------------------------------------------------- one yes for each question, and one question for each purchase
+
+
+def turn(table, words, items, yes=True) -> str:
+    """One turn with several items. She reads only the first question, as the skill says."""
+    table.says(words)
+    try:
+        result = table.agent.purchase_done("s1", yes, words, items)
+        fixes = [r["como_resolver"] for r in result.get("nao_guardei", [])]
+    except SaborError as refused:
+        fixes = [r["como_resolver"] for r in (refused.payload, *refused.payload.get("nao_guardei", []))]
+    if not fixes:
+        return ""
+    table.asks(fixes[0].split("“")[1].split("”")[0])
+    return fixes[0]
+
+
+@pytest.mark.parametrize("told_apart", (False, True))
+def test_a_yes_sent_with_both_items_saves_the_one_that_was_asked(pair, told_apart):
+    both = [{"ingredient": n} for n in (CREAM, "requeijão")]
+    if told_apart:
+        turn(pair, "comprei mais 1 caixinha de creme de leite", [both[0] | {"packs": 1}])
+        pair.asks("Quer escolher o preço?")
+        turn(pair, "comprei mais 1 pote de requeijão", [both[1] | {"packs": 1}])
+    else:
+        words = "comprei mais 1 caixinha de creme de leite e mais 1 pote de requeijão"
+        assert "creme de leite" in turn(pair, words, [i | {"packs": 1} for i in both])
+    assert turn(pair, "sim", both)
+    assert turn(pair, "sim", both) == ""
+    assert purchases_of(pair, "leite") == [(1, "4.50"), (1, "4.50")]
+    assert purchases_of(pair, "requeijão") == [(1, "10"), (1, "10")]
+
+
+def test_a_yes_sent_with_both_items_gives_both_back(pair):
+    both = [{"ingredient": n} for n in (CREAM, "requeijão")]
+    turn(pair, "devolvi o creme de leite e o requeijão", both, yes=False)
+    turn(pair, "sim", both, yes=False)
+    assert turn(pair, "sim", both, yes=False) == ""
+    assert not pair.store.read()["purchases"]
+
+
+ALL = "quantas embalagens de peito de frango"
+
+
+@pytest.mark.parametrize(
+    ("words", "count"),
+    [("comprei mais 2 pacotes de frango", 2), ("sim, e hoje comprei mais 2", 2), ("sim, e comprei mais 1 depois", 1)],
+)
+def test_another_purchase_does_not_take_the_place_of_the_one_that_waits(told, words, count):  # noqa: F811
+    reply(told, "comprei mais 1 pacote de frango", CHICKEN, packs=1)
+    assert ALL in reply(told, words, CHICKEN, packs=count)
+    total = 4 + count
+    reply(told, f"{total}, paguei {total * 20} reais", CHICKEN, packs=total, paid=total * 20)
+    assert packs(told) == total
+
+
+def test_another_purchase_after_another_subject_does_not_either(told):  # noqa: F811
+    reply(told, "comprei mais 1 pacote de frango", CHICKEN, packs=1)
+    told.asks("Quer ver o preço do prato?")
+    assert ALL in reply(told, "comprei mais 2 pacotes de frango", CHICKEN, packs=2)
+    assert packs(told) == 3 and [q["money"] for q in told.store.read()["to_confirm"].values()] == ["60"]
+
+
+@pytest.mark.parametrize("words", ["devolvi o frango", "devolvi tudo de frango", "devolvi todos os pacotes de frango"])
+def test_a_return_told_instead_of_the_yes_is_heard(told, words):  # noqa: F811
+    reply(told, "comprei mais 1 pacote de frango", CHICKEN, packs=1)
+    assert "ficaram com você" in reply(told, words, CHICKEN, yes=False)
+    reply(told, "nenhuma", CHICKEN, yes=False)
+    assert packs(told) == 0
+
+
+@pytest.mark.parametrize("words", ["sim, devolvi", "isso, devolvi tudo", "sim, devolvi todos"])
+def test_yes_i_gave_it_back_is_a_yes(told, words):  # noqa: F811
+    assert "nenhuma" in reply(told, "devolvi o frango", CHICKEN, yes=False)
+    assert reply(told, words, CHICKEN, yes=False) == ""
+    assert packs(told) == 0
+
+
+@pytest.mark.parametrize(
+    ("words", "fields"),
+    [
+        ("não, foram 3 e paguei 60", {"packs": 3, "paid": 60}),
+        ("não, foram só 3", {"packs": 3}),
+        ("não, comprei só 3", {"packs": 3}),
+    ],
+)
+def test_the_numbers_of_the_account_are_not_a_new_purchase(told, words, fields):  # noqa: F811
+    reply(told, "comprei mais 1 pacote de frango", CHICKEN, packs=1)
+    assert ALL in reply(told, words, CHICKEN, **fields)
+    assert reply(told, "3, paguei 60 reais", CHICKEN, packs=3, paid=60) == ""
+    assert packs(told) == 3 and not told.store.read().get("to_confirm")
+
+
+def test_a_question_that_she_said_no_to_is_not_asked_again(told):  # noqa: F811
+    asked = reply(told, "comprei mais 1 pacote de frango", CHICKEN, packs=1)
+    first = reply(told, "não, foram 3", CHICKEN, packs=3)
+    assert first != asked
+    assert ALL in reply(told, "não, foram 3", CHICKEN, packs=3)
+
+
+@pytest.mark.parametrize(
+    "words", ["fiquei com 1, 20 reais", "1, 20 reais", "fiquei com 1 pacote, 20 reais", "fiquei com um, vinte reais"]
+)
+def test_the_count_that_stayed_is_heard_when_the_list_asks_the_same(chicken, words):  # noqa: F811
+    reply(chicken, "comprei 2 pacotes de frango", CHICKEN, packs=2)
+    assert "ficaram com você" in reply(chicken, "devolvi 1 pacote de frango", CHICKEN, yes=False, packs=1)
+    if ask := reply(chicken, words, CHICKEN, packs=1, paid=20):
+        assert "comprou 1 embalagem" in ask
+        reply(chicken, "sim", CHICKEN)
+    assert purchases_of(chicken, "frango") == [(1, "20")]
+
+
+def test_the_sum_of_two_purchases_answers_how_many_more(told):  # noqa: F811
+    told.asks("Além do que você já tinha me contado, quantas embalagens de peito de frango você comprou?")
+    asked = reply(told, "3 da primeira vez e mais 2 agora", CHICKEN, packs=5)
+    assert "você comprou 5 embalagens de peito de frango e pagou R$ 100,00" in asked
+
+
+def test_none_closes_the_question_of_how_many(table):
+    table.kitchen_is_ready()
+    price(table, CHICKEN, 20)
+    table.escondidinho(ingredients=[{"name": CHICKEN, "quantity": 3, "unit": "kg"}])
+    assert "Quantas" in reply(table, "comprei 1 pacote de frango, paguei 23 reais", CHICKEN)
+    assert reply(table, "nenhum", CHICKEN, yes=False) == ""
+    assert not table.store.read()["to_confirm"] and packs(table) == 0
+
+
+def test_a_purchase_told_while_quantas_is_open_does_not_take_its_place(told):  # noqa: F811
+    assert "Além do que" in reply(told, "agora comprei 1 pacote de frango por 18 reais", CHICKEN, packs=1, paid=18)
+    asked = reply(told, "comprei mais 2 pacotes de frango", CHICKEN, packs=2)
+    assert asked.startswith("No total") and packs(told) == 3
+
+
+def test_bought_is_not_what_stayed(told):  # noqa: F811
+    """She gave everything back and bought 3 again, by another price."""
+    assert "ficaram com você" in reply(told, "devolvi um frango", CHICKEN, yes=False)
+    assert "você comprou 3 embalagens de peito de frango e pagou R$ 60,00, certo?" in reply(
+        told, "comprei 3 pacotes de frango", CHICKEN, packs=3
+    )
+
+
+@pytest.mark.parametrize(
+    ("words", "mine", "other"),
+    [
+        ("comprei 3 frangos e comprei 3 pacotes de costela, paguei 63 reais", set(), {63}),
+        ("comprei 2 pacotes de frango, paguei 43 reais e peguei mais 3 pacotes de costela", {43}, set()),
+        ("comprei frango e costela, paguei 43 no frango e 60 na costela", {43}, {43, 60}),
+        ("paguei 45 no frango", {45}, set()),
+        ("comprei 1 pacote de frango, paguei 18", {18}, set()),
+    ],
+)
+def test_a_price_belongs_to_the_item_that_she_named_before_it(words, mine, other):
+    heard, names = proof.Heard("s1", 0, words, words), {CHICKEN, RIBS}
+    assert shopping_talk.told_prices(heard, CHICKEN, names) == mine
+    assert shopping_talk.told_prices(heard, RIBS, names) <= other
+
+
+def test_the_answer_about_one_item_is_not_an_answer_about_the_other(pair):
+    turn(pair, "devolvi 1 creme de leite", [{"ingredient": CREAM}], yes=False)
+    pair.asks("No total, quantas embalagens de creme de leite ficaram com você, e quanto pagou?")
+    turn(pair, "2, paguei 9 reais", [{"ingredient": CREAM, "packs": 2, "paid": 9}, {"ingredient": "requeijão"}])
+    assert purchases_of(pair, "requeijão") == [(1, "10")] and purchases_of(pair, "leite") == [(2, "9")]

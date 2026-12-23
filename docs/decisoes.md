@@ -585,13 +585,15 @@ ia junto. Agora a pergunta fica guardada no estado, e só o sim ao total lido gr
 - "não, foram 2", "sim, mas paguei 85" ou "acho que sim" nunca gravam. Cada uma vira outra pergunta, com o total corrigido, ou a mesma de novo;
 - o dinheiro da pergunta aberta fica separado. Enquanto ela não responde, o agente não aceita um prato que só cabe sem ele, e o alerta volta em toda
   mensagem. Se a conta mudou no meio tempo, a pergunta é refeita com o total de agora;
-- com dois itens na mesma fala, cada um tem a sua pergunta, e o que está claro é guardado;
+- com dois itens na mesma fala, cada um tem a sua pergunta. O sim vale para o item da pergunta que ela leu, mesmo que o modelo envie os dois;
+- outra compra contada enquanto uma pergunta espera não toma o lugar da primeira: o agente lê o total ou pergunta quanto foi ao todo;
+- a pergunta que ela negou não volta igual;
 - preço ou quantidade que ela falou e o modelo deixou de enviar é recusado, para o valor da lista não entrar no lugar do dela;
 - quem devolve uma parte e conta tudo, como em "devolvi 1, fiquei com 2 e paguei 40", lê o total novo. Se falta um número, a pergunta é quantas ficaram e
   quanto pagou. "Você já comprou?" não serve para o que já está na conta. Esse caso veio de uma conversa com o modelo real.
 
-Além dos exemplos, um teste sorteia conversas em que uma Dona Maria simulada só diz a verdade e responde a cada pergunta. No fim, a conta precisa ser
-igual ao que ela pagou.
+Além dos exemplos, um teste sorteia conversas em que uma Dona Maria simulada só diz a verdade, às vezes sobre dois itens de uma vez, e às vezes conta
+outra coisa em vez de responder. No fim, a conta precisa ser igual ao que ela pagou. Foi ele que achou os últimos casos, antes da revisão seguinte.
 
 **Pacote mais leve.** Até 15% abaixo do peso planejado, o pacote conta como o da lista. O que ainda falta para o prato não pede outra compra.
 

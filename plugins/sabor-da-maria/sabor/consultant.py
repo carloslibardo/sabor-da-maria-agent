@@ -709,11 +709,18 @@ class Consultant:
             try:
                 self._she_says(heard, {k: n for k, n in names.items() if k not in answers and k not in returned}, others, wanted)
             except SaborError as refused:
-                for key, name in names.items():
-                    receipts.still_open(books.state, key, name) if key not in answers and key not in returned else None
-                names, unsaved = {k: n for k, n in names.items() if k in answers or k in returned}, [refused]
-                if not names:
-                    raise
+                replied = [
+                    k
+                    for k, n in names.items()
+                    if shopping_talk.answers(heard, n, others) and self._verdict(heard, n, others, wanted) == wanted
+                ]
+                clear = {k: n for k, n in names.items() if k in answers or k in returned or k in replied}
+                open_too = [q for k, n in names.items() if k not in clear and (q := receipts.still_open(books.state, k, n))]
+                if not clear:
+                    raise (open_too or [refused])[0] from None
+                spoken = any(shopping_talk.named(heard.message, n, others) for k, n in names.items() if k not in clear)
+                unsaved = open_too or ([refused] if spoken else [])
+                names = clear  # her yes is about the question that she read, and the others are asked next
             packaging = ""
         else:
             on_offer = {k: o["name"] for k, o in books.state["offers"].items()}
@@ -816,7 +823,12 @@ class Consultant:
         if total := agreement.agreed(heard, name, others):
             return shopping_talk.BOUGHT if total.packs else shopping_talk.NOT_BOUGHT
         verdict = shopping_talk.said(heard, name, others)
-        if wanted == shopping_talk.BOUGHT and (shopping_talk.stayed(heard) is not None or shopping_talk.stayed_weight(heard)):
+        counts = shopping_talk.stayed(heard) is not None or shopping_talk.stayed_weight(heard)
+        if (
+            wanted == shopping_talk.BOUGHT
+            and counts
+            and shopping_talk.answers(heard, name, [o for o in others if norm(o) != norm(name)])
+        ):
             return wanted  # "Devolvi 1, fiquei com 2"
         if (
             wanted == shopping_talk.NOT_BOUGHT

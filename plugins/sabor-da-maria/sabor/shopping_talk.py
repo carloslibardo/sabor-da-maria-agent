@@ -101,6 +101,7 @@ _PAID = re.compile(
 _NOT_PAID = re.compile(
     r"\b(sobr\w+|troco|tenho|temos|falta\w*|tinha|resta\w*|custa|custam|desconto|economiz\w+|barat\w+|car[oa])\b"
 )
+_PRICE_OF = re.compile(r"(?:(?:reais|real|contos?) )?(?:so )?(?:n[oa]s?|pel[oa]s?|d[eoa]s?|em)\b")  # "43 reais na costela"
 _NEXT_ITEM = re.compile(rf"\s+e\s+(?=\w+\s+(?:d[oa]s\s+)?{PACKAGE})", re.IGNORECASE)
 _BY_SIZE = re.compile(r"\b(cada|o|por|no|pelo) (quilo|kilo|kg|litro)\b")
 _BESIDE = set(
@@ -197,7 +198,9 @@ def adds_up(heard: proof.Heard, packs: int | None) -> bool:
     """ "No total, quantas?" "3 da primeira vez e mais 2 agora": the total is the sum."""
     words = _PRICE.sub(" ", " ".join(_now(heard.message))).split()
     counts = [n for w in words if (n := proof.number_word(w)) is not None]
-    return asked_total(heard) and len(counts) > 1 and packs == sum(counts)
+    asked = _question(heard.asked)
+    how_many = asked_total(heard) or bool(_MORE_ASKED.search(asked) and _HOW_MANY.search(asked))
+    return how_many and len(counts) > 1 and packs == sum(counts)
 
 
 def says_total(heard: proof.Heard) -> bool:
@@ -206,6 +209,10 @@ def says_total(heard: proof.Heard) -> bool:
 
 def says_no(heard: proof.Heard) -> bool:
     return _negates(norm(plain_speech(heard.message)))
+
+
+def says_only(heard: proof.Heard) -> bool:
+    return bool(_ONLY.search(norm(plain_speech(heard.message))))
 
 
 def adds(heard: proof.Heard) -> bool:
@@ -311,6 +318,10 @@ def nothing_more(heard: proof.Heard) -> bool:
 
 def says_not_bought(heard: proof.Heard) -> bool:
     return any(_verb(words) == NOT_BOUGHT for words in _now(heard.message))
+
+
+def says_bought(heard: proof.Heard) -> bool:
+    return any(_verb(words) == BOUGHT for words in _now(heard.message))
 
 
 def only_those(heard: proof.Heard, name: str, others: Collection[str]) -> bool:
@@ -419,17 +430,29 @@ def maybe_each(heard: proof.Heard, name: str, others: Collection[str]) -> set[De
 
 
 def told_prices(heard: proof.Heard, name: str, others: Collection[str]) -> set[Decimal]:
-    """Money that she says this cost, also when the model left it out."""
-    others, found = [o for o in others if not _stems(o) & _stems(name)], set()
+    """Money that she says this cost, also when the model left it out. A price goes with the last thing that she named before it."""
+    others, found, owner = [o for o in others if not _stems(o) & _stems(name)], set(), ""
     for part in (part for clause in proof.clauses(heard.message) for part in _NEXT_ITEM.split(clause.raw)):
         text = norm(part)
-        if _names(text, others) or _NOT_PAID.search(text) or _NOT_NOW.search(text):
-            continue
-        for match in _PAID.finditer(part):
-            word = next(g for g in match.groups() if g)
-            value = Decimal(word.replace(",", ".")) if word[0].isdigit() else proof.number_word(norm(word))
-            found |= {Decimal(value)} if value else set()
+        if not (_NOT_PAID.search(text) or _NOT_NOW.search(text)):
+            for match in _PAID.finditer(part):
+                before, after = _whose(part[: match.start()], name, others), part[match.end() :]
+                next_to = _whose(after, name, others)[:1]
+                if not before and not _PRICE_OF.match(norm(after)) and owner:
+                    next_to = [owner]  # "Comprei o frango, paguei 43 e peguei 3 de costela"
+                near = before[-1:] or next_to
+                word = next(g for g in match.groups() if g)
+                value = Decimal(word.replace(",", ".")) if word[0].isdigit() else proof.number_word(norm(word))
+                if value and (near[0] if near else owner) != "other":
+                    found.add(Decimal(value))
+        owner = (_whose(part, name, others) or [owner])[-1]
     return found
+
+
+def _whose(text: str, name: str, others: Collection[str]) -> list[str]:
+    """The things that a piece of the message names, in order: this item, or another one."""
+    marks = ["mine" if _stems(w) & _stems(name) else "other" if _names(w, others) else "" for w in norm(text).split()]
+    return [m for m in marks if m]
 
 
 def pieces_of(heard: proof.Heard, name: str) -> int | None:

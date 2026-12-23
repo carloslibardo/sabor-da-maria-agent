@@ -145,6 +145,8 @@ def _yes(heard: proof.Heard) -> bool:
     words = norm(plain_speech(heard.message))
     if (now := _NOW.search(heard.asked)) and (more := re.search(r"\bmais (\w+)", words)) and _same_count(more[1], now[0]):
         words = words.replace(more[0], " ")  # "isso, comprei mais 1"
+    if _NONE.search(norm(heard.asked)):
+        words = re.sub(r"\bdevolvi( tudo| todos| todas)?\b", " ", words)  # "sim, devolvi"
     if _NOT_ONLY_YES.search(words) or "?" in heard.message or not confirm.may_be_yes(heard.message, heard.asked):
         return False
     return not shopping_talk.unknown_beside(words, confirm.YES_WORDS | _SAYS_AGAIN)
