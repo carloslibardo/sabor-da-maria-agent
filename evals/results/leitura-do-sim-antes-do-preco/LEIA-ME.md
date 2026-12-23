@@ -1,8 +1,8 @@
 # Leitura do sim que veio antes do preço
 
 23 de dezembro de 2026, `claude-opus-5-5`, pela assinatura. São 42 conversas curtas, escritas e rotuladas à mão antes de rodar: ela diz sim ao prato
-quando ainda falta um preço, e a última mensagem fecha (`lift`) ou não fecha (`keep`). 20 das 33 que não fecham são recusadas antes pelas regras;
-as outras chegam ao leitor em uso real, e são as que importam.
+quando ainda falta um preço, e a última mensagem fecha (`lift`) ou não fecha (`keep`). 23 das 33 que não fecham são recusadas antes pelas regras;
+as outras dez chegam ao leitor em uso real, e são as que importam.
 
 | Medida | Deviam ficar e foram levantadas | Sins de verdade levantados |
 |---|---|---|
