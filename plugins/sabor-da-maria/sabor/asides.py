@@ -19,17 +19,19 @@ _MONEY = "sobra sobram sobrou resta restam restou saldo"
 _KNOWN = set(
     f"{_MONEY} quanto qual tenho tem temos falta gastar posso podemos dinheiro reais r limite orcamento"
     " eu a gente voce vc o os do dos no na de da pra para pro ate ainda ja agora entao hoje e mas ai so total disponivel livre"
-    " me diz diga dizer fala fale falar conta contar logo pode quero queria saber disse falou moca moco querida amiga por favor mesmo meu".split()
+    " me diz diga dizer fala fale falar conta contar logo pode quero queria saber disse falou moca moco querida amiga por favor mesmo meu"
+    " que mim alguma coisa proximo prato".split()
 )
 # With these words only, it is a question about her money.
 _ABOUT_MONEY = re.compile(
     rf"\b(?:{'|'.join(_MONEY.split())})\b|\bquanto\b.*\b(?:tenho|tem|temos|falta|gastar|gastei|gastamos|dinheiro)\b|\b(?:tenho|tem) dinheiro\b"
-    rf"|\b(?:tinha|tenho) (?:r )?{int(BUDGET)} (?:reais )?(?:para|pra) (?:eu )?gastar\b"
+    rf"|\b(?:tinha|tenho) (?:r )?{int(BUDGET)} (?:reais )?(?:para|pra) (?:eu )?gastar\b|\bpassei dos (?:r )?{int(BUDGET)}\b|\bja gastei tudo$"
 )
 # Known only in this place: the budget as the budget, "gastei" after "quanto", and "não me disse". "Gastei 80" alone is a purchase.
 _IN_PLACE = re.compile(
     rf"\bnao me (?=disse|falou)|\bquanto (?:eu |ja |a gente |ainda )*(?:gastei|gastamos)\b|\bdos (?:meus )?(?:r )?{int(BUDGET)}\b"
     rf"|\b(?:tinha|tenho) (?:so )?(?:r )?{int(BUDGET)} (?:reais )?(?=(?:para|pra) (?:eu )?gastar)"
+    rf"|\bpassei dos (?:r )?{int(BUDGET)}\b|\bja gastei tudo$|(?<=falta )(?:para|pra|pros) (?:chegar (?:em|aos|nos) )?(?:os )?(?:r )?{int(BUDGET)}\b"
 )
 _OTHER_TALK = re.compile(
     r"(?:voce )?(?:pode|consegue) me (?:falar|dizer|contar)|(?:e )?nao precisa (?:me )?perguntar(?: de novo| mais| outra vez)*"

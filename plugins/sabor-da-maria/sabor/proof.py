@@ -277,6 +277,7 @@ _WORDS = {
     **{"sessenta": 60, "setenta": 70, "oitenta": 80, "noventa": 90, "cem": 100, "cento": 100, "duzentos": 200, "trezentos": 300},
     **{"quatrocentos": 400, "quinhentos": 500, "seiscentos": 600, "setecentos": 700, "oitocentos": 800, "novecentos": 900},
 }
+NUMBER_WORDS = tuple(_WORDS)
 
 
 @dataclass(frozen=True)

@@ -67,7 +67,7 @@ def save(state: dict, sale: Sale) -> Decimal:
     else:
         old, new, closes = _by_the_list(state, sale, mine)
     if paid is None:
-        _price_left_out(sale, new or again or [r for r in mine if not r.get("cooked")])
+        _price_left_out(sale, new or again or [r for r in mine if not r.get("cooked")], mine)
     _read_back(state, sale, mine, old, new, paid, same_message=bool(again))
     if not (new or closes or again) and (ask := still_open(state, sale.item, sale.name)):
         raise ask
@@ -122,14 +122,17 @@ def still_open(state: dict, item: str, name: str) -> Unanswered | None:
     return None
 
 
-def _price_left_out(sale: Sale, rows: list[dict]) -> None:
+def _price_left_out(sale: Sale, rows: list[dict], mine: list[dict]) -> None:
     """She said what it cost, and the account would have another number."""
     said, total, packs = (
         shopping_talk.told_prices(sale.heard, sale.name, sale.others),
         _money(rows),
         sum(r["packs"] for r in rows),
     )
-    if said and rows and not any(total in (price, price * packs) for price in said):
+    # A number without the currency may be how many: "foi 2 no mercado e 1 na feira", "eram 2 pacotes, e não 3".
+    known = packs + sum(r["packs"] for r in mine)
+    said = said or {n for n in shopping_talk.bare_prices(sale.heard, sale.name, sale.others) if n > known}
+    if rows and not all(total in (price, price * packs) for price in said):
         raise SaborError(f"ela disse quanto pagou em {sale.name}", "envie em paid o total que ela pagou, com packs ou amount")
 
 

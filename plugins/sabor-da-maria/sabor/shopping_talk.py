@@ -98,8 +98,18 @@ _PAID = re.compile(
     r"|R\$\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?|\w+)\s+(?:reais|real|contos?)\b",
     re.IGNORECASE,
 )
+_SAID = (
+    rf"(?:\d+(?:[.,]\d{{1,2}})?|(?:{'|'.join(proof.NUMBER_WORDS)})(?:\s+e\s+(?:{'|'.join(proof.NUMBER_WORDS)}))*)(?![\w.,]*\d)\b"
+)
+# "Foi 65", "saiu por 65", "comprei o frango, 65": what it cost, without the currency. It may be a count too, so only the account can tell.
+_BARE_PRICE = re.compile(
+    rf"\b(?:foi|foram|saiu|sa[ií]ram|ficou|ficaram|total|tudo)\s+(?:(?:em|por|a|de|tudo|s[oó])\s+)*({_SAID})"
+    rf"(?!\s*(?:h|horas?|min\w*|dias?|semanas?|vez(?:es)?|kg|g|ml|l|quilos?|gramas?|litros?|pe[çc]as?|por[çc]\w+|pessoas?|d[eoa]s?|{PACKAGE})\b)"
+    rf"|(?<!\bdia )(?<!\b[àa]s )(?<!\bat[eé] )(?<!\b[dn]os )(?<!\bpra )(?<!\bpara )\b({_SAID})(?=\s*(?:$|(?:ao todo|tudo|cada|e|com|n[oa]s?|os|as|hoje|ontem)\b))",
+    re.IGNORECASE,
+)
 _NOT_PAID = re.compile(
-    r"\b(sobr\w+|troco|tenho|temos|falta\w*|tinha|resta\w*|custa|custam|desconto|economiz\w+|barat\w+|car[oa])\b"
+    r"\b(sobr\w+|troco|tenho|temos|falta\w*|tinha|resta\w*|custa|custam|(?<!com )(?<!com o )desconto|economiz\w+|mais (barat\w+|car[oa]))\b"
 )
 _PRICE_OF = re.compile(r"(?:(?:reais|real|contos?) )?(?:so )?(?:n[oa]s?|pel[oa]s?|d[eoa]s?|em)\b")  # "43 reais na costela"
 _NEXT_ITEM = re.compile(rf"\s+e\s+(?=\w+\s+(?:d[oa]s\s+)?{PACKAGE})", re.IGNORECASE)
@@ -448,22 +458,37 @@ def maybe_each(heard: proof.Heard, name: str, others: Collection[str]) -> set[De
 
 def told_prices(heard: proof.Heard, name: str, others: Collection[str]) -> set[Decimal]:
     """Money that she says this cost, also when the model left it out. A price goes with the last thing that she named before it."""
+    return _numbers_of(heard, name, others, _PAID)
+
+
+def bare_prices(heard: proof.Heard, name: str, others: Collection[str]) -> set[Decimal]:
+    """Numbers without the currency that stand where a price does: "comprei o frango, foi 65"."""
+    return _numbers_of(heard, name, others, _BARE_PRICE)
+
+
+def _numbers_of(heard: proof.Heard, name: str, others: Collection[str], pattern: re.Pattern) -> set[Decimal]:
     others, found, owner = [o for o in others if not _stems(o) & _stems(name)], set(), ""
     for part in (part for clause in proof.clauses(heard.message) for part in _NEXT_ITEM.split(clause.raw)):
         text = norm(part)
         if not (_NOT_PAID.search(text) or _NOT_NOW.search(text)):
-            for match in _PAID.finditer(part):
+            for match in pattern.finditer(part):
                 before, after = _whose(part[: match.start()], name, others), part[match.end() :]
                 next_to = _whose(after, name, others)[:1]
                 if not before and not _PRICE_OF.match(norm(after)) and owner:
                     next_to = [owner]  # "Comprei o frango, paguei 43 e peguei 3 de costela"
                 near = before[-1:] or next_to
                 word = next(g for g in match.groups() if g)
-                value = Decimal(word.replace(",", ".")) if word[0].isdigit() else proof.number_word(norm(word))
+                value = Decimal(word.replace(",", ".")) if word[0].isdigit() else _spelled(word)
                 if value and (near[0] if near else owner) != "other":
                     found.add(Decimal(value))
         owner = (_whose(part, name, others) or [owner])[-1]
     return found
+
+
+def _spelled(words: str) -> int | None:
+    """ "Sessenta e cinco" is 65."""
+    parts = [proof.number_word(w) for w in norm(words).split() if w != "e"]
+    return None if None in parts else sum(parts)
 
 
 def prices_by_name(heard: proof.Heard, name: str, others: Collection[str]) -> set[Decimal]:
