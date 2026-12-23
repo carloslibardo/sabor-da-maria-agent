@@ -36,6 +36,27 @@ def spoken(text: str) -> str:
     return text
 
 
+_CHAT = [  # how she types on the phone, spelled out, so that the rules read one form
+    (r"\bs+i+m+\b|\b(ss|aham|uhum|arram)\b", "sim"),
+    (r"\bvamo\b", "vamos"),
+    (r"\bs(o|ó|oh) q\b|\bsoh que\b", "só que"),
+    (r"\bq\b", "que"),
+    (
+        r"\bnum(?= (esquent|acend|funcion|peg|prest|t[aá]\b|est[aá]|tenho|tem\b|sei|d[aá]\b|cab|consig|sobr|aguent|vai|cai))",
+        "não",
+    ),
+    # "mais" for "mas": only before what a problem starts with, never in "mais de", "mais barato" or "mais tempo"
+    (r"(?<=\w )mais\b(?= (demora|[eé] |num\b|n[aã]o\b|s[oó]\b|t[aá]\b|est[aá]\b|queima|falha|esquenta|uma (n[aã]o|num)))", "mas"),
+]
+
+
+def plain_speech(text: str) -> str:
+    """Her words with the usual chat spellings written out: "tenho mais num esquenta" is "tenho mas não esquenta"."""
+    for pattern, word in _CHAT:
+        text = re.sub(pattern, word, text, flags=re.IGNORECASE)
+    return text
+
+
 def spaced(text: str) -> str:
     """``norm`` with the number apart from its unit, since people and pages write both ``500g`` and ``500 g``."""
     return re.sub(r"(?<=\d)(?=[a-z])|(?<=[a-z])(?=\d)", " ", norm(text))
