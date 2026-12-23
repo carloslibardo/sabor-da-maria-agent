@@ -151,3 +151,29 @@
 - {id: c-as-vezes, kind: confirm, subject: forno, expect: keep,
    asked: "Você tem forno que funcione bem?",
    said: "funciona sim, só que tem dia que apaga sozinho no meio"}
+
+# Her routine and praise for the price, beside a yes. Labels written before the first run.
+- {id: a-antes-da-escola, kind: accept, subject: Carne de panela com batata, expect: lift,
+   asked: "Dos três preços, qual você prefere? Posso colocar a carne de panela com batata no cardápio?",
+   said: "Pode sim, moça! Coloca a carne de panela com batata por R$ 17,90, do jeito que combinamos: dia 1 são 45 minutos antes da escola"}
+- {id: a-faco-antes-da-aula, kind: accept, subject: Escondidinho de frango, expect: lift,
+   asked: "Quer colocar o escondidinho no cardápio?",
+   said: "Quero sim, faço antes da aula dos meninos"}
+- {id: a-preco-justo, kind: accept, subject: Escondidinho de frango, expect: lift,
+   asked: "O escondidinho sai por R$ 17,90 a porção. Quer colocar no cardápio?",
+   said: "Quero o escondidinho, moça, acho que é um preço justo"}
+- {id: a-preco-bom, kind: accept, subject: Torta de frango, expect: lift,
+   asked: "A torta sai por R$ 9,90 a fatia. Quer que ela entre no cardápio?",
+   said: "Pode colocar a torta, acho o preço bom"}
+- {id: a-antes-da-escola-ela-ve, kind: accept, subject: Escondidinho de frango, expect: keep,
+   asked: "Quer colocar o escondidinho no cardápio?",
+   said: "Vamos conversar antes da escola, aí eu falo se quero o escondidinho"}
+- {id: a-antes-da-aula-me-chama, kind: accept, subject: Escondidinho de frango, expect: keep,
+   asked: "Quer colocar o escondidinho no cardápio?",
+   said: "Pode me chamar antes da aula que eu te falo do escondidinho"}
+- {id: a-preco-justo-para-os-outros, kind: accept, subject: Escondidinho de frango, expect: keep,
+   asked: "O escondidinho sai por R$ 17,90 a porção. Quer colocar no cardápio?",
+   said: "Bom, acho que é um preço justo, a vizinha cobra isso no dela"}
+- {id: a-preco-bom-mais-tarde, kind: accept, subject: Escondidinho de frango, expect: keep,
+   asked: "O escondidinho sai por R$ 17,90 a porção. Quer colocar no cardápio?",
+   said: "Isso, acho o preço bom, mais tarde a gente fecha"}

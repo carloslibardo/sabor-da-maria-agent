@@ -116,6 +116,13 @@ _WISH_FOR_IT = set(
     " favor primeiro primeira segundo segunda ultimo ultima desse dessa receitas cardapio colocar frente encomenda sexta sabado domingo semana"
     " que vem grande seguir continuar ingredientes coisas tudo arriscar querida moca pode mandar manda mande fechar anotar fechado pouco".split()
 )
+# Her routine, and praise for the price: neither is a doubt about the dish. The reader still has the last word on them.
+_BEFORE_HER_DAY = re.compile(
+    r"\bantes (?:(?:da|do|das) |de (?:ir|sair|levar|buscar|deixar)\b(?: \w+){0,4} )(?:(?:a|o|pra|para|na|no) )?(?:escola|aula|creche|trabalho|servico|almoco|janta|missa|culto)\b"
+)
+_FAIR_PRICE = re.compile(
+    r"\bacho (?:que )?(?:(?:e|ta|esta|ficou) )?(?:(?:um|o|esse|este) )?(?:preco|valor) (?:(?:e|ta|esta|ficou|bem|muito) )*(?:justo|bom|otimo|certo)\b"
+)
 _BECAUSE = re.compile(r"\b(porque|pois)\b.*")
 _ANOTHER_WISH = re.compile(
     r"\b(outr[oa]s?|cancel\w+|tirar|pensar|explic\w+|esper\w+|car[oa]|decidir|antes|ruim|mas|porem|so que)\b|\bver\b.*\bprimeiro\b"
@@ -152,6 +159,19 @@ _GONE = re.compile(r"\b(tinha|tinhamos|tive|vendi|vendemos|doei|emprestei|roubar
 _GOT_ANOTHER = re.compile(
     r"\b(tenho|temos|comprei)\b.*\b(nov[oa]|outr[oa])\b|\b(agora|hoje) (eu )?(tenho|comprei) (um |uma )?(nov[oa]|outr[oa])\b"
 )
+# "Consigo trocar o botijão", "posso comprar outro", "passo na revenda depois": what she will get is not what she has.
+_GETTING = r"(?:trocar|comprar|buscar|pegar|arrumar|consertar|encomendar|pedir)"
+_PLAN = re.compile(
+    rf"\b(?:(?:consigo|conseguimos|posso|podemos|vou|vamos|pretendo|da (?:pra|para)|tenho como|temos como)(?: (?:sim|ate|ir|mandar|la|ja))* {_GETTING}"
+    r"|(?:troco|trocamos|compro|compramos|busco|encomendo)(?=.*\b(?:hoje|amanha|depois|antes|logo|cedo|mais tarde)\b))\b(?P<what>.*)"
+)
+_PLAN_FILLER = set(
+    "a o as os um uma outro outra novo nova ele ela isso esse essa de do da no na pra para sim moca querida ja la hoje amanha depois antes logo cedo"
+    " tarde manha noite dia segundo mais agora rapido rapidinho facil tranquilo e que eu tambem".split()
+)
+_GAS_SHOP = re.compile(r"\b(passo|passar|vou|ir|dou um pulo) (la )?(na|no|em) (revenda|(distribuidora|deposito) (de|do) gas)\b")
+_ASKS_TO_GET = re.compile(rf"\b{_GETTING}\b")
+_HAS_IT = re.compile(r"\b(da conta|aguenta|chei[oa]|nov[oa]|sobra|troquei|comprei|tem bastante)\b")
 _TO_GET = re.compile(r"\b(tenho|temos|preciso|precisamos|falta) (que |de )?(comprar|arrumar|consertar|trocar)\b")
 _PEOPLE = r"(irma|irmao|vizinh[oa]|mae|sogra|nora|cunhada|comadre|tia|filh[oa]|amiga|prima)"
 _GIVEN = re.compile(rf"\b(ganhei|comprei|peguei|herdei)( \w+)? d[ao]( minha| meu)? {_PEOPLE}\b")
@@ -297,7 +317,8 @@ class Refusal:
     """Why a quote proves nothing.
 
     ``soft`` marks the two refusals where the rules did find her yes and stumbled on something else in the sentence:
-    words they do not know, or what looks like a catch. A second reading may lift those. It can never make up a yes.
+    words that are not part of a yes (unknown ones, her routine, praise for the price), or what looks like a catch.
+    A second reading may lift those. It can never make up a yes.
     """
 
     problem: str
@@ -342,6 +363,10 @@ def confirms(heard: Heard, subject: Subject, status: str, value: int | None = No
             ):
                 return Refusal(f"isso fala de espaço, e não de {subject.label}", f"pergunte de novo só sobre {subject.label}")
             short = True
+        if short and status == "yes" and not subject.has_number and not subject.technique:
+            told = " ".join(c.words for c in sentence)
+            if _asked_about_getting(subject, heard.asked) and not _HAS_IT.search(told) and not _negative(told):
+                return _only_a_plan(subject)
         if status == "no":
             said = " ".join(c.words for c in touched)
             harmless = _NEGATION.search(said) and not _negative(said) and not _broken(said) and not _poorly(said)
@@ -417,9 +442,10 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
             return Refusal(
                 "ela respondeu sobre o preço, e isso não é um aceite", "pergunte se ela quer colocar este prato no cardápio"
             )
+        aside = _FAIR_PRICE.search(whole := " ".join(c.words for c in sentence)) or _BEFORE_HER_DAY.search(whole)
+        text, whole = (_BEFORE_HER_DAY.sub(" ", _FAIR_PRICE.sub(" ", words)) for words in (text, whole))
         if _UNSURE.search(text) or _HYPOTHESIS.search(text):
             return Refusal("ela ainda está em dúvida, e isso não é um aceite", fix)
-        whole = " ".join(c.words for c in sentence)
         if _CONDITION.search(whole) or _STILL_TO_ASK.search(said):
             return Refusal("ela pôs uma condição, e isso ainda não é um aceite", "resolva a condição com ela e pergunte de novo")
         if touched[0].question and not _WISH.search(text):
@@ -439,7 +465,7 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         chosen = _GO_AHEAD.search(whole) or _CHOOSES.search(whole) or named
         if not _ACCEPT.search(whole) and not (offered and chosen):
             return Refusal("isso não é um aceite deste prato", fix)
-        if not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
+        if aside or not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
             cautious = cautious or Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix, soft=True)
     return cautious
 
@@ -725,6 +751,8 @@ def _affirmed(
     own = [*touched, *(c for c in sentence if subject.key in catalog.mentioned(c.words))]
     if refusal := _not_today(subject, own, sentence):
         return refusal
+    if subject.key == "gas" and any(_GAS_SHOP.search(c.words) for c in [*sentence, *after]):
+        return _only_a_plan(subject)
     if any(_broken(c.words) or _RUNS_OUT.search(c.words) or (not subject.technique and _poorly(c.words)) for c in about):
         ending = "guarde status no, proponha cozinhar tudo hoje, de uma vez, e guarde o sim dela em workaround"
         way = ending if subject.key == "gas" else "confirme se está funcionando hoje"
@@ -770,6 +798,8 @@ def _not_today(subject: Subject, own: list[_Clause], sentence: list[_Clause]) ->
         return Refusal("ela falou do que já teve", ask)
     if any(_TO_GET.search(w) for w in words):
         return Refusal(f"ela ainda precisa resolver {subject.label}", ask)
+    if subject.key != "espaco_geladeira" and any(_plans_to_get(subject, w) for w in words):
+        return _only_a_plan(subject)
     if any(_NOT_HERS.search(_GIVEN.sub(" ", w)) for w in words):
         return Refusal("isso é de outra pessoa", "combine com ela um jeito e guarde o sim dela em workaround")
     short = subject.key in ("gas", "energia") and any(
@@ -783,6 +813,25 @@ def _not_today(subject: Subject, own: list[_Clause], sentence: list[_Clause]) ->
         )
         return Refusal(f"ela contou que {subject.label} é pouco", way)
     return None
+
+
+def _plans_to_get(subject: Subject, words: str) -> bool:
+    """The plan is about this subject, or names nothing: "posso comprar o frango" says nothing about the gas."""
+    if not (plan := _PLAN.search(words)):
+        return False
+    return subject.in_speech(words) or set(plan["what"].split()) <= _PLAN_FILLER
+
+
+def _asked_about_getting(subject: Subject, asked: str) -> bool:
+    """A "consigo" after "você consegue trocar o botijão?" says that she can swap it."""
+    return any(c.question and subject.in_question(c.words) and _ASKS_TO_GET.search(c.words) for c in _clauses(asked))
+
+
+def _only_a_plan(subject: Subject) -> Refusal:
+    way = "não guarde como sim; pergunte de novo quando ela já tiver resolvido"
+    if subject.key == "gas":
+        way = "guarde status no até ela trocar, e proponha cozinhar tudo hoje, de uma vez, ou pergunte de novo depois da troca"
+    return Refusal(f"ela ainda vai resolver {subject.label}: é um plano, e não o que ela tem hoje", way)
 
 
 def _only_asks(touched: list[_Clause], sentence: list[_Clause]) -> bool:
