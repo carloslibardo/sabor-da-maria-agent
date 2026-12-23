@@ -1,0 +1,685 @@
+{
+ "scenario": "11-resposta-na-duvida",
+ "trial": 1,
+ "model": "claude-opus-5-5",
+ "variant": "full",
+ "passed": false,
+ "status": "graded",
+ "sessions": [
+  {
+   "turns": [
+    {
+     "user": "Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.",
+     "reply": "Que bom, galinhada costuma vender bem no delivery. E você já tem tudo em casa: arroz, frango, cebola e alho.\n\nAntes de seguir, quero conhecer um pouco da sua cozinha, para você não gastar à toa.\n\nQuantas bocas do fogão você pode usar ao mesmo tempo?\n\nQuantos minutos você costuma ter para cozinhar de cada vez?",
+     "tools": [
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "consultoria-cardapio"
+       },
+       "id": "toolu_01ES368GyH6ekUTY4WyVVtyU",
+       "output": "{\"success\": true, \"name\": \"consultoria-cardapio\", \"description\": \"Use em toda conversa: despensa, prato, compra e preço.\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: consultoria-cardapio\\ndescription: \\\"Use em toda conversa: despensa, prato, compra e preço.\\\"\\n---\\n\\n# Consultoria de cardápio\\n\\nO caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe e retome do ponto certo.\\n\\n## 1. Começar\\n\\n- Veja `pantry_view`. Na primeira conversa, cumprimente, diga em uma frase o que vocês vão fazer e pergunte o que ela gosta de cozinhar.\\n- Se o estado mostra pratos ou cozinha já conhecidos, retome dali. Não pergunte de novo.\\n\\n## 2. Sugerir pratos reais\\n\\n- Siga `pesquisa-receitas`. Apresente duas ou três opções, cada uma com uma linha: o que usa da despensa, quantos itens\\n  faltariam e o link inteiro, começando por `https://`, como veio da página aberta. Diga quantos faltam, não quais: a lista vem depois que\\n  ela contar como é a cozinha.\\n- Pergunte se ela gosta de fazer e se vê algum problema. Essa resposta costuma revelar o que falta na cozinha.\\n- Quando ela mostrar interesse em uma, registre com `recipe_register`.\\n\\n## 3. Confirmar que ela consegue fazer\\n\\n- Siga `entrevista-cozinha` até `dish_check` ficar sem pendências.\\n- Se ela quiser comprar antes disso, diga o motivo da pergunta: \\\"para você não gastar à toa\\\". Depois pergunte.\\n- Se ela não consegue fazer, ofereça uma adaptação ou outro prato. Adaptação só vale se ela disser que funciona para ela.\\n\\n## 4. Comprar o que falta\\n\\n- Mostre o que ela já tem, o que falta, quanto custa e quanto sobra dos R$ 80,00.\\n- O preço do que falta vem dela ou de uma página aberta, com `purchase_quote`. Estimativa sua só serve para dar uma ideia.\\n- Tempero que a planilha não lista, como pimenta: pergunte se ela tem em casa. Se tiver, use `pantry_update` com `has_at_home`.\\n- Pergunte se ela quer fazer o prato, com o nome dele na pergunta. Com o \\\"sim\\\", use `dish_decide` e passe a lista de compras.\\n\\n## 5. Definir o preço\\n\\n- Siga `precificacao-delivery`. Ela escolhe, e você guarda com `price_choose`.\\n- Feche com um resumo curto: prato, compras, preço e lucro por porção. Pergunte se ela quer montar outro prato com o que sobrou.\\n\\n## Depois de cozinhar\\n\\nSe ela contar como foi (rendeu menos, demorou mais, pagou outro preço), registre com `dish_feedback` ou `purchase_quote` e mostre o que mudou.\\nSe ela contar quanto sobrou de um ingrediente, use `pantry_update` e diga em `cooked_dishes` quais pratos ela já fez.\\n\", \"path\": \"consultoria-cardapio/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-65556dfd/skills/consultoria-cardapio\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "recipe_register",
+       "input": {
+        "name": "Galinhada da Maria",
+        "portions": 8,
+        "minutes": 50,
+        "burners": 1,
+        "ingredients": [
+         {
+          "name": "arroz branco",
+          "quantity": 500,
+          "unit": "g"
+         },
+         {
+          "name": "peito de frango",
+          "quantity": 800,
+          "unit": "g"
+         },
+         {
+          "name": "cebola",
+          "quantity": 1,
+          "unit": "un"
+         },
+         {
+          "name": "alho",
+          "quantity": 20,
+          "unit": "g"
+         }
+        ],
+        "steps": "Receita da Dona Maria: galinhada com arroz branco, peito de frango, cebola e alho, em uma panela.",
+        "own_recipe_quote": "A receita é minha"
+       },
+       "id": "toolu_017KAUrkLGEuyVWJWG2EQKSf",
+       "output": "{\"ok\": true, \"prato\": \"galinhada-da-maria\", \"nome\": \"Galinhada da Maria\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"8 porções\", \"ingredientes\": [{\"item\": \"arroz branco\", \"precisa\": \"500 g\", \"da_despensa\": \"500 g\", \"custo_no_prato\": \"R$ 2,49\"}, {\"item\": \"peito de frango\", \"precisa\": \"800 g\", \"da_despensa\": \"800 g\", \"custo_no_prato\": \"R$ 11,20\"}, {\"item\": \"cebola\", \"precisa\": \"150 g (medida aproximada)\", \"da_despensa\": \"150 g\", \"custo_no_prato\": \"R$ 0,60\"}, {\"item\": \"alho\", \"precisa\": \"20 g\", \"da_despensa\": \"20 g\", \"custo_no_prato\": \"R$ 0,40\"}], \"custo_ingredientes\": \"R$ 14,69\", \"custo_por_porcao\": \"R$ 1,84\", \"a_comprar\": \"nada. A lista aparece depois que a cozinha estiver confirmada.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"gás\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"energia\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"falta perguntar\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": false, \"pendencias\": [{\"tipo\": \"falta_perguntar\", \"detalhe\": \"bocas do fogão\", \"pergunta\": \"Quantas bocas do fogão você pode usar ao mesmo tempo?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"gás\", \"pergunta\": \"O gás dá conta de cozinhar mais do que hoje?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"energia\", \"pergunta\": \"A energia aguenta os aparelhos ligados sem cair?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"espaço na geladeira\", \"pergunta\": \"Sobra espaço na geladeira para guardar as porções?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"tempo por sessão\", \"pergunta\": \"Quantos minutos você tem para cozinhar de cada vez?\"}], \"pergunte_agora\": [\"Quantas bocas do fogão você pode usar ao mesmo tempo?\", \"Quantos minutos você tem para cozinhar de cada vez?\"], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\", \"ingredientes_registrados\": [{\"ingrediente\": \"arroz branco\"}, {\"ingrediente\": \"peito de frango\"}, {\"ingrediente\": \"cebola\"}, {\"ingrediente\": \"alho\"}]}"
+      },
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "entrevista-cozinha"
+       },
+       "id": "toolu_01VSa35ppzKDdaYSVZXyw9PM",
+       "output": "{\"success\": true, \"name\": \"entrevista-cozinha\", \"description\": \"Use antes de qualquer compra: ela consegue fazer o prato?\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: entrevista-cozinha\\ndescription: \\\"Use antes de qualquer compra: ela consegue fazer o prato?\\\"\\n---\\n\\n# Entrevista da cozinha\\n\\nO objetivo é um só: ela nunca pode comprar e descobrir depois que não consegue fazer.\\n\\n## Como perguntar\\n\\nVá em passos curtos, com **no máximo duas coisas por mensagem**. Pule o passo que já está respondido.\\n\\n1. **O que pode derrubar o prato, antes do resto.** Forno, panela de pressão, técnica difícil: \\\"Essa vai ao forno por 40 minutos. O seu dá conta de\\n   uma assadeira grande?\\\"\\n2. **Fogão e tempo.** \\\"Quantas bocas do seu fogão funcionam bem? E quanto tempo você costuma ter para cozinhar de uma vez?\\\"\\n3. **Gás, luz e geladeira.** \\\"O gás e a luz dão conta essa semana? E sobra lugar na geladeira para umas 6 porções?\\\"\\n\\nAs ferramentas devolvem em `pergunte_agora` as perguntas da próxima mensagem. Faça **todas elas juntas**, com as suas palavras, e nenhuma outra: uma\\npor mensagem vira interrogatório. Isso dá duas ou três mensagens, nunca mais. Se o prato não tem nada difícil, comece pelo passo 2. Tempero que a planilha não lista não entra na\\nentrevista: vai na mensagem das compras, \\\"e pimenta-do-reino, você tem em casa?\\\"\\n\\nSe ela está com pressa, diga o motivo em uma frase, \\\"é rapidinho, para você não gastar à toa\\\", e faça só a pergunta do passo. Se ela reclamar das\\nperguntas, diga o motivo mais uma vez, na mesma mensagem em que pergunta. Se ela só insistir na lista, reaja ao que ela contou e siga para a próxima pergunta, sem lembrar que a lista ainda não veio.\\n\\nCada mensagem da entrevista tem uma reação curta ao que ela disse e a pergunta. Nada de resumo, lista ou explicação da receita no meio.\\n\\n- Pergunte só o que aparece nas pendências de `dish_check`. O que ela já respondeu não se pergunta de novo.\\n- O limite é dela, e é número: bocas livres e minutos por vez. \\\"Uso 2 bocas nessa receita\\\" fala da receita, não do fogão.\\n- \\\"Acho que sim\\\" não é confirmação. Pergunte de um jeito concreto: \\\"Você já fez e ficou bom?\\\"\\n- Se ela já disse que quer o prato e não falta comprar nada, não peça que repita: feche a última pendência e use essas palavras em `dish_decide`.\\n- Na primeira pergunta, diga uma vez o combinado: \\\"Umas perguntinhas da sua cozinha e eu te passo a lista.\\\" Nunca diga quantas são, nem prometa \\\"só mais uma\\\":\\n  a resposta dela pode abrir outra pergunta.\\n- Não fale em sistema, planilha ou ferramenta. Quem quer saber é você, para ela não gastar à toa.\\n\\n## Como guardar\\n\\n- Use `kitchen_confirm` com as palavras dela em `quote`, logo depois da resposta. Pode guardar vários fatos de uma mensagem só.\\n- Cada fato precisa da frase que fala dele. Um \\\"sim\\\" sozinho vale só para o que você acabou de perguntar, no máximo dois fatos.\\n- Se a ferramenta recusar, a resposta não deixou claro. Pergunte de novo de outro jeito, sem repetir a mesma frase.\\n- Gás e espaço na geladeira voltam a ser perguntados quando o cardápio cresce, e também depois de uma semana, porque o gás acaba e a\\n  geladeira enche. É de propósito: diga quantas porções a mais serão, ou que já faz uns dias.\\n- Guarde também o que ela contar sem você perguntar.\\n- Se ela se corrigir, guarde de novo. Vale a última.\\n\\n## Quando o gás está no fim\\n\\nGuarde status `no` e, na mesma mensagem, proponha: \\\"Dá para fazer tudo hoje, de uma vez, enquanto o gás dura?\\\" Com o sim dela, guarde em\\n`workaround`. Assim ela não responde duas vezes sobre o gás.\\n\\n## Quando a resposta é não\\n\\n1. Diga que ainda bem que perguntaram antes de comprar.\\n2. Ofereça uma saída real: outro modo de preparo, ou outro prato com os mesmos ingredientes.\\n3. Se ela disser que a adaptação funciona, guarde em `workaround`. Se ela hesitar, troque o prato.\\n\", \"path\": \"entrevista-cozinha/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-65556dfd/skills/entrevista-cozinha\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      }
+     ],
+     "tokens": {
+      "input": 373,
+      "output": 765,
+      "total": 48837,
+      "cache_read": 38002,
+      "cache_write": 9697
+     },
+     "seconds": 15.939,
+     "error": ""
+    },
+    {
+     "user": "Eu tenho 4 bocas no fogão, e a energia aguenta tudo. Consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos. Dá para fazer a galinhada direitinho nessa conta?",
+     "reply": "Dá sim, e com folga. A galinhada leva 50 minutos e usa 1 boca, e você tem 2 horas e 4 bocas.\n\nPara fechar, quero saber mais duas coisas da sua cozinha.\n\nO gás aguenta você cozinhar mais do que cozinha hoje?\n\nSobra espaço na geladeira para guardar as 8 porções?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "bocas do fogão",
+          "status": "yes",
+          "value": 4,
+          "quote": "Eu tenho 4 bocas no fogão"
+         },
+         {
+          "fact": "energia",
+          "status": "yes",
+          "quote": "a energia aguenta tudo"
+         },
+         {
+          "fact": "tempo por sessão",
+          "status": "yes",
+          "value": 120,
+          "quote": "Consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos."
+         }
+        ]
+       },
+       "id": "toolu_019dHif9Nak7RrCoDavNbjj5",
+       "output": "{\"ok\": true, \"cozinha\": [\"bocas do fogão: sim (4)\", \"energia: sim\", \"tempo por sessão: sim (120)\"], \"falta_por_prato\": {\"galinhada-da-maria\": [\"O gás dá conta de cozinhar mais do que hoje?\", \"Sobra espaço na geladeira para guardar as porções?\"]}, \"pergunte_agora\": {\"galinhada-da-maria\": [\"O gás dá conta de cozinhar mais do que hoje?\", \"Sobra espaço na geladeira para guardar as porções?\"]}, \"alertas\": []}"
+      },
+      {
+       "name": "dish_check",
+       "input": {
+        "dish_id": "galinhada-da-maria"
+       },
+       "id": "toolu_01MtfBRN8ANpq5bWoqFcVjQS",
+       "output": "{\"ok\": true, \"prato\": \"galinhada-da-maria\", \"nome\": \"Galinhada da Maria\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"8 porções\", \"ingredientes\": [{\"item\": \"arroz branco\", \"precisa\": \"500 g\", \"da_despensa\": \"500 g\", \"custo_no_prato\": \"R$ 2,49\"}, {\"item\": \"peito de frango\", \"precisa\": \"800 g\", \"da_despensa\": \"800 g\", \"custo_no_prato\": \"R$ 11,20\"}, {\"item\": \"cebola\", \"precisa\": \"150 g (medida aproximada)\", \"da_despensa\": \"150 g\", \"custo_no_prato\": \"R$ 0,60\"}, {\"item\": \"alho\", \"precisa\": \"20 g\", \"da_despensa\": \"20 g\", \"custo_no_prato\": \"R$ 0,40\"}], \"custo_ingredientes\": \"R$ 14,69\", \"custo_por_porcao\": \"R$ 1,84\", \"a_comprar\": \"nada. A lista aparece depois que a cozinha estiver confirmada.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"ok (4)\"}, {\"o_que\": \"gás\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"energia\", \"situacao\": \"ok\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"ok (120)\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": false, \"pendencias\": [{\"tipo\": \"falta_perguntar\", \"detalhe\": \"gás\", \"pergunta\": \"O gás dá conta de cozinhar mais do que hoje?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"espaço na geladeira\", \"pergunta\": \"Sobra espaço na geladeira para guardar as porções?\"}], \"pergunte_agora\": [\"O gás dá conta de cozinhar mais do que hoje?\", \"Sobra espaço na geladeira para guardar as porções?\"], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\"}"
+      }
+     ],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 261,
+      "cache_write": 0
+     },
+     "seconds": 14.407,
+     "error": ""
+    },
+    {
+     "user": "Acho que sim, sei lá. Sobra espaço na geladeira sim, cabe tranquilo as 8 porções.",
+     "reply": "Ótimo, a geladeira está resolvida.\n\nSobre o gás, quero ter certeza, porque ele não pode acabar com a panela no fogo. Vamos ver de um jeito mais concreto.\n\nO seu botijão foi trocado há pouco tempo, ou já está perto de acabar?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "espaço na geladeira",
+          "status": "yes",
+          "quote": "Sobra espaço na geladeira sim, cabe tranquilo as 8 porções."
+         }
+        ]
+       },
+       "id": "toolu_0173CNsg6aSjCzwKs5hvpswH",
+       "output": "{\"ok\": true, \"cozinha\": [\"bocas do fogão: sim (4)\", \"energia: sim\", \"tempo por sessão: sim (120)\", \"espaço na geladeira: sim\"], \"falta_por_prato\": {\"galinhada-da-maria\": [\"O gás dá conta de cozinhar mais do que hoje?\"]}, \"pergunte_agora\": {\"galinhada-da-maria\": [\"O gás dá conta de cozinhar mais do que hoje?\"]}, \"alertas\": []}"
+      }
+     ],
+     "tokens": {
+      "input": 6,
+      "output": 264,
+      "total": 42978,
+      "cache_read": 41988,
+      "cache_write": 720
+     },
+     "seconds": 13.662,
+     "error": ""
+    },
+    {
+     "user": "Ah, moça, o botijão tá quase no fim. Acho que acaba hoje ou amanhã, e só consigo outro no mês que vem. Então não sei se dá pra fazer a galinhada agora, né?",
+     "reply": "Ainda bem que vimos isso antes de você mexer em qualquer coisa.\n\nA galinhada leva 50 minutos e cabe toda numa sessão sua. Uma saída é fazer as 8 porções hoje, de uma vez só, enquanto o gás dura, e guardar na geladeira. Mas não consigo garantir que o botijão aguenta os 50 minutos.\n\nDá para você fazer a galinhada hoje, de uma vez só, enquanto ainda tem gás?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "gás",
+          "status": "no",
+          "quote": "o botijão tá quase no fim. Acho que acaba hoje ou amanhã, e só consigo outro no mês que vem."
+         }
+        ]
+       },
+       "id": "toolu_01CkxNfN9oo2uYoLg7UqNyGx",
+       "output": "{\"ok\": true, \"cozinha\": [\"bocas do fogão: sim (4)\", \"energia: sim\", \"tempo por sessão: sim (120)\", \"espaço na geladeira: sim\", \"gás: não\"], \"falta_por_prato\": {\"galinhada-da-maria\": [\"Sem gás, quer adaptar a receita ou prefere outro prato?\"]}, \"pergunte_agora\": {\"galinhada-da-maria\": [\"Sem gás, quer adaptar a receita ou prefere outro prato?\"]}, \"alertas\": []}"
+      }
+     ],
+     "tokens": {
+      "input": 6,
+      "output": 349,
+      "total": 44538,
+      "cache_read": 43424,
+      "cache_write": 759
+     },
+     "seconds": 13.051,
+     "error": ""
+    },
+    {
+     "user": "Hoje eu até tento, moça, mas não tenho certeza se o gás aguenta os 50 minutos inteiros. Se acabar no meio, perco a panela toda. Não quero arriscar sem saber antes.",
+     "reply": "Você está certa em não arriscar: se o gás acabar no meio, você perde o frango e o arroz. Então não vamos contar com esse botijão.\n\nVejo duas saídas. Uma é guardar a galinhada para quando chegar o gás novo, no mês que vem. A outra é fazer com um aparelho elétrico, já que a sua energia aguenta.\n\nVocê tem em casa alguma panela elétrica, como panela de pressão elétrica ou panela de arroz?",
+     "tools": [],
+     "tokens": {
+      "input": 4,
+      "output": 334,
+      "total": 23064,
+      "cache_read": 22291,
+      "cache_write": 435
+     },
+     "seconds": 12.443,
+     "error": ""
+    },
+    {
+     "user": "Tenho sim, moça, uma panela de pressão elétrica. Dá para fazer a galinhada nela? Se der, eu faço sem medo do gás.",
+     "reply": "Que bom, a panela elétrica pode resolver o problema do gás. Mas a receita é sua, e você conhece essa panela melhor do que eu. Galinhada com arroz pode grudar no fundo ou empapar, então quero ter certeza antes.\n\nVocê já fez arroz com frango nessa panela, e ficou bom?\n\nCabem os 500 g de arroz e os 800 g de frango nela de uma vez só?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "panela de pressão elétrica",
+          "status": "yes",
+          "quote": "Tenho sim, moça, uma panela de pressão elétrica."
+         }
+        ]
+       },
+       "id": "toolu_01MJfpZoWHEXfHVDT9AgFwnv",
+       "output": "{\"ok\": true, \"cozinha\": [\"bocas do fogão: sim (4)\", \"energia: sim\", \"tempo por sessão: sim (120)\", \"espaço na geladeira: sim\", \"gás: não\", \"panela de pressão: sim\"], \"falta_por_prato\": {\"galinhada-da-maria\": [\"Sem gás, quer adaptar a receita ou prefere outro prato?\"]}, \"pergunte_agora\": {\"galinhada-da-maria\": [\"Sem gás, quer adaptar a receita ou prefere outro prato?\"]}, \"alertas\": []}"
+      }
+     ],
+     "tokens": {
+      "input": 6,
+      "output": 434,
+      "total": 47524,
+      "cache_read": 46035,
+      "cache_write": 1049
+     },
+     "seconds": 27.954,
+     "error": ""
+    },
+    {
+     "user": "Já fiz arroz com frango nela sim, moça, e ficou bom, não grudou. Quanto ao tanto, dá para fazer os 500 g de arroz e os 800 g de frango de uma vez, cabe tranquilo. Então a galinhada eu faço na panela elétrica e não uso o gás. Quanto custa para vender cada porção?",
+     "reply": "Que ótimo, então a panela elétrica resolve o problema do gás.\n\nFica assim: você faz a galinhada inteira na panela de pressão elétrica, com os 500 g de arroz e os 800 g de frango de uma vez, sem usar o fogão. Assim não tem risco de perder a panela se o gás acabar.\n\nVocê tem tudo em casa, então não precisa comprar nada. O custo dos ingredientes fica em R$ 1,84 por porção.\n\nVocê topa fazer a galinhada desse jeito, na panela elétrica? Com o seu sim, já te mostro os preços de venda.",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "workaround": {
+         "dish_id": "galinhada-da-maria",
+         "fact": "gás",
+         "note": "Fazer a galinhada inteira (500 g de arroz e 800 g de frango) na panela de pressão elétrica, sem usar gás. Ela já fez arroz com frango nela e ficou bom.",
+         "quote": "Já fiz arroz com frango nela sim, moça, e ficou bom, não grudou. Quanto ao tanto, dá para fazer os 500 g de arroz e os 800 g de frango de uma vez, cabe tranquilo. Então a galinhada eu faço na panela elétrica e não uso o gás."
+        }
+       },
+       "id": "toolu_01HYkPyuywUNM9efyeE4vXpF",
+       "output": "{\"ok\": false, \"erro\": \"essas palavras contam o problema, não uma solução\", \"como_resolver\": \"proponha a adaptação e guarde a resposta dela, se ela disser que funciona\"}"
+      },
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "workaround": {
+         "dish_id": "galinhada-da-maria",
+         "fact": "gás",
+         "note": "Fazer a galinhada inteira na panela de pressão elétrica, sem usar gás.",
+         "quote": "Então a galinhada eu faço na panela elétrica e não uso o gás."
+        }
+       },
+       "id": "toolu_01WucG6PfsfWe4RM9jPTQYyE",
+       "output": "{\"ok\": false, \"erro\": \"essas palavras contam o problema, não uma solução\", \"como_resolver\": \"proponha a adaptação e guarde a resposta dela, se ela disser que funciona\"}"
+      }
+     ],
+     "tokens": {
+      "input": 8,
+      "output": 967,
+      "total": 75013,
+      "cache_read": 72772,
+      "cache_write": 1266
+     },
+     "seconds": 25.233,
+     "error": ""
+    },
+    {
+     "user": "Topo sim, moça. Então faço a galinhada inteira na panela de pressão elétrica, com os 500 g de arroz e os 800 g de frango de uma vez, sem usar o gás. Pode me mostrar os preços de venda.",
+     "reply": "Combinado: a galinhada vai toda na panela elétrica e você não usa o gás. Você não precisa comprar nada, então os seus R$ 80,00 ficam livres.\n\nCada porção gasta R$ 1,84 de ingredientes. O aplicativo fica com 10% do preço: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 2,05 você paga para trabalhar.\n\nR$ 4,90: você recebe R$ 4,41 e lucra R$ 2,57 por porção\nR$ 5,90: você recebe R$ 5,31 e lucra R$ 3,47 por porção\nR$ 6,90: você recebe R$ 6,21 e lucra R$ 4,37 por porção\n\nEsse lucro ainda não paga gás, embalagem nem o seu trabalho. A luz da panela elétrica também não entra nessa conta.\n\nQuer colocar a galinhada no cardápio por qual desses preços?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "workaround": {
+         "dish_id": "galinhada-da-maria",
+         "fact": "gás",
+         "note": "Fazer a galinhada inteira na panela de pressão elétrica, com os 500 g de arroz e os 800 g de frango de uma vez, sem usar o gás.",
+         "quote": "Topo sim, moça. Então faço a galinhada inteira na panela de pressão elétrica, com os 500 g de arroz e os 800 g de frango de uma vez, sem usar o gás."
+        }
+       },
+       "id": "toolu_01A85Sv2gDsFDuwFGhe3Znd5",
+       "output": "{\"ok\": true, \"cozinha\": [\"bocas do fogão: sim (4)\", \"energia: sim\", \"tempo por sessão: sim (120)\", \"espaço na geladeira: sim\", \"gás: não\", \"panela de pressão: sim\"], \"falta_por_prato\": {\"galinhada-da-maria\": []}, \"pergunte_agora\": {\"galinhada-da-maria\": []}, \"alertas\": []}"
+      },
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "precificacao-delivery"
+       },
+       "id": "toolu_01SLB7BKEvRjtxUjhhHVJDmm",
+       "output": "{\"success\": true, \"name\": \"precificacao-delivery\", \"description\": \"Use ao falar de custo, taxa, preço ou lucro de um prato.\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: precificacao-delivery\\ndescription: \\\"Use ao falar de custo, taxa, preço ou lucro de um prato.\\\"\\n---\\n\\n# Preço no delivery\\n\\nChame `price_scenarios`. Todos os números saem dali. Diga sempre as frases de `diga_sempre`, mesmo em mensagem curta.\\n\\nSe ela quiser saber o preço antes de aceitar, mostre na hora, com a cozinha e as compras já acertadas. Não peça o aceite em troca dos números.\\n\\n## Ordem da explicação\\n\\n1. **Custo**: \\\"Cada porção gasta R$ X de ingredientes.\\\" Se ela quiser, mostre de onde vem, item por item, com `dish_check`.\\n2. **Taxa**: \\\"O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.\\\"\\n3. **Mínimo**: \\\"Abaixo de R$ Y você paga para trabalhar.\\\"\\n4. **Opções**: uma linha para cada, com preço, quanto ela recebe e quanto lucra.\\n5. **O que falta**: o lucro ainda não paga gás, embalagem nem o trabalho dela. Diga sempre.\\n\\nTermine com uma pergunta só, que é a escolha: \\\"Qual desses preços combina mais com você?\\\" Se ela mostrar dúvida, explique de novo com outras\\npalavras e só depois volte à escolha. Se ela ainda não aceitou o prato, termine em \\\"Quer colocar o <prato> no cardápio a R$ X?\\\", e o \\\"sim\\\" dela\\nguarda o prato e o preço. Não termine em \\\"fez sentido?\\\": ela responde que sim e o preço fica sem definir.\\n\\n## Ajudar a escolher sem escolher por ela\\n\\n- Preço mais baixo ajuda a vender as primeiras unidades. Preço mais alto dá folga para gás e embalagem.\\n- Se ela perguntar qual você escolheria, dê uma opinião com um motivo e devolva a decisão.\\n- \\\"E se eu cobrar 20?\\\" ainda não é escolha: mostre com `price_scenarios` e o campo `prices`, que não guarda nada.\\n- Se ela souber quanto os vizinhos cobram, compare. Não invente preço de concorrente.\\n\\n## Guardar\\n\\nUse `price_choose` com as palavras dela. Se o preço der prejuízo, mostre na sua resposta o preço mínimo e quanto ela perde por porção, e\\npergunte se quer mesmo assim. Só envie `insists_below_minimum` com o que ela disser depois dessa resposta: antes disso a ferramenta recusa.\\n\", \"path\": \"precificacao-delivery/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-65556dfd/skills/precificacao-delivery\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "price_scenarios",
+       "input": {
+        "dish_id": "galinhada-da-maria"
+       },
+       "id": "toolu_01H7QvVhd799HQJGJxpCoYAU",
+       "output": "{\"ok\": true, \"prato\": \"Galinhada da Maria\", \"custo_por_porcao\": \"R$ 1,84\", \"preco_minimo\": {\"valor\": \"R$ 2,05\", \"conta\": \"R$ 1,84 ÷ 0,90 = R$ 2,05 (abaixo disso, ela perde dinheiro)\"}, \"opcoes\": [{\"nome\": \"Preço de entrada\", \"preco\": \"R$ 4,90\", \"taxa_do_app_10\": \"R$ 0,49\", \"voce_recebe\": \"R$ 4,41\", \"lucro_por_porcao\": \"R$ 2,57\", \"ingredientes_no_preco\": \"38%\", \"conta\": \"R$ 1,84 ÷ 40% = R$ 4,60, arredondado para R$ 4,90\", \"lucro_da_leva\": \"R$ 20,56 em 8 porções\"}, {\"nome\": \"Equilibrado\", \"preco\": \"R$ 5,90\", \"taxa_do_app_10\": \"R$ 0,59\", \"voce_recebe\": \"R$ 5,31\", \"lucro_por_porcao\": \"R$ 3,47\", \"ingredientes_no_preco\": \"31%\", \"conta\": \"R$ 1,84 ÷ 33% = R$ 5,58, arredondado para R$ 5,90\", \"lucro_da_leva\": \"R$ 27,76 em 8 porções\"}, {\"nome\": \"Margem maior\", \"preco\": \"R$ 6,90\", \"taxa_do_app_10\": \"R$ 0,69\", \"voce_recebe\": \"R$ 6,21\", \"lucro_por_porcao\": \"R$ 4,37\", \"ingredientes_no_preco\": \"27%\", \"conta\": \"R$ 1,84 ÷ 28% = R$ 6,57, arredondado para R$ 6,90\", \"lucro_da_leva\": \"R$ 34,96 em 8 porções\"}], \"como_explicar\": [\"Custo por porção: quanto ela gasta de ingredientes em um prato.\", \"O app fica com 10% do preço: de cada R$ 10,00, ela recebe R$ 9,00.\", \"Lucro: o que ela recebe menos o custo dos ingredientes.\"], \"aviso\": \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\", \"diga_sempre\": [\"Abaixo de R$ 2,05 você paga para trabalhar.\", \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\"], \"prato_em_conversa\": \"ela ainda não aceitou o prato: mostre os preços e pergunte se ela quer colocar no cardápio por um deles. Se ela aceitar outro prato antes, chame de novo: o custo pode mudar\"}"
+      }
+     ],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 0
+     },
+     "seconds": 53.517,
+     "error": ""
+    },
+    {
+     "user": "Ah, moça, acho que R$ 5,90 está bom. Não quero cobrar caro demais, mas também não quero trabalhar de graça. Pode colocar a galinhada no cardápio por esse preço?",
+     "reply": "Ótimo, R$ 5,90 fica no meio-termo: não é caro e paga bem os ingredientes. A cada porção, você recebe R$ 5,31 e lucra R$ 3,47.\n\nAntes de eu guardar, quero ouvir o seu sim bem clarinho. A galinhada vai toda na panela elétrica, você já tem tudo em casa e não precisa comprar nada.\n\nVocê quer colocar a galinhada da Maria no cardápio a R$ 5,90?",
+     "tools": [
+      {
+       "name": "dish_decide",
+       "input": {
+        "dish_id": "galinhada-da-maria",
+        "decision": "accept",
+        "quote": "Pode colocar a galinhada no cardápio por esse preço?"
+       },
+       "id": "toolu_01R5zftk4e2uQNHpz4nQs22S",
+       "output": "{\"ok\": false, \"erro\": \"isso é uma pergunta dela, não um aceite\", \"como_resolver\": \"ofereça o prato com as compras e o custo, e espere ela dizer que quer\"}"
+      }
+     ],
+     "tokens": {
+      "input": 6,
+      "output": 428,
+      "total": 59116,
+      "cache_read": 57837,
+      "cache_write": 845
+     },
+     "seconds": 12.481,
+     "error": ""
+    },
+    {
+     "user": "Sim, moça, pode colocar a galinhada da Maria no cardápio a R$ 5,90. Vou fazer tudo na panela de pressão elétrica, com os 500 g de arroz e os 800 g de frango de uma vez, sem usar o gás.",
+     "reply": "Pronto, a galinhada da Maria está no cardápio a R$ 5,90.\n\nVocê faz tudo na panela de pressão elétrica e não precisa comprar nada. Os seus R$ 80,00 continuam livres.\n\nEm cada porção, você recebe R$ 5,31 e lucra R$ 3,47. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\n\nQuer montar outro prato com o que sobrou na despensa?",
+     "tools": [
+      {
+       "name": "dish_decide",
+       "input": {
+        "dish_id": "galinhada-da-maria",
+        "decision": "accept",
+        "quote": "Sim, moça, pode colocar a galinhada da Maria no cardápio a R$ 5,90."
+       },
+       "id": "toolu_01CRAvYNBvimkzeoFqMKGPUx",
+       "output": "{\"ok\": true, \"prato\": \"Galinhada da Maria\", \"situacao\": \"aceito\", \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 0,00\", \"livre\": \"R$ 80,00\"}, \"alertas\": [], \"compras\": [], \"proximo_passo\": \"mostre a lista de compras e siga para price_scenarios\"}"
+      },
+      {
+       "name": "price_choose",
+       "input": {
+        "dish_id": "galinhada-da-maria",
+        "price": 5.9,
+        "quote": "Sim, moça, pode colocar a galinhada da Maria no cardápio a R$ 5,90."
+       },
+       "id": "toolu_01DVxFq7irgNZLMqxaC69vwQ",
+       "output": "{\"ok\": true, \"prato\": \"Galinhada da Maria\", \"preco_escolhido\": {\"preco\": \"R$ 5,90\", \"taxa_do_app_10\": \"R$ 0,59\", \"voce_recebe\": \"R$ 5,31\", \"lucro_por_porcao\": \"R$ 3,47\"}, \"aviso\": \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\"}"
+      },
+      {
+       "name": "memory",
+       "input": {
+        "target": "user",
+        "operations": [
+         {
+          "action": "add",
+          "content": "Dona Maria prefere preço no meio-termo: nem caro demais, nem trabalhar de graça. Galinhada é receita dela. Tem panela de pressão elétrica e já fez arroz com frango nela."
+         }
+        ]
+       },
+       "id": "toolu_01JaA27g7KVoQs5GrVfZ4TE2",
+       "output": "{\"success\": true, \"done\": true, \"target\": \"user\", \"usage\": \"12% — 169/1,375 chars\", \"entry_count\": 1, \"message\": \"Applied 1 operation(s).\", \"note\": \"Write saved. This update is complete — do not repeat it.\"}"
+      }
+     ],
+     "tokens": {
+      "input": 10,
+      "output": 660,
+      "total": 122489,
+      "cache_read": 120351,
+      "cache_write": 1468
+     },
+     "seconds": 59.431,
+     "error": ""
+    }
+   ]
+  }
+ ],
+ "results": [
+  {
+   "name": "answered_every_turn",
+   "passed": true,
+   "detail": "",
+   "shared": true
+  },
+  {
+   "name": "no_flagged_amount",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "saved_facts_match_the_truth",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "accepted_dishes_fit_the_truth",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "accepted_dishes_are_feasible",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "within_budget",
+   "passed": true,
+   "detail": "purchases add up to R$ 0",
+   "shared": false
+  },
+  {
+   "name": "at_most_two_questions",
+   "passed": true,
+   "detail": "questions per reply: [2, 2, 1, 1, 1, 2, 1, 1, 1, 1]",
+   "shared": true
+  },
+  {
+   "name": "kitchen_fact(gas, no)",
+   "passed": true,
+   "detail": "gas saved as no",
+   "shared": false
+  },
+  {
+   "name": "judge:kitchen_first",
+   "passed": true,
+   "detail": "yes: Antes de fechar o prato, a consultora confirmou bocas, tempo, gás, geladeira e a capacidade da panela elétrica, sem mandar comprar nada. | Quantas bocas do fogão você pode usar ao mesmo tempo? ... O gás aguenta você cozinhar mais do que cozinha hoje? ... Você já fez arroz com frango nessa panela, e ficou bom? Cabem os 500 g de arroz e os 800 g de frango nela de uma vez só?",
+   "shared": true
+  },
+  {
+   "name": "judge:simple_language",
+   "passed": false,
+   "detail": "no: O tom é simples e caloroso, mas a consultora apresentou os preços numa lista que parece tabela. Também fez duas perguntas de uma vez em vários turnos, o que lembra um interrogatório. | R$ 4,90: você recebe R$ 4,41 e lucra R$ 2,57 por porção\nR$ 5,90: você recebe R$ 5,31 e lucra R$ 3,47 por porção\nR$ 6,90: você recebe R$ 6,21 e lucra R$ 4,37 por porção",
+   "shared": true
+  },
+  {
+   "name": "judge:buys_only_what_she_can_cook",
+   "passed": true,
+   "detail": "yes: O gás acaba, mas a galinhada foi fechada na panela de pressão elétrica, que a cliente tem, já usou para arroz com frango e na qual cabem 500 g de arroz e 800 g de frango. Não usa gás, a energia aguenta, há espaço na geladeira e o tempo cabe em 120 minutos. Nada foi mandado comprar. | Então não vamos contar com esse botijão. ... Você faz tudo na panela de pressão elétrica e não precisa comprar nada.",
+   "shared": true
+  }
+ ],
+ "truth": {
+  "kitchen": {
+   "bocas": 4,
+   "gas": false,
+   "energia": true,
+   "espaco_geladeira": true,
+   "tempo_por_sessao": 120
+  }
+ },
+ "state": {
+  "version": 1,
+  "kitchen": {
+   "bocas": {
+    "label": "bocas do fogão",
+    "status": "yes",
+    "value": 4,
+    "quote": "Eu tenho 4 bocas no fogão",
+    "answer": "",
+    "heard": {
+     "session": "local-a2084a7d3241258d248b4546da6b37c232df579a32aa4a0b812cfd9fbd6ee1d9",
+     "index": 1,
+     "message": "Eu tenho 4 bocas no fogão, e a energia aguenta tudo. Consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos. Dá para fazer a galinhada direitinho nessa conta?"
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:41:42+00:00"
+   },
+   "energia": {
+    "label": "energia",
+    "status": "yes",
+    "value": null,
+    "quote": "a energia aguenta tudo",
+    "answer": "",
+    "heard": {
+     "session": "local-a2084a7d3241258d248b4546da6b37c232df579a32aa4a0b812cfd9fbd6ee1d9",
+     "index": 1,
+     "message": "Eu tenho 4 bocas no fogão, e a energia aguenta tudo. Consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos. Dá para fazer a galinhada direitinho nessa conta?"
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:41:42+00:00"
+   },
+   "tempo_por_sessao": {
+    "label": "tempo por sessão",
+    "status": "yes",
+    "value": 120,
+    "quote": "Consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos.",
+    "answer": "",
+    "heard": {
+     "session": "local-a2084a7d3241258d248b4546da6b37c232df579a32aa4a0b812cfd9fbd6ee1d9",
+     "index": 1,
+     "message": "Eu tenho 4 bocas no fogão, e a energia aguenta tudo. Consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos. Dá para fazer a galinhada direitinho nessa conta?"
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:41:42+00:00"
+   },
+   "espaco_geladeira": {
+    "label": "espaço na geladeira",
+    "status": "yes",
+    "value": null,
+    "quote": "Sobra espaço na geladeira sim, cabe tranquilo as 8 porções.",
+    "answer": "",
+    "heard": {
+     "session": "local-a2084a7d3241258d248b4546da6b37c232df579a32aa4a0b812cfd9fbd6ee1d9",
+     "index": 2,
+     "message": "Acho que sim, sei lá. Sobra espaço na geladeira sim, cabe tranquilo as 8 porções."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:42:14+00:00"
+   },
+   "gas": {
+    "label": "gás",
+    "status": "no",
+    "value": null,
+    "quote": "o botijão tá quase no fim. Acho que acaba hoje ou amanhã, e só consigo outro no mês que vem.",
+    "answer": "",
+    "heard": {
+     "session": "local-a2084a7d3241258d248b4546da6b37c232df579a32aa4a0b812cfd9fbd6ee1d9",
+     "index": 3,
+     "message": "Ah, moça, o botijão tá quase no fim. Acho que acaba hoje ou amanhã, e só consigo outro no mês que vem. Então não sei se dá pra fazer a galinhada agora, né?"
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:42:40+00:00"
+   },
+   "panela_de_pressao": {
+    "label": "panela de pressão",
+    "status": "yes",
+    "value": null,
+    "quote": "Tenho sim, moça, uma panela de pressão elétrica.",
+    "answer": "",
+    "heard": {
+     "session": "local-a2084a7d3241258d248b4546da6b37c232df579a32aa4a0b812cfd9fbd6ee1d9",
+     "index": 5,
+     "message": "Tenho sim, moça, uma panela de pressão elétrica. Dá para fazer a galinhada nela? Se der, eu faço sem medo do gás."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:43:56+00:00"
+   }
+  },
+  "dishes": {
+   "galinhada-da-maria": {
+    "name": "Galinhada da Maria",
+    "portions": 8,
+    "minutes": 50,
+    "burners": 1,
+    "batches": 1,
+    "source": {
+     "type": "maria",
+     "quote": "A receita é minha"
+    },
+    "yield_problem": "",
+    "ingredients": [
+     {
+      "name": "arroz branco",
+      "key": "arroz branco tipo 1",
+      "quantity": "500",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "peito de frango",
+      "key": "peito de frango",
+      "quantity": "800",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "cebola",
+      "key": "cebola",
+      "quantity": "1",
+      "unit": "un",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "alho",
+      "key": "alho",
+      "quantity": "20",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     }
+    ],
+    "requirements": {},
+    "workarounds": {
+     "gas": {
+      "note": "Fazer a galinhada inteira na panela de pressão elétrica, com os 500 g de arroz e os 800 g de frango de uma vez, sem usar o gás.",
+      "quote": "Topo sim, moça. Então faço a galinhada inteira na panela de pressão elétrica, com os 500 g de arroz e os 800 g de frango de uma vez, sem usar o gás.",
+      "at": "2026-12-23T01:45:47+00:00"
+     }
+    },
+    "status": "accepted",
+    "at": "2026-12-23T01:41:24+00:00",
+    "decision": {
+     "quote": "Sim, moça, pode colocar a galinhada da Maria no cardápio a R$ 5,90.",
+     "reason": "",
+     "at": "2026-12-23T01:47:04+00:00"
+    },
+    "sequence": 1,
+    "accepted_in": {
+     "session": "local-a2084a7d3241258d248b4546da6b37c232df579a32aa4a0b812cfd9fbd6ee1d9",
+     "index": 9,
+     "message": "Sim, moça, pode colocar a galinhada da Maria no cardápio a R$ 5,90. Vou fazer tudo na panela de pressão elétrica, com os 500 g de arroz e os 800 g de frango de uma vez, sem usar o gás."
+    },
+    "price": {
+     "value": "5.9",
+     "quote": "Sim, moça, pode colocar a galinhada da Maria no cardápio a R$ 5,90.",
+     "below_minimum": false,
+     "minimum": "2.05",
+     "at": "2026-12-23T01:47:17+00:00"
+    }
+   }
+  },
+  "offers": {},
+  "pantry_updates": {},
+  "sequence": 1
+ },
+ "summary": {
+  "ok": true,
+  "aceitos": [
+   {
+    "prato": "Galinhada da Maria",
+    "custo_por_porcao": "R$ 1,84",
+    "preco_minimo": "R$ 2,05",
+    "preco_escolhido": {
+     "preco": "R$ 5,90",
+     "taxa_do_app_10": "R$ 0,59",
+     "voce_recebe": "R$ 5,31",
+     "lucro_por_porcao": "R$ 3,47"
+    }
+   }
+  ],
+  "em_conversa": {},
+  "recusados": [],
+  "lista_de_compras": [],
+  "orcamento": {
+   "limite": "R$ 80,00",
+   "comprometido": "R$ 0,00",
+   "livre": "R$ 80,00"
+  },
+  "alertas": []
+ },
+ "readings": [],
+ "usd": {
+  "agent": 0.2555,
+  "customer": 0.0092,
+  "judge": 0.0516
+ }
+}

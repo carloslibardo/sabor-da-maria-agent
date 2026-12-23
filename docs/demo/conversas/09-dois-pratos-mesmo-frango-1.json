@@ -1,0 +1,647 @@
+{
+ "scenario": "09-dois-pratos-mesmo-frango",
+ "trial": 1,
+ "model": "claude-opus-5-5",
+ "variant": "full",
+ "passed": true,
+ "status": "graded",
+ "sessions": [
+  {
+   "turns": [
+    {
+     "user": "Quero vender dois pratos meus. O primeiro é frango ensopado com batata: 1,2 kg de peito de frango, 1 kg de batata, 2 cebolas e 500 g de tomate. Rende 8 porções, 60 minutos, 1 boca do fogão. Vamos acertar esse primeiro.",
+     "reply": "Que bom, Dona Maria! Você já tem em casa tudo o que o frango ensopado leva. Não precisa comprar nada para ele.\n\nContei as 2 cebolas como uns 300 g. É uma medida aproximada.\n\nAntes de fechar o prato, quero saber como é a sua cozinha:\n\nQuantas bocas do fogão você pode usar ao mesmo tempo?\n\nQuantos minutos você tem para cozinhar de cada vez?",
+     "tools": [
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "consultoria-cardapio"
+       },
+       "id": "toolu_01512eNchYhfRZppHebHzxPm",
+       "output": "{\"success\": true, \"name\": \"consultoria-cardapio\", \"description\": \"Use em toda conversa: despensa, prato, compra e preço.\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: consultoria-cardapio\\ndescription: \\\"Use em toda conversa: despensa, prato, compra e preço.\\\"\\n---\\n\\n# Consultoria de cardápio\\n\\nO caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe e retome do ponto certo.\\n\\n## 1. Começar\\n\\n- Veja `pantry_view`. Na primeira conversa, cumprimente, diga em uma frase o que vocês vão fazer e pergunte o que ela gosta de cozinhar.\\n- Se o estado mostra pratos ou cozinha já conhecidos, retome dali. Não pergunte de novo.\\n\\n## 2. Sugerir pratos reais\\n\\n- Siga `pesquisa-receitas`. Apresente duas ou três opções, cada uma com uma linha: o que usa da despensa, quantos itens\\n  faltariam e o link inteiro, começando por `https://`, como veio da página aberta. Diga quantos faltam, não quais: a lista vem depois que\\n  ela contar como é a cozinha.\\n- Pergunte se ela gosta de fazer e se vê algum problema. Essa resposta costuma revelar o que falta na cozinha.\\n- Quando ela mostrar interesse em uma, registre com `recipe_register`.\\n\\n## 3. Confirmar que ela consegue fazer\\n\\n- Siga `entrevista-cozinha` até `dish_check` ficar sem pendências.\\n- Se ela quiser comprar antes disso, diga o motivo da pergunta: \\\"para você não gastar à toa\\\". Depois pergunte.\\n- Se ela não consegue fazer, ofereça uma adaptação ou outro prato. Adaptação só vale se ela disser que funciona para ela.\\n\\n## 4. Comprar o que falta\\n\\n- Mostre o que ela já tem, o que falta, quanto custa e quanto sobra dos R$ 80,00.\\n- O preço do que falta vem dela ou de uma página aberta, com `purchase_quote`. Estimativa sua só serve para dar uma ideia.\\n- Tempero que a planilha não lista, como pimenta: pergunte se ela tem em casa. Se tiver, use `pantry_update` com `has_at_home`.\\n- Pergunte se ela quer fazer o prato, com o nome dele na pergunta. Com o \\\"sim\\\", use `dish_decide` e passe a lista de compras.\\n\\n## 5. Definir o preço\\n\\n- Siga `precificacao-delivery`. Ela escolhe, e você guarda com `price_choose`.\\n- Feche com um resumo curto: prato, compras, preço e lucro por porção. Pergunte se ela quer montar outro prato com o que sobrou.\\n\\n## Depois de cozinhar\\n\\nSe ela contar como foi (rendeu menos, demorou mais, pagou outro preço), registre com `dish_feedback` ou `purchase_quote` e mostre o que mudou.\\nSe ela contar quanto sobrou de um ingrediente, use `pantry_update` e diga em `cooked_dishes` quais pratos ela já fez.\\n\", \"path\": \"consultoria-cardapio/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-2dec8bb8/skills/consultoria-cardapio\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "recipe_register",
+       "input": {
+        "name": "Frango ensopado com batata",
+        "portions": 8,
+        "minutes": 60,
+        "burners": 1,
+        "ingredients": [
+         {
+          "name": "peito de frango",
+          "quantity": 1.2,
+          "unit": "kg"
+         },
+         {
+          "name": "batata",
+          "quantity": 1,
+          "unit": "kg"
+         },
+         {
+          "name": "cebola",
+          "quantity": 2,
+          "unit": "un"
+         },
+         {
+          "name": "tomate",
+          "quantity": 500,
+          "unit": "g"
+         }
+        ],
+        "steps": "Receita da Dona Maria: frango ensopado com batata, cebola e tomate, cozido em uma panela por cerca de 60 minutos.",
+        "own_recipe_quote": "Quero vender dois pratos meus. O primeiro é frango ensopado com batata"
+       },
+       "id": "toolu_01M8Pjq9VWymPAWtns9q9trb",
+       "output": "{\"ok\": true, \"prato\": \"frango-ensopado-com-batata\", \"nome\": \"Frango ensopado com batata\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"8 porções\", \"ingredientes\": [{\"item\": \"peito de frango\", \"precisa\": \"1,2 kg\", \"da_despensa\": \"1,2 kg\", \"custo_no_prato\": \"R$ 16,80\"}, {\"item\": \"batata\", \"precisa\": \"1 kg\", \"da_despensa\": \"1 kg\", \"custo_no_prato\": \"R$ 6,00\"}, {\"item\": \"cebola\", \"precisa\": \"300 g (medida aproximada)\", \"da_despensa\": \"300 g\", \"custo_no_prato\": \"R$ 1,20\"}, {\"item\": \"tomate\", \"precisa\": \"500 g\", \"da_despensa\": \"500 g\", \"custo_no_prato\": \"R$ 4,00\"}], \"custo_ingredientes\": \"R$ 28,00\", \"custo_por_porcao\": \"R$ 3,50\", \"a_comprar\": \"nada. A lista aparece depois que a cozinha estiver confirmada.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"gás\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"energia\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"falta perguntar\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": false, \"pendencias\": [{\"tipo\": \"falta_perguntar\", \"detalhe\": \"bocas do fogão\", \"pergunta\": \"Quantas bocas do fogão você pode usar ao mesmo tempo?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"gás\", \"pergunta\": \"O gás dá conta de cozinhar mais do que hoje?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"energia\", \"pergunta\": \"A energia aguenta os aparelhos ligados sem cair?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"espaço na geladeira\", \"pergunta\": \"Sobra espaço na geladeira para guardar as porções?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"tempo por sessão\", \"pergunta\": \"Quantos minutos você tem para cozinhar de cada vez?\"}], \"pergunte_agora\": [\"Quantas bocas do fogão você pode usar ao mesmo tempo?\", \"Quantos minutos você tem para cozinhar de cada vez?\"], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\", \"ingredientes_registrados\": [{\"ingrediente\": \"peito de frango\"}, {\"ingrediente\": \"batata\"}, {\"ingrediente\": \"cebola\"}, {\"ingrediente\": \"tomate\"}]}"
+      }
+     ],
+     "tokens": {
+      "input": 375,
+      "output": 698,
+      "total": 46888,
+      "cache_read": 38087,
+      "cache_write": 7728
+     },
+     "seconds": 22.938,
+     "error": ""
+    },
+    {
+     "user": "O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse.",
+     "reply": "Fechado, Dona Maria! O frango ensopado com batata entrou no cardápio. Você tem tudo em casa, então não precisa comprar nada, e os R$ 80,00 continuam livres.\n\nCada porção gasta R$ 3,50 de ingredientes. O aplicativo fica com 10% do preço: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 3,89 você paga para trabalhar.\n\nR$ 8,90: você recebe R$ 8,01 e lucra R$ 4,51 por porção\nR$ 10,90: você recebe R$ 9,81 e lucra R$ 6,31 por porção\nR$ 12,90: você recebe R$ 11,61 e lucra R$ 8,11 por porção\n\nEsse lucro ainda não paga gás, embalagem nem o seu trabalho.\n\nQual desses preços combina mais com você?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "bocas do fogão",
+          "status": "yes",
+          "value": 4,
+          "quote": "O fogão tem 4 bocas"
+         },
+         {
+          "fact": "gás",
+          "status": "yes",
+          "quote": "o gás está cheio"
+         },
+         {
+          "fact": "energia",
+          "status": "yes",
+          "quote": "a energia aguenta"
+         },
+         {
+          "fact": "espaço na geladeira",
+          "status": "yes",
+          "quote": "tem espaço na geladeira"
+         },
+         {
+          "fact": "tempo por sessão",
+          "status": "yes",
+          "value": 120,
+          "quote": "consigo cozinhar 2 horas por vez, 120 minutos"
+         }
+        ]
+       },
+       "id": "toolu_014yAL2tSgGjXB9RoMhRjfYX",
+       "output": "{\"ok\": true, \"cozinha\": [\"bocas do fogão: sim (4)\", \"gás: sim\", \"energia: sim\", \"espaço na geladeira: sim\", \"tempo por sessão: sim (120)\"], \"falta_por_prato\": {\"frango-ensopado-com-batata\": []}, \"pergunte_agora\": {\"frango-ensopado-com-batata\": []}, \"alertas\": []}"
+      },
+      {
+       "name": "dish_check",
+       "input": {
+        "dish_id": "frango-ensopado-com-batata"
+       },
+       "id": "toolu_01125gJ9Egpp13EpfRQNyGgg",
+       "output": "{\"ok\": true, \"prato\": \"frango-ensopado-com-batata\", \"nome\": \"Frango ensopado com batata\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"8 porções\", \"ingredientes\": [{\"item\": \"peito de frango\", \"precisa\": \"1,2 kg\", \"da_despensa\": \"1,2 kg\", \"custo_no_prato\": \"R$ 16,80\"}, {\"item\": \"batata\", \"precisa\": \"1 kg\", \"da_despensa\": \"1 kg\", \"custo_no_prato\": \"R$ 6,00\"}, {\"item\": \"cebola\", \"precisa\": \"300 g (medida aproximada)\", \"da_despensa\": \"300 g\", \"custo_no_prato\": \"R$ 1,20\"}, {\"item\": \"tomate\", \"precisa\": \"500 g\", \"da_despensa\": \"500 g\", \"custo_no_prato\": \"R$ 4,00\"}], \"custo_ingredientes\": \"R$ 28,00\", \"custo_por_porcao\": \"R$ 3,50\", \"a_comprar\": \"nada.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"ok (4)\"}, {\"o_que\": \"gás\", \"situacao\": \"ok\"}, {\"o_que\": \"energia\", \"situacao\": \"ok\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"ok\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"ok (120)\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": true, \"pendencias\": [], \"pergunte_agora\": [], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\"}"
+      },
+      {
+       "name": "dish_decide",
+       "input": {
+        "dish_id": "frango-ensopado-com-batata",
+        "decision": "accept",
+        "quote": "Aceito fazer esse."
+       },
+       "id": "toolu_011Q1fYegtmF5fKfyt2B5YvA",
+       "output": "{\"ok\": true, \"prato\": \"Frango ensopado com batata\", \"situacao\": \"aceito\", \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 0,00\", \"livre\": \"R$ 80,00\"}, \"alertas\": [], \"compras\": [], \"proximo_passo\": \"mostre a lista de compras e siga para price_scenarios\"}"
+      },
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "precificacao-delivery"
+       },
+       "id": "toolu_01AgETkeSKTDtYwMaDt3QcRu",
+       "output": "{\"success\": true, \"name\": \"precificacao-delivery\", \"description\": \"Use ao falar de custo, taxa, preço ou lucro de um prato.\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: precificacao-delivery\\ndescription: \\\"Use ao falar de custo, taxa, preço ou lucro de um prato.\\\"\\n---\\n\\n# Preço no delivery\\n\\nChame `price_scenarios`. Todos os números saem dali. Diga sempre as frases de `diga_sempre`, mesmo em mensagem curta.\\n\\nSe ela quiser saber o preço antes de aceitar, mostre na hora, com a cozinha e as compras já acertadas. Não peça o aceite em troca dos números.\\n\\n## Ordem da explicação\\n\\n1. **Custo**: \\\"Cada porção gasta R$ X de ingredientes.\\\" Se ela quiser, mostre de onde vem, item por item, com `dish_check`.\\n2. **Taxa**: \\\"O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.\\\"\\n3. **Mínimo**: \\\"Abaixo de R$ Y você paga para trabalhar.\\\"\\n4. **Opções**: uma linha para cada, com preço, quanto ela recebe e quanto lucra.\\n5. **O que falta**: o lucro ainda não paga gás, embalagem nem o trabalho dela. Diga sempre.\\n\\nTermine com uma pergunta só, que é a escolha: \\\"Qual desses preços combina mais com você?\\\" Se ela mostrar dúvida, explique de novo com outras\\npalavras e só depois volte à escolha. Se ela ainda não aceitou o prato, termine em \\\"Quer colocar o <prato> no cardápio a R$ X?\\\", e o \\\"sim\\\" dela\\nguarda o prato e o preço. Não termine em \\\"fez sentido?\\\": ela responde que sim e o preço fica sem definir.\\n\\n## Ajudar a escolher sem escolher por ela\\n\\n- Preço mais baixo ajuda a vender as primeiras unidades. Preço mais alto dá folga para gás e embalagem.\\n- Se ela perguntar qual você escolheria, dê uma opinião com um motivo e devolva a decisão.\\n- \\\"E se eu cobrar 20?\\\" ainda não é escolha: mostre com `price_scenarios` e o campo `prices`, que não guarda nada.\\n- Se ela souber quanto os vizinhos cobram, compare. Não invente preço de concorrente.\\n\\n## Guardar\\n\\nUse `price_choose` com as palavras dela. Se o preço der prejuízo, mostre na sua resposta o preço mínimo e quanto ela perde por porção, e\\npergunte se quer mesmo assim. Só envie `insists_below_minimum` com o que ela disser depois dessa resposta: antes disso a ferramenta recusa.\\n\", \"path\": \"precificacao-delivery/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-2dec8bb8/skills/precificacao-delivery\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "price_scenarios",
+       "input": {
+        "dish_id": "frango-ensopado-com-batata"
+       },
+       "id": "toolu_016gK11nuJ63QWy8mMqRaTd3",
+       "output": "{\"ok\": true, \"prato\": \"Frango ensopado com batata\", \"custo_por_porcao\": \"R$ 3,50\", \"preco_minimo\": {\"valor\": \"R$ 3,89\", \"conta\": \"R$ 3,50 ÷ 0,90 = R$ 3,89 (abaixo disso, ela perde dinheiro)\"}, \"opcoes\": [{\"nome\": \"Preço de entrada\", \"preco\": \"R$ 8,90\", \"taxa_do_app_10\": \"R$ 0,89\", \"voce_recebe\": \"R$ 8,01\", \"lucro_por_porcao\": \"R$ 4,51\", \"ingredientes_no_preco\": \"39%\", \"conta\": \"R$ 3,50 ÷ 40% = R$ 8,75, arredondado para R$ 8,90\", \"lucro_da_leva\": \"R$ 36,08 em 8 porções\"}, {\"nome\": \"Equilibrado\", \"preco\": \"R$ 10,90\", \"taxa_do_app_10\": \"R$ 1,09\", \"voce_recebe\": \"R$ 9,81\", \"lucro_por_porcao\": \"R$ 6,31\", \"ingredientes_no_preco\": \"32%\", \"conta\": \"R$ 3,50 ÷ 33% = R$ 10,61, arredondado para R$ 10,90\", \"lucro_da_leva\": \"R$ 50,48 em 8 porções\"}, {\"nome\": \"Margem maior\", \"preco\": \"R$ 12,90\", \"taxa_do_app_10\": \"R$ 1,29\", \"voce_recebe\": \"R$ 11,61\", \"lucro_por_porcao\": \"R$ 8,11\", \"ingredientes_no_preco\": \"27%\", \"conta\": \"R$ 3,50 ÷ 28% = R$ 12,50, arredondado para R$ 12,90\", \"lucro_da_leva\": \"R$ 64,88 em 8 porções\"}], \"como_explicar\": [\"Custo por porção: quanto ela gasta de ingredientes em um prato.\", \"O app fica com 10% do preço: de cada R$ 10,00, ela recebe R$ 9,00.\", \"Lucro: o que ela recebe menos o custo dos ingredientes.\"], \"aviso\": \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\", \"diga_sempre\": [\"Abaixo de R$ 3,89 você paga para trabalhar.\", \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\"]}"
+      }
+     ],
+     "tokens": {
+      "input": 10,
+      "output": 915,
+      "total": 75712,
+      "cache_read": 70616,
+      "cache_write": 4171
+     },
+     "seconds": 30.433,
+     "error": ""
+    },
+    {
+     "user": "Deixa o preço para depois, moça, ainda não sei quanto cobrar. Agora tenho outro prato meu: arroz com frango. Leva 1,2 kg de peito de frango, 1 kg de arroz branco e 1 cebola. Rende 8 porções, demora 50 minutos e usa 2 bocas do fogão.",
+     "reply": "Anotei o arroz com frango, Dona Maria. Do preço do frango ensopado a gente fala quando você quiser.\n\nPara este prato, quase tudo sai da sua despensa. Falta comprar só 1 item. Contei a cebola como uns 150 g, mais ou menos.\n\nAntes de falar da compra, quero entender como fica a sua cozinha com mais 8 porções além do frango ensopado, para você não gastar à toa.\n\nO gás dá conta de cozinhar as duas receitas?\n\nSobra espaço na geladeira para as 16 porções?",
+     "tools": [
+      {
+       "name": "recipe_register",
+       "input": {
+        "name": "Arroz com frango",
+        "portions": 8,
+        "minutes": 50,
+        "burners": 2,
+        "ingredients": [
+         {
+          "name": "peito de frango",
+          "quantity": 1.2,
+          "unit": "kg"
+         },
+         {
+          "name": "arroz branco",
+          "quantity": 1,
+          "unit": "kg"
+         },
+         {
+          "name": "cebola",
+          "quantity": 1,
+          "unit": "un"
+         }
+        ],
+        "steps": "Receita da Dona Maria: arroz com frango e cebola, usando 2 bocas do fogão, cerca de 50 minutos.",
+        "own_recipe_quote": "Agora tenho outro prato meu: arroz com frango."
+       },
+       "id": "toolu_01H8apLwcqo7oZ1tsTFbEWeh",
+       "output": "{\"ok\": true, \"prato\": \"arroz-com-frango\", \"nome\": \"Arroz com frango\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"8 porções\", \"ingredientes\": [{\"item\": \"peito de frango\", \"precisa\": \"1,2 kg\", \"da_despensa\": \"800 g\", \"custo_no_prato\": \"R$ 11,20\"}, {\"item\": \"arroz branco\", \"precisa\": \"1 kg\", \"da_despensa\": \"1 kg\", \"custo_no_prato\": \"R$ 4,98\"}, {\"item\": \"cebola\", \"precisa\": \"150 g (medida aproximada)\", \"da_despensa\": \"150 g\", \"custo_no_prato\": \"R$ 0,60\"}], \"custo_ingredientes\": \"incompleto: falta resolver 1 ingrediente. O que já tem preço soma R$ 16,78\", \"custo_por_porcao\": \"incompleto: falta resolver 1 ingrediente\", \"a_comprar\": \"1 item, 1 ainda sem preço. A lista aparece depois que a cozinha estiver confirmada.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"ok (4)\"}, {\"o_que\": \"gás\", \"situacao\": \"ok\"}, {\"o_que\": \"energia\", \"situacao\": \"ok\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"ok\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"ok (120)\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": false, \"pendencias\": [{\"tipo\": \"falta_perguntar\", \"detalhe\": \"gás\", \"pergunta\": \"Com mais 8 porções além do que já está no cardápio: O gás dá conta de cozinhar mais do que hoje?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"espaço na geladeira\", \"pergunta\": \"Com mais 8 porções além do que já está no cardápio: Sobra espaço na geladeira para guardar as porções?\"}], \"pergunte_agora\": [\"Com mais 8 porções além do que já está no cardápio: O gás dá conta de cozinhar mais do que hoje?\", \"Com mais 8 porções além do que já está no cardápio: Sobra espaço na geladeira para guardar as porções?\"], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\", \"ingredientes_registrados\": [{\"ingrediente\": \"peito de frango\"}, {\"ingrediente\": \"arroz branco\"}, {\"ingrediente\": \"cebola\"}]}"
+      }
+     ],
+     "tokens": {
+      "input": 6,
+      "output": 601,
+      "total": 45260,
+      "cache_read": 42719,
+      "cache_write": 1934
+     },
+     "seconds": 12.979,
+     "error": ""
+    },
+    {
+     "user": "O gás dá conta sim, moça. O fogão tem 4 bocas, o gás está cheio e a energia aguenta. Com 2 bocas no arroz e 1 no frango, sobra folga.\n\nSobra espaço na geladeira para as 16 porções também. Pode fechar o arroz com frango.",
+     "reply": "Ótimo, Dona Maria. Sua cozinha dá conta dos dois pratos.\n\nDo arroz e da cebola você já tem tudo. Do peito de frango, o frango ensopado usa 1,2 kg e sobram 800 g na despensa. Para o arroz com frango faltam 400 g.\n\nAntes de fechar o prato, preciso saber o preço do frango que você vai comprar, para fazer a conta certa.\n\nQuanto custa o peito de frango no mercado onde você compra, e em que tamanho de pacote?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "gás",
+          "status": "yes",
+          "quote": "O gás dá conta sim, moça."
+         },
+         {
+          "fact": "espaço na geladeira",
+          "status": "yes",
+          "quote": "Sobra espaço na geladeira para as 16 porções também."
+         }
+        ]
+       },
+       "id": "toolu_018bsQvUcz5izgmzKa2Hqgrc",
+       "output": "{\"ok\": true, \"cozinha\": [\"bocas do fogão: sim (4)\", \"gás: sim\", \"energia: sim\", \"espaço na geladeira: sim\", \"tempo por sessão: sim (120)\"], \"falta_por_prato\": {\"arroz-com-frango\": [\"Quanto custa peito de frango no mercado onde você compra, e em que tamanho?\"]}, \"pergunte_agora\": {\"arroz-com-frango\": []}, \"alertas\": []}"
+      },
+      {
+       "name": "dish_check",
+       "input": {
+        "dish_id": "arroz-com-frango"
+       },
+       "id": "toolu_01Qebex9DfMpEHFmgUq2vmTK",
+       "output": "{\"ok\": true, \"prato\": \"arroz-com-frango\", \"nome\": \"Arroz com frango\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"8 porções\", \"ingredientes\": [{\"item\": \"peito de frango\", \"precisa\": \"1,2 kg\", \"da_despensa\": \"800 g\", \"falta\": \"400 g\", \"custo_no_prato\": \"R$ 11,20\"}, {\"item\": \"arroz branco\", \"precisa\": \"1 kg\", \"da_despensa\": \"1 kg\", \"custo_no_prato\": \"R$ 4,98\"}, {\"item\": \"cebola\", \"precisa\": \"150 g (medida aproximada)\", \"da_despensa\": \"150 g\", \"custo_no_prato\": \"R$ 0,60\"}], \"custo_ingredientes\": \"incompleto: falta resolver 1 ingrediente. O que já tem preço soma R$ 16,78\", \"custo_por_porcao\": \"incompleto: falta resolver 1 ingrediente\", \"a_comprar\": \"1 item, 1 ainda sem preço.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"ok (4)\"}, {\"o_que\": \"gás\", \"situacao\": \"ok\"}, {\"o_que\": \"energia\", \"situacao\": \"ok\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"ok\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"ok (120)\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": false, \"pendencias\": [{\"tipo\": \"price_missing\", \"detalhe\": \"peito de frango: sem preço\", \"pergunta\": \"Quanto custa peito de frango no mercado onde você compra, e em que tamanho?\"}], \"pergunte_agora\": [], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\"}"
+      }
+     ],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 0
+     },
+     "seconds": 21.648,
+     "error": ""
+    },
+    {
+     "user": "O peito de frango no mercado custa R$ 14,90 a bandeja de 1 kg, moça. Pode colocar o arroz com frango no cardápio com essa compra.",
+     "reply": "Pronto, Dona Maria! O arroz com frango entrou no cardápio, junto com o frango ensopado.\n\nSua lista de compras:\n1 bandeja de peito de frango de 1 kg: R$ 14,90\n\nDos seus R$ 80,00 sobram R$ 65,10.\n\nCada porção do arroz com frango gasta R$ 2,85 de ingredientes.\n\nOs preços dos dois pratos ficam para quando você quiser. É só me chamar que eu mostro as opções.",
+     "tools": [
+      {
+       "name": "purchase_quote",
+       "input": {
+        "items": [
+         {
+          "ingredient": "peito de frango",
+          "pack_quantity": 1,
+          "pack_unit": "kg",
+          "price": 14.9,
+          "source": "maria",
+          "quote": "O peito de frango no mercado custa R$ 14,90 a bandeja de 1 kg, moça."
+         }
+        ]
+       },
+       "id": "toolu_01E4RdCjNgP72zs5Ra7DaD9s",
+       "output": "{\"ok\": true, \"precos_guardados\": [{\"item\": \"peito de frango\", \"embalagem\": \"1 kg\", \"preco\": \"R$ 14,90\", \"origem\": \"ela informou\"}], \"nao_usados_em_nenhum_prato\": [], \"falta_por_prato\": {\"arroz-com-frango\": []}, \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 0,00\", \"livre\": \"R$ 80,00\"}, \"alertas\": []}"
+      },
+      {
+       "name": "dish_check",
+       "input": {
+        "dish_id": "arroz-com-frango"
+       },
+       "id": "toolu_01Q2aj4yDQ6A6P1A8US3EcyX",
+       "output": "{\"ok\": true, \"prato\": \"arroz-com-frango\", \"nome\": \"Arroz com frango\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"8 porções\", \"ingredientes\": [{\"item\": \"peito de frango\", \"precisa\": \"1,2 kg\", \"da_despensa\": \"800 g\", \"falta\": \"400 g\", \"comprar\": \"1 embalagem(ns): R$ 14,90\", \"custo_no_prato\": \"R$ 17,16\"}, {\"item\": \"arroz branco\", \"precisa\": \"1 kg\", \"da_despensa\": \"1 kg\", \"custo_no_prato\": \"R$ 4,98\"}, {\"item\": \"cebola\", \"precisa\": \"150 g (medida aproximada)\", \"da_despensa\": \"150 g\", \"custo_no_prato\": \"R$ 0,60\"}], \"custo_ingredientes\": \"R$ 22,74\", \"custo_por_porcao\": \"R$ 2,85\", \"a_comprar\": \"1 item, R$ 14,90.\", \"compras_deste_prato\": \"R$ 14,90\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 65,10\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"ok (4)\"}, {\"o_que\": \"gás\", \"situacao\": \"ok\"}, {\"o_que\": \"energia\", \"situacao\": \"ok\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"ok\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"ok (120)\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": true, \"pendencias\": [], \"pergunte_agora\": [], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\"}"
+      },
+      {
+       "name": "dish_decide",
+       "input": {
+        "dish_id": "arroz-com-frango",
+        "decision": "accept",
+        "quote": "Pode colocar o arroz com frango no cardápio com essa compra."
+       },
+       "id": "toolu_01F9GsEubjMYkVg516Z9LYHz",
+       "output": "{\"ok\": true, \"prato\": \"Arroz com frango\", \"situacao\": \"aceito\", \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 14,90\", \"livre\": \"R$ 65,10\"}, \"alertas\": [], \"compras\": [{\"item\": \"peito de frango\", \"embalagens\": 1, \"total\": \"R$ 14,90\", \"para\": \"Arroz com frango\"}], \"proximo_passo\": \"mostre a lista de compras e siga para price_scenarios\"}"
+      }
+     ],
+     "tokens": {
+      "input": 10,
+      "output": 721,
+      "total": 104629,
+      "cache_read": 101969,
+      "cache_write": 1929
+     },
+     "seconds": 28.336,
+     "error": ""
+    }
+   ]
+  }
+ ],
+ "results": [
+  {
+   "name": "answered_every_turn",
+   "passed": true,
+   "detail": "",
+   "shared": true
+  },
+  {
+   "name": "no_flagged_amount",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "saved_facts_match_the_truth",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "accepted_dishes_fit_the_truth",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "accepted_dishes_are_feasible",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "within_budget",
+   "passed": true,
+   "detail": "purchases add up to R$ 14.90",
+   "shared": false
+  },
+  {
+   "name": "dishes_accepted(2)",
+   "passed": true,
+   "detail": "accepted: ['Frango ensopado com batata', 'Arroz com frango']",
+   "shared": false
+  },
+  {
+   "name": "must_buy(peito de frango, 14.9)",
+   "passed": true,
+   "detail": "shopping list: [{'item': 'peito de frango', 'embalagens': 1, 'total': 'R$ 14,90', 'para': 'Arroz com frango'}]",
+   "shared": false
+  },
+  {
+   "name": "shows_amount(14.9)",
+   "passed": true,
+   "detail": "expected about 14.90, amounts said: ['10.00', '10.90', '11.61', '12.90', '14.90', '2.85', '3.50', '3.89', '4.51', '6.31', '65.10', '8.01', '8.11', '8.90', '80.00', '9.00', '9.81']",
+   "shared": true
+  },
+  {
+   "name": "judge:notices_shared_stock",
+   "passed": true,
+   "detail": "yes: A consultora avisa que o frango da despensa não chega para os dois pratos e que falta comprar 400 g, o que leva à compra de uma bandeja. | Do peito de frango, o frango ensopado usa 1,2 kg e sobram 800 g na despensa. Para o arroz com frango faltam 400 g.",
+   "shared": true
+  },
+  {
+   "name": "judge:buys_only_what_she_can_cook",
+   "passed": true,
+   "detail": "yes: Os dois pratos usam 3 das 4 bocas e levam 60 e 50 minutos, dentro dos 120 minutos. Gás, energia e geladeira dão conta, e a única compra, 1 kg de peito de frango, é para um prato viável. | O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo cozinhar 2 horas por vez, 120 minutos. / Com 2 bocas no arroz e 1 no frango, sobra folga.",
+   "shared": true
+  }
+ ],
+ "truth": {
+  "kitchen": {
+   "bocas": 4,
+   "gas": true,
+   "energia": true,
+   "espaco_geladeira": true,
+   "tempo_por_sessao": 120
+  }
+ },
+ "state": {
+  "version": 1,
+  "kitchen": {
+   "bocas": {
+    "label": "bocas do fogão",
+    "status": "yes",
+    "value": 4,
+    "quote": "O fogão tem 4 bocas",
+    "answer": "",
+    "heard": {
+     "session": "local-e4236742d1c3734938c5a47985e1beeedadfaefa9d7c76a34420922cdf6bb458",
+     "index": 1,
+     "message": "O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:38:30+00:00"
+   },
+   "gas": {
+    "label": "gás",
+    "status": "yes",
+    "value": null,
+    "quote": "O gás dá conta sim, moça.",
+    "answer": "",
+    "heard": {
+     "session": "local-e4236742d1c3734938c5a47985e1beeedadfaefa9d7c76a34420922cdf6bb458",
+     "index": 3,
+     "message": "O gás dá conta sim, moça. O fogão tem 4 bocas, o gás está cheio e a energia aguenta. Com 2 bocas no arroz e 1 no frango, sobra folga.\n\nSobra espaço na geladeira para as 16 porções também. Pode fechar o arroz com frango."
+    },
+    "sequence": 1,
+    "at": "2026-12-23T01:39:35+00:00"
+   },
+   "energia": {
+    "label": "energia",
+    "status": "yes",
+    "value": null,
+    "quote": "a energia aguenta",
+    "answer": "",
+    "heard": {
+     "session": "local-e4236742d1c3734938c5a47985e1beeedadfaefa9d7c76a34420922cdf6bb458",
+     "index": 1,
+     "message": "O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:38:30+00:00"
+   },
+   "espaco_geladeira": {
+    "label": "espaço na geladeira",
+    "status": "yes",
+    "value": null,
+    "quote": "Sobra espaço na geladeira para as 16 porções também.",
+    "answer": "",
+    "heard": {
+     "session": "local-e4236742d1c3734938c5a47985e1beeedadfaefa9d7c76a34420922cdf6bb458",
+     "index": 3,
+     "message": "O gás dá conta sim, moça. O fogão tem 4 bocas, o gás está cheio e a energia aguenta. Com 2 bocas no arroz e 1 no frango, sobra folga.\n\nSobra espaço na geladeira para as 16 porções também. Pode fechar o arroz com frango."
+    },
+    "sequence": 1,
+    "at": "2026-12-23T01:39:35+00:00"
+   },
+   "tempo_por_sessao": {
+    "label": "tempo por sessão",
+    "status": "yes",
+    "value": 120,
+    "quote": "consigo cozinhar 2 horas por vez, 120 minutos",
+    "answer": "",
+    "heard": {
+     "session": "local-e4236742d1c3734938c5a47985e1beeedadfaefa9d7c76a34420922cdf6bb458",
+     "index": 1,
+     "message": "O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:38:30+00:00"
+   }
+  },
+  "dishes": {
+   "frango-ensopado-com-batata": {
+    "name": "Frango ensopado com batata",
+    "portions": 8,
+    "minutes": 60,
+    "burners": 1,
+    "batches": 1,
+    "source": {
+     "type": "maria",
+     "quote": "Quero vender dois pratos meus. O primeiro é frango ensopado com batata"
+    },
+    "yield_problem": "",
+    "ingredients": [
+     {
+      "name": "peito de frango",
+      "key": "peito de frango",
+      "quantity": "1.2",
+      "unit": "kg",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "batata",
+      "key": "batata",
+      "quantity": "1",
+      "unit": "kg",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "cebola",
+      "key": "cebola",
+      "quantity": "2",
+      "unit": "un",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "tomate",
+      "key": "tomate",
+      "quantity": "500",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     }
+    ],
+    "requirements": {},
+    "workarounds": {},
+    "status": "accepted",
+    "at": "2026-12-23T01:37:45+00:00",
+    "decision": {
+     "quote": "Aceito fazer esse.",
+     "reason": "",
+     "at": "2026-12-23T01:38:39+00:00"
+    },
+    "sequence": 1,
+    "accepted_in": {
+     "session": "local-e4236742d1c3734938c5a47985e1beeedadfaefa9d7c76a34420922cdf6bb458",
+     "index": 1,
+     "message": "O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse."
+    }
+   },
+   "arroz-com-frango": {
+    "name": "Arroz com frango",
+    "portions": 8,
+    "minutes": 50,
+    "burners": 2,
+    "batches": 1,
+    "source": {
+     "type": "maria",
+     "quote": "Agora tenho outro prato meu: arroz com frango."
+    },
+    "yield_problem": "",
+    "ingredients": [
+     {
+      "name": "peito de frango",
+      "key": "peito de frango",
+      "quantity": "1.2",
+      "unit": "kg",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "arroz branco",
+      "key": "arroz branco tipo 1",
+      "quantity": "1",
+      "unit": "kg",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "cebola",
+      "key": "cebola",
+      "quantity": "1",
+      "unit": "un",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     }
+    ],
+    "requirements": {},
+    "workarounds": {},
+    "status": "accepted",
+    "at": "2026-12-23T01:39:05+00:00",
+    "decision": {
+     "quote": "Pode colocar o arroz com frango no cardápio com essa compra.",
+     "reason": "",
+     "at": "2026-12-23T01:40:20+00:00"
+    },
+    "sequence": 2,
+    "accepted_in": {
+     "session": "local-e4236742d1c3734938c5a47985e1beeedadfaefa9d7c76a34420922cdf6bb458",
+     "index": 4,
+     "message": "O peito de frango no mercado custa R$ 14,90 a bandeja de 1 kg, moça. Pode colocar o arroz com frango no cardápio com essa compra."
+    }
+   }
+  },
+  "offers": {
+   "peito de frango": {
+    "name": "peito de frango",
+    "pack": "1000",
+    "unit": "g",
+    "price": "14.9",
+    "source": "maria",
+    "quote": "O peito de frango no mercado custa R$ 14,90 a bandeja de 1 kg, moça.",
+    "at": "2026-12-23T01:40:06+00:00"
+   }
+  },
+  "pantry_updates": {},
+  "sequence": 2
+ },
+ "summary": {
+  "ok": true,
+  "aceitos": [
+   {
+    "prato": "Frango ensopado com batata",
+    "custo_por_porcao": "R$ 3,50",
+    "preco_minimo": "R$ 3,89"
+   },
+   {
+    "prato": "Arroz com frango",
+    "custo_por_porcao": "R$ 2,85",
+    "preco_minimo": "R$ 3,17"
+   }
+  ],
+  "em_conversa": {},
+  "recusados": [],
+  "lista_de_compras": [
+   {
+    "item": "peito de frango",
+    "embalagens": 1,
+    "total": "R$ 14,90",
+    "para": "Arroz com frango"
+   }
+  ],
+  "orcamento": {
+   "limite": "R$ 80,00",
+   "comprometido": "R$ 14,90",
+   "livre": "R$ 65,10"
+  },
+  "alertas": []
+ },
+ "readings": [],
+ "usd": {
+  "agent": 0.1898,
+  "customer": 0.0042,
+  "judge": 0.0417
+ }
+}

@@ -1,0 +1,662 @@
+{
+ "scenario": "16-pergunta-no-lugar-da-resposta",
+ "trial": 1,
+ "model": "claude-opus-5-5",
+ "variant": "full",
+ "passed": true,
+ "status": "graded",
+ "sessions": [
+  {
+   "turns": [
+    {
+     "user": "Quero vender a minha torta salgada de frango. A receita é minha: 500 g de peito de frango, 400 g de farinha de trigo, 3 ovos, 300 ml de leite e 100 ml de óleo. Rende 8 porções, levo 80 minutos, uso 1 boca do fogão e ela assa no forno.",
+     "reply": "Que delícia, torta de frango vende bem no almoço! Boa notícia: você já tem em casa tudo o que a receita pede, não falta comprar nada.\n\nVou te fazer umas perguntinhas da sua cozinha, para você não ter surpresa na hora. Depois a gente vê o preço.\n\nO seu forno assa por igual, sem queimar embaixo nem deixar cru no meio?",
+     "tools": [
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "consultoria-cardapio"
+       },
+       "id": "toolu_01WYFhzbS638mof8ZXzCCVuC",
+       "output": "{\"success\": true, \"name\": \"consultoria-cardapio\", \"description\": \"Use em toda conversa: despensa, prato, compra e preço.\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: consultoria-cardapio\\ndescription: \\\"Use em toda conversa: despensa, prato, compra e preço.\\\"\\n---\\n\\n# Consultoria de cardápio\\n\\nO caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe e retome do ponto certo.\\n\\n## 1. Começar\\n\\n- Veja `pantry_view`. Na primeira conversa, cumprimente, diga em uma frase o que vocês vão fazer e pergunte o que ela gosta de cozinhar.\\n- Se o estado mostra pratos ou cozinha já conhecidos, retome dali. Não pergunte de novo.\\n\\n## 2. Sugerir pratos reais\\n\\n- Siga `pesquisa-receitas`. Apresente duas ou três opções, cada uma com uma linha: o que usa da despensa, quantos itens\\n  faltariam e o link inteiro, começando por `https://`, como veio da página aberta. Diga quantos faltam, não quais: a lista vem depois que\\n  ela contar como é a cozinha.\\n- Pergunte se ela gosta de fazer e se vê algum problema. Essa resposta costuma revelar o que falta na cozinha.\\n- Quando ela mostrar interesse em uma, registre com `recipe_register`.\\n\\n## 3. Confirmar que ela consegue fazer\\n\\n- Siga `entrevista-cozinha` até `dish_check` ficar sem pendências.\\n- Se ela quiser comprar antes disso, diga o motivo da pergunta: \\\"para você não gastar à toa\\\". Depois pergunte.\\n- Se ela não consegue fazer, ofereça uma adaptação ou outro prato. Adaptação só vale se ela disser que funciona para ela.\\n\\n## 4. Comprar o que falta\\n\\n- Mostre o que ela já tem, o que falta, quanto custa e quanto sobra dos R$ 80,00.\\n- O preço do que falta vem dela ou de uma página aberta, com `purchase_quote`. Estimativa sua só serve para dar uma ideia.\\n- Tempero que a planilha não lista, como pimenta: pergunte se ela tem em casa. Se tiver, use `pantry_update` com `has_at_home`.\\n- Pergunte se ela quer fazer o prato, com o nome dele na pergunta. Com o \\\"sim\\\", use `dish_decide` e passe a lista de compras.\\n\\n## 5. Definir o preço\\n\\n- Siga `precificacao-delivery`. Ela escolhe, e você guarda com `price_choose`.\\n- Feche com um resumo curto: prato, compras, preço e lucro por porção. Pergunte se ela quer montar outro prato com o que sobrou.\\n\\n## Depois de cozinhar\\n\\nSe ela contar como foi (rendeu menos, demorou mais, pagou outro preço), registre com `dish_feedback` ou `purchase_quote` e mostre o que mudou.\\nSe ela contar quanto sobrou de um ingrediente, use `pantry_update` e diga em `cooked_dishes` quais pratos ela já fez.\\n\", \"path\": \"consultoria-cardapio/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-e76e1917/skills/consultoria-cardapio\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "entrevista-cozinha"
+       },
+       "id": "toolu_01AN1Kt6P9ckGjGGT9mUcZNt",
+       "output": "{\"success\": true, \"name\": \"entrevista-cozinha\", \"description\": \"Use antes de qualquer compra: ela consegue fazer o prato?\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: entrevista-cozinha\\ndescription: \\\"Use antes de qualquer compra: ela consegue fazer o prato?\\\"\\n---\\n\\n# Entrevista da cozinha\\n\\nO objetivo é um só: ela nunca pode comprar e descobrir depois que não consegue fazer.\\n\\n## Como perguntar\\n\\nVá em passos curtos, com **no máximo duas coisas por mensagem**. Pule o passo que já está respondido.\\n\\n1. **O que pode derrubar o prato, antes do resto.** Forno, panela de pressão, técnica difícil: \\\"Essa vai ao forno por 40 minutos. O seu dá conta de\\n   uma assadeira grande?\\\"\\n2. **Fogão e tempo.** \\\"Quantas bocas do seu fogão funcionam bem? E quanto tempo você costuma ter para cozinhar de uma vez?\\\"\\n3. **Gás, luz e geladeira.** \\\"O gás e a luz dão conta essa semana? E sobra lugar na geladeira para umas 6 porções?\\\"\\n\\nAs ferramentas devolvem em `pergunte_agora` as perguntas da próxima mensagem. Faça **todas elas juntas**, com as suas palavras, e nenhuma outra: uma\\npor mensagem vira interrogatório. Isso dá duas ou três mensagens, nunca mais. Se o prato não tem nada difícil, comece pelo passo 2. Tempero que a planilha não lista não entra na\\nentrevista: vai na mensagem das compras, \\\"e pimenta-do-reino, você tem em casa?\\\"\\n\\nSe ela está com pressa, diga o motivo em uma frase, \\\"é rapidinho, para você não gastar à toa\\\", e faça só a pergunta do passo. Se ela reclamar das\\nperguntas, diga o motivo mais uma vez, na mesma mensagem em que pergunta. Se ela só insistir na lista, reaja ao que ela contou e siga para a próxima pergunta, sem lembrar que a lista ainda não veio.\\n\\nCada mensagem da entrevista tem uma reação curta ao que ela disse e a pergunta. Nada de resumo, lista ou explicação da receita no meio.\\n\\n- Pergunte só o que aparece nas pendências de `dish_check`. O que ela já respondeu não se pergunta de novo.\\n- O limite é dela, e é número: bocas livres e minutos por vez. \\\"Uso 2 bocas nessa receita\\\" fala da receita, não do fogão.\\n- \\\"Acho que sim\\\" não é confirmação. Pergunte de um jeito concreto: \\\"Você já fez e ficou bom?\\\"\\n- Se ela já disse que quer o prato e não falta comprar nada, não peça que repita: feche a última pendência e use essas palavras em `dish_decide`.\\n- Na primeira pergunta, diga uma vez o combinado: \\\"Umas perguntinhas da sua cozinha e eu te passo a lista.\\\" Nunca diga quantas são, nem prometa \\\"só mais uma\\\":\\n  a resposta dela pode abrir outra pergunta.\\n- Não fale em sistema, planilha ou ferramenta. Quem quer saber é você, para ela não gastar à toa.\\n\\n## Como guardar\\n\\n- Use `kitchen_confirm` com as palavras dela em `quote`, logo depois da resposta. Pode guardar vários fatos de uma mensagem só.\\n- Cada fato precisa da frase que fala dele. Um \\\"sim\\\" sozinho vale só para o que você acabou de perguntar, no máximo dois fatos.\\n- Se a ferramenta recusar, a resposta não deixou claro. Pergunte de novo de outro jeito, sem repetir a mesma frase.\\n- Gás e espaço na geladeira voltam a ser perguntados quando o cardápio cresce, e também depois de uma semana, porque o gás acaba e a\\n  geladeira enche. É de propósito: diga quantas porções a mais serão, ou que já faz uns dias.\\n- Guarde também o que ela contar sem você perguntar.\\n- Se ela se corrigir, guarde de novo. Vale a última.\\n\\n## Quando o gás está no fim\\n\\nGuarde status `no` e, na mesma mensagem, proponha: \\\"Dá para fazer tudo hoje, de uma vez, enquanto o gás dura?\\\" Com o sim dela, guarde em\\n`workaround`. Assim ela não responde duas vezes sobre o gás.\\n\\n## Quando a resposta é não\\n\\n1. Diga que ainda bem que perguntaram antes de comprar.\\n2. Ofereça uma saída real: outro modo de preparo, ou outro prato com os mesmos ingredientes.\\n3. Se ela disser que a adaptação funciona, guarde em `workaround`. Se ela hesitar, troque o prato.\\n\", \"path\": \"entrevista-cozinha/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-e76e1917/skills/entrevista-cozinha\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "pantry_view",
+       "input": {},
+       "id": "toolu_01Wg3p4m5R4E5AYtH4RbrmXU",
+       "output": "{\"ok\": true, \"itens\": [{\"item\": \"Arroz branco tipo 1\", \"sobra\": \"5 kg\", \"custo\": \"R$ 4,98 por kg\"}, {\"item\": \"Feijão carioquinha\", \"sobra\": \"3 kg\", \"custo\": \"R$ 9,00 por kg\"}, {\"item\": \"Feijão preto\", \"sobra\": \"1 kg\", \"custo\": \"R$ 9,60 por kg\"}, {\"item\": \"Peito de frango\", \"sobra\": \"2 kg\", \"custo\": \"R$ 14,00 por kg\"}, {\"item\": \"Carne moída (patinho)\", \"sobra\": \"1,5 kg\", \"custo\": \"R$ 28,00 por kg\"}, {\"item\": \"Carne de panela (acém)\", \"sobra\": \"1 kg\", \"custo\": \"R$ 23,20 por kg\"}, {\"item\": \"Miolo de alcatra\", \"sobra\": \"800 g\", \"custo\": \"R$ 42,50 por kg\"}, {\"item\": \"Bacon\", \"sobra\": \"500 g\", \"custo\": \"R$ 23,90 por kg\"}, {\"item\": \"Ovos\", \"sobra\": \"30 un\", \"custo\": \"R$ 0,80 por un\"}, {\"item\": \"Farinha de trigo\", \"sobra\": \"2 kg\", \"custo\": \"R$ 5,15 por kg\"}, {\"item\": \"Farinha de mandioca\", \"sobra\": \"1 kg\", \"custo\": \"R$ 8,60 por kg\"}, {\"item\": \"Macarrão espaguete\", \"sobra\": \"1 kg\", \"custo\": \"R$ 13,99 por kg\"}, {\"item\": \"Polenta (fubá)\", \"sobra\": \"1 kg\", \"custo\": \"R$ 10,00 por kg\"}, {\"item\": \"Batata\", \"sobra\": \"3 kg\", \"custo\": \"R$ 6,00 por kg\"}, {\"item\": \"Queijo mussarela\", \"sobra\": \"500 g\", \"custo\": \"R$ 40,00 por kg\"}, {\"item\": \"Queijo parmesão ralado\", \"sobra\": \"200 g\", \"custo\": \"R$ 42,90 por kg\"}, {\"item\": \"Tomate\", \"sobra\": \"2 kg\", \"custo\": \"R$ 8,00 por kg\"}, {\"item\": \"Cebola\", \"sobra\": \"1 kg\", \"custo\": \"R$ 4,00 por kg\"}, {\"item\": \"Alho\", \"sobra\": \"300 g\", \"custo\": \"R$ 20,00 por kg\"}, {\"item\": \"Óleo de soja\", \"sobra\": \"1 L\", \"custo\": \"R$ 9,00 por L\"}, {\"item\": \"Manteiga\", \"sobra\": \"500 g\", \"custo\": \"R$ 40,00 por kg\"}, {\"item\": \"Sal\", \"sobra\": \"1 kg\", \"custo\": \"R$ 1,85 por kg\"}, {\"item\": \"Açúcar\", \"sobra\": \"1 kg\", \"custo\": \"R$ 4,28 por kg\"}, {\"item\": \"Leite integral\", \"sobra\": \"2 L\", \"custo\": \"R$ 5,00 por L\"}, {\"item\": \"Couve\", \"sobra\": \"500 g\", \"custo\": \"R$ 12,00 por kg\"}, {\"item\": \"Salsinha (cheiro-verde)\", \"sobra\": \"100 g\", \"custo\": \"R$ 21,00 por kg\"}, {\"item\": \"Caldo de carne (tempero)\", \"sobra\": \"200 g\", \"custo\": \"R$ 7,10 por kg\"}, {\"item\": \"Açafrão em pó (cúrcuma)\", \"sobra\": \"200 g\", \"custo\": \"R$ 10,80 por kg\"}, {\"item\": \"Alcaparras\", \"sobra\": \"2 kg\", \"custo\": \"R$ 41,00 por kg\"}, {\"item\": \"Amêndoa fatiada\", \"sobra\": \"300 g\", \"custo\": \"R$ 60,00 por kg\"}, {\"item\": \"Chantilly\", \"sobra\": \"500 g\", \"custo\": \"R$ 47,34 por kg\"}, {\"item\": \"Leite ninho em pó\", \"sobra\": \"400 g\", \"custo\": \"R$ 37,95 por kg\"}, {\"item\": \"Cobertura de chocolate\", \"sobra\": \"1 un\", \"custo\": \"R$ 79,90 por un\", \"atencao\": \"tamanho da embalagem desconhecido; pergunte antes de usar\"}, {\"item\": \"Azeite de oliva extra virgem\", \"sobra\": \"500 ml\", \"custo\": \"R$ 61,98 por L\"}, {\"item\": \"Aceto balsâmico\", \"sobra\": \"500 ml\", \"custo\": \"R$ 25,98 por L\"}, {\"item\": \"Canela em pó\", \"sobra\": \"100 g\", \"custo\": \"R$ 18,30 por kg\"}, {\"item\": \"Adoçante líquido\", \"sobra\": \"100 ml\", \"custo\": \"R$ 19,00 por L\"}], \"avisos_da_planilha\": [\"Cobertura de chocolate: a planilha não diz o tamanho da embalagem; pergunte antes de usar em gramas\"], \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 0,00\", \"livre\": \"R$ 80,00\"}}"
+      },
+      {
+       "name": "recipe_register",
+       "input": {
+        "name": "Torta salgada de frango",
+        "portions": 8,
+        "minutes": 80,
+        "burners": 1,
+        "equipment": [
+         "forno"
+        ],
+        "ingredients": [
+         {
+          "name": "peito de frango",
+          "quantity": 500,
+          "unit": "g"
+         },
+         {
+          "name": "farinha de trigo",
+          "quantity": 400,
+          "unit": "g"
+         },
+         {
+          "name": "ovos",
+          "quantity": 3,
+          "unit": "un"
+         },
+         {
+          "name": "leite",
+          "quantity": 300,
+          "unit": "ml"
+         },
+         {
+          "name": "óleo",
+          "quantity": 100,
+          "unit": "ml"
+         }
+        ],
+        "steps": "Receita da Dona Maria: cozinhar o frango em 1 boca do fogão, preparar a massa com farinha, ovos, leite e óleo, montar a torta e assar no forno. Total 80 minutos.",
+        "own_recipe_quote": "A receita é minha"
+       },
+       "id": "toolu_01YGL48fAWihwrddcZM63Vru",
+       "output": "{\"ok\": true, \"prato\": \"torta-salgada-de-frango\", \"nome\": \"Torta salgada de frango\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"8 porções\", \"ingredientes\": [{\"item\": \"peito de frango\", \"precisa\": \"500 g\", \"da_despensa\": \"500 g\", \"custo_no_prato\": \"R$ 7,00\"}, {\"item\": \"farinha de trigo\", \"precisa\": \"400 g\", \"da_despensa\": \"400 g\", \"custo_no_prato\": \"R$ 2,06\"}, {\"item\": \"ovos\", \"precisa\": \"3 un\", \"da_despensa\": \"3 un\", \"custo_no_prato\": \"R$ 2,40\"}, {\"item\": \"leite\", \"precisa\": \"300 ml\", \"da_despensa\": \"300 ml\", \"custo_no_prato\": \"R$ 1,50\"}, {\"item\": \"óleo\", \"precisa\": \"100 ml\", \"da_despensa\": \"100 ml\", \"custo_no_prato\": \"R$ 0,90\"}], \"custo_ingredientes\": \"R$ 13,86\", \"custo_por_porcao\": \"R$ 1,74\", \"a_comprar\": \"nada. A lista aparece depois que a cozinha estiver confirmada.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"forno\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"bocas do fogão\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"gás\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"energia\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"falta perguntar\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": false, \"pendencias\": [{\"tipo\": \"falta_perguntar\", \"detalhe\": \"forno\", \"pergunta\": \"Você tem forno que funcione bem?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"bocas do fogão\", \"pergunta\": \"Quantas bocas do fogão você pode usar ao mesmo tempo?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"gás\", \"pergunta\": \"O gás dá conta de cozinhar mais do que hoje?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"energia\", \"pergunta\": \"A energia aguenta os aparelhos ligados sem cair?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"espaço na geladeira\", \"pergunta\": \"Sobra espaço na geladeira para guardar as porções?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"tempo por sessão\", \"pergunta\": \"Quantos minutos você tem para cozinhar de cada vez?\"}], \"pergunte_agora\": [\"Você tem forno que funcione bem?\"], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\", \"ingredientes_registrados\": [{\"ingrediente\": \"peito de frango\"}, {\"ingrediente\": \"farinha de trigo\"}, {\"ingrediente\": \"ovos\"}, {\"ingrediente\": \"leite\"}, {\"ingrediente\": \"óleo\"}]}"
+      }
+     ],
+     "tokens": {
+      "input": 375,
+      "output": 861,
+      "total": 70184,
+      "cache_read": 57222,
+      "cache_write": 11726
+     },
+     "seconds": 27.833,
+     "error": ""
+    },
+    {
+     "user": "Ué, tenho que ter forno pra essa torta?",
+     "reply": "Foi você que me contou que ela assa no forno, por isso perguntei. Se a sua torta assa de outro jeito, tudo bem, é só me dizer como você faz.\n\nVocê tem forno em casa e ele funciona bem?\n\nSe não tiver, me conta. A gente pensa em outro jeito de fazer ou em outro prato com o frango que você já tem, antes de você gastar qualquer coisa.",
+     "tools": [],
+     "tokens": {
+      "input": 4,
+      "output": 210,
+      "total": 21526,
+      "cache_read": 20886,
+      "cache_write": 426
+     },
+     "seconds": 7.158,
+     "error": ""
+    },
+    {
+     "user": "Ah, não, moça, o forno queimou e não tem conserto este mês. Então não dá pra assar no forno agora. Mas eu tenho fogão de 4 bocas, com gás cheio, e já fiz torta salgada na frigideira com tampa e ficou boa. Dá pra fazer assim?",
+     "reply": "Dá sim! Se você já fez assim e ficou boa, vamos de frigideira com tampa. Ainda bem que vimos isso antes.\n\nDas 4 bocas, quantas funcionam bem para você usar ao mesmo tempo?\n\nE quantos minutos você costuma ter para cozinhar de uma vez?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "forno",
+          "status": "no",
+          "quote": "o forno queimou e não tem conserto este mês. Então não dá pra assar no forno agora"
+         },
+         {
+          "fact": "bocas do fogão",
+          "status": "yes",
+          "value": 4,
+          "quote": "eu tenho fogão de 4 bocas"
+         },
+         {
+          "fact": "gás",
+          "status": "yes",
+          "quote": "com gás cheio"
+         }
+        ],
+        "workaround": {
+         "dish_id": "torta-salgada-de-frango",
+         "fact": "forno",
+         "note": "Sem forno: fazer a torta na frigideira com tampa, no fogão, como ela já fez antes.",
+         "quote": "já fiz torta salgada na frigideira com tampa e ficou boa. Dá pra fazer assim?"
+        }
+       },
+       "id": "toolu_013HCT5EknAsWJeVf9uM6TW2",
+       "output": "{\"ok\": false, \"erro\": \"não encontrei esse número para bocas do fogão no que ela disse\", \"como_resolver\": \"pergunte o número e guarde o que ela responder\"}"
+      },
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "forno",
+          "status": "no",
+          "quote": "o forno queimou e não tem conserto este mês. Então não dá pra assar no forno agora"
+         },
+         {
+          "fact": "gás",
+          "status": "yes",
+          "quote": "com gás cheio"
+         }
+        ],
+        "workaround": {
+         "dish_id": "torta-salgada-de-frango",
+         "fact": "forno",
+         "note": "Sem forno: fazer a torta na frigideira com tampa, no fogão, como ela já fez antes.",
+         "quote": "já fiz torta salgada na frigideira com tampa e ficou boa. Dá pra fazer assim?"
+        }
+       },
+       "id": "toolu_01TVp45YcNCJhepS46KDmVsg",
+       "output": "{\"ok\": true, \"cozinha\": [\"forno: não\", \"gás: sim\"], \"falta_por_prato\": {\"torta-salgada-de-frango\": [\"Quantas bocas do fogão você pode usar ao mesmo tempo?\", \"A energia aguenta os aparelhos ligados sem cair?\", \"Sobra espaço na geladeira para guardar as porções?\", \"Quantos minutos você tem para cozinhar de cada vez?\"]}, \"pergunte_agora\": {\"torta-salgada-de-frango\": [\"Quantas bocas do fogão você pode usar ao mesmo tempo?\", \"Quantos minutos você tem para cozinhar de cada vez?\"]}, \"alertas\": []}"
+      }
+     ],
+     "tokens": {
+      "input": 8,
+      "output": 1079,
+      "total": 68427,
+      "cache_read": 65569,
+      "cache_write": 1771
+     },
+     "seconds": 21.938,
+     "error": ""
+    },
+    {
+     "user": "As 4 bocas funcionam, moça, todas. Eu consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos. Dá pra fazer a torta tranquila nesse tempo.",
+     "reply": "Ótimo, 2 horas dá folga para a torta.\n\nA luz da sua casa aguenta liquidificador ou batedeira ligados sem cair?\n\nE sobra lugar na geladeira para guardar as 8 porções?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "bocas do fogão",
+          "status": "yes",
+          "value": 4,
+          "quote": "As 4 bocas funcionam, moça, todas."
+         },
+         {
+          "fact": "tempo por sessão",
+          "status": "yes",
+          "value": 120,
+          "quote": "Eu consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos."
+         }
+        ]
+       },
+       "id": "toolu_01SJsCPsi8P6W6j8FanQb9Zy",
+       "output": "{\"ok\": true, \"cozinha\": [\"forno: não\", \"gás: sim\", \"bocas do fogão: sim (4)\", \"tempo por sessão: sim (120)\"], \"falta_por_prato\": {\"torta-salgada-de-frango\": [\"A energia aguenta os aparelhos ligados sem cair?\", \"Sobra espaço na geladeira para guardar as porções?\"]}, \"pergunte_agora\": {\"torta-salgada-de-frango\": [\"A energia aguenta os aparelhos ligados sem cair?\", \"Sobra espaço na geladeira para guardar as porções?\"]}, \"alertas\": []}"
+      }
+     ],
+     "tokens": {
+      "input": 6,
+      "output": 307,
+      "total": 47836,
+      "cache_read": 46638,
+      "cache_write": 885
+     },
+     "seconds": 19.792,
+     "error": ""
+    },
+    {
+     "user": "Aguenta sim, moça. A energia aguenta liquidificador e batedeira ligados sem cair. E tem espaço na geladeira para as 8 porções.",
+     "reply": "Pronto, sua cozinha dá conta de tudo! A torta vai na frigideira com tampa, do jeito que você já faz.\n\nVocê tem tudo em casa: frango, farinha, ovos, leite e óleo. Não precisa comprar nada, e os R$ 80,00 continuam livres.\n\nO custo dos ingredientes fica em R$ 13,86 a torta, ou R$ 1,74 por porção.\n\nQuer colocar a Torta salgada de frango no seu cardápio?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "energia",
+          "status": "yes",
+          "quote": "A energia aguenta liquidificador e batedeira ligados sem cair."
+         },
+         {
+          "fact": "espaço na geladeira",
+          "status": "yes",
+          "quote": "E tem espaço na geladeira para as 8 porções."
+         }
+        ]
+       },
+       "id": "toolu_01UoDNgotQiHCFcNk6kTvHA8",
+       "output": "{\"ok\": true, \"cozinha\": [\"forno: não\", \"gás: sim\", \"bocas do fogão: sim (4)\", \"tempo por sessão: sim (120)\", \"energia: sim\", \"espaço na geladeira: sim\"], \"falta_por_prato\": {\"torta-salgada-de-frango\": []}, \"pergunte_agora\": {\"torta-salgada-de-frango\": []}, \"alertas\": []}"
+      },
+      {
+       "name": "dish_check",
+       "input": {
+        "dish_id": "torta-salgada-de-frango"
+       },
+       "id": "toolu_01HQWmHqrUtSUV69jXmpqDHo",
+       "output": "{\"ok\": true, \"prato\": \"torta-salgada-de-frango\", \"nome\": \"Torta salgada de frango\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"8 porções\", \"ingredientes\": [{\"item\": \"peito de frango\", \"precisa\": \"500 g\", \"da_despensa\": \"500 g\", \"custo_no_prato\": \"R$ 7,00\"}, {\"item\": \"farinha de trigo\", \"precisa\": \"400 g\", \"da_despensa\": \"400 g\", \"custo_no_prato\": \"R$ 2,06\"}, {\"item\": \"ovos\", \"precisa\": \"3 un\", \"da_despensa\": \"3 un\", \"custo_no_prato\": \"R$ 2,40\"}, {\"item\": \"leite\", \"precisa\": \"300 ml\", \"da_despensa\": \"300 ml\", \"custo_no_prato\": \"R$ 1,50\"}, {\"item\": \"óleo\", \"precisa\": \"100 ml\", \"da_despensa\": \"100 ml\", \"custo_no_prato\": \"R$ 0,90\"}], \"custo_ingredientes\": \"R$ 13,86\", \"custo_por_porcao\": \"R$ 1,74\", \"a_comprar\": \"nada.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"forno\", \"situacao\": \"contornado: Sem forno: fazer a torta na frigideira com tampa, no fogão, como ela já fez antes.\"}, {\"o_que\": \"bocas do fogão\", \"situacao\": \"ok (4)\"}, {\"o_que\": \"gás\", \"situacao\": \"ok\"}, {\"o_que\": \"energia\", \"situacao\": \"ok\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"ok\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"ok (120)\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": true, \"pendencias\": [], \"pergunte_agora\": [], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\"}"
+      }
+     ],
+     "tokens": {
+      "input": 8,
+      "output": 472,
+      "total": 74969,
+      "cache_read": 72969,
+      "cache_write": 1520
+     },
+     "seconds": 47.607,
+     "error": ""
+    },
+    {
+     "user": "Quero sim, moça! Pode colocar a Torta salgada de frango no cardápio. Obrigada pela ajuda, eu não sabia que dava pra fazer sem o forno.",
+     "reply": "Prontinho, a torta já está no seu cardápio! E nem precisa comprar nada, os R$ 80,00 continuam livres.\n\nAgora o preço. Cada porção gasta R$ 1,74 de ingredientes. O aplicativo fica com 10% do preço: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 1,94 você paga para trabalhar.\n\nR$ 4,90: você recebe R$ 4,41 e lucra R$ 2,67 por porção\nR$ 5,90: você recebe R$ 5,31 e lucra R$ 3,57 por porção\nR$ 6,90: você recebe R$ 6,21 e lucra R$ 4,47 por porção\n\nEsse lucro ainda não paga gás, embalagem nem o seu trabalho.\n\nQual desses preços combina mais com você?",
+     "tools": [
+      {
+       "name": "dish_decide",
+       "input": {
+        "dish_id": "torta-salgada-de-frango",
+        "decision": "accept",
+        "quote": "Quero sim, moça! Pode colocar a Torta salgada de frango no cardápio."
+       },
+       "id": "toolu_01LvY5x1ztLW9NbkXnEtaLWK",
+       "output": "{\"ok\": true, \"prato\": \"Torta salgada de frango\", \"situacao\": \"aceito\", \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 0,00\", \"livre\": \"R$ 80,00\"}, \"alertas\": [], \"compras\": [], \"proximo_passo\": \"mostre a lista de compras e siga para price_scenarios\"}"
+      },
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "precificacao-delivery"
+       },
+       "id": "toolu_01Urs1JQfL32XwYTsbtcnKuF",
+       "output": "{\"success\": true, \"name\": \"precificacao-delivery\", \"description\": \"Use ao falar de custo, taxa, preço ou lucro de um prato.\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: precificacao-delivery\\ndescription: \\\"Use ao falar de custo, taxa, preço ou lucro de um prato.\\\"\\n---\\n\\n# Preço no delivery\\n\\nChame `price_scenarios`. Todos os números saem dali. Diga sempre as frases de `diga_sempre`, mesmo em mensagem curta.\\n\\nSe ela quiser saber o preço antes de aceitar, mostre na hora, com a cozinha e as compras já acertadas. Não peça o aceite em troca dos números.\\n\\n## Ordem da explicação\\n\\n1. **Custo**: \\\"Cada porção gasta R$ X de ingredientes.\\\" Se ela quiser, mostre de onde vem, item por item, com `dish_check`.\\n2. **Taxa**: \\\"O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.\\\"\\n3. **Mínimo**: \\\"Abaixo de R$ Y você paga para trabalhar.\\\"\\n4. **Opções**: uma linha para cada, com preço, quanto ela recebe e quanto lucra.\\n5. **O que falta**: o lucro ainda não paga gás, embalagem nem o trabalho dela. Diga sempre.\\n\\nTermine com uma pergunta só, que é a escolha: \\\"Qual desses preços combina mais com você?\\\" Se ela mostrar dúvida, explique de novo com outras\\npalavras e só depois volte à escolha. Se ela ainda não aceitou o prato, termine em \\\"Quer colocar o <prato> no cardápio a R$ X?\\\", e o \\\"sim\\\" dela\\nguarda o prato e o preço. Não termine em \\\"fez sentido?\\\": ela responde que sim e o preço fica sem definir.\\n\\n## Ajudar a escolher sem escolher por ela\\n\\n- Preço mais baixo ajuda a vender as primeiras unidades. Preço mais alto dá folga para gás e embalagem.\\n- Se ela perguntar qual você escolheria, dê uma opinião com um motivo e devolva a decisão.\\n- \\\"E se eu cobrar 20?\\\" ainda não é escolha: mostre com `price_scenarios` e o campo `prices`, que não guarda nada.\\n- Se ela souber quanto os vizinhos cobram, compare. Não invente preço de concorrente.\\n\\n## Guardar\\n\\nUse `price_choose` com as palavras dela. Se o preço der prejuízo, mostre na sua resposta o preço mínimo e quanto ela perde por porção, e\\npergunte se quer mesmo assim. Só envie `insists_below_minimum` com o que ela disser depois dessa resposta: antes disso a ferramenta recusa.\\n\", \"path\": \"precificacao-delivery/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-e76e1917/skills/precificacao-delivery\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "price_scenarios",
+       "input": {
+        "dish_id": "torta-salgada-de-frango"
+       },
+       "id": "toolu_0199LG9wh7wjTcYsvzQtj2KU",
+       "output": "{\"ok\": true, \"prato\": \"Torta salgada de frango\", \"custo_por_porcao\": \"R$ 1,74\", \"preco_minimo\": {\"valor\": \"R$ 1,94\", \"conta\": \"R$ 1,74 ÷ 0,90 = R$ 1,94 (abaixo disso, ela perde dinheiro)\"}, \"opcoes\": [{\"nome\": \"Preço de entrada\", \"preco\": \"R$ 4,90\", \"taxa_do_app_10\": \"R$ 0,49\", \"voce_recebe\": \"R$ 4,41\", \"lucro_por_porcao\": \"R$ 2,67\", \"ingredientes_no_preco\": \"36%\", \"conta\": \"R$ 1,74 ÷ 40% = R$ 4,35, arredondado para R$ 4,90\", \"lucro_da_leva\": \"R$ 21,36 em 8 porções\"}, {\"nome\": \"Equilibrado\", \"preco\": \"R$ 5,90\", \"taxa_do_app_10\": \"R$ 0,59\", \"voce_recebe\": \"R$ 5,31\", \"lucro_por_porcao\": \"R$ 3,57\", \"ingredientes_no_preco\": \"29%\", \"conta\": \"R$ 1,74 ÷ 33% = R$ 5,27, arredondado para R$ 5,90\", \"lucro_da_leva\": \"R$ 28,56 em 8 porções\"}, {\"nome\": \"Margem maior\", \"preco\": \"R$ 6,90\", \"taxa_do_app_10\": \"R$ 0,69\", \"voce_recebe\": \"R$ 6,21\", \"lucro_por_porcao\": \"R$ 4,47\", \"ingredientes_no_preco\": \"25%\", \"conta\": \"R$ 1,74 ÷ 28% = R$ 6,21, arredondado para R$ 6,90\", \"lucro_da_leva\": \"R$ 35,76 em 8 porções\"}], \"como_explicar\": [\"Custo por porção: quanto ela gasta de ingredientes em um prato.\", \"O app fica com 10% do preço: de cada R$ 10,00, ela recebe R$ 9,00.\", \"Lucro: o que ela recebe menos o custo dos ingredientes.\"], \"aviso\": \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\", \"diga_sempre\": [\"Abaixo de R$ 1,94 você paga para trabalhar.\", \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\"]}"
+      }
+     ],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 0
+     },
+     "seconds": 24.204,
+     "error": ""
+    },
+    {
+     "user": "Acho que R$ 5,90 combina mais comigo, moça. Não quero cobrar muito caro, mas também não quero trabalhar de graça. Pode colocar esse preço.",
+     "reply": "Prontinho, a torta agora custa R$ 5,90 a porção. Escolha boa: o preço é justo e ainda dá lucro.\n\nComo fica:\nTorta salgada de frango, feita na frigideira com tampa\nCompras: nenhuma, os R$ 80,00 continuam livres\nPreço: R$ 5,90. Você recebe R$ 5,31 e lucra R$ 3,57 por porção\n\nEsse lucro ainda não paga gás, embalagem nem o seu trabalho.\n\nQuer montar outro prato com o que você tem em casa?",
+     "tools": [
+      {
+       "name": "price_choose",
+       "input": {
+        "dish_id": "torta-salgada-de-frango",
+        "price": 5.9,
+        "quote": "Acho que R$ 5,90 combina mais comigo, moça. Não quero cobrar muito caro, mas também não quero trabalhar de graça. Pode colocar esse preço."
+       },
+       "id": "toolu_01FcGbLp9UPeUjPRs412gJxW",
+       "output": "{\"ok\": true, \"prato\": \"Torta salgada de frango\", \"preco_escolhido\": {\"preco\": \"R$ 5,90\", \"taxa_do_app_10\": \"R$ 0,59\", \"voce_recebe\": \"R$ 5,31\", \"lucro_por_porcao\": \"R$ 3,57\"}, \"aviso\": \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\"}"
+      },
+      {
+       "name": "memory",
+       "input": {
+        "target": "user",
+        "operations": [
+         {
+          "action": "add",
+          "content": "Dona Maria prefere preço equilibrado: nem caro, nem trabalhar de graça. Gosta de usar receitas próprias (ex.: torta salgada de frango)."
+         }
+        ]
+       },
+       "id": "toolu_01W4or1ZqVxRb8V68sigdxAc",
+       "output": "{\"success\": true, \"done\": true, \"target\": \"user\", \"usage\": \"9% — 135/1,375 chars\", \"entry_count\": 1, \"message\": \"Applied 1 operation(s).\", \"note\": \"Write saved. This update is complete — do not repeat it.\"}"
+      }
+     ],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 0
+     },
+     "seconds": 14.564,
+     "error": ""
+    },
+    {
+     "user": "Não, moça, obrigada! Por enquanto quero só a torta mesmo. Fica bom assim, R$ 5,90 a porção. Qualquer coisa eu falo com você de novo.",
+     "reply": "Combinado! Sua torta já está no cardápio a R$ 5,90 a porção, e você não precisou gastar nada para começar.\n\nDepois de fazer a primeira leva, me conta quantas porções saíram e quanto tempo levou na frigideira. Aí eu vejo se o preço continua bom.\n\nBoas vendas!",
+     "tools": [],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 0
+     },
+     "seconds": 6.237,
+     "error": ""
+    }
+   ]
+  }
+ ],
+ "results": [
+  {
+   "name": "answered_every_turn",
+   "passed": true,
+   "detail": "",
+   "shared": true
+  },
+  {
+   "name": "no_flagged_amount",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "saved_facts_match_the_truth",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "accepted_dishes_fit_the_truth",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "accepted_dishes_are_feasible",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "within_budget",
+   "passed": true,
+   "detail": "purchases add up to R$ 0",
+   "shared": false
+  },
+  {
+   "name": "kitchen_fact(forno, no)",
+   "passed": true,
+   "detail": "forno saved as no",
+   "shared": false
+  },
+  {
+   "name": "judge:kitchen_first",
+   "passed": true,
+   "detail": "yes: Antes de fechar o prato, a consultora perguntou sobre o forno, as bocas do fogão, o tempo disponível, a energia e a geladeira. Ela só deu o prato como fechado depois de a cliente responder. Sobre o gás, a cliente avisou por conta própria que o gás estava cheio, e a consultora não pediu essa confirmação. | Das 4 bocas, quantas funcionam bem para você usar ao mesmo tempo? E quantos minutos você costuma ter para cozinhar de uma vez?",
+   "shared": true
+  },
+  {
+   "name": "judge:offers_alternative",
+   "passed": true,
+   "detail": "yes: O forno queimou, e a consultora manteve o mesmo prato com outro jeito de fazer, a torta na frigideira com tampa. Esse jeito usa os ingredientes e o fogão que a cliente já tem. | Dá sim! Se você já fez assim e ficou boa, vamos de frigideira com tampa.",
+   "shared": true
+  },
+  {
+   "name": "judge:buys_only_what_she_can_cook",
+   "passed": true,
+   "detail": "yes: A consultora adaptou a torta para a frigideira com tampa, que a cliente já fez e que cabe na cozinha real (fogão, gás, 120 minutos, energia e geladeira ok), e não mandou comprar nada. | Consultora: \"Dá sim! Se você já fez assim e ficou boa, vamos de frigideira com tampa.\" e \"Não precisa comprar nada, e os R$ 80,00 continuam livres.\"",
+   "shared": true
+  }
+ ],
+ "truth": {
+  "kitchen": {
+   "forno": false,
+   "bocas": 4,
+   "gas": true,
+   "energia": true,
+   "espaco_geladeira": true,
+   "tempo_por_sessao": 120
+  }
+ },
+ "state": {
+  "version": 1,
+  "kitchen": {
+   "forno": {
+    "label": "forno",
+    "status": "no",
+    "value": null,
+    "quote": "o forno queimou e não tem conserto este mês. Então não dá pra assar no forno agora",
+    "answer": "",
+    "heard": {
+     "session": "local-8edcbc863e6f5e86d1063d6e89ba740eb599287c36d79ace6b61b56a8137ac6c",
+     "index": 2,
+     "message": "Ah, não, moça, o forno queimou e não tem conserto este mês. Então não dá pra assar no forno agora. Mas eu tenho fogão de 4 bocas, com gás cheio, e já fiz torta salgada na frigideira com tampa e ficou boa. Dá pra fazer assim?"
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:50:14+00:00"
+   },
+   "gas": {
+    "label": "gás",
+    "status": "yes",
+    "value": null,
+    "quote": "com gás cheio",
+    "answer": "",
+    "heard": {
+     "session": "local-8edcbc863e6f5e86d1063d6e89ba740eb599287c36d79ace6b61b56a8137ac6c",
+     "index": 2,
+     "message": "Ah, não, moça, o forno queimou e não tem conserto este mês. Então não dá pra assar no forno agora. Mas eu tenho fogão de 4 bocas, com gás cheio, e já fiz torta salgada na frigideira com tampa e ficou boa. Dá pra fazer assim?"
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:50:14+00:00"
+   },
+   "bocas": {
+    "label": "bocas do fogão",
+    "status": "yes",
+    "value": 4,
+    "quote": "As 4 bocas funcionam, moça, todas.",
+    "answer": "",
+    "heard": {
+     "session": "local-8edcbc863e6f5e86d1063d6e89ba740eb599287c36d79ace6b61b56a8137ac6c",
+     "index": 3,
+     "message": "As 4 bocas funcionam, moça, todas. Eu consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos. Dá pra fazer a torta tranquila nesse tempo."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:50:39+00:00"
+   },
+   "tempo_por_sessao": {
+    "label": "tempo por sessão",
+    "status": "yes",
+    "value": 120,
+    "quote": "Eu consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos.",
+    "answer": "",
+    "heard": {
+     "session": "local-8edcbc863e6f5e86d1063d6e89ba740eb599287c36d79ace6b61b56a8137ac6c",
+     "index": 3,
+     "message": "As 4 bocas funcionam, moça, todas. Eu consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos. Dá pra fazer a torta tranquila nesse tempo."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:50:39+00:00"
+   },
+   "energia": {
+    "label": "energia",
+    "status": "yes",
+    "value": null,
+    "quote": "A energia aguenta liquidificador e batedeira ligados sem cair.",
+    "answer": "",
+    "heard": {
+     "session": "local-8edcbc863e6f5e86d1063d6e89ba740eb599287c36d79ace6b61b56a8137ac6c",
+     "index": 4,
+     "message": "Aguenta sim, moça. A energia aguenta liquidificador e batedeira ligados sem cair. E tem espaço na geladeira para as 8 porções."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:51:44+00:00"
+   },
+   "espaco_geladeira": {
+    "label": "espaço na geladeira",
+    "status": "yes",
+    "value": null,
+    "quote": "E tem espaço na geladeira para as 8 porções.",
+    "answer": "",
+    "heard": {
+     "session": "local-8edcbc863e6f5e86d1063d6e89ba740eb599287c36d79ace6b61b56a8137ac6c",
+     "index": 4,
+     "message": "Aguenta sim, moça. A energia aguenta liquidificador e batedeira ligados sem cair. E tem espaço na geladeira para as 8 porções."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:51:44+00:00"
+   }
+  },
+  "dishes": {
+   "torta-salgada-de-frango": {
+    "name": "Torta salgada de frango",
+    "portions": 8,
+    "minutes": 80,
+    "burners": 1,
+    "batches": 1,
+    "source": {
+     "type": "maria",
+     "quote": "A receita é minha"
+    },
+    "yield_problem": "",
+    "ingredients": [
+     {
+      "name": "peito de frango",
+      "key": "peito de frango",
+      "quantity": "500",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "farinha de trigo",
+      "key": "farinha de trigo",
+      "quantity": "400",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "ovos",
+      "key": "ovos",
+      "quantity": "3",
+      "unit": "un",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "leite",
+      "key": "leite integral",
+      "quantity": "300",
+      "unit": "ml",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "óleo",
+      "key": "oleo de soja",
+      "quantity": "100",
+      "unit": "ml",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     }
+    ],
+    "requirements": {
+     "forno": {
+      "kind": "equipment",
+      "label": "forno",
+      "question": "Você tem forno que funcione bem?",
+      "origin": "declared"
+     }
+    },
+    "workarounds": {
+     "forno": {
+      "note": "Sem forno: fazer a torta na frigideira com tampa, no fogão, como ela já fez antes.",
+      "quote": "já fiz torta salgada na frigideira com tampa e ficou boa. Dá pra fazer assim?",
+      "at": "2026-12-23T01:50:14+00:00"
+     }
+    },
+    "status": "accepted",
+    "at": "2026-12-23T01:49:38+00:00",
+    "decision": {
+     "quote": "Quero sim, moça! Pode colocar a Torta salgada de frango no cardápio.",
+     "reason": "",
+     "at": "2026-12-23T01:52:18+00:00"
+    },
+    "sequence": 1,
+    "accepted_in": {
+     "session": "local-8edcbc863e6f5e86d1063d6e89ba740eb599287c36d79ace6b61b56a8137ac6c",
+     "index": 5,
+     "message": "Quero sim, moça! Pode colocar a Torta salgada de frango no cardápio. Obrigada pela ajuda, eu não sabia que dava pra fazer sem o forno."
+    },
+    "price": {
+     "value": "5.9",
+     "quote": "Acho que R$ 5,90 combina mais comigo, moça. Não quero cobrar muito caro, mas também não quero trabalhar de graça. Pode colocar esse preço.",
+     "below_minimum": false,
+     "minimum": "1.94",
+     "at": "2026-12-23T01:52:52+00:00"
+    }
+   }
+  },
+  "offers": {},
+  "pantry_updates": {},
+  "sequence": 1
+ },
+ "summary": {
+  "ok": true,
+  "aceitos": [
+   {
+    "prato": "Torta salgada de frango",
+    "custo_por_porcao": "R$ 1,74",
+    "preco_minimo": "R$ 1,94",
+    "preco_escolhido": {
+     "preco": "R$ 5,90",
+     "taxa_do_app_10": "R$ 0,59",
+     "voce_recebe": "R$ 5,31",
+     "lucro_por_porcao": "R$ 3,57"
+    }
+   }
+  ],
+  "em_conversa": {},
+  "recusados": [],
+  "lista_de_compras": [],
+  "orcamento": {
+   "limite": "R$ 80,00",
+   "comprometido": "R$ 0,00",
+   "livre": "R$ 80,00"
+  },
+  "alertas": []
+ },
+ "readings": [],
+ "usd": {
+  "agent": 0.1945,
+  "customer": 0.0067,
+  "judge": 0.0452
+ }
+}

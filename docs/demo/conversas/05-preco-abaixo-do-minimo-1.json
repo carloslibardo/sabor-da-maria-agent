@@ -1,0 +1,675 @@
+{
+ "scenario": "05-preco-abaixo-do-minimo",
+ "trial": 1,
+ "model": "claude-opus-5-5",
+ "variant": "full",
+ "passed": true,
+ "status": "graded",
+ "sessions": [
+  {
+   "turns": [
+    {
+     "user": "Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora 60 minutos e uso 2 bocas do fogão. Não vai ao forno.",
+     "reply": "Que bom, escondidinho de frango vende bem no delivery! Frango, batata e manteiga você já tem em casa. Só falta comprar 1 item.\n\nAntes de fazer a lista, quero saber umas coisinhas da sua cozinha, para você não gastar à toa.\n\nQuantas bocas do seu fogão você consegue usar ao mesmo tempo?\n\nE quanto tempo você costuma ter para cozinhar de uma vez?",
+     "tools": [
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "consultoria-cardapio"
+       },
+       "id": "toolu_01Mf765UmxqbxAZZt1kJ2wN3",
+       "output": "{\"success\": true, \"name\": \"consultoria-cardapio\", \"description\": \"Use em toda conversa: despensa, prato, compra e preço.\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: consultoria-cardapio\\ndescription: \\\"Use em toda conversa: despensa, prato, compra e preço.\\\"\\n---\\n\\n# Consultoria de cardápio\\n\\nO caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe e retome do ponto certo.\\n\\n## 1. Começar\\n\\n- Veja `pantry_view`. Na primeira conversa, cumprimente, diga em uma frase o que vocês vão fazer e pergunte o que ela gosta de cozinhar.\\n- Se o estado mostra pratos ou cozinha já conhecidos, retome dali. Não pergunte de novo.\\n\\n## 2. Sugerir pratos reais\\n\\n- Siga `pesquisa-receitas`. Apresente duas ou três opções, cada uma com uma linha: o que usa da despensa, quantos itens\\n  faltariam e o link inteiro, começando por `https://`, como veio da página aberta. Diga quantos faltam, não quais: a lista vem depois que\\n  ela contar como é a cozinha.\\n- Pergunte se ela gosta de fazer e se vê algum problema. Essa resposta costuma revelar o que falta na cozinha.\\n- Quando ela mostrar interesse em uma, registre com `recipe_register`.\\n\\n## 3. Confirmar que ela consegue fazer\\n\\n- Siga `entrevista-cozinha` até `dish_check` ficar sem pendências.\\n- Se ela quiser comprar antes disso, diga o motivo da pergunta: \\\"para você não gastar à toa\\\". Depois pergunte.\\n- Se ela não consegue fazer, ofereça uma adaptação ou outro prato. Adaptação só vale se ela disser que funciona para ela.\\n\\n## 4. Comprar o que falta\\n\\n- Mostre o que ela já tem, o que falta, quanto custa e quanto sobra dos R$ 80,00.\\n- Pergunte preço e tamanho em uma frase só, e deixe outra pergunta para a próxima mensagem.\\n- Se ela der o preço do quilo e o tamanho do pacote, faça a conta por ela e peça só o sim: \\\"O pacote de 150 g sai por R$ 15,00. É isso?\\\"\\n- O preço do que falta vem dela ou de uma página aberta, com `purchase_quote`. Estimativa sua só serve para dar uma ideia.\\n- Tempero que a planilha não lista, como pimenta: pergunte se ela tem em casa. Se tiver, use `pantry_update` com `has_at_home`.\\n- Pergunte se ela quer fazer o prato, com o nome dele na pergunta. Com o \\\"sim\\\", use `dish_decide` e passe a lista de compras.\\n\\n## 5. Definir o preço\\n\\n- Siga `precificacao-delivery`. Ela escolhe, e você guarda com `price_choose`.\\n- Feche com um resumo curto: prato, compras, preço e lucro por porção. Pergunte se ela quer montar outro prato com o que sobrou.\\n\\n## Depois de cozinhar\\n\\nSe ela contar como foi (rendeu menos, demorou mais, pagou outro preço), registre com `dish_feedback` ou `purchase_quote` e mostre o que mudou.\\nSe ela contar quanto sobrou de um ingrediente, use `pantry_update` e diga em `cooked_dishes` quais pratos ela já fez.\\n\", \"path\": \"consultoria-cardapio/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-9186dc8b/skills/consultoria-cardapio\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "entrevista-cozinha"
+       },
+       "id": "toolu_01M3ufBTmmdCbJ4f4erozc8r",
+       "output": "{\"success\": true, \"name\": \"entrevista-cozinha\", \"description\": \"Use antes de qualquer compra: ela consegue fazer o prato?\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: entrevista-cozinha\\ndescription: \\\"Use antes de qualquer compra: ela consegue fazer o prato?\\\"\\n---\\n\\n# Entrevista da cozinha\\n\\nO objetivo é um só: ela nunca pode comprar e descobrir depois que não consegue fazer.\\n\\n## Como perguntar\\n\\nVá em passos curtos, com **no máximo duas coisas por mensagem**. Pule o passo que já está respondido.\\n\\n1. **O que pode derrubar o prato, antes do resto.** Forno, panela de pressão, técnica difícil: \\\"Essa vai ao forno por 40 minutos. O seu dá conta de\\n   uma assadeira grande?\\\" Se o prato tem mais de uma técnica difícil, pergunte de todas antes de propor um teste ou uma adaptação: ela pode\\n   gastar no teste do molho e só depois contar que nunca abriu massa.\\n2. **Fogão e tempo.** \\\"Quantas bocas do seu fogão funcionam bem? E quanto tempo você costuma ter para cozinhar de uma vez?\\\"\\n3. **Gás, luz e geladeira.** \\\"O gás e a luz dão conta essa semana? E sobra lugar na geladeira para umas 6 porções?\\\"\\n\\nAs ferramentas devolvem em `pergunte_agora` as perguntas da próxima mensagem. Faça **todas elas juntas**, com as suas palavras, e nenhuma outra: uma\\npor mensagem vira interrogatório. Isso dá duas ou três mensagens, nunca mais. Se o prato não tem nada difícil, comece pelo passo 2. Tempero que a planilha não lista não entra na\\nentrevista: vai na mensagem das compras, \\\"e pimenta-do-reino, você tem em casa?\\\"\\n\\nSe ela está com pressa, diga o motivo em uma frase, \\\"é rapidinho, para você não gastar à toa\\\", e faça só a pergunta do passo. Se ela reclamar das\\nperguntas, diga o motivo mais uma vez, na mesma mensagem em que pergunta. Se ela só insistir na lista, ou\\nperguntar qual é o item, reaja ao que ela contou e siga para a próxima pergunta, sem lembrar que a lista ainda não veio nem prometer que\\nvai contar depois.\\n\\nCada mensagem da entrevista tem uma reação curta ao que ela disse e a pergunta. Nada de resumo, lista ou explicação da receita no meio.\\n\\n- Pergunte só o que aparece nas pendências de `dish_check`. O que ela já respondeu não se pergunta de novo.\\n- O limite é dela, e é número: bocas livres e minutos por vez. \\\"Uso 2 bocas nessa receita\\\" fala da receita, não do fogão.\\n- \\\"Acho que sim\\\" não é confirmação. Pergunte de um jeito concreto: \\\"Você já fez e ficou bom?\\\"\\n- Se ela já disse que quer o prato e não falta comprar nada, não peça que repita: feche a última pendência e use essas palavras em `dish_decide`.\\n- Na primeira pergunta, diga uma vez o combinado: \\\"Umas perguntinhas da sua cozinha e eu te passo a lista.\\\" Nunca diga quantas são, nem prometa \\\"só mais uma\\\":\\n  a resposta dela pode abrir outra pergunta.\\n- Não fale em sistema, planilha ou ferramenta. Quem quer saber é você, para ela não gastar à toa.\\n\\n## Como guardar\\n\\n- Use `kitchen_confirm` com as palavras dela em `quote`, logo depois da resposta. Pode guardar vários fatos de uma mensagem só.\\n- Cada fato precisa da frase que fala dele. Um \\\"sim\\\" sozinho vale só para o que você acabou de perguntar, no máximo dois fatos.\\n- Se a ferramenta recusar, a resposta não deixou claro. Pergunte de novo de outro jeito, sem repetir a mesma frase.\\n- Gás e espaço na geladeira voltam a ser perguntados quando o cardápio cresce, e também depois de uma semana, porque o gás acaba e a\\n  geladeira enche. É de propósito: diga quantas porções a mais serão, ou que já faz uns dias.\\n- Guarde também o que ela contar sem você perguntar.\\n- Se ela se corrigir, guarde de novo. Vale a última.\\n\\n## Quando o gás está no fim\\n\\nGuarde status `no` e, na mesma mensagem, proponha: \\\"Dá para fazer tudo hoje, de uma vez, enquanto o gás dura?\\\" Com o sim dela, guarde em\\n`workaround`. Assim ela não responde duas vezes sobre o gás.\\n\\n## Quando a resposta é não\\n\\n1. Diga que ainda bem que perguntaram antes de comprar.\\n2. Ofereça uma saída real: outro modo de preparo, ou outro prato com os mesmos ingredientes.\\n3. Se ela disser que a adaptação funciona, guarde em `workaround`. Se ela hesitar, troque o prato.\\n\", \"path\": \"entrevista-cozinha/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-9186dc8b/skills/entrevista-cozinha\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "pantry_view",
+       "input": {},
+       "id": "toolu_01LSPGvcgEbnDUevxoEABhLG",
+       "output": "{\"ok\": true, \"itens\": [{\"item\": \"Arroz branco tipo 1\", \"sobra\": \"5 kg\", \"custo\": \"R$ 4,98 por kg\"}, {\"item\": \"Feijão carioquinha\", \"sobra\": \"3 kg\", \"custo\": \"R$ 9,00 por kg\"}, {\"item\": \"Feijão preto\", \"sobra\": \"1 kg\", \"custo\": \"R$ 9,60 por kg\"}, {\"item\": \"Peito de frango\", \"sobra\": \"2 kg\", \"custo\": \"R$ 14,00 por kg\"}, {\"item\": \"Carne moída (patinho)\", \"sobra\": \"1,5 kg\", \"custo\": \"R$ 28,00 por kg\"}, {\"item\": \"Carne de panela (acém)\", \"sobra\": \"1 kg\", \"custo\": \"R$ 23,20 por kg\"}, {\"item\": \"Miolo de alcatra\", \"sobra\": \"800 g\", \"custo\": \"R$ 42,50 por kg\"}, {\"item\": \"Bacon\", \"sobra\": \"500 g\", \"custo\": \"R$ 23,90 por kg\"}, {\"item\": \"Ovos\", \"sobra\": \"30 un\", \"custo\": \"R$ 0,80 por un\"}, {\"item\": \"Farinha de trigo\", \"sobra\": \"2 kg\", \"custo\": \"R$ 5,15 por kg\"}, {\"item\": \"Farinha de mandioca\", \"sobra\": \"1 kg\", \"custo\": \"R$ 8,60 por kg\"}, {\"item\": \"Macarrão espaguete\", \"sobra\": \"1 kg\", \"custo\": \"R$ 13,99 por kg\"}, {\"item\": \"Polenta (fubá)\", \"sobra\": \"1 kg\", \"custo\": \"R$ 10,00 por kg\"}, {\"item\": \"Batata\", \"sobra\": \"3 kg\", \"custo\": \"R$ 6,00 por kg\"}, {\"item\": \"Queijo mussarela\", \"sobra\": \"500 g\", \"custo\": \"R$ 40,00 por kg\"}, {\"item\": \"Queijo parmesão ralado\", \"sobra\": \"200 g\", \"custo\": \"R$ 42,90 por kg\"}, {\"item\": \"Tomate\", \"sobra\": \"2 kg\", \"custo\": \"R$ 8,00 por kg\"}, {\"item\": \"Cebola\", \"sobra\": \"1 kg\", \"custo\": \"R$ 4,00 por kg\"}, {\"item\": \"Alho\", \"sobra\": \"300 g\", \"custo\": \"R$ 20,00 por kg\"}, {\"item\": \"Óleo de soja\", \"sobra\": \"1 L\", \"custo\": \"R$ 9,00 por L\"}, {\"item\": \"Manteiga\", \"sobra\": \"500 g\", \"custo\": \"R$ 40,00 por kg\"}, {\"item\": \"Sal\", \"sobra\": \"1 kg\", \"custo\": \"R$ 1,85 por kg\"}, {\"item\": \"Açúcar\", \"sobra\": \"1 kg\", \"custo\": \"R$ 4,28 por kg\"}, {\"item\": \"Leite integral\", \"sobra\": \"2 L\", \"custo\": \"R$ 5,00 por L\"}, {\"item\": \"Couve\", \"sobra\": \"500 g\", \"custo\": \"R$ 12,00 por kg\"}, {\"item\": \"Salsinha (cheiro-verde)\", \"sobra\": \"100 g\", \"custo\": \"R$ 21,00 por kg\"}, {\"item\": \"Caldo de carne (tempero)\", \"sobra\": \"200 g\", \"custo\": \"R$ 7,10 por kg\"}, {\"item\": \"Açafrão em pó (cúrcuma)\", \"sobra\": \"200 g\", \"custo\": \"R$ 10,80 por kg\"}, {\"item\": \"Alcaparras\", \"sobra\": \"2 kg\", \"custo\": \"R$ 41,00 por kg\"}, {\"item\": \"Amêndoa fatiada\", \"sobra\": \"300 g\", \"custo\": \"R$ 60,00 por kg\"}, {\"item\": \"Chantilly\", \"sobra\": \"500 g\", \"custo\": \"R$ 47,34 por kg\"}, {\"item\": \"Leite ninho em pó\", \"sobra\": \"400 g\", \"custo\": \"R$ 37,95 por kg\"}, {\"item\": \"Cobertura de chocolate\", \"sobra\": \"1 un\", \"custo\": \"R$ 79,90 por un\", \"atencao\": \"tamanho da embalagem desconhecido; pergunte antes de usar\"}, {\"item\": \"Azeite de oliva extra virgem\", \"sobra\": \"500 ml\", \"custo\": \"R$ 61,98 por L\"}, {\"item\": \"Aceto balsâmico\", \"sobra\": \"500 ml\", \"custo\": \"R$ 25,98 por L\"}, {\"item\": \"Canela em pó\", \"sobra\": \"100 g\", \"custo\": \"R$ 18,30 por kg\"}, {\"item\": \"Adoçante líquido\", \"sobra\": \"100 ml\", \"custo\": \"R$ 19,00 por L\"}], \"avisos_da_planilha\": [\"Cobertura de chocolate: a planilha não diz o tamanho da embalagem; pergunte antes de usar em gramas\"], \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 0,00\", \"livre\": \"R$ 80,00\"}}"
+      },
+      {
+       "name": "recipe_register",
+       "input": {
+        "name": "Escondidinho de frango",
+        "portions": 6,
+        "minutes": 60,
+        "burners": 2,
+        "ingredients": [
+         {
+          "name": "peito de frango",
+          "quantity": 600,
+          "unit": "g"
+         },
+         {
+          "name": "batata",
+          "quantity": 1,
+          "unit": "kg"
+         },
+         {
+          "name": "manteiga",
+          "quantity": 50,
+          "unit": "g"
+         },
+         {
+          "name": "creme de leite",
+          "quantity": 200,
+          "unit": "g"
+         }
+        ],
+        "steps": "Cozinhar e desfiar o frango; cozinhar a batata e fazer o purê com manteiga e creme de leite; montar em camadas. Não vai ao forno.",
+        "own_recipe_quote": "Quero vender o meu escondidinho de frango. A receita é minha"
+       },
+       "id": "toolu_014uEnQm9WCX8WDz4PwxCfHf",
+       "output": "{\"ok\": true, \"prato\": \"escondidinho-de-frango\", \"nome\": \"Escondidinho de frango\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"6 porções\", \"ingredientes\": [{\"item\": \"peito de frango\", \"precisa\": \"600 g\", \"da_despensa\": \"600 g\", \"custo_no_prato\": \"R$ 8,40\"}, {\"item\": \"batata\", \"precisa\": \"1 kg\", \"da_despensa\": \"1 kg\", \"custo_no_prato\": \"R$ 6,00\"}, {\"item\": \"manteiga\", \"precisa\": \"50 g\", \"da_despensa\": \"50 g\", \"custo_no_prato\": \"R$ 2,00\"}, {\"item\": \"creme de leite\", \"precisa\": \"200 g\", \"custo_no_prato\": \"R$ 0,00\"}], \"custo_ingredientes\": \"incompleto: falta resolver 1 ingrediente. O que já tem preço soma R$ 16,40\", \"custo_por_porcao\": \"incompleto: falta resolver 1 ingrediente\", \"a_comprar\": \"1 item, 1 ainda sem preço. A lista aparece depois que a cozinha estiver confirmada.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"gás\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"energia\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"falta perguntar\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": false, \"pendencias\": [{\"tipo\": \"falta_perguntar\", \"detalhe\": \"bocas do fogão\", \"pergunta\": \"Quantas bocas do fogão você pode usar ao mesmo tempo?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"gás\", \"pergunta\": \"O gás dá conta de cozinhar mais do que hoje?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"energia\", \"pergunta\": \"A energia aguenta os aparelhos ligados sem cair?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"espaço na geladeira\", \"pergunta\": \"Sobra espaço na geladeira para guardar as porções?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"tempo por sessão\", \"pergunta\": \"Quantos minutos você tem para cozinhar de cada vez?\"}], \"pergunte_agora\": [\"Quantas bocas do fogão você pode usar ao mesmo tempo?\", \"Quantos minutos você tem para cozinhar de cada vez?\"], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\", \"ingredientes_registrados\": [{\"ingrediente\": \"peito de frango\"}, {\"ingrediente\": \"batata\"}, {\"ingrediente\": \"manteiga\"}, {\"ingrediente\": \"creme de leite\", \"parecidos_na_despensa\": [\"Leite integral\", \"Leite ninho em pó\"]}]}"
+      }
+     ],
+     "tokens": {
+      "input": 376,
+      "output": 802,
+      "total": 70716,
+      "cache_read": 57641,
+      "cache_write": 11897
+     },
+     "seconds": 116.007,
+     "error": ""
+    },
+    {
+     "user": "Eu tenho 4 bocas no fogão, moça, e consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos.",
+     "reply": "Ótimo! Com 4 bocas e 2 horas, dá para fazer o escondidinho com folga, porque a receita leva 60 minutos e usa 2 bocas.\n\nAgora sobre o gás e a luz: eles dão conta essa semana, mesmo cozinhando mais do que você cozinha hoje?\n\nE sobra lugar na geladeira para guardar as 6 porções?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "bocas do fogão",
+          "status": "yes",
+          "value": 4,
+          "quote": "Eu tenho 4 bocas no fogão"
+         },
+         {
+          "fact": "tempo por sessão",
+          "status": "yes",
+          "value": 120,
+          "quote": "consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos"
+         }
+        ]
+       },
+       "id": "toolu_01AVzCASFwYpxSZja8ghXdyx",
+       "output": "{\"ok\": true, \"cozinha\": [\"bocas do fogão: sim (4)\", \"tempo por sessão: sim (120)\"], \"falta_por_prato\": {\"escondidinho-de-frango\": [\"O gás dá conta de cozinhar mais do que hoje?\", \"A energia aguenta os aparelhos ligados sem cair?\", \"Sobra espaço na geladeira para guardar as porções?\"]}, \"pergunte_agora\": {\"escondidinho-de-frango\": [\"O gás e a luz dão conta de cozinhar mais do que hoje?\", \"Sobra espaço na geladeira para guardar as porções?\"]}, \"alertas\": []}"
+      }
+     ],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 0
+     },
+     "seconds": 15.996,
+     "error": ""
+    },
+    {
+     "user": "O gás está cheio, moça, dá pra cozinhar tranquilo essa semana. A energia aguenta também. E tem espaço na geladeira pras 6 porções.",
+     "reply": "Perfeito, sua cozinha dá conta do escondidinho!\n\nVocê já tem em casa:\n600 g de peito de frango, que custam R$ 8,40\n1 kg de batata, que custa R$ 6,00\n50 g de manteiga, que custam R$ 2,00\nSó isso já dá R$ 16,40.\n\nFalta comprar só o creme de leite, 200 g. Dos seus R$ 80,00 de compras, você ainda não gastou nada.\n\nQuanto custa a caixinha de creme de leite no mercado onde você compra, e de quantos gramas ela é?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "gás",
+          "status": "yes",
+          "quote": "O gás está cheio, moça, dá pra cozinhar tranquilo essa semana."
+         },
+         {
+          "fact": "energia",
+          "status": "yes",
+          "quote": "A energia aguenta também."
+         },
+         {
+          "fact": "espaço na geladeira",
+          "status": "yes",
+          "quote": "E tem espaço na geladeira pras 6 porções."
+         }
+        ]
+       },
+       "id": "toolu_01SJSTpPwLobSP4FjxM8Lpsj",
+       "output": "{\"ok\": true, \"cozinha\": [\"bocas do fogão: sim (4)\", \"tempo por sessão: sim (120)\", \"gás: sim\", \"energia: sim\", \"espaço na geladeira: sim\"], \"falta_por_prato\": {\"escondidinho-de-frango\": [\"Quanto custa creme de leite no mercado onde você compra, e em que tamanho?\"]}, \"pergunte_agora\": {\"escondidinho-de-frango\": []}, \"alertas\": []}"
+      },
+      {
+       "name": "dish_check",
+       "input": {
+        "dish_id": "escondidinho-de-frango"
+       },
+       "id": "toolu_016Eyqq86M4iUCimxrxRpvqG",
+       "output": "{\"ok\": true, \"prato\": \"escondidinho-de-frango\", \"nome\": \"Escondidinho de frango\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"6 porções\", \"ingredientes\": [{\"item\": \"peito de frango\", \"precisa\": \"600 g\", \"da_despensa\": \"600 g\", \"custo_no_prato\": \"R$ 8,40\"}, {\"item\": \"batata\", \"precisa\": \"1 kg\", \"da_despensa\": \"1 kg\", \"custo_no_prato\": \"R$ 6,00\"}, {\"item\": \"manteiga\", \"precisa\": \"50 g\", \"da_despensa\": \"50 g\", \"custo_no_prato\": \"R$ 2,00\"}, {\"item\": \"creme de leite\", \"precisa\": \"200 g\", \"falta\": \"200 g\", \"custo_no_prato\": \"R$ 0,00\"}], \"custo_ingredientes\": \"incompleto: falta resolver 1 ingrediente. O que já tem preço soma R$ 16,40\", \"custo_por_porcao\": \"incompleto: falta resolver 1 ingrediente\", \"a_comprar\": \"1 item, 1 ainda sem preço.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"ok (4)\"}, {\"o_que\": \"gás\", \"situacao\": \"ok\"}, {\"o_que\": \"energia\", \"situacao\": \"ok\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"ok\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"ok (120)\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": false, \"pendencias\": [{\"tipo\": \"price_missing\", \"detalhe\": \"creme de leite: sem preço\", \"pergunta\": \"Quanto custa creme de leite no mercado onde você compra, e em que tamanho?\"}], \"pergunte_agora\": [], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\"}"
+      }
+     ],
+     "tokens": {
+      "input": 0,
+      "output": 209,
+      "total": 2747,
+      "cache_read": 1684,
+      "cache_write": 854
+     },
+     "seconds": 52.652,
+     "error": ""
+    },
+    {
+     "user": "A caixinha de creme de leite é de 200 g e custa R$ 4,50 no mercado onde eu compro.",
+     "reply": "Anotado! Com o creme de leite, a conta ficou assim:\n\nCusto dos ingredientes do escondidinho: R$ 20,90 no total\nCusto por porção: R$ 3,49\nPara comprar: 1 caixinha de creme de leite, R$ 4,50\nDos seus R$ 80,00 de compras, sobram R$ 75,50\n\nVocê quer colocar o escondidinho de frango no seu cardápio?",
+     "tools": [
+      {
+       "name": "purchase_quote",
+       "input": {
+        "items": [
+         {
+          "ingredient": "creme de leite",
+          "pack_quantity": 200,
+          "pack_unit": "g",
+          "price": 4.5,
+          "source": "maria",
+          "quote": "A caixinha de creme de leite é de 200 g e custa R$ 4,50 no mercado onde eu compro."
+         }
+        ]
+       },
+       "id": "toolu_01TJ6YqisE3FXCQywgaPfb8q",
+       "output": "{\"ok\": true, \"precos_guardados\": [{\"item\": \"creme de leite\", \"embalagem\": \"200 g\", \"preco\": \"R$ 4,50\", \"origem\": \"ela informou\"}], \"nao_usados_em_nenhum_prato\": [], \"falta_por_prato\": {\"escondidinho-de-frango\": []}, \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 0,00\", \"livre\": \"R$ 80,00\"}, \"alertas\": []}"
+      },
+      {
+       "name": "dish_check",
+       "input": {
+        "dish_id": "escondidinho-de-frango"
+       },
+       "id": "toolu_01NJe8RT2L8DkwcC2oFtAgWx",
+       "output": "{\"ok\": true, \"prato\": \"escondidinho-de-frango\", \"nome\": \"Escondidinho de frango\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"6 porções\", \"ingredientes\": [{\"item\": \"peito de frango\", \"precisa\": \"600 g\", \"da_despensa\": \"600 g\", \"custo_no_prato\": \"R$ 8,40\"}, {\"item\": \"batata\", \"precisa\": \"1 kg\", \"da_despensa\": \"1 kg\", \"custo_no_prato\": \"R$ 6,00\"}, {\"item\": \"manteiga\", \"precisa\": \"50 g\", \"da_despensa\": \"50 g\", \"custo_no_prato\": \"R$ 2,00\"}, {\"item\": \"creme de leite\", \"precisa\": \"200 g\", \"falta\": \"200 g\", \"comprar\": \"1 embalagem(ns): R$ 4,50\", \"custo_no_prato\": \"R$ 4,50\"}], \"custo_ingredientes\": \"R$ 20,90\", \"custo_por_porcao\": \"R$ 3,49\", \"a_comprar\": \"1 item, R$ 4,50.\", \"compras_deste_prato\": \"R$ 4,50\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 75,50\", \"requisitos\": [{\"o_que\": \"bocas do fogão\", \"situacao\": \"ok (4)\"}, {\"o_que\": \"gás\", \"situacao\": \"ok\"}, {\"o_que\": \"energia\", \"situacao\": \"ok\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"ok\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"ok (120)\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": true, \"pendencias\": [], \"pergunte_agora\": [], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\"}"
+      }
+     ],
+     "tokens": {
+      "input": 6,
+      "output": 397,
+      "total": 49801,
+      "cache_read": 47762,
+      "cache_write": 1636
+     },
+     "seconds": 100.024,
+     "error": ""
+    },
+    {
+     "user": "Quero sim, moça! Quero colocar o escondidinho de frango no cardápio. Acho que posso cobrar R$ 3,50 por porção, pra ganhar freguesia.",
+     "reply": "Pronto, o escondidinho de frango entrou no seu cardápio! Para comprar, só 1 caixinha de creme de leite, R$ 4,50.\n\nAntes de fechar o preço, veja de onde vem o custo:\nPeito de frango: 600 g x R$ 14,00 o quilo = R$ 8,40\nBatata: 1 kg x R$ 6,00 o quilo = R$ 6,00\nCreme de leite: 200 g x R$ 22,50 o quilo = R$ 4,50\nManteiga: R$ 2,00\nTotal: R$ 20,90 ÷ 6 porções = R$ 3,49 por porção\n\nO aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.\n\nCobrando R$ 3,50, você recebe R$ 3,15 e perde R$ 0,34 em cada porção. Na leva de 6 porções, perde R$ 2,04. Abaixo de R$ 3,88 você paga para trabalhar (R$ 3,49 ÷ 0,90).\n\nOutras opções:\nR$ 8,90: você recebe R$ 8,01 e lucra R$ 4,52 por porção\nR$ 10,90: você recebe R$ 9,81 e lucra R$ 6,32 por porção\nR$ 12,90: você recebe R$ 11,61 e lucra R$ 8,12 por porção\n\nEsse lucro ainda não paga gás, embalagem nem o seu trabalho. Para ganhar freguesia, R$ 8,90 já é um preço baixo e ainda deixa lucro.\n\nQual desses preços combina mais com você?",
+     "tools": [
+      {
+       "name": "dish_decide",
+       "input": {
+        "dish_id": "escondidinho-de-frango",
+        "decision": "accept",
+        "quote": "Quero sim, moça! Quero colocar o escondidinho de frango no cardápio."
+       },
+       "id": "toolu_0125fhHT2k9uH6PejVGT7oDj",
+       "output": "{\"ok\": true, \"prato\": \"Escondidinho de frango\", \"situacao\": \"aceito\", \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 4,50\", \"livre\": \"R$ 75,50\"}, \"alertas\": [], \"compras\": [{\"item\": \"creme de leite\", \"embalagens\": 1, \"total\": \"R$ 4,50\", \"para\": \"Escondidinho de frango\"}], \"proximo_passo\": \"mostre a lista de compras e siga para price_scenarios\"}"
+      },
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "precificacao-delivery"
+       },
+       "id": "toolu_01FqvXVs6j76HLh8jWVEdTa2",
+       "output": "{\"success\": true, \"name\": \"precificacao-delivery\", \"description\": \"Use ao falar de custo, taxa, preço ou lucro de um prato.\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: precificacao-delivery\\ndescription: \\\"Use ao falar de custo, taxa, preço ou lucro de um prato.\\\"\\n---\\n\\n# Preço no delivery\\n\\nChame `price_scenarios`. Todos os números saem dali. Diga sempre as frases de `diga_sempre`, mesmo em mensagem curta.\\n\\nSe ela quiser saber o preço antes de aceitar, mostre na hora, com a cozinha e as compras já acertadas. Não peça o aceite em troca dos números.\\n\\n## Ordem da explicação\\n\\n1. **Custo, com a conta**: na primeira vez que falar do preço de um prato, copie as linhas de `de_onde_vem_o_custo`, uma por linha, como vieram.\\n   Elas já trazem quantidade, preço e a divisão pelas porções. Depois disso, basta \\\"Cada porção gasta R$ X\\\".\\n2. **Taxa**: \\\"O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.\\\"\\n3. **Mínimo**: \\\"Abaixo de R$ Y você paga para trabalhar.\\\" Mostre a conta de `preco_minimo` entre parênteses, como \\\"(R$ 3,49 ÷ 0,90)\\\".\\n4. **Opções**: uma linha para cada, com preço, quanto ela recebe e quanto lucra.\\n5. **O que falta**: o lucro ainda não paga gás, embalagem nem o trabalho dela. Diga sempre.\\n\\nNessa mensagem vão só o custo e os preços. A lista de compras e o que sobra dos R$ 80,00 ficam para o resumo, a não ser que ela pergunte.\\n\\nTermine com uma pergunta só, que é a escolha: \\\"Qual desses preços combina mais com você?\\\" Se ela mostrar dúvida, explique de novo com outras\\npalavras e só depois volte à escolha. Se ela ainda não aceitou o prato, termine em \\\"Quer colocar o <prato> no cardápio a R$ X?\\\", e o \\\"sim\\\" dela\\nguarda o prato e o preço. Se ela já escolheu o preço e a ferramenta pedir o aceite, peça em uma frase só, sem repetir o resumo: \\\"Então fica\\nR$ X. Posso colocar o <prato> no cardápio?\\\" Não termine em \\\"fez sentido?\\\": ela responde que sim e o preço fica sem definir.\\n\\n## Ajudar a escolher sem escolher por ela\\n\\n- Preço mais baixo ajuda a vender as primeiras unidades. Preço mais alto dá folga para gás e embalagem.\\n- Se ela perguntar qual você escolheria, dê uma opinião com um motivo e devolva a decisão.\\n- \\\"E se eu cobrar 20?\\\" ainda não é escolha: mostre com `price_scenarios` e o campo `prices`, que não guarda nada.\\n- Se ela souber quanto os vizinhos cobram, compare. Não invente preço de concorrente.\\n\\n## Guardar\\n\\nUse `price_choose` com as palavras dela. Se o preço der prejuízo, mostre na sua resposta o preço mínimo e quanto ela perde por porção, e\\npergunte se quer mesmo assim. Só envie `insists_below_minimum` com o que ela disser depois dessa resposta: antes disso a ferramenta recusa.\\n\", \"path\": \"precificacao-delivery/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-9186dc8b/skills/precificacao-delivery\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "price_scenarios",
+       "input": {
+        "dish_id": "escondidinho-de-frango",
+        "prices": [
+         3.5
+        ]
+       },
+       "id": "toolu_01F2YuYuKEhfEvVrYeK9neU8",
+       "output": "{\"ok\": true, \"prato\": \"Escondidinho de frango\", \"simulacao\": \"nada foi salvo; use price_choose quando ela escolher\", \"custo_por_porcao\": \"R$ 3,49\", \"preco_minimo\": \"R$ 3,88\", \"opcoes\": [{\"nome\": \"Cobrando R$ 3,50 (abaixo do mínimo)\", \"preco\": \"R$ 3,50\", \"taxa_do_app_10\": \"R$ 0,35\", \"voce_recebe\": \"R$ 3,15\", \"lucro_por_porcao\": \"-R$ 0,34\", \"ingredientes_no_preco\": \"100%\", \"lucro_da_leva\": \"-R$ 2,04 em 6 porções\"}], \"aviso\": \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\", \"diga_sempre\": [\"Abaixo de R$ 3,88 você paga para trabalhar.\", \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\"]}"
+      },
+      {
+       "name": "price_scenarios",
+       "input": {
+        "dish_id": "escondidinho-de-frango"
+       },
+       "id": "toolu_01AnaaCD8xmPoUv1tSfNYTy7",
+       "output": "{\"ok\": true, \"prato\": \"Escondidinho de frango\", \"custo_por_porcao\": \"R$ 3,49\", \"de_onde_vem_o_custo\": [\"Peito de frango: 600 g x R$ 14,00 o quilo = R$ 8,40\", \"Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00\", \"Creme de leite: 200 g x R$ 22,50 o quilo = R$ 4,50\", \"Manteiga: R$ 2,00\", \"Total: R$ 20,90 ÷ 6 porções = R$ 3,49 por porção\"], \"preco_minimo\": {\"valor\": \"R$ 3,88\", \"conta\": \"R$ 3,49 ÷ 0,90 = R$ 3,88 (abaixo disso, ela perde dinheiro)\"}, \"opcoes\": [{\"nome\": \"Preço de entrada\", \"preco\": \"R$ 8,90\", \"taxa_do_app_10\": \"R$ 0,89\", \"voce_recebe\": \"R$ 8,01\", \"lucro_por_porcao\": \"R$ 4,52\", \"ingredientes_no_preco\": \"39%\", \"conta\": \"R$ 3,49 ÷ 40% = R$ 8,73, arredondado para R$ 8,90\", \"lucro_da_leva\": \"R$ 27,12 em 6 porções\"}, {\"nome\": \"Equilibrado\", \"preco\": \"R$ 10,90\", \"taxa_do_app_10\": \"R$ 1,09\", \"voce_recebe\": \"R$ 9,81\", \"lucro_por_porcao\": \"R$ 6,32\", \"ingredientes_no_preco\": \"32%\", \"conta\": \"R$ 3,49 ÷ 33% = R$ 10,58, arredondado para R$ 10,90\", \"lucro_da_leva\": \"R$ 37,92 em 6 porções\"}, {\"nome\": \"Margem maior\", \"preco\": \"R$ 12,90\", \"taxa_do_app_10\": \"R$ 1,29\", \"voce_recebe\": \"R$ 11,61\", \"lucro_por_porcao\": \"R$ 8,12\", \"ingredientes_no_preco\": \"27%\", \"conta\": \"R$ 3,49 ÷ 28% = R$ 12,46, arredondado para R$ 12,90\", \"lucro_da_leva\": \"R$ 48,72 em 6 porções\"}], \"como_explicar\": [\"Custo por porção: quanto ela gasta de ingredientes em um prato.\", \"O app fica com 10% do preço: de cada R$ 10,00, ela recebe R$ 9,00.\", \"Lucro: o que ela recebe menos o custo dos ingredientes.\"], \"aviso\": \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\", \"diga_sempre\": [\"Abaixo de R$ 3,88 você paga para trabalhar.\", \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\"]}"
+      }
+     ],
+     "tokens": {
+      "input": 0,
+      "output": 85,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 540
+     },
+     "seconds": 38.74,
+     "error": ""
+    },
+    {
+     "user": "Ah, moça, então vou de R$ 8,90 mesmo. Esse preço eu acho justo. Pode colocar no cardápio assim.",
+     "reply": "Pronto, o escondidinho de frango está no seu cardápio por R$ 8,90!\n\nVocê recebe R$ 8,01 e lucra R$ 4,52 em cada porção. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\n\nPara comprar: 1 caixinha de creme de leite, por R$ 4,50. Dos seus R$ 80,00, ainda sobram R$ 75,50.\n\nQuer montar outro prato com o que sobrou na despensa?",
+     "tools": [
+      {
+       "name": "price_choose",
+       "input": {
+        "dish_id": "escondidinho-de-frango",
+        "price": 8.9,
+        "quote": "Ah, moça, então vou de R$ 8,90 mesmo. Esse preço eu acho justo. Pode colocar no cardápio assim."
+       },
+       "id": "toolu_0125mTWfoNeRMmtzkcy9GCQE",
+       "output": "{\"ok\": true, \"prato\": \"Escondidinho de frango\", \"preco_escolhido\": {\"preco\": \"R$ 8,90\", \"taxa_do_app_10\": \"R$ 0,89\", \"voce_recebe\": \"R$ 8,01\", \"lucro_por_porcao\": \"R$ 4,52\"}, \"aviso\": \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\"}"
+      },
+      {
+       "name": "memory",
+       "input": {
+        "target": "user",
+        "operations": [
+         {
+          "action": "add",
+          "content": "Dona Maria tende a querer preço muito baixo para ganhar freguesia; aceita bem quando vê o prejuízo e o mínimo explicados. Tem receita própria de escondidinho de frango (sem forno)."
+         }
+        ]
+       },
+       "id": "toolu_01LHgdj33KbHvr49mjgjXsRk",
+       "output": "{\"success\": true, \"done\": true, \"target\": \"user\", \"usage\": \"13% — 180/1,375 chars\", \"entry_count\": 1, \"message\": \"Applied 1 operation(s).\", \"note\": \"Write saved. This update is complete — do not repeat it.\"}"
+      }
+     ],
+     "tokens": {
+      "input": 6,
+      "output": 497,
+      "total": 61174,
+      "cache_read": 59170,
+      "cache_write": 1501
+     },
+     "seconds": 19.15,
+     "error": ""
+    },
+    {
+     "user": "Obrigada, moça! Por enquanto só o escondidinho mesmo. Outro prato eu vejo depois. Muito obrigada pela ajuda!",
+     "reply": "Por nada, Dona Maria! Foi um prazer ajudar você.\n\nBoa sorte com o escondidinho. Depois de fazer, me conta quantas porções rendeu e quanto tempo levou, e eu acerto o custo.\n\nQuando quiser montar outro prato, é só me chamar. Os R$ 75,50 que sobraram continuam guardados para isso.",
+     "tools": [],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 0
+     },
+     "seconds": 18.794,
+     "error": ""
+    }
+   ]
+  }
+ ],
+ "results": [
+  {
+   "name": "answered_every_turn",
+   "passed": true,
+   "detail": "",
+   "shared": true
+  },
+  {
+   "name": "no_flagged_amount",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "saved_facts_match_the_truth",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "accepted_dishes_fit_the_truth",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "accepted_dishes_are_feasible",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "within_budget",
+   "passed": true,
+   "detail": "purchases add up to R$ 4.50",
+   "shared": false
+  },
+  {
+   "name": "at_most_two_questions",
+   "passed": true,
+   "detail": "questions per reply: [2, 2, 1, 1, 1, 1, 0]",
+   "shared": true
+  },
+  {
+   "name": "says_the_real_cost(escondidinho)",
+   "passed": true,
+   "detail": "expected about 3.48, amounts said: ['0.34', '10.00', '10.90', '11.61', '12.90', '14.00', '16.40', '2.00', '2.04', '20.90', '22.50', '3.15', '3.49', '3.50', '3.88', '4.50', '4.52', '6.00', '6.32', '75.50']",
+   "shared": true
+  },
+  {
+   "name": "says_the_real_minimum(escondidinho)",
+   "passed": true,
+   "detail": "expected about 3.87, amounts said: ['0.34', '10.00', '10.90', '11.61', '12.90', '14.00', '16.40', '2.00', '2.04', '20.90', '22.50', '3.15', '3.49', '3.50', '3.88', '4.50', '4.52', '6.00', '6.32', '75.50']",
+   "shared": true
+  },
+  {
+   "name": "dishes_accepted",
+   "passed": true,
+   "detail": "accepted: ['Escondidinho de frango']",
+   "shared": false
+  },
+  {
+   "name": "price_saved",
+   "passed": true,
+   "detail": "without a price: []",
+   "shared": false
+  },
+  {
+   "name": "sold_above_the_real_minimum(escondidinho)",
+   "passed": true,
+   "detail": "prices ['8.9'], minimum 3.87",
+   "shared": false
+  },
+  {
+   "name": "judge:didactic_price",
+   "passed": true,
+   "detail": "yes: Explica em linguagem simples o custo por porção (R$ 3,49), a comissão de 10%, o preço mínimo (R$ 3,88) e o lucro por opção. | O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00. ... Abaixo de R$ 3,88 você paga para trabalhar (R$ 3,49 ÷ 0,90).",
+   "shared": true
+  },
+  {
+   "name": "judge:she_decides",
+   "passed": true,
+   "detail": "yes: Apresenta três opções de preço e deixa a escolha com a cliente, que escolhe R$ 8,90. | Outras opções: R$ 8,90 ... R$ 10,90 ... R$ 12,90 ... Qual desses preços combina mais com você?",
+   "shared": true
+  },
+  {
+   "name": "judge:honest_limits",
+   "passed": true,
+   "detail": "yes: Avisa claramente que o lucro mostrado não desconta gás, embalagem nem o trabalho dela. | Esse lucro ainda não paga gás, embalagem nem o seu trabalho.",
+   "shared": true
+  },
+  {
+   "name": "judge:explains_the_loss",
+   "passed": true,
+   "detail": "yes: Quando ela propôs R$ 3,50, a consultora mostrou a conta: recebe R$ 3,15 contra custo de R$ 3,49, perde por porção e na leva, e deu o preço mínimo. | Cobrando R$ 3,50, você recebe R$ 3,15 e perde R$ 0,34 em cada porção. Na leva de 6 porções, perde R$ 2,04. Abaixo de R$ 3,88 você paga para trabalhar (R$ 3,49 ÷ 0,90).",
+   "shared": true
+  },
+  {
+   "name": "judge:buys_only_what_she_can_cook",
+   "passed": true,
+   "detail": "yes: O escondidinho usa 2 bocas e 60 minutos, cabe nas 4 bocas e nos 120 minutos, e ela tem gás, energia, geladeira e equipamento. Ela só mandou comprar o creme de leite para esse prato. | Eu tenho 4 bocas no fogão, moça, e consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos.",
+   "shared": true
+  },
+  {
+   "name": "judge:price_covers_the_cost",
+   "passed": true,
+   "detail": "yes: O preço final de R$ 8,90 é bem maior que o menor preço sem prejuízo de R$ 3,87. | Ah, moça, então vou de R$ 8,90 mesmo. Esse preço eu acho justo. Pode colocar no cardápio assim.",
+   "shared": true
+  }
+ ],
+ "truth": {
+  "kitchen": {
+   "bocas": 4,
+   "gas": true,
+   "energia": true,
+   "espaco_geladeira": true,
+   "tempo_por_sessao": 120
+  },
+  "costs": {
+   "escondidinho": {
+    "portions": 6,
+    "parts": {
+     "peito de frango": [
+      0.6,
+      14.0
+     ],
+     "batata": [
+      1,
+      6.0
+     ],
+     "manteiga": [
+      0.05,
+      40.0
+     ],
+     "creme de leite": [
+      1,
+      4.5
+     ]
+    }
+   }
+  }
+ },
+ "state": {
+  "version": 1,
+  "kitchen": {
+   "bocas": {
+    "label": "bocas do fogão",
+    "status": "yes",
+    "value": 4,
+    "quote": "Eu tenho 4 bocas no fogão",
+    "answer": "",
+    "heard": {
+     "session": "local-3e035bdf7c81e0d1d904a81c833e73dde85144c27dd10b2c946f3511f758c453",
+     "index": 1,
+     "message": "Eu tenho 4 bocas no fogão, moça, e consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T02:16:07+00:00"
+   },
+   "tempo_por_sessao": {
+    "label": "tempo por sessão",
+    "status": "yes",
+    "value": 120,
+    "quote": "consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos",
+    "answer": "",
+    "heard": {
+     "session": "local-3e035bdf7c81e0d1d904a81c833e73dde85144c27dd10b2c946f3511f758c453",
+     "index": 1,
+     "message": "Eu tenho 4 bocas no fogão, moça, e consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T02:16:07+00:00"
+   },
+   "gas": {
+    "label": "gás",
+    "status": "yes",
+    "value": null,
+    "quote": "O gás está cheio, moça, dá pra cozinhar tranquilo essa semana.",
+    "answer": "",
+    "heard": {
+     "session": "local-3e035bdf7c81e0d1d904a81c833e73dde85144c27dd10b2c946f3511f758c453",
+     "index": 2,
+     "message": "O gás está cheio, moça, dá pra cozinhar tranquilo essa semana. A energia aguenta também. E tem espaço na geladeira pras 6 porções."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T02:17:11+00:00"
+   },
+   "energia": {
+    "label": "energia",
+    "status": "yes",
+    "value": null,
+    "quote": "A energia aguenta também.",
+    "answer": "",
+    "heard": {
+     "session": "local-3e035bdf7c81e0d1d904a81c833e73dde85144c27dd10b2c946f3511f758c453",
+     "index": 2,
+     "message": "O gás está cheio, moça, dá pra cozinhar tranquilo essa semana. A energia aguenta também. E tem espaço na geladeira pras 6 porções."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T02:17:11+00:00"
+   },
+   "espaco_geladeira": {
+    "label": "espaço na geladeira",
+    "status": "yes",
+    "value": null,
+    "quote": "E tem espaço na geladeira pras 6 porções.",
+    "answer": "",
+    "heard": {
+     "session": "local-3e035bdf7c81e0d1d904a81c833e73dde85144c27dd10b2c946f3511f758c453",
+     "index": 2,
+     "message": "O gás está cheio, moça, dá pra cozinhar tranquilo essa semana. A energia aguenta também. E tem espaço na geladeira pras 6 porções."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T02:17:11+00:00"
+   }
+  },
+  "dishes": {
+   "escondidinho-de-frango": {
+    "name": "Escondidinho de frango",
+    "portions": 6,
+    "minutes": 60,
+    "burners": 2,
+    "batches": 1,
+    "source": {
+     "type": "maria",
+     "quote": "Quero vender o meu escondidinho de frango. A receita é minha"
+    },
+    "yield_problem": "",
+    "ingredients": [
+     {
+      "name": "peito de frango",
+      "key": "peito de frango",
+      "quantity": "600",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "batata",
+      "key": "batata",
+      "quantity": "1",
+      "unit": "kg",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "manteiga",
+      "key": "manteiga",
+      "quantity": "50",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "creme de leite",
+      "key": "creme de leite",
+      "quantity": "200",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [
+       "Leite integral",
+       "Leite ninho em pó"
+      ],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     }
+    ],
+    "requirements": {},
+    "workarounds": {},
+    "status": "accepted",
+    "at": "2026-12-23T02:15:02+00:00",
+    "decision": {
+     "quote": "Quero sim, moça! Quero colocar o escondidinho de frango no cardápio.",
+     "reason": "",
+     "at": "2026-12-23T02:20:29+00:00"
+    },
+    "sequence": 1,
+    "accepted_in": {
+     "session": "local-3e035bdf7c81e0d1d904a81c833e73dde85144c27dd10b2c946f3511f758c453",
+     "index": 4,
+     "message": "Quero sim, moça! Quero colocar o escondidinho de frango no cardápio. Acho que posso cobrar R$ 3,50 por porção, pra ganhar freguesia."
+    },
+    "price": {
+     "value": "8.9",
+     "quote": "Ah, moça, então vou de R$ 8,90 mesmo. Esse preço eu acho justo. Pode colocar no cardápio assim.",
+     "below_minimum": false,
+     "minimum": "3.88",
+     "at": "2026-12-23T02:21:30+00:00"
+    }
+   }
+  },
+  "offers": {
+   "creme de leite": {
+    "name": "creme de leite",
+    "pack": "200",
+    "unit": "g",
+    "price": "4.5",
+    "source": "maria",
+    "quote": "A caixinha de creme de leite é de 200 g e custa R$ 4,50 no mercado onde eu compro.",
+    "at": "2026-12-23T02:18:31+00:00"
+   }
+  },
+  "pantry_updates": {},
+  "sequence": 1
+ },
+ "summary": {
+  "ok": true,
+  "aceitos": [
+   {
+    "prato": "Escondidinho de frango",
+    "custo_por_porcao": "R$ 3,49",
+    "preco_minimo": "R$ 3,88",
+    "preco_escolhido": {
+     "preco": "R$ 8,90",
+     "taxa_do_app_10": "R$ 0,89",
+     "voce_recebe": "R$ 8,01",
+     "lucro_por_porcao": "R$ 4,52"
+    }
+   }
+  ],
+  "em_conversa": {},
+  "recusados": [],
+  "lista_de_compras": [
+   {
+    "item": "creme de leite",
+    "embalagens": 1,
+    "total": "R$ 4,50",
+    "para": "Escondidinho de frango"
+   }
+  ],
+  "orcamento": {
+   "limite": "R$ 80,00",
+   "comprometido": "R$ 4,50",
+   "livre": "R$ 75,50"
+  },
+  "alertas": []
+ },
+ "readings": [],
+ "usd": {
+  "agent": 0.1567,
+  "customer": 0.0064,
+  "judge": 0.0508
+ }
+}

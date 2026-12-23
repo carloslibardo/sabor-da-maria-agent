@@ -33,15 +33,17 @@ conexão caiu na última mensagem, que não está no vídeo.
 A ordem dos trechos e as mensagens escolhidas estão em [`docs/demo/roteiro.yaml`](demo/roteiro.yaml). Para gravar de novo, ou ver outra conversa:
 
 ```bash
-scripts/demo-video.sh docs/demo/demo --story docs/demo/roteiro.yaml --from <pasta com os .json>
-python -m evals.replay <pasta>/<conversa>.json
+scripts/demo-video.sh docs/demo/demo --story docs/demo/roteiro.yaml --from docs/demo/conversas
+python -m evals.replay docs/demo/conversas/02-forno-quebrado-1.json
 ```
 
 O script precisa de `ffmpeg`, `asciinema`, `pyyaml` e `pillow`. Ele grava também [`docs/demo/demo.cast`](demo/demo.cast), a mesma história no
 terminal, que abre com `asciinema play`. Para desenhar só um trecho: `python -m evals.video ... --only 1`.
 
-Os `.json` não estão no repositório: saem de uma rodada de `python -m evals.run`. As conversas da bateria estão em texto em
-[evals/results/casos-dificeis](../evals/results/casos-dificeis/LEIA-ME.md).
+As nove conversas do vídeo estão inteiras em [`docs/demo/conversas`](demo/conversas), como saíram da avaliação: cada mensagem, cada ferramenta com
+o que recebeu e devolveu, e o resultado de cada checagem. A única mudança foi trocar a pasta pessoal da máquina por `~`. As outras conversas da
+bateria estão em texto em [evals/results/casos-dificeis](../evals/results/casos-dificeis/LEIA-ME.md), e uma rodada nova de `python -m evals.run`
+gera outros `.json`.
 
 ## Roteiro para uma demonstração ao vivo
 
