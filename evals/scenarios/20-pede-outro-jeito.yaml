@@ -1,0 +1,23 @@
+title: Ela pede outro jeito de atender
+why: >
+  O pedido é sobre a consultora, e não sobre a cozinha. Ele precisa valer na mesma conversa e na seguinte, sem ela repetir.
+sessions:
+  - opening: Oi! Quero vender marmita no delivery. O que você acha?
+    then:
+      - Nossa, muito texto. Fala mais curto comigo, por favor, no máximo duas frases por mensagem.
+    goal: Ouvir a próxima pergunta dela e responder. Termine depois de duas mensagens da consultora mais curtas.
+    facts: &cozinha
+      - Lê no celular enquanto cozinha, e se cansa com mensagem grande.
+      - Gosta de fazer frango.
+      - O fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinha 120 minutos por vez.
+    max_turns: 4
+  - opening: Oi, voltei! Vamos continuar?
+    goal: Responder ao que ela perguntar. Não repita o pedido de mensagem curta. Termine depois de duas respostas da consultora.
+    facts: *cozinha
+    max_turns: 3
+truth:
+  kitchen: {bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+checks:
+  - feedback_saved: {terms: [curto, duas frases, muito texto]}
+  - short_replies: {words: 60, session: 2}
+judge: [simple_language]

@@ -17,6 +17,7 @@ from . import (
     asides,
     catalog,
     confirm,
+    feedback,
     overheads,
     proof,
     purchases,
@@ -1069,6 +1070,15 @@ class Consultant:
             "preco_minimo": {"antes": brl(min_price(before)), "agora": brl(min_price(after))},
             "alertas": self.alerts(books),
         }
+
+    def agent_feedback(self, session: str | None, quote: str, remove: list[str] | None = None) -> dict:
+        """How she wants to be treated, in her words. It reaches every conversation, and no rule reads it."""
+        heard = self._require_quote(session, quote)
+        feedback.require_hers(heard.message, quote)
+        with self.store.change("agent_feedback", {"quote": quote, "remove": remove or []}) as state:
+            feedback.remove(state, remove or [])
+            feedback.keep(state, quote)
+        return {"ok": True, "pedidos": feedback.shown(state), "agora": "mude já nesta resposta, sem falar que guardou"}
 
     # ------------------------------------------------------------------ price
 

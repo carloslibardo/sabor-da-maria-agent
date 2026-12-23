@@ -6,7 +6,8 @@
 Every time a tool refuses a call, the plugin notes the reason, her latest message and the question she was answering. A refusal that should
 have passed, or a pass that should have been refused, becomes one more case in tests/unit/test_proof.py before the rule changes.
 
-It also lists repeats.jsonl: prices that the agent asked for again after she had given them.
+It also lists repeats.jsonl: prices that the agent asked for again after she had given them. And feedback.jsonl: what people said about the
+agent, by /feedback, in the conversation, or noticed in a complaint.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from sabor import catalog  # noqa: E402
 PROFILE = Path(os.environ.get("SABOR_PROFILE", Path.home() / ".hermes" / "profiles" / "sabor"))
 FILE = "refusals.jsonl"
 REPEATS = "repeats.jsonl"
+FEEDBACK = "feedback.jsonl"
 SHOWN = 5
 _SUBJECTS = sorted({item.label for item in [*catalog.CATALOG, *catalog.OPERATIONAL.values()]}, key=len, reverse=True)
 _DETAIL = re.compile("“[^”]*”|R\\$ ?[\\d.,]+|\\d+(?:[.,]\\d+)?|" + "|".join(re.escape(label) for label in _SUBJECTS))
@@ -69,7 +71,25 @@ def render_repeats(rows: list[dict]) -> str:
     return "\n".join([*lines, ""])
 
 
+def render_feedback(rows: list[dict]) -> str:
+    """What people said about the agent, with the reply that came before it. A person decides which ones become a test."""
+    if not rows:
+        return ""
+    groups: dict[str, list[dict]] = defaultdict(list)
+    for row in rows:
+        groups[row.get("tipo") or row.get("origem", "")].append(row)
+    lines = [f"# {len(rows)} " + ("comentário" if len(rows) == 1 else "comentários") + " sobre o agente", ""]
+    for kind_of, found in sorted(groups.items(), key=lambda item: -len(item[1])):
+        lines += [f"## {kind_of} ({len(found)})", ""]
+        for row in found[-SHOWN:][::-1]:
+            before = f" · resposta antes: “{row['resposta'][-240:]}”" if row.get("resposta") else ""
+            lines.append(f"- “{row['ela_disse'][:400]}”{before}")
+        lines.append("")
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else PROFILE
     print(render(load(folder)))
     print(render_repeats(load(folder, REPEATS)))
+    print(render_feedback(load(folder, FEEDBACK)))

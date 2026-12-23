@@ -237,7 +237,7 @@ frango?") e dos quatro pontos fracos do veredito.
 | **Langfuse** | Pergunta da entrega: seria melhor para a avaliação? | Só como visor opcional, na própria máquina. Ele guarda rastros e notas, e não traz o que dá valor aqui: cliente com fatos escondidos, checagem contra a verdade do cenário e avaliador calibrado. [Decisão 23](decisoes.md) e [alternativas.md](alternativas.md) | Rodou em 22 de dezembro com as 23 conversas da bateria `945333d`. Não mudou nota nenhuma |
 
 Testes de unidade: de 1.035 para 1.144 nesta rodada. Depois dela vieram a [revisão de boas práticas](boas-praticas.md) e os [casos difíceis de 22 de
-dezembro](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro): hoje são 3.788 testes, 19 cenários de desenvolvimento e três baterias mais novas,
+dezembro](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro): hoje são 3.827 testes, 20 cenários de desenvolvimento e três baterias mais novas,
 em [avaliacao.md](avaliacao.md#todas-as-baterias-completas). Contrato 9 de 9 e ponta a ponta 10 de 10 no Hermes real, com o código novo.
 
 ### Bateria nova

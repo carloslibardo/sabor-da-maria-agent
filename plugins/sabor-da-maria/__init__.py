@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 from . import schemas
-from .sabor import repeats, verifier, views
+from .sabor import feedback, repeats, verifier, views
 from .sabor.consultant import Consultant, SaborError
 from .sabor.evidence import Evidence, canonical_url, unknown_amounts
 from .sabor.store import StateError, Store
@@ -75,6 +75,7 @@ class Plugin:
     def __init__(self, home: Path, llm: object = None) -> None:
         self.evidence = Evidence()
         self.store = Store(home / "sabor-da-maria")
+        self._last_session = ""
         self.consultant = Consultant(self.store, _sheet(home), self.evidence, _reader(llm))
 
     def handler(self, name: str):
@@ -83,6 +84,9 @@ class Plugin:
         def handle(args: dict, session_id: str | None = None, **_: object) -> str:
             try:
                 result = method(session_id, **(args or {}))
+                if name == "agent_feedback":
+                    _, asked = self.evidence.latest(session_id)
+                    self._keep_feedback("conversa", session_id or "", {"ela_disse": args["quote"], "resposta": asked})
             except SaborError as error:
                 result = error.payload
                 self._keep_refusal(name, session_id, args or {}, result)
@@ -114,9 +118,25 @@ class Plugin:
         self, session_id: str = "", user_message: object = "", conversation_history: list | None = None, **_: object
     ) -> dict:
         self.evidence.start_turn(session_id, user_message, conversation_history or [])
-        context = self.consultant.context(RECALCULATE if _last_reply_was_flagged(conversation_history or []) else "")
+        self._last_session = session_id
+        notices = [RECALCULATE] if _last_reply_was_flagged(conversation_history or []) else []
+        notices += [feedback.NOTICE] if self._complained(session_id) else []
+        context = self.consultant.context("\n".join(notices))
         self.evidence.add_amounts(session_id, context)
         return {"context": context}
+
+    def _complained(self, session_id: str) -> bool:
+        said, asked = self.evidence.latest(session_id)
+        kind = feedback.complaint(said)
+        if kind:
+            self._keep_feedback("percebido", session_id, {"tipo": kind, "ela_disse": said, "resposta": asked})
+        return bool(kind)
+
+    def _keep_feedback(self, origin: str, session_id: str, record: dict) -> None:
+        try:
+            self.store.note(feedback.LOG, {"origem": origin, "session": session_id, **record})
+        except OSError as error:  # the log is for people; her answer does not depend on it
+            logger.warning("sabor-da-maria: feedback could not be noted: %s", error)
 
     def post_tool_call(
         self, tool_name: str = "", args: dict | None = None, result: object = None, session_id: str = "", **_: object
@@ -167,6 +187,26 @@ class Plugin:
     def cardapio(self, raw_args: str = "") -> str:
         return views.summary_text(self.consultant.menu_summary())
 
+    def feedback(self, raw_args: str = "") -> str:
+        """/feedback: whoever uses the agent says what was good or bad. The words are kept as they are, and no model reads them first."""
+        text = raw_args.strip()
+        if not text:
+            saved = "\n".join(feedback.shown(self.store.read())) or "Nenhum guardado ainda."
+            return f"Escreva /feedback e o que achou. Para tirar um: /feedback apagar f1.\n{saved}"
+        first, *ids = text.split()
+        if first.lower() == "apagar" and ids and all(re.fullmatch(r"f\d+", i) for i in ids):
+            try:
+                with self.store.change("feedback", {"remove": ids}) as state:
+                    feedback.remove(state, ids)
+            except SaborError as error:
+                return f"{error}. {error.payload['como_resolver']}".capitalize()
+            return "Apagado."
+        said, asked = self.evidence.latest(self._last_session)
+        self._keep_feedback("comando", self._last_session, {"ela_disse": text, "ultima_mensagem": said, "resposta": asked})
+        with self.store.change("feedback", {"text": text}) as state:
+            feedback.keep(state, text)
+        return "Anotei, obrigada. Já vale para a próxima mensagem."
+
 
 def _brief(value: object) -> object:
     """The arguments of a call without the long texts, such as the steps of a recipe."""
@@ -203,3 +243,4 @@ def register(ctx) -> None:
     ctx.register_command(
         "cardapio", plugin.cardapio, description="Resumo do cardápio, das compras e dos preços, sem chamar o modelo"
     )
+    ctx.register_command("feedback", plugin.feedback, description="Diga o que achou do atendimento: /feedback e o seu texto")

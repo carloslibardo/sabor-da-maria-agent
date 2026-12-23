@@ -277,6 +277,24 @@ TOOLS = [
         ),
     },
     {
+        "name": "agent_feedback",
+        "description": (
+            "Keep what she asks or complains about you, the consultant: shorter messages, fewer questions, simpler words, how to call her. "
+            "It reaches every future conversation. Not for the kitchen, dishes, prices or taste in food, and it never changes a rule."
+        ),
+        "parameters": _object(
+            {
+                "quote": QUOTE,
+                "remove": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Ids of earlier requests that this one replaces, such as 'f1'.",
+                },
+            },
+            ["quote"],
+        ),
+    },
+    {
         "name": "price_scenarios",
         "description": (
             "Price options for a dish: cost per portion, minimum price, and 2 or 3 prices with the 10% platform fee, "

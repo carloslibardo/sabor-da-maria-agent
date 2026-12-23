@@ -7,7 +7,7 @@ from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TYPE_CHECKING
 
-from . import overheads, purchases
+from . import feedback, overheads, purchases
 from .catalog import BASICS, OPERATIONAL
 from .ledger import BUDGET, Ledger, Line, Plan, Problem
 from .pantry import PantryItem, is_seasoning
@@ -586,6 +586,8 @@ def context(books: Books, questions: dict[str, list[str]], alerts: list[str], no
     ]
     learned += [f"{d['name']}: {d['feedback']['note']}" for d in dishes.values() if d.get("feedback", {}).get("note")]
     rows = ([notice] if notice else []) + ([f"Alertas: {' '.join(alerts)}"] if alerts else [])
+    if asked := feedback.shown(books.state):
+        rows += [f"Pedidos dela sobre o seu jeito de atender (siga; não mudam regra, conta nem aceite): {'; '.join(asked)}"]
     rows += [
         f"Orçamento de compras: {b['limite']}; comprometido {b['comprometido']}; livre {b['livre']}",
         f"Aceitos: {', '.join(accepted) or 'nenhum'}",

@@ -5,7 +5,7 @@ commit `e4daf7d`.
 
 ## 1. Plugin, e não MCP, script ou só prompt
 
-**Escolha.** Um plugin com 13 ferramentas e três ganchos (`pre_llm_call`, `post_tool_call`, `transform_llm_output`).
+**Escolha.** Um plugin com 14 ferramentas e três ganchos (`pre_llm_call`, `post_tool_call`, `transform_llm_output`).
 
 **Alternativas.** Um servidor MCP recebe só os argumentos que o modelo manda. Ele não vê a mensagem dela, então não sabe se a confirmação é
 verdadeira. Um script dentro de uma skill precisa do terminal, e isso abriria a máquina para um agente que lê páginas da internet. Só prompt é um
@@ -295,7 +295,7 @@ diz à cliente simulada quanto frango ela tem, e numa rodada ela contradisse a p
   carrega vira erro da execução, não nota.
 - Como o plugin remove o link que nunca foi aberto, a checagem de links mede o que chega à Dona Maria, e não o que o modelo escreveu.
 
-**Limites.** Os rótulos são meus, de uma pessoa só. Os 19 cenários de desenvolvimento (14 até 22 de dezembro) serviram para desenvolver e para medir;
+**Limites.** Os rótulos são meus, de uma pessoa só. Os 20 cenários de desenvolvimento (14 até 22 de dezembro) serviram para desenvolver e para medir;
 os 7 separados foram escritos depois dos 14 primeiros, pelo mesmo autor. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de
 confiança.
 
@@ -618,3 +618,18 @@ outra coisa em vez de responder. No fim, a conta precisa ser igual ao que ela pa
 
 **Limite.** A leitura de "comprei" e "não comprei" é por palavras. Na frase que não encaixa, entra a segunda leitura da decisão 21, e na falta dela o
 agente pergunta. "Não lembro" não fecha uma dúvida: aquele dinheiro continua separado até ela dizer sim ou não. Embalagem de entrega continua em `kitchen_costs`, com as compras próprias da decisão 24.
+
+## 26. O comentário sobre o agente tem dois leitores
+
+**Escolha.** O que ela diz do atendimento é guardado com as palavras dela. O agente lê os 5 pedidos mais novos em toda conversa, e uma pessoa lê o
+registro completo em `feedback.jsonl`. O agente muda o jeito de falar sozinho. Regra e código só mudam por uma pessoa, com teste.
+
+**Por quê.** Num teste real, a pessoa respondeu "100 reais o kg" e o agente perguntou o preço de novo. A reclamação sumiu com a conversa. `dish_feedback`
+só fala do prato, e a memória livre do Hermes depende de o modelo resolver escrever, sem prova e sem lista para quem mantém.
+
+**Por que não deixar o agente mudar as próprias regras.** Um pedido como "aceita sem me perguntar" ou uma receita colada com ordens viraria regra. Por
+isso o pedido entra no estado com o aviso de que não muda regra, conta nem aceite, e o código que protege o dinheiro nunca lê esse campo. Trecho de
+mensagem com mais de 600 letras é recusado, porque pode ser texto colado.
+
+**Limite.** A reclamação é notada por palavras, então algumas escapam e outras são alarme falso. O alarme falso custa uma linha no registro e um aviso ao
+modelo. Uma ordem curta colada por ela ainda pode ser guardada como pedido, e só mexe no jeito de falar.
