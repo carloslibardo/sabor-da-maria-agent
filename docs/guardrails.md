@@ -143,7 +143,8 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 ## Limites conhecidos
 
 - **A trava tem uma parte que não é determinística.** A segunda leitura é um modelo. Ela só pode levantar duas recusas e aceitar um sim aos gastos da
-  cozinha que veio com mais texto. Foi medida em 48 frases e 76 respostas e nunca inventa um sim, mas uma frase que ela leu certo uma vez pode ler errado em outra.
+  cozinha que veio com mais texto. Foi medida em 48 frases e 130 respostas. Nas duas últimas medidas não aceitou nada que devia ficar, mas já errou antes: uma revisão achou
+  respostas a "sai do orçamento a compra" que ela entendia ao contrário, e as frases da pergunta mudaram por isso. Pode errar de novo em outra frase.
 
 - **O aviso de valor confere o número, e não o lugar.** Um valor verdadeiro usado no lugar errado passa.
 - **Recusar e desistir não pedem prova de sentido.** `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela. São a direção segura: nada é

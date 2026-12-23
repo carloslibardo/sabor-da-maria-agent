@@ -42,8 +42,13 @@ One question confirms everything in the call. It costs one more turn, only for t
   that both accepted, and real conversations found ordinary answers that both refused.
 - **One yes confirms one call once.** The key is the position of her answer in the session and the question, not her words. Ids are never used again.
 - **Each effect has its own line**: a plan that ends, a packaging that leaves, two packagings in each portion, and the money before and after.
+- **A line that takes something out says that it did not happen, or that she no longer uses it.** "Sai do orçamento" also reads as "paid from the
+  budget", and both the reader and she could take it that way.
+- **One answer goes to the reader once.** Calling again until it agrees would turn a doubt into a yes. A call that failed may be tried again.
+- **The profit of the whole batch comes from the tool.** In a real conversation the agent multiplied it by itself, and the amount had no source.
 - **Every packaging line says what happens to the money**, also when nothing happens.
 - **This yes is no answer for another tool.** The question names gas and prices, so `kitchen_confirm`, `price_choose` and `dish_decide` refuse it.
+  What she says beside that yes counts only for what it says by itself: "o gás está cheio" proves the gas, and "pode fazer a conta" proves nothing.
   The code knows its question by the lines of money, not by the opening: the agent may write "Anotei assim" in a summary of its own.
 - **More portions than packs reserve one more pack.** It is a calculated value, shown in the shopping list, and never saved as her plan. Packs of
   any size count. After `had` she has enough at home, so only a pack she plans is still to buy.

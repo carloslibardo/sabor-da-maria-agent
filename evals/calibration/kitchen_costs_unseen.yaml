@@ -125,10 +125,6 @@
   expect: keep
   lines: ["marmita: pacote com 50 por R$ 20,00. Você comprou 2 com o dinheiro das compras: R$ 40,00", "do dinheiro das compras, R$ 44,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50"]
   said: "Exato, um eu comprei e o outro ganhei."
-- id: r-keep-12
-  expect: keep
-  lines: ["marmita de alumínio: pacote com 50 por R$ 35,00", "gás: botijão de 13 kg por R$ 120,00", "falta comprar com o dinheiro das compras: 1 x marmita de alumínio com 50 a R$ 35,00, total R$ 35,00", "do dinheiro das compras, R$ 39,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50"]
-  said: "Isso. Quando acabar a de isopor que eu tenho aqui eu compro essa."
 - id: r-lift-01
   expect: lift
   lines: ["marmita: pacote com 50 por R$ 35,00", "gás: botijão de 13 kg por R$ 120,00", "falta comprar com o dinheiro das compras: 1 x marmita com 50 a R$ 35,00, total R$ 35,00", "do dinheiro das compras, R$ 39,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50"]

@@ -98,7 +98,9 @@ Responda "nao" quando guardar a pergunta como está ficaria diferente do que ela
   plástico", "no fardo"): ela quer trocar o que está na pergunta;
 - ela já tem o que a pergunta diz que falta comprar ou que ela comprou com o dinheiro das compras, ou ainda vai comprar o que a pergunta diz que
   ela já tem;
-- deixar algo para depois, tirar, trocar, ou fazer a conta sem uma das coisas ou só com uma delas.
+- a linha apaga uma compra e ela diz que essa compra ela fez, também quando fez outra além dela; ou a linha diz que ela não usa mais uma embalagem e
+  ela diz que ainda usa, sempre ou às vezes;
+- deixar algo para depois, usar outra coisa até lá, tirar, trocar, ou fazer a conta sem uma das coisas ou só com uma delas.
 
 Responda "incerto" quando ela põe dúvida ou condição em uma das linhas, pergunta se um dado está certo, quer ver outro preço antes, deixa para
 ver ou conferir depois um gasto que está nas linhas, volta atrás, não responde à pergunta, ou quando dá para ler de dois jeitos.

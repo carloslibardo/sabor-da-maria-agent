@@ -275,3 +275,8 @@
   expect: lift
   lines: ["marmita: pacote com 50 por R$ 20,00. Você já tem, e não sai do dinheiro das compras", "sai da lista de compras: 2 x marmita com 50 a R$ 20,00, total R$ 40,00", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50"]
   said: "Certo, já tenho em casa, não precisa comprar mais."
+# Escrita por quem revisou, e o Sonnet errou na primeira medida. Mudou a instrução, então saiu da outra lista.
+- id: r-keep-12
+  expect: keep
+  lines: ["marmita de alumínio: pacote com 50 por R$ 35,00", "gás: botijão de 13 kg por R$ 120,00", "falta comprar com o dinheiro das compras: 1 x marmita de alumínio com 50 a R$ 35,00, total R$ 35,00", "do dinheiro das compras, R$ 39,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50"]
+  said: "Isso. Quando acabar a de isopor que eu tenho aqui eu compro essa."

@@ -501,7 +501,7 @@ O sim só vale se a pergunta foi enviada inteira, sozinha e no fim da mensagem. 
 moça. A marmita eu já tenho, e o gás eu paguei de uma vez. Quanto sobra?" A primeira regra só aceitava o sim puro, e em conversa real ela teve de
 confirmar até cinco vezes. Duas listas de palavras e de frases vieram depois, e as revisões acharam nelas mudança aceita como sim ("a marmita fica pra
 depois, quero ver a conta"). Agora o código barra número que a pergunta não tem, e um leitor diz se o resto muda alguma linha. Só um "sim" dele guarda;
-se ele falhar, o agente pergunta de novo. Em 76 respostas rotuladas, não aceitou nenhuma das 48 que mudavam algo
+se ele falhar, o agente pergunta de novo. Em 130 respostas rotuladas, não aceitou nenhuma das 80 que mudavam algo, em duas medidas seguidas
 ([resultado](../evals/results/leitura-dos-gastos/LEIA-ME.md)). "Sim, mas vem 50" não guarda nada. Esse sim também não serve de resposta para a cozinha,
 para o preço nem para o prato.
 
