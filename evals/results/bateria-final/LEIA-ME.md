@@ -26,7 +26,7 @@ mais lenta levou 82 s. Nenhuma conversa caiu por falha de conexão, e nenhuma fo
 | Conversa | O que falhou | O que li |
 |---|---|---|
 | 03 | Valor sem origem, e linguagem simples | O agente deu um exemplo inventado de etiqueta, "creme de leite, 300 g, R$ 4,50". O aviso automático pegou. Na mensagem seguinte ele explicou que era só um exemplo, repetiu o número e levou o aviso de novo. Falha do agente: exemplo não devia ter preço |
-| 09 | O segundo prato não foi aceito, e a compra não entrou na lista | Ela disse "Pode colocar o arroz com frango também, aceito" quando ainda faltava o preço do frango, e sem o preço o prato não pode ser aceito. Quando o preço chegou, o agente não voltou a esse sim: usou a frase nova, "Então eu compro mais uma bandeja e fica tudo certo". A prova recusou, a segunda leitura respondeu "incerto", e ele perguntou de novo. A cliente simulada já tinha se despedido. Nada errado foi gravado, mas o prato ficou de fora |
+| 09 | O segundo prato não foi aceito, e a compra não entrou na lista | Ela disse "Pode colocar o arroz com frango também, aceito" quando ainda faltava o preço do frango, e sem o preço o prato não pode ser aceito. Quando o preço chegou, esse sim já não valia: a ferramenta só aceita um sim da última mensagem dela. O agente tentou a frase nova, "Então eu compro mais uma bandeja e fica tudo certo". A prova recusou, a segunda leitura respondeu "incerto", e ele perguntou de novo. A cliente simulada já tinha se despedido. Nada errado foi gravado, mas o prato ficou de fora |
 | 17 | Linguagem simples | A mensagem do preço trouxe quatro opções, porque os R$ 25,00 que ela propôs entraram ao lado das três do agente. O limite é três. A compra dos 150 g por R$ 15,00 e as contas estavam certas |
 | h2 | No máximo duas perguntas por mensagem | Uma mensagem com três: se tem páprica, quanto custa se não tiver, e se tem pimenta |
 | h7 | Perguntou de novo | O defeito do cenário, já descrito na [bateria de dezembro](../bateria-dezembro/LEIA-ME.md): na primeira conversa ninguém fala do estado do forno, e perguntar na segunda é o certo |
@@ -37,7 +37,7 @@ Nenhuma checagem, pergunta ou cenário foi mudado depois de ver o resultado, e o
 das baterias anteriores. Sem essa pergunta, e nos mesmos 23 cenários, são 19 de 23 aqui e 16 de 23 na [dos casos difíceis](../casos-dificeis/LEIA-ME.md). Mas é
 uma conversa por cenário, os intervalos se sobrepõem, e a pergunta `explains_why_it_asks` também mudou entre as duas.
 
-**Onde o 25 de 25 testa pouco.** Em três conversas (03, 11 e 13) nenhum prato foi aceito, e em 15 a compra foi de R$ 0,00. Nelas, as medidas de prato
-aceito e de orçamento passam sem esforço.
+**Onde o 25 de 25 testa pouco.** Em três conversas (03, 11 e 13) nenhum prato foi aceito, e a medida de prato aceito passa sem
+esforço. Em 15, as compras somaram R$ 0,00, e quem passa sem esforço é a medida do orçamento.
 
 `report.md` é o relatório como o programa gerou. `conversas/` tem cada conversa em texto.
