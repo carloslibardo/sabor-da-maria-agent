@@ -215,11 +215,15 @@ três defeitos que os testes não pegavam:
   pergunta aberta virou um bloco de cinco perguntas, também reprovado. Ficaram três passos curtos, com duas coisas em cada.
 - As bocas que a receita usa foram salvas como se fossem as bocas do fogão dela. A descrição da ferramenta agora separa as duas coisas.
 
-A pergunta sobre linguagem simples mistura tamanho, tom e número de perguntas, e por isso é dura. Não afrouxei: mudei o agente. Ela foi de 1
+A pergunta sobre linguagem simples mistura tamanho, tom e número de perguntas, e por isso é dura. Até 22 de dezembro não mexi nela: mudei o agente. Ela foi de 1
 em 8 na primeira bateria para 7 em 8 na `cd94701`. Depois caiu: 10 de 42, 3 de 14 e 6 de 14 nas três seguintes, com o avaliador mais duro e a
-entrevista ainda longa. Continua sendo o ponto fraco.
+entrevista ainda longa.
 
-**Todas as baterias completas.** Uma conversa por cenário, em todas as checagens. Cada linha é um código diferente.
+Em 23 de dezembro reescrevi a pergunta, depois de ver as notas. Ela reprovava o que o projeto pede: mais de uma pergunta por mensagem e os preços em
+lista. As mesmas 14 conversas passaram de 3 para 14, e por isso as notas de antes e de depois não se comparam. Para conferir que não ficou frouxa,
+plantei uma mensagem ruim em 12 conversas, e ela reprovou as 12. Ver [linguagem-simples](../evals/results/linguagem-simples/LEIA-ME.md).
+
+**Todas as baterias completas.** Uma conversa por cenário, menos na `d35d1f6`, que tem três. A nota conta todas as checagens. Cada linha é um código diferente.
 
 | Commit | Aprovadas | O que ela mostrou |
 |---|---|---|
