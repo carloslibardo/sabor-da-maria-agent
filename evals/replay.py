@@ -9,16 +9,20 @@ Every word on the screen comes from the file: what the simulated customer wrote,
 refused, and what the agent answered. The only thing left out is the wait between the messages.
 
 A story shows chosen messages of several conversations, with a card before each one. It says on the screen how many messages it cut and what
-the evaluation said about the whole conversation.
+the evaluation said about the whole conversation. A cut never hides an answer: when it falls between a question and its answer, the missing
+side is quoted on the screen. `evals.video` draws the same story as a video.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import textwrap
 import time
+from collections.abc import Iterator
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -27,6 +31,8 @@ HERE = Path(__file__).parent
 WIDTH = 96
 WORDS_PER_MINUTE = 240
 SHORTEST_PAUSE = 1.8
+SKIM = 2.0  # how much faster the messages listed under `skim` go by
+QUOTE = 220  # characters of a quoted answer before it is shortened
 CLEAR = "\033[2J\033[H"
 BOLD, DIM, GREEN, YELLOW, RED, CYAN, RESET = "\033[1m", "\033[2m", "\033[32m", "\033[33m", "\033[31m", "\033[36m", "\033[0m"
 
@@ -48,13 +54,17 @@ def refusal(call: dict) -> str:
     return str(output.get("erro", "recusou")) if isinstance(output, dict) and output.get("ok") is False else ""
 
 
-def tool_lines(calls: list[dict]) -> list[str]:
-    """The tools of one answer on one line, and one more line for each call that a tool refused."""
+def tool_names(calls: list[dict]) -> str:
     counts: dict[str, int] = {}
     for call in calls:
         if call.get("name") != "skill_view":
             counts[call["name"]] = counts.get(call["name"], 0) + 1
-    names = ", ".join(f"{name} ×{n}" if n > 1 else name for name, n in counts.items())
+    return ", ".join(f"{name} ×{n}" if n > 1 else name for name, n in counts.items())
+
+
+def tool_lines(calls: list[dict]) -> list[str]:
+    """The tools of one answer on one line, and one more line for each call that a tool refused."""
+    names = tool_names(calls)
     lines = textwrap.wrap(names, WIDTH - 4, initial_indent=f"  {DIM}⚙ ", subsequent_indent="    ")
     lines = [line + RESET for line in lines]
     return lines + [f"  {RED}✗ {c['name']}{RESET}{DIM} recusou: {why[: WIDTH - 30]}{RESET}" for c in calls if (why := refusal(c))]
@@ -143,32 +153,96 @@ def card(lines: list[str], screen: Screen, clear: bool = True) -> None:
     screen.line(f"{BOLD}{CYAN}{'─' * WIDTH}{RESET}", after=reading_time(" ".join(lines)) + 1)
 
 
-def cut(count: int, screen: Screen) -> None:
-    if count:
-        screen.line(f"\n{DIM}  (… {count} {'mensagem cortada' if count == 1 else 'mensagens cortadas'}){RESET}", after=0.8)
+@dataclass
+class Scene:
+    """One step of a chapter: a message, a cut, or the start of another day."""
+
+    kind: str  # "turn", "cut" or "day"
+    turn: dict = field(default_factory=dict)
+    skim: bool = False
+    count: int = 0
+    notes: list[str] = field(default_factory=list)
+
+
+def questions(text: str) -> str:
+    return " ".join(q.strip() for q in re.findall(r"[^.!?\n]*\?", text))
+
+
+def shortened(text: str) -> str:
+    """The first sentences of a message, whole, and a mark when something was left out."""
+    text = " ".join(text.split())
+    if len(text) <= QUOTE:
+        return text
+    kept = ""
+    for sentence in re.split(r"(?<=[.!?]) ", text):
+        if kept and len(kept) + len(sentence) > QUOTE:
+            break
+        kept = f"{kept} {sentence}".strip()
+    return f"{kept} (…)"
+
+
+def scenes(chapter: dict, run: dict) -> Iterator[Scene]:
+    """The chosen messages in order. Where a cut separates a question from its answer, the cut quotes the side that is missing."""
+    every = [(f"{s}.{t}", turn) for s, talk in enumerate(run["sessions"], 1) for t, turn in enumerate(talk["turns"], 1)]
+    wanted, skim = ([str(turn) for turn in chapter.get(key, [])] for key in ("turns", "skim"))
+    if missing := [turn for turn in [*wanted, *skim] if turn not in dict(every)]:
+        raise ValueError(f"{chapter['file']} has no message {', '.join(missing)}")
+    shown = "\n".join(f"{turn['user']}\n{turn['reply']}" for place, turn in every if place in wanted)
+    if missing := [mark for mark in chapter.get("mark", []) if mark not in shown]:
+        raise ValueError(f"{chapter['file']} does not show the marked words: {'; '.join(missing)}")
+
+    def same_day(one: int, other: int) -> bool:
+        return every[one][0].split(".")[0] == every[other][0].split(".")[0]
+
+    def cut_between(first: int, last: int) -> Scene:
+        """The cut of the messages from `first` to `last`, both cut."""
+        notes = []
+        if first > 0 and same_day(first - 1, first) and questions(every[first - 1][1]["reply"]):
+            notes.append(f"Ela respondeu: “{shortened(every[first][1]['user'])}”")
+        if last + 1 < len(every) and same_day(last, last + 1) and (asked := questions(every[last][1]["reply"])):
+            notes.append(f"A consultora perguntou: “{asked}”")
+        return Scene("cut", count=last - first + 1, notes=notes)
+
+    start, day = 0, "1"
+    for index, (place, turn) in enumerate(every):
+        if place not in wanted:
+            continue
+        if index > start:
+            yield cut_between(start, index - 1)
+        if place.split(".")[0] != day:
+            day = place.split(".")[0]
+            yield Scene("day")
+        yield Scene("turn", turn=turn, skim=place in skim)
+        start = index + 1
+    if start < len(every):
+        yield cut_between(start, len(every) - 1)
+
+
+def cut_text(scene: Scene) -> str:
+    return f"(… {scene.count} {'mensagem cortada' if scene.count == 1 else 'mensagens cortadas'})"
+
+
+def load(folder: Path, chapter: dict) -> dict:
+    return json.loads((folder / f"{chapter['file']}.json").read_text(encoding="utf-8"))
 
 
 def tell(story: dict, folder: Path, screen: Screen) -> None:
-    card(story["opening"], screen)
+    card([*story["opening"], "⚙ é ferramenta chamada. ✗ é ferramenta que recusou, com o motivo."], screen)
     for number, chapter in enumerate(story["chapters"], 1):
-        run = json.loads((folder / f"{chapter['file']}.json").read_text(encoding="utf-8"))
-        wanted = [str(turn) for turn in chapter["turns"]]
-        turns = {f"{s}.{t}": turn for s, talk in enumerate(run["sessions"], 1) for t, turn in enumerate(talk["turns"], 1)}
-        if missing := [turn for turn in wanted if turn not in turns]:
-            raise ValueError(f"{chapter['file']} has no message {', '.join(missing)}")
+        run = load(folder, chapter)
+        steps = list(scenes(chapter, run))
         card([f"{number}. {chapter['title']}", chapter["look"]], screen)
-        skipped, session = 0, "1"
-        for place, turn in turns.items():
-            if place not in wanted:
-                skipped += 1
-                continue
-            if place.split(".")[0] != session:
-                session = place.split(".")[0]
+        for scene in steps:
+            if scene.kind == "day":
                 screen.line(f"\n{YELLOW}── outro dia ──{RESET}", after=1.0)
-            cut(skipped, screen)
-            skipped = 0
-            show_turn(turn, screen, reading_time(turn["reply"]))
-        cut(skipped, screen)
+            elif scene.kind == "cut":
+                screen.line(f"\n{DIM}  {cut_text(scene)}{RESET}", after=0.8)
+                for note in scene.notes:
+                    for line in wrapped(note):
+                        screen.line(f"{DIM}{line}{RESET}")
+                    screen.pause(reading_time(note))
+            else:
+                show_turn(scene.turn, screen, reading_time(scene.turn["reply"]) / (SKIM if scene.skim else 1))
         screen.line(
             f"\n{DIM}{chapter['file']}, {run.get('model', '')}. resultado da avaliação da conversa inteira:{RESET} {verdict_of(run)}",
             after=3.0,
