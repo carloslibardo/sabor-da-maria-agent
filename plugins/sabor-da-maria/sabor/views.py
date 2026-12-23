@@ -389,7 +389,10 @@ def price_options(
         "prato": dish["name"],
         "custo_por_porcao": brl(cost),
         "de_onde_vem_o_custo": cost_math(plan, servings),
-        "preco_minimo": {"valor": brl(lowest), "conta": f"{brl(cost)} ÷ 0,90 = {brl(lowest)} (abaixo disso, ela perde dinheiro)"},
+        "preco_minimo": {
+            "valor": brl(lowest),
+            "conta": f"De {brl(lowest)} você recebe {brl(breakdown(lowest, cost).net)}, que só paga os ingredientes.",
+        },
         "opcoes": [
             {
                 "nome": name,
