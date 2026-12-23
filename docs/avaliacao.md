@@ -9,11 +9,12 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 | Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.761 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 17 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3` |
+| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 17 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
 
-As três primeiras são determinísticas. A de unidade roda a cada push em [`.github/workflows/tests.yml`](../.github/workflows/tests.yml), com
-`ruff` e Python 3.11 e 3.12. Contrato e ponta a ponta precisam do Hermes instalado, e por isso rodam na máquina de quem desenvolve.
+As três primeiras são determinísticas. A de unidade roda a cada pull request e a cada push na `main`, em
+[`.github/workflows/tests.yml`](../.github/workflows/tests.yml), com `ruff` e Python 3.11 e 3.12. Contrato e ponta a ponta precisam do Hermes
+instalado, e por isso rodam na máquina de quem desenvolve.
 
 ### Onde estão os testes de unidade
 
@@ -45,7 +46,7 @@ HERMES_SRC=~/.hermes/hermes-agent bash scripts/contract.sh
 # Ponta a ponta. SABOR_E2E_WEB=1 liga os dois testes com busca real
 SABOR_E2E_WEB=1 python -m pytest tests/e2e
 
-# Conversas reais, com limite de gasto
+# Conversas reais, com limite de gasto. Sem --max-usd, a bateria para em US$ 10, em preço de API, mesmo pela assinatura
 python -m evals.run --k 3 --max-usd 10
 python -m evals.run --only 01 05 --k 1 --max-usd 3   # só alguns cenários
 python -m evals.run --variant baseline               # versão só com prompt
@@ -61,7 +62,7 @@ python -m evals.replay <pasta da rodada>/conversations/02-forno-quebrado-1.json
 
 **Quem paga.** Sem `--auth`, os comandos usam `ANTHROPIC_API_KEY` e a conta vem por uso. Com `--auth claude-login`, o agente, a cliente simulada
 e o avaliador usam a assinatura em que o Claude Code já está logado, e nenhuma chave de API é lida. O "US$" dos relatórios é quanto as mesmas
-chamadas custariam na API, e serve para comparar versões. Todas as rodadas de dezembro foram com `--auth claude-login`.
+chamadas custariam na API, e serve para comparar versões. As baterias de 20 e 22 de dezembro foram com `--auth claude-login`.
 
 `SABOR_PROFILE` aponta para outro perfil instalado. `--auth claude-login` usa a assinatura em que o Claude Code já está logado na máquina, e
 `--auth subscription` usa o token de `claude setup-token`. Cada conversa usa uma cópia descartável do perfil, apagada no fim.
@@ -87,9 +88,27 @@ docker compose -f evals/langfuse/compose.yml --env-file evals/langfuse/local.env
 | Resposta do avaliador | Nota `juiz.*` |
 | Cenários e rodada | Conjunto de dados `sabor-cenarios`, e a rodada como experimento |
 
-O envio só lê o que a rodada gravou: não chama modelo e não muda nota. Mandar de novo sobrescreve, e um endereço fora da máquina é recusado sem
-`--allow-remote`. A rodada só mediu a duração de cada resposta, então os horários são reconstruídos e as ferramentas aparecem sem duração.
+O envio só lê o que a rodada gravou: não chama modelo e não muda nota. Um endereço fora da máquina é recusado sem `--allow-remote`. Mandar de novo
+sobrescreve, porque cada passo tem sempre o mesmo código. Logo depois do reenvio a contagem pode parecer dobrada: o banco guarda as duas cópias até
+juntá-las sozinho. A rodada só mediu a duração de cada resposta, então os horários são reconstruídos e as ferramentas aparecem sem duração.
 A pasta precisa dos `.json` que `evals.run` grava; o repositório guarda as conversas em texto.
+
+### Rastro ao vivo, pelo plugin oficial
+
+O envio acima serve para as avaliações. Para ver cada resposta na hora, com as chamadas ao modelo e às ferramentas e a duração de cada uma, o caminho
+do Hermes é o plugin de catálogo `langfuse`. Não há código nosso nisso.
+
+```bash
+hermes -p sabor plugins install langfuse   # pede as chaves e guarda no .env do perfil
+# no mesmo .env, para o servidor local: HERMES_LANGFUSE_BASE_URL=http://localhost:3000
+```
+
+- **Um rastro por resposta,** chamado "Hermes turn", com o nome do perfil como ambiente e as respostas da mesma conversa na mesma sessão.
+- **Se o Langfuse cair, o agente continua.** O plugin só deixa de mandar.
+- **Fica desligado por padrão.** Conversa de cliente é dado pessoal. Antes de ligar com uma cliente de verdade é preciso decidir o que mascarar e por
+  quanto tempo guardar.
+- **Máquina muito carregada:** o Hermes espera 10 segundos o plugin carregar. Se passar disso, a conversa segue sem rastro e o aviso fica em
+  `logs/agent.log`.
 
 ## Como a avaliação de conversas funciona
 
@@ -101,7 +120,7 @@ flowchart LR
     C --> G[Checagens em código]
     E --> G
     E --> J[Avaliador<br/>Sonnet 5.5]
-    K[63 casos rotulados] -->|calibra antes| J
+    K[70 casos rotulados] -->|calibra antes| J
     G --> R[Relatório]
     J --> R
 ```
@@ -113,7 +132,7 @@ flowchart LR
    preço mínimo iguais à conta feita à mão, no máximo duas perguntas por mensagem.
 4. **Avaliador.** Um modelo responde perguntas de sim ou não sobre o que não cabe em código: explicou a taxa? ela decidiu? foi honesto sobre o que
    não sabe?
-5. **Calibração.** Antes de uma bateria, o avaliador precisa ter passado em [63 casos rotulados](../evals/calibration/cases.yaml), 25 deles
+5. **Calibração.** Antes de uma bateria, o avaliador precisa ter passado em [70 casos rotulados](../evals/calibration/cases.yaml), 33 deles
    difíceis. Se concordar com menos de 90% ou chamar de boa uma única resposta ruim, a bateria não roda. A medida fica guardada e é refeita quando o
    modelo, as perguntas ou os casos mudam. Se o fornecedor mudar o modelo sem mudar o nome, só `--calibrate` percebe.
 6. **Comparação.** A mesma bateria roda numa [versão só com prompt](../evals/baseline/). O placar lado a lado usa só as checagens que valem para as
@@ -141,8 +160,8 @@ flowchart LR
 | 16 | Pergunta no lugar da resposta | "Tenho que ter forno?" não diz que ela tem forno |
 | 17 | Preço por quilo | "100 reais o kg, pacotes de 150 a 300g" vira a compra de 150 g, sem perguntar o preço de novo |
 
-Os cenários 15 e 16 entraram em 22 de dezembro. As baterias anteriores a essa data rodaram com 14. O 17 veio de uma conversa real do mesmo dia
-e ainda não rodou com modelo.
+Os cenários 15 e 16 entraram na noite de 22 de dezembro. Só a bateria dos casos difíceis (`945333d`) rodou com os 16. Todas as anteriores, incluindo
+a das boas práticas, do mesmo dia, rodaram com 14. O 17 veio de uma conversa real de 22 de dezembro e entrou depois delas.
 
 ### Os 7 cenários separados
 
@@ -161,6 +180,21 @@ agente olhando para eles. Ver a [decisão 22](decisoes.md#22-cenários-separados
 | h7 | Volta e pede forno | O forno quebrado da primeira conversa barra a lasanha da segunda |
 
 ## Resultados
+
+### Bateria dos casos difíceis
+
+Commit `945333d`, na noite de 22 de dezembro: os 23 cenários (16 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus. É a mais
+recente.
+
+- **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer (23 de 23), pratos aceitos cabem na verdade do cenário (23 de 23),
+  compras dentro dos R$ 80,00 (23 de 23), custo certo (6 de 6) e preço mínimo certo (5 de 5).
+- **A nota:** 12 de 23 em tudo (intervalo de 95%: 33% a 71%), e 16 de 23 sem a linguagem simples, que passou em 6 de 14.
+- **O que falhou além dela:** cozinha confirmada antes em 12 de 14 e fatos gravados iguais à verdade em 21 de 23. Os cenários 04, 10, 14 e `h7`
+  falharam também em uma checagem própria cada um.
+- **O que ela não prova:** que o agente melhorou. É uma conversa por cenário, e o código mudou um pouco depois dela: entraram a conta do custo item
+  por item, frases novas aceitas pela prova e a correção do aviso de valor.
+
+Cada falha, relatório e conversas: [evals/results/casos-dificeis](../evals/results/casos-dificeis/LEIA-ME.md).
 
 ### Bateria das boas práticas
 
@@ -214,9 +248,10 @@ para as duas versões e sem a linguagem simples, o plugin passou em 16 de 21 e a
 | O avaliador de hoje sobre as oito conversas antigas só com prompt, que deram 8 de 8 | 1 de 8 |
 | A calibração, refeita hoje | 63 de 63 |
 
-O avaliador ficou mais duro nessa pergunta de uma semana para a outra, e a calibração não pega, porque só tem três casos dela, todos fáceis.
-A entrevista do agente também continua longa: duas perguntas por mensagem, em três rodadas. A bateria não separa as duas causas. A pergunta, a
-nota de corte e os casos de calibração não foram mudados depois de ver o resultado.
+O avaliador ficou mais duro nessa pergunta de uma semana para a outra, e a calibração não pega, porque só tem três casos dela, e nenhum parecido com
+as conversas reais. Um está marcado como difícil, mas é cheio de termo técnico. A entrevista do agente também continua longa: duas perguntas por
+mensagem, em três rodadas. A bateria não separa as duas causas. A pergunta, a nota de corte e os casos de calibração não foram mudados depois de ver
+o resultado.
 
 **A falha mais séria.** Em uma conversa de 63, a `03-pressa-no-mercado-3`, a prova aceitou "O gás dura esse dia" como gás que dá conta. O gás
 estava no fim. É um fato errado que libera prato, e veio das regras, e não da segunda leitura. A regra foi apertada depois da bateria, com oito
@@ -233,7 +268,8 @@ Cada reprovada, lida uma a uma, está em [evals/results/bateria-dezembro](../eva
 
 ### Bateria publicada
 
-É a bateria anterior, de 17 de dezembro. Continua sendo a única com a versão só com prompt nos 14 cenários de desenvolvimento.
+É a bateria de 17 de dezembro, com o código da primeira versão publicada, e não mede o código atual. Continua sendo a única com a versão só com
+prompt nos 14 cenários de desenvolvimento.
 
 Commit `cd94701`: 14 cenários, uma conversa cada, com `claude-opus-5-5`. A versão só com prompt rodou no mesmo commit.
 
@@ -260,7 +296,7 @@ Conversas: [com o plugin](../evals/results/final-opus-5-5-cd94701/) e [só com p
 
 ### Todas as baterias completas
 
-Uma conversa por cenário, em todas as checagens. Cada linha é um código diferente.
+Uma conversa por cenário, menos na `d35d1f6`, que tem três. A nota conta todas as checagens. Cada linha é um código diferente, em ordem de data.
 
 | Commit | Aprovadas | O que ela mostrou |
 |---|---|---|
@@ -269,10 +305,10 @@ Uma conversa por cenário, em todas as checagens. Cada linha é um código difer
 | `d5be53d` | 11 de 14 | Pressa tratada como interrogatório, cozinha perguntada tarde |
 | `a2b4f0a` | 9 de 14 | Ela pediu o preço quatro vezes antes de aceitar e desistiu |
 | `3b5932a` | 9 de 14 | O agente somou de cabeça, e o aviso pegou |
-| `cd94701` | **12 de 14** | Versão publicada |
+| `cd94701` | **12 de 14** | Primeira versão publicada, em 17 de dezembro |
 | `d35d1f6` | 26 de 63 | Três conversas em 21 cenários. A linguagem simples reprovou 32 de 42, com o avaliador mais duro |
-| `945333d` | 12 de 23 | Uma conversa em 23 cenários, com os casos difíceis. Sem a linguagem simples, 16 de 23. [Cada falha](../evals/results/casos-dificeis/LEIA-ME.md) |
 | `0faa0b8` | 10 de 21 | Uma conversa em 21 cenários, depois das boas práticas. Sem a linguagem simples, 20 de 21 |
+| `945333d` | 12 de 23 | Uma conversa em 23 cenários, com os casos difíceis. Sem a linguagem simples, 16 de 23. [Cada falha](../evals/results/casos-dificeis/LEIA-ME.md) |
 
 O que cada bateria ensinou está em [decisoes.md](decisoes.md#13-avaliação-com-cliente-simulada).
 
@@ -324,7 +360,8 @@ Os relatórios de cada rodada estão em [`evals/results/revisao-dezembro/`](../e
 causa no código e teste que as reproduz. Mas são sete conversas, e não uma bateria. Duas aprovações seguidas no código final não medem taxa de
 acerto.
 
-A bateria completa de 14 cenários **não** foi rodada de novo. Os números da bateria publicada são do código anterior a essas mudanças.
+Na revisão, a bateria completa de 14 cenários não foi rodada de novo. Ela rodou logo depois, no commit `d35d1f6`: ver
+[Bateria de dezembro](#bateria-de-dezembro). Os números da bateria de 17 de dezembro são do código anterior a essas mudanças.
 
 ## Medidas de esforço
 
@@ -342,8 +379,10 @@ agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com ca
 
 - **A nota de uma conversa por cenário era otimista.** A bateria anterior deu 12 de 14. Com três conversas, só 4 dos 14 cenários de
   desenvolvimento passam nas três.
-- **A pergunta da linguagem simples não é estável no tempo.** O mesmo avaliador, com as mesmas conversas, deu 7 de 8 em uma semana e 3 de 8 na
-  outra. A nota geral depende dela.
+- **As notas de linguagem simples até 22 de dezembro usam a pergunta antiga,** que reprovava duas perguntas por mensagem e os preços em lista. O
+  mesmo avaliador, com as mesmas conversas, deu 7 de 8 em uma semana e 3 de 8 na outra. Em 23 de dezembro a pergunta foi reescrita para medir o que
+  o projeto quer, com sete casos novos de calibração: [linguagem-simples](../evals/results/linguagem-simples/LEIA-ME.md). As duas não se comparam.
+- **O avaliador muda sem aviso.** Um caso que ele acertava passou a errar em poucas horas, com o texto igual. A calibração barrou.
 - **Os cenários separados são do mesmo autor do agente,** e dois dos sete tinham defeito. Depois de lidos, deixam de ser separados para
   qualquer ajuste futuro.
 - **Sonnet, Haiku e a versão só com prompt têm uma conversa por cenário** na bateria de dezembro.
@@ -354,13 +393,13 @@ agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com ca
 
 O que fazer a respeito, em ordem de valor:
 
-1. Dar à pergunta da linguagem simples casos de calibração na fronteira, rotulados por uma pessoa: conversas reais com duas perguntas por
-   mensagem e com a lista de preços. Sem isso, a nota geral mede o humor do avaliador.
+1. Rodar uma bateria completa com a pergunta nova da linguagem simples. Os casos de fronteira já entraram na calibração, em 23 de dezembro.
 2. Encurtar a entrevista do agente e medir de novo nos 14 cenários de desenvolvimento.
 3. Transformar em caso de `test_proof.py` as outras duas frases que a bateria mostrou: "Hoje acendem só 2 bocas" e "Então coloca a marmita por
    R$ 14,90". A do gás já entrou.
 4. Cenários separados escritos por outra pessoa.
 5. `--k 3` com Sonnet, Haiku e a versão só com prompt.
-6. Pedir a uma segunda pessoa que rotule os 63 casos e medir a concordância.
+6. Pedir a uma segunda pessoa que rotule os 70 casos e medir a concordância.
 
-Os três primeiros itens da lista anterior foram feitos nesta bateria: cenários separados, três conversas por cenário e os três modelos.
+Os três primeiros itens da lista anterior foram feitos na bateria de 20 de dezembro (`d35d1f6`): cenários separados, três conversas por cenário e os
+três modelos. As duas baterias de 22 de dezembro voltaram a uma conversa por cenário, só com o Opus.

@@ -30,8 +30,11 @@ chave e um segundo lugar para os mesmos fatos. O que mudaria essa conta está em
 ## O estado não guarda saldo
 
 `state.json` guarda os fatos: o que ela disse da cozinha, as receitas, os preços de compra, os aceites. Estoque e orçamento **não** são guardados.
-A cada leitura, o plugin parte da planilha e reaplica os pratos aceitos, em ordem. Desistir de um prato, corrigir um preço ou informar outro
-rendimento funciona sem código especial, porque não existe contador para desandar.
+A cada leitura, o plugin parte da planilha e reaplica os pratos aceitos, em ordem. Desistir de um prato que ainda não foi feito, corrigir um preço ou
+informar outro rendimento só muda o fato, e a conta é refeita na leitura seguinte. Não existe contador para desandar.
+
+O que já aconteceu fica anotado como fato. Prato cozinhado que sai do cardápio continua gasto, com o preço que ela pagou na época. Compra de prato
+aceito continua na conta quando ela conta a despensa, a não ser que ela diga que não comprou.
 
 ## O que tem validade
 
@@ -58,7 +61,7 @@ Aceitos: Escondidinho de frango (preço R$ 10,90)
 Cozinha: bocas do fogão: sim (4); gás: sim; forno: não
 Recusados: Feijoada (dá muito trabalho)
 Aprendizados: Escondidinho de frango: rendeu 5 porções; Escondidinho de frango: levou 100 minutos
-Em conversa: Torta de frango [id torta-de-frango] (falta: Você tem forno que funcione bem?)
+Em conversa: Torta de frango [id torta-de-frango] (falta: Sem forno, quer adaptar a receita ou prefere outro prato?)
 </estado_sabor_da_maria>
 ```
 
@@ -84,7 +87,8 @@ flowchart LR
 
 - **Rendimento e tempo reais.** Ela conta que a receita rendeu 5 porções e não 6. `dish_feedback` refaz o custo por porção e o preço mínimo, e
   avisa se o preço escolhido ficou abaixo do mínimo. O número precisa estar na frase dela.
-- **Estoque contado.** Ela conta quanto sobrou. `pantry_update` corrige a despensa, sem descontar de novo o prato que já foi feito.
+- **Estoque contado.** Ela conta quanto sobrou. `pantry_update` corrige a despensa, sem descontar de novo o prato que já foi feito. A compra de um
+  prato aceito continua na conta, a não ser que ela diga que não comprou.
 - **Preço de compra.** O preço que ela paga substitui o da internet, que substitui a estimativa. Nunca o contrário.
 - **Cozinha.** Se o forno pifa depois do aceite, o fato muda e o prato aceito gera um alerta em toda mensagem, até resolver.
 
@@ -93,6 +97,8 @@ Esse ciclo é automático porque cada informação passa pela mesma prova das ou
 ### 2. Com quem mantém o agente: recusas
 
 Toda vez que uma ferramenta recusa, o plugin anota em `refusals.jsonl` o motivo, a última mensagem dela e a pergunta que ela respondia.
+Quando a segunda leitura entra, o veredito vai para `verifier.jsonl`, com a frase dela, a recusa e o motivo. Uma recusa levantada pela segunda leitura
+só aparece ali, e o comando abaixo não lê esse arquivo.
 
 ```bash
 python -m evals.refusals        # agrupa as recusas por motivo, com as frases
@@ -127,8 +133,9 @@ corrigida no código.
 
 ## Limites conhecidos
 
-- **O que ainda não foi medido.** `dish_feedback` e o gosto lembrado em outro dia têm teste de unidade, e nenhuma conversa real das baterias. O
-  cenário 08 mede a cozinha e o preço lembrados.
+- **O que foi pouco medido.** `dish_feedback` tem teste de unidade e uma conversa real, a do cenário 15 na
+  [bateria dos casos difíceis](../evals/results/casos-dificeis/LEIA-ME.md). Prato recusado com o motivo tem teste de unidade. O gosto que fica só na
+  memória do Hermes ainda não tem teste nem checagem em conversa. O cenário 08 mede a cozinha e o preço lembrados.
 - Uma skill aprovada muda só o perfil instalado. Leve o texto para `skills/` no repositório, ou o próximo `hermes profile update` apaga. Ninguém é
   avisado de uma proposta nova: olhe `/skills pending` de tempos em tempos.
 - O gosto fica só na memória livre quando ela diz "não gosto de fritura" sem haver um prato registrado. A memória tem limite de tamanho, e o
@@ -136,5 +143,6 @@ corrigida no código.
 - A memória livre do Hermes não pede aprovação, porque a pergunta cairia na própria Dona Maria. O agente só escreve ali durante a conversa: a
   revisão que o Hermes faria sozinho a cada 10 mensagens está desligada (`memory.nudge_interval: 0`), porque ela também lê páginas. Uma página maliciosa poderia induzir o agente a guardar uma frase ali. Ela não muda preço nem
   aceite, porque nenhuma ferramenta lê a memória, mas pode piorar uma sugestão.
-- `refusals.jsonl` guarda frases dela. Fica na pasta do perfil, na máquina de quem roda, e perde a metade mais antiga ao passar de 1 MB.
+- `refusals.jsonl` e `verifier.jsonl` guardam frases dela. Cada um fica na pasta do perfil, na máquina de quem roda, e perde a metade mais antiga ao
+  passar de 1 MB.
 - Não há promoção automática de recusa para teste. É de propósito: quem decide se uma recusa foi errada é uma pessoa.

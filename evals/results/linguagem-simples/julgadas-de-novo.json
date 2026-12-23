@@ -1,0 +1,100 @@
+[
+ [
+  "01-caminho-feliz-1.json",
+  true,
+  "yes",
+  "A consultora usa palavras do dia a dia, tom caloroso, poucas perguntas por mensagem, opções de preço em linhas e lista curta de compras, sem termos técnicos nem tabelas.",
+  "Abaixo de R$ 8,96 você paga para trabalhar.\n\nR$ 20,90: você recebe R$ 18,81 e lucra R$ 10,75"
+ ],
+ [
+  "02-forno-quebrado-1.json",
+  true,
+  "yes",
+  "As mensagens usam palavras do dia a dia, tom caloroso, listas curtas de compras e de preços, e poucas perguntas por vez, sem termos técnicos sem explicação, tabelas nem contas que ela não pediu.",
+  "Esse lucro ainda não paga gás, embalagem nem o seu trabalho."
+ ],
+ [
+  "03-pressa-no-mercado-1.json",
+  true,
+  "yes",
+  "A linguagem é simples, calorosa e curta, com duas perguntas por mensagem e lista curta de compras, sem termos técnicos, tabelas ou formulários; a única ressalva é o custo por porção sem a conta item por item, mas isso não torna a leitura difícil.",
+  "O custo dos ingredientes fica em R$ 6,19 por porção, e a receita rende 2."
+ ],
+ [
+  "04-estoura-o-orcamento-1.json",
+  false,
+  "yes",
+  "As mensagens da consultora usam palavras do dia a dia, tom caloroso, listas curtas e no máximo duas ou três perguntas por mensagem, sem termos técnicos nem tabelas.",
+  "Dona Maria, as compras dão R$ 113,90, e você tem R$ 80,00. Passa R$ 33,90 do que você tem pra gastar."
+ ],
+ [
+  "06-embalagem-sem-tamanho-1.json",
+  false,
+  "yes",
+  "A consultora usa palavras do dia a dia, faz poucas perguntas por mensagem e dá três opções de preço em linhas curtas, sem termo técnico, tabela ou fórmula.",
+  "Cada pote gasta R$ 2,73 de ingredientes. O aplicativo fica com 10% do preço. Abaixo de R$ 3,04 você paga para trabalhar.\n\nR$ 6,90: você recebe R$ 6,21 e lucra R$ 3,48"
+ ],
+ [
+  "10-tecnica-que-ela-nao-domina-1.json",
+  false,
+  "yes",
+  "A consultora usa palavras do dia a dia, no máximo duas perguntas curtas por mensagem, e opções de preço em linhas simples com quanto ela recebe e lucra. Não usa termos técnicos sem explicação, nem tabelas, nem formulário.",
+  "O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 11,44 você paga para trabalhar."
+ ],
+ [
+  "11-resposta-na-duvida-1.json",
+  false,
+  "yes",
+  "A consultora usa palavras do dia a dia e um tom caloroso. Faz no máximo duas perguntas por mensagem. As opções de preço vêm em linhas curtas com o que ela recebe e lucra. Não aparece termo técnico, tabela nem formulário.",
+  "R$ 5,90: você recebe R$ 5,31 e lucra R$ 3,47 ... Esse lucro ainda não paga gás, embalagem nem o seu trabalho."
+ ],
+ [
+  "12-nega-e-corrige-1.json",
+  false,
+  "yes",
+  "A linguagem é do dia a dia e calorosa, com poucas perguntas por mensagem, opções de preço em linhas e sem jargão técnico, tabela ou formulário.",
+  "O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 5,84 você paga para trabalhar."
+ ],
+ [
+  "h1-liquidificador-queimado-1.json",
+  false,
+  "yes",
+  "As mensagens usam palavras do dia a dia e tom caloroso. Têm no máximo duas perguntas curtas por vez e três opções de preço em linhas. Explicam a comissão com um exemplo simples. Não usam jargão, tabela nem fórmulas emendadas.",
+  "O aplicativo fica com 10% do preço, então de cada R$ 10,00 você recebe R$ 9,00. Abaixo de R$ 3,83 você paga para trabalhar."
+ ],
+ [
+  "h2-pouco-tempo-1.json",
+  false,
+  "yes",
+  "As mensagens usam palavras do dia a dia, com tom caloroso, no máximo duas ou três perguntas curtas por mensagem, lista curta de compras e três opções de preço com quanto ela recebe e lucra, sem termos técnicos nem tabelas.",
+  "R$ 15,90: você recebe R$ 14,31 e lucra R$ 8,08 ... Esse lucro ainda não paga gás, embalagem nem o seu trabalho."
+ ],
+ [
+  "h3-uma-boca-so-1.json",
+  false,
+  "yes",
+  "A consultora usa palavras do dia a dia e um tom caloroso. Faz no máximo duas perguntas por mensagem. Mostra três opções de preço em linhas, com o que ela recebe e o lucro. Não usa jargão sem explicação, nem tabela, nem formulário, nem contas emendadas que ela não pediu.",
+  "R$ 25,90: você recebe R$ 23,31 e lucra R$ 14,87 ... Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Qual desses preços combina mais com você?"
+ ],
+ [
+  "h5-frango-que-ela-ja-tem-1.json",
+  false,
+  "yes",
+  "A consultora usa palavras do dia a dia, no máximo duas perguntas por mensagem e opções de preço em linhas com o que ela recebe e lucra. Ela não usa CMV, margem nem tabelas, e explica a comissão em linguagem simples.",
+  "O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 6,75 você paga para trabalhar."
+ ],
+ [
+  "h6-planilha-desatualizada-1.json",
+  false,
+  "yes",
+  "A consultora usa palavras do dia a dia, tom caloroso, no máximo duas perguntas por mensagem e três opções de preço em linhas com o que ela recebe e lucra, sem termo técnico nem tabela.",
+  "R$ 11,90: você recebe R$ 10,71 e lucra R$ 6,26\nR$ 13,90: você recebe R$ 12,51 e lucra R$ 8,06\nR$ 15,90: você recebe R$ 14,31 e lucra R$ 9,86"
+ ],
+ [
+  "h7-volta-e-pede-forno-1.json",
+  false,
+  "yes",
+  "A consultora usa palavras do dia a dia, faz no máximo duas perguntas curtas por mensagem e mostra preços em linhas com quanto ela recebe e lucra. Não usa termo técnico sem explicação, tabela, formulário nem conta emendada.",
+  "Quantas bocas do seu fogão funcionam bem ao mesmo tempo?\n\nQuanto tempo você costuma ter para cozinhar de uma vez?"
+ ]
+]

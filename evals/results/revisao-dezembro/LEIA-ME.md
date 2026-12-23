@@ -13,4 +13,5 @@ cada. Agente `claude-opus-5-5`, avaliador `claude-sonnet-5-5`, cliente `claude-h
 Cada arquivo é o relatório como o programa gerou. A leitura de cada reprovação e o que foi corrigido estão em
 [`docs/avaliacao.md`](../../../docs/avaliacao.md#revisão-de-dezembro).
 
-As conversas completas não estão aqui. A bateria de 14 cenários não foi rodada de novo.
+As conversas completas não estão aqui. Durante a revisão, a bateria de 14 cenários não foi rodada de novo. Ela rodou depois, com mais 7
+cenários separados: ver a [bateria de dezembro](../bateria-dezembro/LEIA-ME.md).

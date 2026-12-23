@@ -67,6 +67,10 @@ preço passou a aparecer antes do aceite (seção 8), um "quero sim" para "quer 
 fecha o prato se alguma pergunta ofereceu o prato. As duas últimas revisões, do código e das instruções, não acharam nada grave nem médio. Da sétima em
 diante o revisor foi o mesmo, então ele não vinha mais de um contexto limpo.
 
+**Em 22 de dezembro.** "Tenho que ter forno?" ainda valia como resposta, porque "tenho" contava como afirmação. Agora, numa pergunta, só vale com
+"sim" ou quando a pergunta é sobre outra coisa. No mesmo dia entraram a escrita de conversa ("simmm", "num tenho"), o forno que não é dela, o sim que
+espera alguma coisa e o sim dado para outro prato. A lista está em [guardrails.md](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro).
+
 **Custo.** Regra de linguagem erra para os dois lados. Escolhi errar para o lado de perguntar de novo. O primeiro teste com modelo real já achou uma
 recusa indevida ("sem forno eu faço na frigideira"), que virou teste.
 
@@ -103,7 +107,12 @@ de prompt continua valendo.
 
 **Escolha.** Estoque e orçamento são refeitos a cada leitura, aplicando os pratos aceitos, em ordem, sobre a planilha.
 
-**Por quê.** Desistir de um prato, corrigir um preço ou informar outro rendimento dá certo sem código especial. Não existe contador para desandar.
+**Por quê.** Desistir de um prato que ainda não foi feito, corrigir um preço ou informar outro rendimento dá certo sem código especial. Não existe
+contador para desandar.
+
+**Exceção, desde 22 de dezembro.** O que já foi cozinhado continua gasto. Se ela tira do cardápio um prato que já fez, os ingredientes e o dinheiro
+não voltam, e o prato feito guarda o preço que ela pagou. E, se ela conta a despensa depois de ir ao mercado, a compra planejada de um prato aceito
+continua na conta, a não ser que ela diga que não comprou.
 
 ## 7. Custo pelo uso, orçamento pela embalagem
 
@@ -203,7 +212,7 @@ que foi aberta. A pergunta e a exigência de "sim" são as mesmas.
 **Quem corrige não pode ser o corrigido.** Na primeira versão, as checagens liam só o que o plugin salvou. Um "gás: sim" inventado passava, porque os
 registros combinavam entre si. Agora cada cenário traz a verdade da cozinha e o custo feito à mão, e a correção compara com isso.
 
-**O avaliador também é avaliado.** São 63 casos rotulados, 25 deles difíceis, e toda pergunta tem casos bons e ruins. A bateria não roda se ele
+**O avaliador também é avaliado.** São 70 casos rotulados, 33 deles difíceis, e toda pergunta tem casos bons e ruins. A bateria não roda se ele
 concordar com menos de 90% ou se chamar de boa uma única resposta ruim. Passo que não aconteceu conta como falha.
 
 **Comparação justa.** A versão só com prompt não tem estado salvo, então parte das checagens não se aplica a ela. O placar lado a lado usa só o que
@@ -223,10 +232,15 @@ três defeitos que os testes não pegavam:
   pergunta aberta virou um bloco de cinco perguntas, também reprovado. Ficaram três passos curtos, com duas coisas em cada.
 - As bocas que a receita usa foram salvas como se fossem as bocas do fogão dela. A descrição da ferramenta agora separa as duas coisas.
 
-A pergunta sobre linguagem simples mistura tamanho, tom e número de perguntas, e por isso é dura. Não afrouxei: mudei o agente. Ela foi de 1
-em 8 na primeira bateria para 7 em 8 na última.
+A pergunta sobre linguagem simples mistura tamanho, tom e número de perguntas, e por isso é dura. Até 22 de dezembro não mexi nela: mudei o agente. Ela foi de 1
+em 8 na primeira bateria para 7 em 8 na `cd94701`. Depois caiu: 10 de 42, 3 de 14 e 6 de 14 nas três seguintes, com o avaliador mais duro e a
+entrevista ainda longa.
 
-**Todas as baterias completas.** Uma conversa por cenário, em todas as checagens. Cada linha é um código diferente.
+Em 23 de dezembro reescrevi a pergunta, depois de ver as notas. Ela reprovava o que o projeto pede: mais de uma pergunta por mensagem e os preços em
+lista. As mesmas 14 conversas passaram de 3 para 14, e por isso as notas de antes e de depois não se comparam. Para conferir que não ficou frouxa,
+plantei uma mensagem ruim em 12 conversas, e ela reprovou as 12. Ver [linguagem-simples](../evals/results/linguagem-simples/LEIA-ME.md).
+
+**Todas as baterias completas.** Uma conversa por cenário, menos na `d35d1f6`, que tem três. A nota conta todas as checagens. Cada linha é um código diferente.
 
 | Commit | Aprovadas | O que ela mostrou |
 |---|---|---|
@@ -235,14 +249,17 @@ em 8 na primeira bateria para 7 em 8 na última.
 | `d5be53d` | 11 de 14 | Pressa tratada como interrogatório, cozinha perguntada tarde, e preço do segundo prato sem tempo de ser salvo |
 | `a2b4f0a` | 9 de 14 | Ela pediu o preço quatro vezes antes de aceitar e desistiu. Três preços apareceram sem o mínimo |
 | `3b5932a` | 9 de 14 | O agente somou de cabeça, e o aviso pegou. Ele prometia "três respostinhas" e fazia mais |
-| `cd94701` | **12 de 14** | Versão final. Só com prompt: 6 de 14 no que vale para as duas, contra 13 de 14 |
+| `cd94701` | **12 de 14** | Versão publicada em 17 de dezembro. Só com prompt: 6 de 14 no que vale para as duas, contra 13 de 14 |
 | `d35d1f6` | 26 de 63 | Primeira com três conversas por cenário e com 7 cenários separados. A linguagem simples reprovou 32 de 42, com o avaliador mais duro que na anterior. Ver [avaliacao.md](avaliacao.md#bateria-de-dezembro) |
+| `0faa0b8` | 10 de 21 | Uma conversa em 21 cenários, depois das boas práticas. Sem a linguagem simples, 20 de 21. Ver [boas-praticas](../evals/results/boas-praticas/LEIA-ME.md) |
+| `945333d` | 12 de 23 | Uma conversa em 23 cenários, com os casos difíceis. Sem a linguagem simples, 16 de 23. Ver [casos-dificeis](../evals/results/casos-dificeis/LEIA-ME.md) |
 
-Baterias interrompidas porque o código mudou no meio não entram na conta. Antes da última, decidi publicar o resultado qualquer que fosse.
+Baterias interrompidas porque o código mudou no meio não entram na conta. Antes da `cd94701`, decidi publicar o resultado qualquer que fosse.
 
-**O defeito que ficou.** No cenário 10 da última bateria, ela disse "o forno funciona bem, esquenta direitinho. Mas essa receita de espinafre eu não
-faço". A prova leu o "mas" como ressalva ao forno e recusou. O agente perguntou de novo e chegou a pedir que ela repetisse uma frase pronta, o que
-nenhuma pessoa faria. É o preço de errar para o lado de perguntar, e é o primeiro ponto que eu corrigiria.
+**O defeito que ficou.** No cenário 10 da `cd94701`, ela disse "o forno funciona bem, esquenta direitinho. Mas essa receita de espinafre eu não faço".
+A prova leu o "mas" como ressalva ao forno e recusou. O agente perguntou de novo e chegou a pedir que ela repetisse uma frase pronta, o que nenhuma
+pessoa faria. É o preço de errar para o lado de perguntar. Hoje essa frase não é mais recusa final: vai para a segunda leitura, da [decisão
+21](#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim).
 
 **O que deixei reprovar.** No cenário 04, ela diminui a receita até caber no orçamento, e a checagem ainda reprova por ser camarão. No 09, o roteiro não
 diz à cliente simulada quanto frango ela tem, e numa rodada ela contradisse a planilha. Mudar o teste depois de ver a nota seria escolher a nota.
@@ -256,11 +273,13 @@ diz à cliente simulada quanto frango ela tem, e numa rodada ela contradisse a p
   carrega vira erro da execução, não nota.
 - Como o plugin remove o link que nunca foi aberto, a checagem de links mede o que chega à Dona Maria, e não o que o modelo escreveu.
 
-**Limites.** Os rótulos são meus, de uma pessoa só. Os 14 cenários serviram para desenvolver e para medir; os 7 separados foram escritos depois, pelo mesmo autor. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de confiança.
+**Limites.** Os rótulos são meus, de uma pessoa só. Os 16 cenários de desenvolvimento (14 até 22 de dezembro) serviram para desenvolver e para medir;
+os 7 separados foram escritos depois dos 14 primeiros, pelo mesmo autor. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de
+confiança.
 
 ## 14. Leitor de planilha próprio
 
-**Escolha.** Menos de 70 linhas sobre a biblioteca padrão.
+**Escolha.** Menos de 80 linhas sobre a biblioteca padrão.
 
 **Por quê.** Plugins do Hermes não instalam pacotes, e `openpyxl` não vem com ele. São duas abas simples.
 
@@ -291,7 +310,8 @@ arquivo próprio, fora do histórico do Hermes, seria mais forte e fica como evo
 **Custo.** Uma fala dela que foi resumida, ou que ficou antes do resumo na mesma mensagem, deixa de valer como prova. O que já foi gravado
 continua gravado.
 
-**O que me faria mudar.** O Hermes mudar o formato do resumo. O teste de contrato roda contra o Hermes instalado para avisar.
+**O que me faria mudar.** O Hermes mudar o formato do resumo. Hoje nada avisa sozinho: o formato está em `test_evidence.py`, com texto copiado à mão,
+e o teste de contrato não confere o resumo. Ao trocar a versão do Hermes, é preciso olhar isso de novo.
 
 ## 17. Insistir abaixo do mínimo exige que ela tenha visto o prejuízo
 
@@ -335,6 +355,9 @@ Nunca perguntar de novo era o comportamento anterior.
 seguinte. O valor é uma constante, `catalog.FRESH_DAYS`.
 
 **O que não muda.** Prato já aceito não é reaberto pelo tempo. A regra vale para aceitar o próximo.
+
+**Acrescentado em 22 de dezembro.** O contorno combinado para gás ou geladeira, como cozinhar tudo de uma vez, também vale sete dias. E uma frase
+antiga dela não renova uma resposta vencida: o agente pergunta de novo.
 
 ## 20. Antes de comprar um parecido com o que ela tem, perguntar
 
@@ -391,8 +414,8 @@ determinística. Três sins de verdade do conjunto ainda são recusados pelas re
 **Escolha.** Sete cenários novos em `evals/heldout/`, escritos a partir do enunciado depois que o agente estava pronto, e postos no repositório
 em um commit anterior à primeira rodada deles. Ninguém ajusta regra, skill ou prompt olhando para o resultado.
 
-**Por quê.** Os 14 cenários de `evals/scenarios/` serviram para desenvolver e para medir, e por isso a nota deles é otimista. Sem um conjunto
-que o agente nunca viu, não dá para dizer se uma mudança melhorou o agente ou só decorou a prova.
+**Por quê.** Os cenários de `evals/scenarios/` (14 naquele momento, 16 hoje) serviram para desenvolver e para medir, e por isso a nota deles é
+otimista. Sem um conjunto que o agente nunca viu, não dá para dizer se uma mudança melhorou o agente ou só decorou a prova.
 
 **O que acontece quando um deles falha.** O defeito vira um cenário novo no conjunto de desenvolvimento, com o conserto. O cenário separado
 fica como está. Se eu consertasse olhando para ele, ele deixaria de ser separado.
@@ -414,6 +437,7 @@ calibrado de dar nota. O Langfuse guardaria o resultado delas, e não as substit
 **O que mudou.** A primeira decisão foi não integrar, porque não havia servidor para testar. Em 22 de dezembro ele rodou na própria máquina, com as
 23 conversas da última bateria. São seis serviços e cerca de 2 GB de memória, e por isso ele não é pré-requisito de nada.
 
-**O que falta.** Rastrear conversas em produção. O Hermes já tem o plugin de catálogo `langfuse`, configurado por
-`HERMES_LANGFUSE_PUBLIC_KEY`, `HERMES_LANGFUSE_SECRET_KEY` e `HERMES_LANGFUSE_BASE_URL`, e não pede código nosso. Não foi ligado: antes de guardar
-conversa de cliente de verdade é preciso decidir o que mascarar e por quanto tempo.
+**Rastro ao vivo.** É o plugin de catálogo `langfuse`, o caminho oficial do Hermes, sem código nosso:
+[como ligar](avaliacao.md#rastro-ao-vivo-pelo-plugin-oficial). O nosso envio continua para as avaliações, porque leva as notas e a verdade do
+cenário, que o plugin não conhece. O perfil sai com o plugin desligado: antes de guardar conversa de cliente de verdade é preciso decidir o que
+mascarar e por quanto tempo.
