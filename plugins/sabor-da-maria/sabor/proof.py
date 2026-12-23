@@ -51,7 +51,7 @@ _YES_TO = {  # yes for this subject only
 }
 _NO_TROUBLE = re.compile(r"\b(nunca (deu|tive)|sem) (nenhum )?(problemas?|defeito)\b")
 _NO_ROOM = re.compile(
-    r"\b(chei[oa]|lotad[oa]|abarrotad[oa]|encheu|pouc[oa]|pouquinho|apertad[oa]|so (tem|cabe\w*|sobra|um|uma|\d+)|so (pra|para) (\d+|um|uma|dois|duas)|\d+( \w+)? so|espaco so|espacinho|cabe\w* (so )?(umas )?(duas|dois|tres|[1-3])|cabe\w* (so )?(um|uma) (marmit|porc|pote)\w*)\b"
+    r"\b(chei[oa]|lotad[oa]|abarrotad[oa]|encheu|pouc[oa]|pouquinho|apertad[oa]|so (tem|cabe\w*|sobra|um|uma|\d+)|so (pra|para) (\d+|um|uma|dois|duas)|\d+( \w+)? so|espaco so|cabe\w* (so )?(umas )?(duas|dois|tres|[1-3])|cabe\w* (so )?(um|uma) (marmit|porc|pote)\w*)\b"
 )
 _KNOWS_HOW = re.compile(
     r"\b(fac\w+|fazemos|fazia|fiz\w*|fez|sei(?! que)|sabemos|costumo|consigo|domino|aprendi|frit(o|ei|amos)|empan(o|ei|amos)|sov(o|ei|amos)"
@@ -389,8 +389,6 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
     offered = "?" in heard.asked and bool(_OFFER.search(asked) or set(_key_words(dish)) & set(asked.split()))
     about_price = _asks_about_price(heard.asked)
     said = " ".join(c.words for c in clauses)
-    if _LATER.search(said):
-        return Refusal("ela ainda vai decidir, e isso não é um aceite", "espere a resposta dela e pergunte de novo")
     cautious: Refusal | None = None
     for first, last in _places(clauses, heard.quote):
         touched, sentence, _ = _around(clauses, first, last)

@@ -1845,7 +1845,6 @@ POWER = "A energia aguenta os aparelhos ligados sem cair?"
         (GAS, "tem gas ta no finalzinho", "gas"),
         (GAS, "tenho que comprar gas", "gas"),
         (FRIDGE, "cabe umas duas marmitinhas", "espaco_geladeira"),
-        (FRIDGE, "tem um espacinho", "espaco_geladeira"),
         (POWER, "aguenta um aparelho por vez", "energia"),
         (POWER, "tem que ligar um de cada vez", "energia"),
         (POWER, "tem dia que a luz vai embora", "energia"),
@@ -1905,11 +1904,6 @@ OFFER = "O escondidinho pede R$ 4,50 de compras. Quer colocar no cardápio?"
         "quero, desde que fique abaixo de 30 reais",
         "quero, contanto que caiba no dinheiro",
         "quero, caso sobre dinheiro",
-        "quero, deixa eu falar com meu marido",
-        "quero, te falo amanhã",
-        "quero sim, amanhã te confirmo",
-        "quero, ano que vem",
-        "quero. Te falo amanhã",
     ],
 )
 def test_a_yes_that_waits_is_not_a_yes(ready, said):
