@@ -533,10 +533,10 @@ class Consultant:
         if heard:
             talk = self.evidence.exchanges(session)
             self._accept_proof(weighed.said_per(heard, price, *size, talk[heard.index + 1 :]))
-            self._accept_proof(weighed.said_how_sold(talk, heard.index, *size, sizes, name, others))
+            self._accept_proof(weighed.said_how_sold(talk, heard.index, *size, sizes, name, others, price))
             text = "\n".join([*(said for _, said in talk), heard.asked])  # the sizes may come in another message
         elif page:
-            self._accept_proof(weighed.shown_by_weight(page, price, *size, sizes))
+            self._accept_proof(weighed.shown_by_weight(page, price, *size, sizes, name, others))
         kept = {"smallest": str(min(sizes)), "largest": str(max(sizes))} if sizes else {}
         return {"by_weight": True, **kept, **({"separate": True} if weighed.separate(text, sizes, size[1]) else {})}
 

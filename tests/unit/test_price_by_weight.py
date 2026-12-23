@@ -26,7 +26,7 @@ def refused(words, price, asked="", later=(), sizes=(), size=KILO, **names):
     """The whole rule: the price is for a kilo, and she can buy less than that. ``later`` has her next messages, or (question, answer)."""
     after = [m if isinstance(m, tuple) else ("", m) for m in later]
     return weighed.said_per(heard(words, asked), D(price), *size, after) or weighed.said_how_sold(
-        [(asked, words), *after], 0, *size, [D(s) for s in sizes], **names
+        [(asked, words), *after], 0, *size, [D(s) for s in sizes], price=D(price), **names
     )
 
 

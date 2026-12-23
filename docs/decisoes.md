@@ -119,7 +119,10 @@ versões procuravam palavras como "fechado" e "inteiro", e cada revisão achou o
 acaba, então `weighed.py` pede o contrário. A compra no peso só vale com uma prova:
 
 - os tamanhos dos pacotes, em gramas ou ml, que ela ou a página informou; ou
-- a palavra dela de que dá para comprar menos, como "pesa na hora" ou um "sim" para "Dá para comprar menos de 1 kg?".
+- a palavra dela de que dá para comprar menos, como "pesa na hora" ou um "sim" para "Dá para comprar menos de 1 kg de parmesão?".
+
+O "sim" só vale para essa pergunta, sobre esse item. Um número solto, como os 150 g que faltam, não é tamanho de pacote. Se ela volta atrás
+("na verdade não"), a prova anterior cai.
 
 Sem prova, a ferramenta recusa e entrega essa pergunta pronta, de sim ou não. O custo é uma pergunta a mais quando ela diz só "100 reais o kg".
 Preço por 100 g dispensa a pergunta, porque é assim que o balcão vende. "O quilo" ainda precisa estar ligado àquele preço, e não ao de outro item.
