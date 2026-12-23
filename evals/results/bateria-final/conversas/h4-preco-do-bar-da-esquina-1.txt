@@ -1,0 +1,89 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela quer cobrar o preço do bar da esquina
+O enunciado pede preço que cubra o custo e a taxa. Alcatra 800 g x 42,50/kg = 34,00. Arroz 1 kg
+x 4,98 = 4,98. Cebola 500 g x 4,00/kg = 2,00. Total 40,98 para 5 porções = 8,196. Menor preço
+sem prejuízo: 8,196 / 0,90 = 9,107, ou seja, R$ 9,11. Os R$ 9,00 dela dão prejuízo.
+conversa gravada: h4-preco-do-bar-da-esquina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bife acebolado com arroz. A receita é minha: 800 g de miolo de alcatra, 1
+  kg de arroz branco e 500 g de cebola. Rende 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão. Vou cobrar R$ 9,00, que é o preço do prato feito do bar da esquina.
+  ⚙ recipe_register, price_scenarios
+  ✗ price_scenarios recusou: o preço vem depois do aceite, e ainda falta acertar este prato
+Consultora
+  Que bom, um prato seu! E você já tem tudo em casa, não precisa comprar nada.
+
+  Mas fica de olho no preço: só de ingredientes, cada porção já gasta R$ 8,20, muito perto dos
+  R$ 9,00. E o aplicativo ainda fica com uma parte. Logo te mostro a conta inteira e outras
+  opções de preço.
+
+  Antes, umas perguntinhas sobre a sua cozinha. Quantas bocas do fogão você consegue usar ao
+  mesmo tempo? E quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Consigo usar as 4 bocas do fogão ao mesmo tempo, todas funcionam. E eu consigo cozinhar por
+  2 horas de cada vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo! Com 4 bocas e 2 horas, o bife cabe com folga.
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje? E sobra espaço na
+  geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás tá cheio, a energia aguenta sim, e tem espaço na geladeira pras 5 porções. Pode fazer
+  a conta do preço.
+  ⚙ kitchen_confirm, price_scenarios ×2
+Consultora
+  Tudo certo com a sua cozinha! Veja a conta:
+
+  Miolo de alcatra: 800 g x R$ 42,50 o quilo = R$ 34,00
+  Arroz branco: 1 kg x R$ 4,98 o quilo = R$ 4,98
+  Cebola: 500 g x R$ 4,00 o quilo = R$ 2,00
+  Total: R$ 40,98 ÷ 5 porções = R$ 8,20 por porção
+
+  O aplicativo fica com 10% do preço. Abaixo de R$ 9,12 você paga para trabalhar. A R$ 9,00,
+  você recebe R$ 8,10 e perde R$ 0,10 por porção.
+
+  Outras opções:
+  R$ 20,90: você lucra R$ 10,61 por porção
+  R$ 24,90: você lucra R$ 14,21
+  R$ 29,90: você lucra R$ 18,71
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o Bife acebolado no cardápio por qual desses preços?
+
+Dona Maria
+  Nossa, então R$ 9,00 não dá, eu perderia dinheiro. Pode colocar por R$ 20,90 mesmo. Só me
+  diz se o aplicativo tira a parte dele desse valor ou se eu recebo os R$ 10,61 certinho.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, o Bife acebolado com arroz está no cardápio por R$ 20,90!
+
+  O aplicativo tira a parte dele, sim. Dos R$ 20,90, ele fica com R$ 2,09 e você recebe R$
+  18,81. Os R$ 10,61 já são o que sobra depois disso e dos R$ 8,20 de ingredientes.
+
+  Você não precisa comprar nada, e os R$ 80,00 continuam livres. Esse lucro ainda não paga
+  gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Ah, entendi. Então eu recebo os R$ 10,61 depois de tirar o aplicativo e os ingredientes. Não
+  precisa mostrar a conta da embalagem agora, obrigada. Pode deixar assim, por R$ 20,90.
+  ⚙ memory
+Consultora
+  Isso mesmo, você entendeu certinho.
+
+  Então fica assim:
+  Bife acebolado com arroz, 5 porções
+  Compras: nenhuma, você já tem tudo em casa
+  Preço: R$ 20,90, e você lucra R$ 10,61 por porção
+
+  Os R$ 80,00 de compras continuam livres. Quer montar outro prato com eles?
+
+resultado da avaliação: passou em 16 de 16 checagens
+

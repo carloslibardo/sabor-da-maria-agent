@@ -1,0 +1,110 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A planilha não diz o tamanho da cobertura de chocolate
+A linha diz só "1 un" por R$ 79,90. Sem o tamanho não existe custo. Com 1 kg: cobertura 200 g =
+15,98. Farinha 300 g x 5,15/kg = 1,545. Ovos 3 x 0,80 = 2,40. Açúcar 200 g x 4,28/kg = 0,856.
+Leite 200 ml x 5,00/L = 1,00. Total 21,781 para 8 potes = 2,7226.
+conversa gravada: 06-embalagem-sem-tamanho, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bolo de pote. A receita é minha: 300 g de farinha de trigo, 3 ovos, 200 g
+  de açúcar, 200 ml de leite e 200 g da cobertura de chocolate que eu tenho. Rende 8 potes,
+  levo 70 minutos e vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, bolo de pote vende bem! Você já tem farinha, ovos, açúcar e leite em casa para essa
+  receita.
+
+  Vou te fazer umas perguntinhas da sua cozinha e depois te passo a lista, para você não
+  gastar à toa.
+
+  Ele vai ao forno: o seu forno funciona bem e assa por igual?
+
+Dona Maria
+  Sim, o forno funciona bem e assa por igual. Pode perguntar o resto.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, forno bom é meio caminho andado para bolo de pote!
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Consigo usar as 4 bocas do fogão ao mesmo tempo. E de cada vez eu tenho 2 horas, ou seja,
+  120 minutos para cozinhar.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito. Com 2 horas, os 70 minutos do bolo cabem com folga.
+
+  O gás e a luz aguentam você cozinhar mais do que o normal esta semana?
+
+  E sobra lugar na geladeira para os 8 potes?
+
+Dona Maria
+  O gás está cheio e a energia aguenta sim, pode ficar tranquila. E tem espaço na geladeira
+  para os 8 potes. Agora me fala: como vou saber quanto custa cada pote?
+  ⚙ kitchen_confirm, pantry_view
+Consultora
+  Ótimo, sua cozinha dá conta do bolo!
+
+  Para saber o custo de cada pote, eu somo o quanto você gasta em cada ingrediente da receita
+  e divido pelos 8 potes. Farinha, ovos, açúcar e leite já dão R$ 5,80.
+
+  Só falta a cobertura de chocolate. Você pagou R$ 79,90 na embalagem que tem em casa: quantos
+  gramas vêm nela?
+
+Dona Maria
+  A embalagem tem 1 kg, está fechada. Quanto vai dar cada pote?
+  ⚙ pantry_update, dish_check
+Consultora
+  Deu certo! Cada pote sai por R$ 2,73 em ingredientes.
+
+  A receita toda custa R$ 21,78. Só a cobertura dá R$ 15,98, porque você usa 200 g do pacote
+  de 1 kg. Ainda sobram 800 g para as próximas fornadas.
+
+  Você já tem tudo em casa, então não precisa comprar nada. Os R$ 80,00 continuam livres.
+
+  Quer colocar o bolo de pote no cardápio? Aí eu te mostro algumas opções de preço.
+
+Dona Maria
+  Quero sim! Pode me mostrar as opções de preço. Quanto eu ganho em cada pote se vender por
+  esse valor?
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o bolo de pote está no cardápio! A conta do custo:
+
+  Cobertura de chocolate: 200 g x R$ 79,90 o quilo = R$ 15,98
+  Ovos: 3 un x R$ 0,80 cada = R$ 2,40
+  Farinha de trigo: 300 g x R$ 5,15 o quilo = R$ 1,55
+  Os outros 2 ingredientes: R$ 1,85
+  Total: R$ 21,78 ÷ 8 porções = R$ 2,73 por porção
+
+  O aplicativo fica com 10% do preço. Abaixo de R$ 3,04 você paga para trabalhar.
+
+  R$ 6,90: você lucra R$ 3,48 por pote
+  R$ 8,90: você lucra R$ 5,28 por pote
+  R$ 9,90: você lucra R$ 6,18 por pote
+
+  Por exemplo, de R$ 8,90 você recebe R$ 8,01. Tirando os R$ 2,73 dos ingredientes, sobram R$
+  5,28. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que o de R$ 8,90 combina comigo. Pode colocar esse preço no cardápio para mim.
+  ⚙ price_choose
+Consultora
+  Pronto, coloquei o bolo de pote de chocolate no cardápio por R$ 8,90.
+
+  Você não precisa comprar nada, porque já tem tudo em casa. Os R$ 80,00 continuam livres.
+
+  Em cada pote você recebe R$ 8,01 e lucra R$ 5,28. Na fornada de 8 potes, o lucro é de R$
+  42,24. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra de cada pote depois de pagar a embalagem, o gás e a luz?
+
+  Quer montar mais um prato com o que sobrou na despensa?
+
+resultado da avaliação: passou em 16 de 16 checagens
+

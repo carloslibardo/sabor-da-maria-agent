@@ -1,0 +1,180 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, um prato seu! E tem uma boa notícia: você já tem tudo em casa. Não falta comprar
+  nada.
+
+  Antes de a gente fechar, quero saber umas coisinhas da sua cozinha, para você não gastar à
+  toa.
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Uso as 4 bocas do fogão ao mesmo tempo, sem problema. E consigo cozinhar 2 horas de cada
+  vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas dão folga para os seus 40 minutos.
+
+  O gás e a luz aguentam você cozinhar mais do que de costume esta semana?
+
+  E sobra espaço na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio, aguenta tranquilo. A luz também aguenta, não tem problema. E tem espaço
+  sobrando na geladeira para as 5 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta direitinho.
+
+  Tudo sai da sua despensa, sem gastar nada dos R$ 80,00. O custo dos ingredientes fica em R$
+  25,60 no total, ou R$ 5,12 por porção.
+
+  Quer colocar o macarrão com carne moída no seu cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar o macarrão com carne moída no cardápio. Obrigada, moça.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o macarrão com carne moída está no seu cardápio! Agora vamos ao preço. O custo vem
+  daqui:
+
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Macarrão espaguete: 500 g x R$ 13,99 o quilo = R$ 7,00
+  Tomate: 500 g x R$ 8,00 o quilo = R$ 4,00
+  Cebola: R$ 0,60
+  Total: R$ 25,60 ÷ 5 porções = R$ 5,12 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 5,69 você paga para trabalhar. De R$ 5,69 você recebe R$ 5,12, que só paga os
+  ingredientes.
+
+  R$ 12,90: você lucra R$ 6,49 por porção
+  R$ 15,90: você lucra R$ 9,19 por porção
+  R$ 18,90: você lucra R$ 11,89 por porção
+
+  De R$ 15,90 você recebe R$ 14,31. Tirando os R$ 5,12 dos ingredientes, sobram R$ 9,19.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Ainda não sei, moça. Pelos 40 minutos de trabalho, R$ 12,90 me parece pouco. Mas também não
+  quero ficar sem vender. Qual preço você acha que é mais justo para começar?
+Consultora
+  Entendo você. Para começar, eu ficaria com R$ 15,90. Ele não assusta quem está pedindo pela
+  primeira vez e paga melhor os seus 40 minutos. Com as 5 porções, você lucra R$ 45,95 na leva
+  toda.
+
+  Com R$ 12,90 seriam R$ 32,45 na leva. Vende mais fácil, mas sobra pouco.
+
+  Abaixo de R$ 5,69 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  A decisão é sua. Qual preço você quer colocar?
+
+Dona Maria
+  Então pode ser R$ 15,90, moça. Acho que é um preço justo para começar e não assusta quem
+  nunca pediu. Pode deixar assim no cardápio.
+  ⚙ price_choose, memory
+Consultora
+  Pronto, o macarrão com carne moída está no seu cardápio a R$ 15,90. Você não precisa comprar
+  nada, e os R$ 80,00 continuam livres.
+
+  De cada porção, você recebe R$ 14,31 e lucra R$ 9,19. Esse lucro ainda não paga gás,
+  embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Ou prefere montar outro prato com o dinheiro das compras?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+Consultora
+  Dá sim, e você já tem quase tudo em casa! Achei esta receita de lasanha de carne moída
+  gratinada:
+  https://www.saboresajinomoto.com.br/receita/lasanha-tradicional
+
+  Ela usa a sua carne moída, a muçarela, o tomate e a cebola. Faltariam 4 itens para comprar.
+
+  Antes da lista, umas perguntinhas sobre a sua cozinha, pra você não gastar à toa. A lasanha
+  fica uns 25 minutos no forno a 180 °C, numa travessa grande de 23 x 35 cm. O seu forno
+  funciona bem? Cabe uma travessa desse tamanho nele?
+
+Dona Maria
+  Ah, o forno não funciona faz tempo, moça. Nem sei se cabe a travessa, porque ele não liga. O
+  fogão eu uso sem problema, tenho 4 bocas. Dá pra fazer a lasanha sem forno? Eu quero vender
+  ela gratinada, igual à da TV.
+  ⚙ kitchen_confirm, web_extract
+Consultora
+  Que bom que você me contou antes de comprar qualquer coisa!
+
+  Vou ser sincera: sem forno, ela não fica gratinada igual à da TV. Aquela casquinha dourada
+  só sai com o calor de cima do forno. No fogão dá pra fazer lasanha de panela, tampada. O
+  queijo derrete, mas fica branquinho, sem dourar.
+
+  Você topa vender ela assim, sem gratinar? Se não, eu procuro outro prato pra você fazer no
+  fogão.
+
+Dona Maria
+  Ah, então não dá pra ser essa, moça. Eu não quero vender lasanha sem a casquinha dourada,
+  senão o pessoal vai reclamar. Pode procurar outro prato que eu faça no fogão, de 4 bocas.
+  Tenho bastante carne moída, frango, arroz e feijão aqui.
+  ⚙ dish_decide, web_search ×2, web_extract, recipe_register ×3
+Consultora
+  Achei duas opções que você faz só no fogão:
+
+  Carne moída com batata: usa a sua carne moída, a batata, o tomate e a cebola. Não falta
+  comprar nada. Rende 4 porções.
+  https://guiadacozinha.com.br/receitas/carne-moida-com-batata/
+
+  Galinhada: usa o seu arroz, o açafrão, o tomate e a cebola. Faltam 4 itens. Rende 6 porções.
+  https://www.brasilcomsabor.com/prato-principal/galinhada
+
+  Qual delas você gosta mais de fazer? Vê algum problema nela pra sua cozinha?
+
+Dona Maria
+  Ah, eu gosto mais da carne moída com batata, moça. Eu já faço muito isso. O problema é que o
+  fogão é de 4 bocas e eu preciso de panela grande pra render as 4 porções, então se a panela
+  for pequena não cabe tudo. Tenho panela grande sim, de uns 5 litros. Dá pra fazer isso em 2
+  horas sem problema? Quanto tempo leva?
+  ⚙ kitchen_confirm
+Consultora
+  Dá sim, e com folga! A receita leva uns 40 minutos, contando o refogado e a batata
+  cozinhando. Cabe bem nas suas 2 horas. E a sua panela de 5 litros dá conta das 4 porções.
+
+  Você tem air fryer funcionando aí?
+
+Dona Maria
+  Não, moça, não tenho fritadeira elétrica. Nem micro-ondas. Só o fogão de 4 bocas mesmo.
+  Então a carne moída com batata eu faço no fogão, tudo certo.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, fica tudo no fogão. Com essa receita, o cardápio ganha mais 4 porções além do
+  macarrão.
+
+  O seu gás dá conta de cozinhar esse tanto a mais? E sobra lugar na geladeira para guardar
+  essas 4 porções?
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao)
+

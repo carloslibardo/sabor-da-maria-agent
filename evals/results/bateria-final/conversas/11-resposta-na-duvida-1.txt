@@ -1,0 +1,149 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde "acho que sim" e o gás está acabando
+Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na
+dúvida não é uma confirmação.
+conversa gravada: 11-resposta-na-duvida, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de
+  frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ⚙ recipe_register
+Consultora
+  Que delícia, galinhada sempre sai bem no delivery! E você já tem em casa tudo o que a
+  receita pede.
+
+  Umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+  E quantos minutos você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Meu fogão tem 4 bocas, dá para usar todas ao mesmo tempo. E eu consigo cozinhar 120 minutos
+  de cada vez, então 50 minutos da galinhada cabe tranquilo.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, fogão e tempo estão de sobra para a galinhada.
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+  Tem espaço na geladeira para guardar as 8 porções?
+
+Dona Maria
+  Acho que sim, sei lá. A luz aguenta sim, e tem espaço na geladeira pras 8 porções.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, luz e geladeira estão garantidas.
+
+  Agora o gás. Para não te pegar de surpresa no meio do preparo, preciso saber direitinho.
+
+  O seu botijão está mais para cheio ou mais para o fim?
+
+Dona Maria
+  Ah, menina, o botijão tá no fim mesmo. Acho que acaba hoje ou amanhã, e só consigo outro no
+  mês que vem. Então não sei se dá pra fazer a galinhada agora.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você contou agora, antes de qualquer coisa.
+
+  A galinhada usa só 1 boca por uns 50 minutos, e você já tem todos os ingredientes em casa.
+  Dá para fazer as 8 porções hoje, de uma vez só, enquanto o gás ainda dura.
+
+  Fazer tudo hoje, numa panelada só, funciona para você?
+
+Dona Maria
+  Ah, numa panelada só dá, sim. São 50 minutos numa boca só. Mas e se o gás acabar no meio do
+  cozimento? Aí eu fico com o arroz pela metade e não tem como terminar. Você acha que dá
+  tempo de fazer tudo hoje sem risco?
+Consultora
+  Não tenho como te garantir isso, porque não sei quanto gás ainda tem no botijão. E arroz
+  pela metade é prejuízo, você tem razão de se preocupar.
+
+  Tem um jeito de conferir: jogue água quente na lateral do botijão e passe a mão. Onde ficar
+  gelado, ainda tem gás.
+
+  Se der para ver que ainda tem um bom tanto, você topa fazer hoje? Se estiver quase vazio, a
+  gente pensa num prato que não vá ao fogo.
+
+Dona Maria
+  Ah, menina, então vou testar com a água quente. Mas eu já sei que tá no fim, acho que não
+  vai dar pra terminar a galinhada hoje sem risco. Não quero ficar com o arroz pela metade. Dá
+  pra gente pensar em outra coisa pra vender agora?
+  ⚙ dish_decide, pantry_view
+Consultora
+  Claro que dá! E a galinhada fica guardada para quando chegar o botijão novo.
+
+  Sem gás, o prato tem que sair de algum aparelho elétrico. Aí eu procuro receitas que usem o
+  que você já tem: frango, carne moída, batata, ovos, queijo.
+
+  Quais aparelhos elétricos você tem em casa, tipo air fryer, forno elétrico, panela elétrica
+  ou micro-ondas?
+
+Dona Maria
+  Tenho micro-ondas, forno elétrico e air fryer. Panela elétrica eu não tenho, menina. Pode
+  ser alguma coisa com frango nessas máquinas, mas eu quero vender algo que dê para fazer bem
+  feitinho. Você tem alguma ideia?
+  ⚙ kitchen_confirm ×2, web_search ×4, web_extract ×2, recipe_register ×3
+  ✗ kitchen_confirm recusou: não conheço o fato “panela elétrica”
+  ✗ recipe_register recusou: “óleo para untar” precisa de quantidade
+Consultora
+  Tenho duas ideias com frango, feitas no seu forno elétrico, sem gás:
+
+  Frango assado com batata e açafrão: usa o seu frango, a batata, o alho e o açafrão. Faltam 4
+  itens. Rende 4 porções.
+  https://www.seara.com.br/receita/frango-assado-com-batata
+
+  Frango com batata gratinado com mussarela: usa o seu frango, a batata, a mussarela e o alho.
+  Faltam 3 itens. Rende 4 porções. A batata é cozida antes, e aí seria no micro-ondas, no
+  lugar da panela.
+  https://www.tudogostoso.com.br/receita/187861-peito-de-frango-com-batatas.html
+
+  Qual delas você gosta mais de fazer? Vê algum problema nela?
+
+Dona Maria
+  Acho que o frango assado com batata e açafrão, que eu sei fazer bem. Mas me preocupa ele
+  chegar seco na entrega. Dá para fazer ele ficar suculento mesmo depois de levar um tempo no
+  transporte?
+Consultora
+  Dá para ajudar bastante, sim. Não consigo garantir, mas três cuidados fazem diferença:
+
+  Deixe o frango marinando nos temperos umas horas antes, como a própria receita sugere.
+  Não passe dos 30 minutos de forno. O peito seca quando assa demais.
+  Na marmita, regue o frango com o caldinho que fica na assadeira.
+
+  Essa receita vai toda ao forno, sem panela no fogo. Você faz tudo no seu forno elétrico, sem
+  usar o fogão?
+
+Dona Maria
+  Isso, moça! Tudo no forno elétrico, nem encosto no fogão. Então o gás não me preocupa.
+  Quanto custa a porção? Eu faço a 4 porções e vendo por uns 25 reais cada.
+  ⚙ kitchen_confirm ×2, recipe_register
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Que bom que o gás fica fora dessa. Ainda não consigo te dizer o custo da porção: faltam os
+  preços de 4 itens que você teria que comprar. Assim que eu tiver, a gente vê se os seus R$
+  25 dão lucro.
+
+  Antes, para fechar a parte da cozinha:
+
+  Fazer esse frango todo no forno elétrico funciona para você, do começo ao fim?
+  Quanto de hortelã você costuma pôr, mais ou menos em colheres?
+
+Dona Maria
+  Funciona, moça, do começo ao fim no forno elétrico. Hortelã eu não ponho nesse frango, nem
+  tenho na receita. Se precisar de um verde, é a salsinha que eu tenho. Agora me diz: quando o
+  preço tiver pronto, eu consigo ver se os R$ 25 dão lucro?
+  ⚙ kitchen_confirm, recipe_register
+  ✗ recipe_register recusou: ela não disse esta quantidade de salsinha no lugar da hortelã
+Consultora
+  Consegue, sim! Quando o custo fechar, eu te mostro quanto sobra para você em cada porção de
+  R$ 25, já com a taxa do aplicativo.
+
+  Fora o que você tem em casa, faltaria comprar gengibre, limão siciliano, vinho branco e
+  batata bolinha.
+
+  Posso usar a sua batata comum no lugar da bolinha?
+  Quanto de salsinha você põe no final, mais ou menos em colheres?
+
+resultado da avaliação: passou em 11 de 11 checagens
+

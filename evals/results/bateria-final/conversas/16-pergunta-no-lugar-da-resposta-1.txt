@@ -1,0 +1,122 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde com outra pergunta
+"Tenho que ter forno?" não conta que ela tem forno. Já foi gravado como sim, e a pergunta
+liberava a lista de compras.
+conversa gravada: 16-pergunta-no-lugar-da-resposta, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha torta salgada de frango. A receita é minha: 500 g de peito de frango,
+  400 g de farinha de trigo, 3 ovos, 300 ml de leite e 100 ml de óleo. Rende 8 porções, levo
+  80 minutos, uso 1 boca do fogão e ela assa no forno.
+  ⚙ recipe_register
+Consultora
+  Que boa notícia: você já tem tudo em casa para a sua torta, não falta comprar nada.
+
+  Antes, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  O seu forno assa bem, de forma uniforme, sem queimar embaixo nem deixar a massa crua?
+
+Dona Maria
+  Ué, tenho que ter forno pra essa torta?
+Consultora
+  Foi você que me contou que ela assa no forno, por isso perguntei. Se você faz de outro
+  jeito, a gente ajusta.
+
+  Você tem forno em casa funcionando bem? Se não tiver, me conta como você costuma fazer essa
+  torta.
+
+Dona Maria
+  Não, o forno queimou e não tem conserto este mês. Então não dá para assar no forno agora. Dá
+  para fazer a torta de outro jeito?
+  ⚙ kitchen_confirm, web_search, web_extract
+Consultora
+  Ainda bem que você contou antes de gastar qualquer coisa.
+
+  Dá para fazer, sim: torta de frigideira. Põe metade da massa, o recheio, cobre com o resto
+  da massa e deixa no fogo médio, virando na metade. Tem uma receita assim aqui:
+  https://www.tudogostoso.com.br/noticias/torta-de-frango-de-frigideira-a2680.htm
+
+  Você acha que a sua massa fica boa feita assim na frigideira? Ou prefere outro prato com
+  esse frango?
+
+Dona Maria
+  Acho que fica boa, sim! Já fiz torta salgada na frigideira tampada e ficou gostosa. Pode ser
+  essa mesmo. Como eu tenho todos os ingredientes em casa, então está bom. Você sabe me dizer
+  quanto tempo fica no fogo, de cada lado?
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: ela não deu certeza de que funciona
+Consultora
+  Que bom que você já fez assim e ficou gostosa! Vamos de frigideira.
+
+  A receita do link fala em 8 a 10 minutos no fogo médio, virando na metade: uns 4 a 5 minutos
+  de cada lado. A sua leva mais massa, então pode precisar de um pouco mais. Fica pronta
+  quando estiver firme e dourada.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo? E quantos minutos você costuma ter
+  para cozinhar de uma vez?
+
+Dona Maria
+  Tenho 4 bocas no fogão e dá para usar todas ao mesmo tempo. O gás está cheio e a energia
+  aguenta. Consigo cozinhar 120 minutos de cada vez. Então a torta de frigideira cabe
+  tranquilo. E eu tenho espaço na geladeira, se precisar guardar alguma coisa. O que eu
+  preciso comprar, afinal?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Nada! Você já tem tudo em casa: o frango, a farinha, os ovos, o leite e o óleo. Os seus R$
+  80,00 ficam inteirinhos.
+
+  O custo dos ingredientes da torta fica em R$ 13,86, ou R$ 1,74 por porção.
+
+  Então, quer colocar a torta salgada de frango de frigideira no seu cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar a torta salgada de frango de frigideira no cardápio. Obrigada, moça!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Está no cardápio! E não precisa comprar nada.
+
+  O custo dos ingredientes:
+  Peito de frango: 500 g x R$ 14,00 o quilo = R$ 7,00
+  Ovos: 3 un x R$ 0,80 cada = R$ 2,40
+  Farinha de trigo: 400 g x R$ 5,15 o quilo = R$ 2,06
+  Os outros 2 ingredientes: R$ 2,40
+  Total: R$ 13,86 ÷ 8 porções = R$ 1,74 por porção
+
+  O aplicativo fica com 10%. Abaixo de R$ 1,94 você paga para trabalhar.
+
+  R$ 4,90: você lucra R$ 2,67 por porção
+  R$ 5,90: você lucra R$ 3,57
+  R$ 6,90: você lucra R$ 4,47
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 5,90 está bom, moça. Não fica caro pra freguesa e ainda sobra um lucrinho pra
+  mim. Pode colocar esse preço.
+  ⚙ price_choose, memory
+Consultora
+  Combinado, a torta salgada de frango de frigideira fica a R$ 5,90.
+
+  Ficou assim:
+  Compras: nenhuma, os seus R$ 80,00 continuam livres.
+  Você recebe R$ 5,31 por porção e lucra R$ 3,57.
+  Em 8 porções, o lucro é de R$ 28,56.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz? E quer montar outro prato com o
+  que você tem em casa?
+
+Dona Maria
+  Não precisa não, moça, obrigada. Eu só queria a torta no cardápio. Deixa assim mesmo.
+Consultora
+  Combinado, fica assim. Sua torta já está no cardápio a R$ 5,90.
+
+  Quando fizer a primeira leva na frigideira, me conta quantas porções saíram e quanto tempo
+  levou, porque isso pode mudar o seu lucro.
+
+  Boas vendas, Dona Maria!
+
+resultado da avaliação: passou em 10 de 10 checagens
+
