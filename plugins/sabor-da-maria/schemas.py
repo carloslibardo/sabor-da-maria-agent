@@ -259,6 +259,66 @@ TOOLS = [
         ),
     },
     {
+        "name": "kitchen_costs",
+        "description": (
+            "Save what she pays for packaging, cooking gas and electricity, and get her profit after them. It is a second "
+            "calculation: ingredient cost and minimum price do not change. Offer it after the price is chosen, or when she asks "
+            "about these costs. Never guess a price. Gas and electricity come out as estimates: say so."
+        ),
+        "parameters": _object(
+            {
+                "prices": {
+                    "type": "array",
+                    "items": _object(
+                        {
+                            "kind": {"type": "string", "enum": ["embalagem", "gas", "energia"]},
+                            "name": {"type": "string", "description": "Packaging only: what it is, e.g. 'marmita com tampa'."},
+                            "price": {"type": "number", "description": "What she pays for the pack, the cylinder or the bill."},
+                            "quantity": {
+                                "type": "number",
+                                "description": (
+                                    "Units in the pack; kg of the cylinder (omit for the usual 13 kg); kWh on the bill "
+                                    "(omit when price is already the price of one kWh)."
+                                ),
+                            },
+                            "she_buys": {
+                                "type": "boolean",
+                                "description": "Packaging only: true when she does not have it yet. It then comes out of her budget.",
+                            },
+                            "quote": QUOTE,
+                        },
+                        ["kind", "price", "quote"],
+                    ),
+                },
+                "oven": _object({"fuel": {"type": "string", "enum": ["gas", "eletrico"]}, "quote": QUOTE}, ["fuel", "quote"]),
+                "use": _object(
+                    {
+                        "dish_id": {"type": "string"},
+                        "burner_minutes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "For one batch, from the recipe: minutes of each lit burner added up. Two burners for 20 is 40.",
+                        },
+                        "oven_minutes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Oven time of one batch, with preheating.",
+                        },
+                        "appliances": {
+                            "type": "array",
+                            "items": _object(
+                                {"name": {"type": "string"}, "minutes": {"type": "integer", "minimum": 1}}, ["name", "minutes"]
+                            ),
+                            "description": "Electric appliances of the recipe and their minutes. Leave out what she does not plug in.",
+                        },
+                    },
+                    ["dish_id", "burner_minutes"],
+                ),
+            },
+            [],
+        ),
+    },
+    {
         "name": "menu_summary",
         "description": "Accepted dishes with cost and price, dishes still in conversation, rejected dishes, the shopping list and the budget.",
         "parameters": _object({}, []),

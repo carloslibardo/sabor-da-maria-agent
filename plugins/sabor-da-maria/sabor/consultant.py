@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from . import catalog, proof, recipe, verifier, views
+from . import catalog, overheads, proof, recipe, verifier, views
 from .checks import SaborError, positive, whole
 from .evidence import Evidence, canonical_url
 from .ledger import BUDGET, Ledger, Offer, Plan
@@ -30,6 +30,7 @@ class Books:
     pantry: Pantry
     ledger: Ledger
     plans: dict[str, Plan]
+    portions: int = 0  # on the menu, or already cooked: each one takes a package
 
     @property
     def free(self) -> Decimal:
@@ -270,6 +271,8 @@ class Consultant:
         dish["workarounds"] = _still_valid(before, dish)
         if learned := _still_learned(before, dish):
             dish["feedback"] = learned
+        if before and _same_source(before, dish) and (cooking := overheads.still_fits(before, dish)):
+            dish["cooking"] = cooking
         with self.store.change("recipe_register", {"dish": key, "source": source}) as state:
             state["dishes"][key] = dish
         result = {**self.dish_check(session, key), "ingredientes_registrados": [views.registered(i) for i in dish["ingredients"]]}
@@ -522,7 +525,7 @@ class Consultant:
                 dish.pop("price", None)
                 if "cooked" in dish:
                     run = {k: dish[k] for k in ("ingredients", "batches", "cooked", "sequence", "paid", "bought") if k in dish}
-                    state.setdefault("spent", []).append(run)
+                    state.setdefault("spent", []).append({**run, "servings": _servings(dish)})
                 for field in ("cooked", "paid", "bought"):
                     dish.pop(field, None)
         books = self.books()
@@ -578,7 +581,7 @@ class Consultant:
             if targets or len(prices) > 3:
                 raise SaborError("envie até 3 preços, sem targets", "prices simula preços que ela perguntou")
             options: list[Breakdown] = [breakdown(p, cost) for p in sorted({positive(p, "preço") for p in prices})]
-            return views.price_simulation(dish, cost, options, _servings(dish))
+            return views.price_simulation(dish, cost, options, _servings(dish), self._extras(books, key))
         if targets:
             shares = tuple(sorted({parse_decimal(t) for t in targets}, reverse=True))
             if not 2 <= len(shares) <= 3 or not all(LOWEST_TARGET <= s <= HIGHEST_TARGET for s in shares):
@@ -589,7 +592,7 @@ class Consultant:
             options = scenarios(cost, shares)
         else:
             options = scenarios(cost)
-        return views.price_options(dish, self._plan(books, key), cost, options, _servings(dish))
+        return views.price_options(dish, self._plan(books, key), cost, options, _servings(dish), self._extras(books, key))
 
     def price_choose(
         self, session: str | None, dish_id: str, price: object, quote: str, insists_below_minimum: bool = False
@@ -624,14 +627,79 @@ class Consultant:
                 "minimum": str(lowest),
                 "at": now(),
             }
-        return {"ok": True, "prato": dish["name"], "preco_escolhido": views.breakdown_view(result), "aviso": views.PROFIT_NOTE}
+        extras = self._extras(books, key)
+        return {
+            "ok": True,
+            "prato": dish["name"],
+            "preco_escolhido": views.breakdown_view(result) | views.after_kitchen(result, extras),
+            "aviso": overheads.profit_note(extras, views.PROFIT_NOTE),
+            **views.kitchen_account(cost, extras),
+        }
+
+    # ----------------------------------------------------------- kitchen costs
+
+    def kitchen_costs(
+        self, session: str | None, prices: list[dict] | None = None, oven: dict | None = None, use: dict | None = None
+    ) -> dict:
+        """Packaging, gas and electricity: a second calculation beside the one of the challenge, which stays as it is."""
+        if not (prices or oven or use):
+            raise SaborError("nada para guardar", "envie prices, oven ou use")
+        state = self.store.read()
+        costs = {**state["kitchen_costs"], overheads.PACKAGING: dict(state["kitchen_costs"].get(overheads.PACKAGING, {}))}
+        for raw in prices or []:
+            kind, found = overheads.price(self._require_quote(session, raw.get("quote", "")), raw)
+            found |= {"quote": raw["quote"], "at": now()}
+            if kind == overheads.PACKAGING:
+                costs[kind][norm(found["name"])] = found
+            else:
+                costs[kind] = found
+        if oven:
+            fuel = overheads.oven_fuel(self._require_quote(session, oven.get("quote", "")), oven.get("fuel", ""))
+            costs["oven"] = {"fuel": fuel, "quote": oven["quote"], "at": now()}
+        after = self.books({**state, "kitchen_costs": costs})
+        if after.ledger.spent > max(BUDGET, self.books(state).ledger.spent):
+            over = after.ledger.spent - BUDGET
+            raise SaborError(
+                f"com essa embalagem as compras passam {brl(over)} dos {brl(BUDGET)}",
+                "conte isso a ela e pergunte se existe um pacote menor ou se ela já tem embalagem em casa",
+            )
+        key, cooking = "", {}
+        if use:
+            key, dish = _find(state, use["dish_id"])
+            cooking = overheads.cooking(dish, use["burner_minutes"], use.get("oven_minutes", 0), use.get("appliances"))
+        with self.store.change("kitchen_costs", {"costs": costs, "dish": key, "cooking": cooking}) as saved:
+            saved["kitchen_costs"] = costs
+            if key:
+                saved["dishes"][key]["cooking"] = cooking
+        books = self.books()
+        shown = [key] if key else [k for k, d in books.state["dishes"].items() if d["status"] != "rejected"]
+        return {
+            "ok": True,
+            "ja_sei": overheads.known(costs),
+            "pratos": [views.dish_after_kitchen(books.state["dishes"][k], *self._cost_and_extras(books, k)) for k in shown],
+            "orcamento": views.budget(books),
+            "alertas": self.alerts(books),
+        }
+
+    def _cost_and_extras(self, books: Books, key: str) -> tuple[Decimal | None, overheads.Extras]:
+        """The ingredient cost is left out while something of the dish has no price yet."""
+        complete = not self._plan(books, key).problems
+        return self._portion(books, key) if complete else None, self._extras(books, key)
+
+    def _extras(self, books: Books, key: str) -> overheads.Extras:
+        dish = books.state["dishes"][key]
+        return overheads.of_portion(books.state["kitchen_costs"], dish, _servings(dish))
 
     # ---------------------------------------------------------------- overview
 
     def menu_summary(self, session: str | None = None) -> dict:
         books = self.books()
         return views.summary(
-            books, {k: self._portion(books, k) for k in books.plans}, self._open_questions(books), self.alerts(books)
+            books,
+            {k: self._portion(books, k) for k in books.plans},
+            {k: self._extras(books, k) for k in books.plans},
+            self._open_questions(books),
+            self.alerts(books),
         )
 
     def context(self, notice: str = "") -> str:
@@ -663,7 +731,9 @@ class Consultant:
                 plans[key] = plan
         for _, key, quantity in counts:
             ledger.count(key, quantity)
-        return Books(state, pantry, ledger, plans)
+        portions = sum(_servings(run) if key else run.get("servings", 0) for key, run in runs)
+        ledger.spent += overheads.to_pay(state["kitchen_costs"], portions)
+        return Books(state, pantry, ledger, plans, portions)
 
     def blockers(self, books: Books, key: str) -> list[dict]:
         """Everything that still prevents the acceptance. An empty list is the only way through."""
@@ -712,11 +782,13 @@ class Consultant:
             found += self._kinds_at_home(books, dish)
         plan = self._plan(books, key)
         found += [views.purchase_blocker(p) for p in plan.problems]
-        if key not in books.plans and plan.purchase_total > books.free:
+        costs = books.state["kitchen_costs"]
+        packaging = overheads.to_pay(costs, books.portions + _servings(dish)) - overheads.to_pay(costs, books.portions)
+        if key not in books.plans and plan.purchase_total + packaging > books.free:
             found.append(
                 {
                     "tipo": "passa_do_orcamento",
-                    "detalhe": f"as compras somam {brl(plan.purchase_total)} e sobram {brl(books.free)}",
+                    "detalhe": f"as compras somam {brl(plan.purchase_total + packaging)} e sobram {brl(books.free)}",
                     "pergunta": "Quer trocar um ingrediente, fazer menos, ou escolher outro prato?",
                 }
             )
@@ -762,6 +834,7 @@ class Consultant:
                         f"{dish['name']}: ela aceitou {brl(value)} quando o mínimo era {brl(Decimal(price['minimum']))}, "
                         f"e agora o mínimo é {brl(lowest)}" + (f", com prejuízo de {brl(loss)} por porção." if loss > 0 else ".")
                     )
+            found += self._loses_after_kitchen(books, key)
             limit, real = (
                 (books.state["kitchen"].get("tempo_por_sessao") or {}).get("value"),
                 dish.get("feedback", {}).get("minutes"),
@@ -769,6 +842,20 @@ class Consultant:
             if limit and real and real > limit:
                 found.append(f"{dish['name']}: levou {real} minutos e ela tem {limit} por sessão.")
         return found
+
+    def _loses_after_kitchen(self, books: Books, key: str) -> list[str]:
+        """The price pays for the ingredients, but not for the packaging, gas and electricity she told about."""
+        dish, extras = books.state["dishes"][key], self._extras(books, key)
+        if not dish.get("price") or not extras.counted:
+            return []
+        value, cost = Decimal(dish["price"]["value"]), self._portion(books, key)
+        left = breakdown(value, cost).profit
+        if left < 0 or left >= extras.total:
+            return []
+        return [
+            f"{dish['name']}: a {brl(value)} o lucro de {brl(left)} não paga os {brl(extras.total)} de gastos da cozinha. "
+            f"O preço que paga tudo é {brl(min_price(cost + extras.total))}."
+        ]
 
     def _pantry(self, state: dict) -> Pantry:
         return load_pantry(self._pantry_path).corrected(state["pantry_updates"])

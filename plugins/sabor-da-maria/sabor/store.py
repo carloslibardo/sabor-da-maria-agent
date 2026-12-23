@@ -31,6 +31,7 @@ class Store:
     def read(self) -> dict:
         with self._lock:
             empty = {"version": 1, "kitchen": {}, "dishes": {}, "offers": {}, "pantry_updates": {}, "sequence": 0}
+            empty["kitchen_costs"] = {}
             return {**empty, **self._load("state.json")}
 
     @contextmanager
