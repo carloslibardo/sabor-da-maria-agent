@@ -186,19 +186,34 @@ _GAS_PLAN = re.compile(  # with the gas, whoever swaps it and whenever: "meu mar
 _PLAN_FILLER = set(
     "a o as os um uma outro outra novo nova ele ela isso esse essa de do da no na pra para sim moca querida ja la hoje amanha depois antes logo cedo"
     " tarde manha noite dia segundo mais agora rapido rapidinho facil tranquilo e que eu tambem segunda terca quarta quinta sexta feira sabado"
-    " domingo semana vem revenda distribuidora".split()
+    " domingo semana vem revenda distribuidora cheio cheia".split()
 )
 _GAS_SHOP = re.compile(
     r"\b(passo|passar|vou|ir|dou um pulo) (la )?(na|no|em) (revenda|distribuidora(?! d[eo] (?!gas\b))|deposito (de|do) gas)\b"
 )
 # Gas for now and a refill for later: "dá sim, se acabar passo na revenda", "vou na revenda só mês que vem", "troco todo mês".
-_JUST_IN_CASE = re.compile(r"\b(?:se|quando) (?:o gas |o botijao |ele )?(?:acabar|precisar|faltar)\b|\bqualquer coisa\b")
-_AS_USUAL = re.compile(r"\b(?:sempre|tod[oa] (?:mes|semana)|mes que vem)\b")
+_JUST_IN_CASE = re.compile(
+    r"\b(?:se|quando) (?:o gas |o botijao |um |ele )?(?:acabar|acaba|acabe|precisar|precisa|faltar|falta)\b|\bqualquer coisa\b"
+)
+_AS_USUAL = re.compile(r"\b(?:sempre|tod[oa] (?:mes|semana)|(?:mes|semana) que vem|de \w+ em \w+ (?:mes|meses|semanas))\b")
+_ORDERED = re.compile(r"\b(?:pedi|encomendei)\b")
+_DELIVERED = re.compile(
+    r"\b(?:chegou|entregaram|(?:ta|esta|veio) chei[oa]|(?:tenho|temos)(?: \w+)? reserva|(?:semana|mes) passad[oa])\b"
+)
+# "O frango chega amanhã", "me passa a lista que eu compro": what comes before the verb is not gas.
+_ANOTHER_THING = re.compile(
+    r"\b(?:o|a|os|as) (?!(?:gas|botijao|novo|outro|gente|marido|filh[oa]|menin[oa]|moc[oa]|rapaz|homem|cara|entregador|vizinh[oa]|revenda|distribuidora"
+    r"|segunda|terca|quarta|quinta|sexta|tarde|noite|minha|meu|seu|dona|que)\b)\w+"
+)
+_FROM_THE_SHOP = re.compile(r"\bd[ao] (?:revenda|distribuidora|gas)\b")
 _GAS_NOW = re.compile(
     r"\b(?:da(?! (?:(?:so )?(?:pra |para )?hoje|(?:pra|para) (?:trocar|comprar|buscar)))|(?:tenho|temos|tem)(?! (?:que|de|como)\b)|aguenta|chei[oa]|sobra"
     r"|troquei|trocamos ontem|comprei|chegou)\b"
 )
 # "Dá sim, não vou trocar o botijão agora": what she says no to is the swap.
+_CLEARLY_HAS_GAS = re.compile(  # the whole clause, so that "tenho pra hoje" and "dá pra um dia" are not it
+    r"(?:sim )?(?:(?:o gas |o botijao )?(?:da sim|da conta(?: sim)?|aguenta(?: sim)?|(?:ta|esta) cheio)|tenho gas sim)"
+)
 _NO_SWAP = re.compile(
     r"\bnao (?:vou|preciso|precisa|precisamos) (?:nem )?(?:trocar|comprar) (?:(?:o|um|outro) )?(?:botijao|gas)\b(?: (?:agora|hoje|ainda))?"
 )
@@ -211,6 +226,7 @@ _ASKS_TO_GET = re.compile(
     rf"\b(?:consegue|conseguiria|pode|poderia|precisa|precisaria|precisar|vai|quer|(?:tem|teria) (?:que|como)|da (?:pra|para)|tempo de)(?: \w+){{0,3}} {_GETTING}\b"
     r"|\bvoce (?:ja )?(?:troca|compra|busca|pega)\b"
 )
+_SECOND_QUESTION = re.compile(r"\be (?=(?:(?:voce|vc) )?(?:consegue|conseguiria|pode|poderia|precisa|vai|quer|tem|da)\b)")
 _ASKS_IF_SHE_HAS = re.compile(
     r"\b(?:da(?! (?:pra|para) (?:esperar|trocar|comprar|ser))|(?:tem|sobra)(?! (?:que|de|como)\b)|aguenta\w*|funciona\w*|chei[oa])\b"
 )
@@ -218,8 +234,6 @@ _SAYS_SHE_HAS = re.compile(
     r"\b(?:da|tenho|temos|tem|aguenta\w*|funciona\w*|tranquil\w+|otim[oa]|bo[am]|chei[oa]|nov[oa]|sobra|certinh[oa]|troquei|comprei)\b"
 )
 _SAYS_SHE_CAN = re.compile(rf"\b(?:consigo|conseguimos|posso|podemos)\b(?! (?:cozinhar|fazer|usar|assar)\b)|\b{_GETTING}\b")
-_HAS_IT = re.compile(r"\b(da conta|aguenta|chei[oa]|nov[oa]|sobra|troquei|comprei|tem bastante)\b")
-_TO_GET = re.compile(rf"\b{_GETTING}\b")
 _HAS_IT = re.compile(r"\b(da conta|aguenta|chei[oa]|nov[oa]|sobra|troquei|comprei|tem bastante)\b")
 _TO_GET = re.compile(r"\b(tenho|temos|preciso|precisamos|falta) (que |de )?(comprar|arrumar|consertar|trocar)\b")
 _PEOPLE = r"(irma|irmao|vizinh[oa]|mae|sogra|nora|cunhada|comadre|tia|filh[oa]|amiga|prima)"
@@ -493,7 +507,7 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         whole = " ".join(c.words for c in sentence)
         aside = False
         if _FAIR_PRICE.search(whole) and _only_offered_prices(sentence, heard.asked):
-            aside = bool(_FAIR_PRICE.search(text)) or _negative(whole)
+            aside = bool(_FAIR_PRICE.search(text)) or _negative(whole) or not _WISH.search(text)
             text, whole = (_FAIR_PRICE.sub(" ", words) for words in (text, whole))
         if _BEFORE_HER_DAY.search(whole) and not _ASKS_A_FAVOUR.search(whole):
             aside = True
@@ -806,8 +820,10 @@ def _affirmed(
     if _only_asks(touched, sentence):
         return Refusal("isso é uma pergunta dela, não uma resposta", again)
     said = " ".join([*_governing(clauses, first), *(c.words for c in touched)])
-    if subject.key == "gas" and any(_GAS_NOW.search(c.words) and not _negative(c.words) for c in sentence):
-        said = _NO_SWAP.sub(" ", said)
+    if subject.key == "gas":
+        rest = [words for c in sentence if (words := _NO_SWAP.sub(" ", c.words).strip())]
+        if rest and all(_CLEARLY_HAS_GAS.fullmatch(words) for words in rest):
+            said = _NO_SWAP.sub(" ", said)
     if _negative(said):
         return Refusal("nessa frase ela disse que não", f"se ela não tem {subject.label}, guarde status no")
     about = [c for c in [*sentence, *after] if subject.key in (names := catalog.mentioned(c.words)) or not names]
@@ -897,11 +913,18 @@ def _gas_is_a_plan(subject: Subject, touched: list[_Clause], clauses: list[_Clau
         if _GAS_SHOP.search(clause.words):
             return True
         plan = _GAS_PLAN.search(_NO_SWAP.sub(" ", clause.words))
-        named = subject.in_speech(clause.words)
-        return bool(plan) and (named or (clause in touched and set(plan["what"].split()) <= _PLAN_FILLER))
+        if not plan:
+            return False
+        before = clause.words[: plan.start()].strip()
+        thing = _ANOTHER_THING.search(before)
+        if thing and (_FROM_THE_SHOP.search(before) or (thing.end() == len(before) and not plan[0].startswith("chega"))):
+            thing = None  # "o João traz amanhã": who does it, and not what is bought
+        about_nothing = set(plan["what"].split()) <= _PLAN_FILLER and not thing
+        return subject.in_speech(clause.words) or (clause in touched and about_nothing)
 
     found = [c for c in clauses if plans(c)]
-    if not found or any(re.search(r"\bchegou\b", c.words) for c in clauses):
+    ordered = all(_ORDERED.search(c.words) for c in found) and not any(re.search(r"\b(?:chega|vem)\b", c.words) for c in clauses)
+    if not found or (ordered and any(_DELIVERED.search(c.words) and not _negative(c.words) for c in clauses)):
         return False
     in_case = {c.sentence for c in clauses if _JUST_IN_CASE.search(c.words)}
     later = all(c.sentence in in_case or _AS_USUAL.search(c.words) for c in found)
@@ -909,11 +932,19 @@ def _gas_is_a_plan(subject: Subject, touched: list[_Clause], clauses: list[_Clau
     return not (later and has_gas)
 
 
+def _without_other_errands(question: str) -> str:
+    """The question without a second one about buying something else: "…, e você consegue comprar o frango amanhã?"."""
+    parts = _SECOND_QUESTION.split(question)
+    return " ".join(
+        [parts[0], *(p for p in parts[1:] if not ((m := _ASKS_TO_GET.search(p)) and _ANOTHER_THING.search(p[m.end() :])))]
+    )
+
+
 def _yes_to_getting(subject: Subject, asked: str, told: str) -> Refusal | None:
     """A "consigo" after "você consegue trocar o botijão?" says that she can swap it, and a "dá sim" after "dá conta, ou precisa trocar?"
     says that she has it."""
     questions = [_THAT_SHE_WILL_GET.sub(" ", norm(m[1])) for m in _SENTENCES.finditer(plain_speech(asked)) if "?" in m[2]]
-    getting = [q for q in questions if subject.in_question(q) and _ASKS_TO_GET.search(q)]
+    getting = [q for q in map(_without_other_errands, questions) if subject.in_question(q) and _ASKS_TO_GET.search(q)]
     if not getting or subject.key == "espaco_geladeira" or _negative(told):
         return None
     if any(_ASKS_IF_SHE_HAS.search(half) and not _ASKS_TO_GET.search(half) for q in getting for half in re.split(r"\bou\b", q)):
