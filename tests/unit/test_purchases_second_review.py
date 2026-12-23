@@ -1,6 +1,7 @@
 """What the second review found: a "no" or a number that reached the wrong purchase, and everyday words that were read backwards."""
 
 import random
+from decimal import Decimal
 
 import pytest
 
@@ -89,7 +90,6 @@ def test_a_dearer_purchase_for_the_next_dish_adds_to_the_cooked_one(chicken):  #
         ("na verdade comprei mais 1 caixinha de creme de leite", 1, "R$ 9,00"),
         ("comprei mais 2 caixinhas de creme de leite, agora no total são 3", 2, "R$ 13,50"),
         ("comprei mais 2 caixinhas de creme de leite, agora no total são 3", 3, "R$ 13,50"),
-        ("me enganei no preço do frango, foi 57. E comprei mais 1 caixinha de creme de leite", 1, "R$ 9,00"),
         ("na verdade comprei 2 caixinhas de creme de leite", 2, "R$ 9,00"),
     ],
 )
@@ -433,8 +433,8 @@ def test_money_that_stays_says_nothing(accepted):
 # ------------------------------------------------------------------- any order of events
 
 
-def _says(table, r, kind, item):
-    """What the first random test never says: a "no", and a purchase with its price."""
+def _says(table, r, kind, item) -> int:
+    """What the first random test never says: a "no", and a purchase with its price. Returns the most that it may add to the account."""
     listed = purchases.on_the_list(table.agent.books().plans.values(), table.agent.books().state["offers"])
     if kind == "nothing today":
         bought(table, r.choice(["hoje não comprei nada", "hoje não comprei nada ainda"]), yes=False)
@@ -445,6 +445,8 @@ def _says(table, r, kind, item):
     elif kind == "with a price":
         packs, paid = r.randint(1, 3), r.randint(4, 15)
         bought(table, f"comprei {packs} pacotes de {item} por {paid} reais", item, packs=packs, paid=paid)
+        return paid
+    return 0
 
 
 @pytest.mark.parametrize("seed", range(16))
@@ -468,10 +470,14 @@ def test_no_order_of_events_takes_out_a_purchase_she_did_not_deny(table, seed):
         kind = r.choice([k for k in fits if fits[k]] * 2 + ["bought", "bought more"] + says)
         item, dish = r.choice(list(SHOP)), r.choice(fits.get(kind) or ["moqueca"])
         done.append(f"{kind} {item} {dish}")
+        most = 0
         try:
-            _says(table, r, kind, item) if kind in says else _act(table, r, kind, item, dish)
+            most = _says(table, r, kind, item) if kind in says else _act(table, r, kind, item, dish)
         except SaborError as refused:
             done[-1] += f": refused, {refused}"
         table.asks("Anotado.")  # without a reply in between, the same words twice are one message
         after = {p["id"]: p["total"] for p in table.agent.books().state.get(purchases.PAID, [])}
         assert safe.items() <= after.items(), done
+        if kind in says:
+            grew = sum(map(Decimal, after.values())) - sum(Decimal(p["total"]) for p in rows)
+            assert grew <= most, done  # one purchase is charged once

@@ -687,6 +687,8 @@ class Consultant:
             if not names:
                 raise SaborError("não há nada em aberto na lista de compras", "envie em items o que ela comprou ou não comprou")
             clear = {k: n for k, n in names.items() if self._verdict(heard, n, others, wanted) == wanted}
+            if bought:
+                clear = {k: n for k, n in clear.items() if shopping_talk.listed(heard, n, others)} or clear
             if not clear:
                 self._she_says(heard, names, others, wanted)
             names = clear or names
@@ -704,7 +706,7 @@ class Consultant:
         before, books = books, self.books()
         return {
             "ok": True,
-            **_left_the_account(before, books),
+            **_left_the_account(before.state, books.state),
             "ela_comprou" if bought else "ela_nao_comprou": saved,
             **({"nao_guardei": [r.payload for r in unsaved]} if unsaved else {}),
             "orcamento": views.budget(books),
@@ -755,7 +757,15 @@ class Consultant:
     def _verdict(heard: proof.Heard, name: str, others: set[str], wanted: str) -> str:
         """ "Não, comprei só 1" is a yes about the first package and a no about another one, so both readings of the model are right."""
         verdict = shopping_talk.said(heard, name, others)
-        return wanted if verdict and shopping_talk.only_those(heard) else verdict
+        if wanted == shopping_talk.BOUGHT and shopping_talk.stayed(heard) is not None:
+            return wanted  # "Devolvi 1, fiquei com 2"
+        if (
+            wanted == shopping_talk.NOT_BOUGHT
+            and shopping_talk.asked_for_more(heard, name, others)
+            and shopping_talk.nothing_more(heard)
+        ):
+            return wanted
+        return wanted if verdict and shopping_talk.only_those(heard, name, others) else verdict
 
     def _save_purchase(
         self,
@@ -1398,13 +1408,14 @@ def _had(run: dict, item: str, quantity: Decimal) -> None:
         own[item] = str(Decimal(own.get(item, 0)) + quantity)
 
 
-def _left_the_account(before: Books, after: Books) -> dict:
-    """Money never leaves in silence: if the reading of her words was wrong, she sees it at once."""
-    if after.ledger.spent >= before.ledger.spent:
+def _left_the_account(before: dict, after: dict) -> dict:
+    """A purchase never leaves in silence: if the reading of her words was wrong, she sees it at once."""
+    was, now_is = (sum((Decimal(r["total"]) for r in s.get(purchases.PAID, [])), Decimal(0)) for s in (before, after))
+    if now_is >= was:
         return {}
-    gone, was, now_is = (brl(v) for v in (before.ledger.spent - after.ledger.spent, before.ledger.spent, after.ledger.spent))
     return {
-        "saiu_da_conta": f"{gone}: o comprometido era {was} e agora é {now_is}. Conte isso a ela, para ela corrigir se não for isso"
+        "saiu_da_conta": f"{brl(was - now_is)}: as compras já feitas somavam {brl(was)} e agora somam {brl(now_is)}. "
+        "Conte isso a ela, para ela corrigir se não for isso"
     }
 
 

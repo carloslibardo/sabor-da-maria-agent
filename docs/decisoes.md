@@ -564,6 +564,15 @@ um "não" ou um número atingia. As regras que entraram:
 - quando o comprometido diminui depois de uma resposta dela, a ferramenta devolve `saiu_da_conta`, com o valor de antes e o de agora, e o agente
   conta isso a ela. Se a leitura de uma frase estiver errada, ela vê na hora e corrige.
 
+Uma terceira revisão achou mais dez, da mesma família: cada lista de frases perigosas deixava outra de fora. A regra foi invertida. Quando o item já
+tem compra na conta, o código só muda essa compra se entende **todas** as palavras da frase e se há uma leitura só. Em qualquer outro caso nada muda, e o
+agente pergunta "No total, quantas embalagens você comprou, e quanto pagou?". A resposta toma o lugar do que havia. O custo é uma pergunta a mais de vez
+em quando, e o ganho é que uma frase nova vira pergunta, e não dinheiro sumido. Também entrou:
+
+- preço de cada um é reconhecido pelo lugar na frase: "18 reais o pacote" é de cada um, e "1 kg cada por 57" é o total;
+- "não paguei ainda" é dívida, e não devolução: o gasto fica;
+- o que ela devolveu nunca é lido como o que ficou: "devolvi 1, fiquei com 2" guarda 2.
+
 **Pacote mais leve.** Até 15% abaixo do peso planejado, o pacote conta como o da lista. O que ainda falta para o prato não pede outra compra.
 
 **Limite.** A leitura de "comprei" e "não comprei" é por palavras. Na frase que não encaixa, entra a segunda leitura da decisão 21, e na falta dela o
