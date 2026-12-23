@@ -142,15 +142,16 @@ comprar menos de 1 kg" virava pacote de 1 kg). Por isso a garantia não está na
 
 O que ela responde a outra pergunta pode derrubar uma prova, e nunca criar uma.
 
-**O leitor segura, e nunca libera.** Cinco revisões seguidas acharam frases novas que enganavam as regras: "não, pedi 150 g e só tem o quilo", ou
-um "dá sim" sobre o queijo valendo para a linguiça. Regra de texto não fecha a língua. Por isso o que as regras aceitam só vale direto quando a
-última mensagem dela é um "sim" simples à pergunta exata e tudo o que ela disse antes desse item é conhecido: o preço, os tamanhos enviados, quanto
-ela quer ou tem em casa. O "sim" responde à quantidade, e não a uma taxa, a um pacote mais caro ou a uma promoção que ela contou. No resto, o leitor da
-[decisão 21](#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim) lê a conversa e precisa concordar. Se ele discorda ou não tem certeza,
-a ferramenta faz a pergunta de sim ou não. Se ela já respondeu, repetir a pergunta não resolve: a saída é "Quanto você paga por 150 g?", e essa
-quantidade é guardada com o preço dela, sem conta por quilo. Se o leitor falha, valem as regras. Medido em 71 conversas, 44 que têm de parar: Opus 5.5
-e Sonnet 5.5 não deixaram passar nenhuma, e as 21 que nunca ajustaram a instrução saíram todas certas
-([resultado](../evals/results/leitura-por-peso/LEIA-ME.md)). O custo é uma chamada pequena ao modelo quando a conversa não é óbvia.
+**O leitor segura, e nunca libera.** Seis revisões seguidas acharam frases novas que enganavam as regras: "não, pedi 150 g e só tem o quilo", ou
+um "dá sim" sobre o queijo valendo para a linguiça. Regra de texto não fecha a língua. Por isso o que as regras aceitam ainda passa pelo leitor da
+[decisão 21](#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim), que lê a conversa e precisa concordar. Duas versões tentaram pular o
+leitor quando o "sim" parecia óbvio, e cada uma abriu um buraco novo: o "sim" responde à quantidade, e não a uma taxa ou a um pacote que ela contou
+antes. Então ele lê sempre, e o custo é uma chamada pequena ao modelo por preço de quilo.
+
+Se ele discorda ou não tem certeza, a ferramenta faz a pergunta de sim ou não. Se ela já respondeu, repetir a pergunta não resolve: a saída é "Quanto
+você paga por 150 g?", e essa quantidade é guardada com o preço dela, sem conta por quilo. Se o leitor falha, valem as regras. Medido em 75 conversas,
+48 que têm de parar: Opus 5.5 e Sonnet 5.5 não deixaram passar nenhuma, e as 21 que nunca ajustaram a instrução saíram todas certas
+([resultado](../evals/results/leitura-por-peso/LEIA-ME.md)).
 
 Sem prova, a ferramenta recusa e entrega essa pergunta pronta, de sim ou não. O custo é uma pergunta a mais quando ela diz só "100 reais o kg".
 Preço por 100 g dispensa a pergunta, porque é assim que o balcão vende. "O quilo" ainda precisa estar ligado àquele preço, e não ao de outro item.

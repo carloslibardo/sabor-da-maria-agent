@@ -554,11 +554,8 @@ class Consultant:
             talk, at = self.evidence.exchanges(session), heard.index
             self._accept_proof(weighed.said_per(heard, price, *size, talk[at + 1 :], name, others))
             self._accept_proof(weighed.said_how_sold(talk, at, *size, sizes, name, others, price))
-            if not weighed.is_plain(talk, at, *size, sizes, name, others, price):
-                about = weighed.about(talk, at, *size, name, others, price)
-                self._reader_agrees(
-                    verifier.by_weight(talk, at, name, price, size, sizes, about), weighed.way_out(talk, at, *size, name)
-                )
+            reading = verifier.by_weight(talk, at, name, price, size, sizes, weighed.about(talk, name))
+            self._reader_agrees(reading, weighed.way_out(talk, at, *size, name))
         elif page:
             self._accept_proof(weighed.shown_by_weight(page, price, *size, sizes, name, others))
         kept = {"smallest": str(min(sizes)), "largest": str(max(sizes))} if sizes else {}
