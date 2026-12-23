@@ -100,7 +100,7 @@ PEPPER = [
 def test_seasoning_she_has_at_home_costs_nothing(ready):
     result = ready.escondidinho(ingredients=PEPPER)
     assert [b["pergunta"] for b in result["pendencias"]] == [
-        f"Você tem {name} em casa? Se não tiver, quanto custa e em que tamanho?" for name in ("pimenta-do-reino", "orégano")
+        f"Você tem {name} em casa?" for name in ("pimenta-do-reino", "orégano")
     ]
     ready.says("tenho pimenta sim, e orégano também tenho")
     ready.agent.pantry_update("s1", "pimenta-do-reino", quote="tenho pimenta sim", has_at_home=True)

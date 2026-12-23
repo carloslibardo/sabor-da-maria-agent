@@ -886,6 +886,19 @@ def test_the_calibration_of_the_kitchen_costs():
     assert all(q.kind == "kitchen_costs" and q.instructions == verifier.COSTS_INSTRUCTIONS for q in asked)
 
 
+EARLY = second_reading.load(second_reading.EARLY) + second_reading.load(second_reading.EARLY_UNSEEN)
+
+
+def test_the_calibration_of_the_yes_before_the_price():
+    kept = [c for c in EARLY if c["expect"] == "keep"]
+    assert len(EARLY) == len({c["id"] for c in EARLY}) and len(kept) > len(EARLY) / 2
+    asked = [second_reading.question(c)[0] for c in EARLY]
+    assert all(q.kind == "accept" and q.instructions == verifier.AFTER_A_YES and "<conversa>" in q.text() for q in asked)
+    routes = [second_reading.question(c)[1] for c in EARLY]
+    to_keep = [route for route, c in zip(routes, EARLY, strict=True) if c["expect"] == "keep"]
+    assert "accepts" not in to_keep and to_keep.count("reader") >= 10, "the reader has to be measured where it decides"
+
+
 def test_the_report_counts_the_purchases_by_weight_apart():
     run_ = graded("a", 1, True, True)
     run_["readings"] = [

@@ -26,7 +26,10 @@ _LINK = re.compile(rf"(\[[^\]]*\]\()?((?:https?://|\bwww\.|{_BARE})[^\s)\]>\"'*`
 UNOPENED = "(link que ainda preciso conferir)"
 REFUSALS = "refusals.jsonl"
 ARGUMENT_CHARS = 300
-RECALCULATE = "Sua resposta anterior citou um valor que não veio de ferramenta. Recalcule com as ferramentas e corrija."
+RECALCULATE = (
+    "Sua resposta anterior citou um valor que não veio de ferramenta. Recalcule com as ferramentas e corrija. "
+    "Se era só um exemplo, diga que ele não vale, sem escrever o número de novo."
+)
 logger = logging.getLogger(__name__)
 
 

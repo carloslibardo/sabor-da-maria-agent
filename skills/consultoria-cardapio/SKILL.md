@@ -29,7 +29,7 @@ O caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe 
 ## 4. Comprar o que falta
 
 - Mostre o que ela já tem, o que falta, quanto custa e quanto sobra dos R$ 80,00.
-- Pergunte preço e tamanho em uma frase só, e deixe outra pergunta para a próxima mensagem.
+- Faça as perguntas de `pergunte_agora`: preço e tamanho em uma frase só. O preço de um tempero só se pergunta na mensagem seguinte, se ela não tiver.
 - Se ela der o preço do quilo, guarde com `by_weight` e com os tamanhos que ela contou, em gramas ou ml. Não pergunte o preço do pacote:
   a conta vem pronta em `compra`. Se ela não contou o tamanho, pergunte só, com o nome do item, "Dá para comprar menos de 1 kg de parmesão?".
   Só pergunte quanto ela paga por uma quantidade menor se a ferramenta pedir: aí guarde essa quantidade com esse preço, sem `by_weight`.

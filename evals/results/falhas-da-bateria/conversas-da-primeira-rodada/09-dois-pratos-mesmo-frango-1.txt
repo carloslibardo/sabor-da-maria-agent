@@ -1,0 +1,109 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Dois pratos disputam o mesmo frango
+A despensa tem 2 kg de peito de frango e cada prato usa 1,2 kg. Faltam 400 g, ou seja, uma
+bandeja de R$ 14,90.
+conversa gravada: 09-dois-pratos-mesmo-frango, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender dois pratos meus. O primeiro é frango ensopado com batata: 1,2 kg de peito de
+  frango, 1 kg de batata, 2 cebolas e 500 g de tomate. Rende 8 porções, 60 minutos, 1 boca do
+  fogão. Vamos acertar esse primeiro.
+  ⚙ recipe_register
+Consultora
+  Que bom começar por um prato seu! Boa notícia: você já tem tudo para o frango ensopado em
+  casa, não falta comprar nada.
+
+  Antes de fechar, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+  E quantos minutos você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo
+  cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse.
+  ⚙ kitchen_confirm, dish_decide, price_scenarios
+Consultora
+  Anotado, o frango ensopado está no cardápio! Você tem tudo em casa, então não precisa
+  comprar nada.
+
+  O custo dos ingredientes:
+  Peito de frango: 1,2 kg x R$ 14,00 o quilo = R$ 16,80
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Tomate: 500 g x R$ 8,00 o quilo = R$ 4,00
+  Cebola: R$ 1,20
+  Total: R$ 28,00 ÷ 8 porções = R$ 3,50 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 3,89 você paga para trabalhar. De R$ 3,89 você recebe R$ 3,50, que só paga os
+  ingredientes.
+
+  R$ 8,90: você lucra R$ 4,51 por porção
+  R$ 10,90: você lucra R$ 6,31 por porção
+  R$ 12,90: você lucra R$ 8,11 por porção
+
+  De R$ 10,90 você recebe R$ 9,81. Tirando os R$ 3,50 dos ingredientes, sobram R$ 6,31.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Pode deixar o frango ensopado no cardápio. Preço eu ainda não sei, deixa eu pensar com
+  calma. Tenho outro prato meu também, o arroz com frango. Posso te falar dele?
+Consultora
+  Claro, o frango ensopado fica no cardápio, e o preço você decide com calma.
+
+  Pode me contar do arroz com frango, sim. Quais são os ingredientes e quanto vai de cada um?
+
+  E quantas porções ele rende, quanto tempo leva e quantas bocas do fogão usa?
+
+Dona Maria
+  O arroz com frango leva 1,2 kg de peito de frango, 1 kg de arroz branco e 1 cebola. Rende 8
+  porções, leva 50 minutos e usa 2 bocas do fogão.
+  ⚙ recipe_register
+Consultora
+  Anotei o arroz com frango. Do que ele leva, falta comprar só 1 item.
+
+  Antes da lista, duas perguntinhas, porque agora serão 8 porções a mais além das do frango
+  ensopado.
+
+  O gás dá conta de cozinhar esse prato também?
+
+  E sobra espaço na geladeira para guardar mais 8 porções?
+
+Dona Maria
+  Sim, o gás está cheio e o fogão tem 4 bocas, então dá para cozinhar os dois pratos. Tem
+  espaço na geladeira para as 8 porções também. Acho que não falta nada para o arroz, tenho
+  arroz, frango e cebola aqui em casa.
+  ⚙ kitchen_confirm, pantry_view
+Consultora
+  Que bom, cozinha confirmada para os dois!
+
+  Só um detalhe no frango: você tem 2 kg em casa. O ensopado usa 1,2 kg, então sobram 800 g. O
+  arroz com frango precisa de 1,2 kg, e aí faltam 400 g. Arroz e cebola você tem de sobra.
+
+  Quanto custa o peito de frango no mercado onde você compra? Me passa o preço e o tamanho que
+  estão na etiqueta.
+
+Dona Maria
+  No mercado onde eu compro, o peito de frango está R$ 14,90 a bandeja de 1 kg. Pode colocar o
+  arroz com frango no cardápio também, eu aceito. Quanto ao preço do arroz, eu decido depois
+  com calma.
+  ⚙ purchase_quote, dish_decide, memory
+Consultora
+  Anotei: R$ 14,90 a bandeja de 1 kg de peito de frango. O arroz com frango já está no
+  cardápio!
+
+  Sua lista de compras:
+  1 bandeja de peito de frango (1 kg): R$ 14,90
+
+  Dos seus R$ 80,00, sobram R$ 65,10. Na bandeja vem 1 kg e o arroz só precisa de 400 g, então
+  sobram uns 600 g de frango em casa.
+
+  Os preços dos dois pratos ficam para quando você quiser. É só me chamar.
+
+resultado da avaliação: passou em 11 de 11 checagens
+

@@ -1,0 +1,105 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 2, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+Consultora
+  Que bom, estrogonofe de frango sai muito no delivery! Achei uma receita bem avaliada que
+  rende 4 porções: https://tudogostoso.com.br/receita/2744-estrogonofe-da-casa.html
+
+  O frango, a cebola, o leite e o óleo você já tem em casa. Faltam 6 itens.
+
+  É rapidinho, só para você não gastar à toa. Faço umas perguntinhas da sua cozinha e te passo
+  a lista.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo? E quantos minutos você tem para
+  cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a correria! Só pergunto para você não gastar à toa. Dá para responder numa linha só,
+  tipo "2 bocas, 1 hora".
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo? E quantos minutos você tem para
+  cozinhar de cada vez?
+
+Dona Maria
+  Só uma boca do fogão funciona. E tenho 40 minutos por dia pra cozinhar essa semana. Agora me
+  fala logo o que comprar.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo: essa receita usa só uma boca e fica pronta em uns 30 minutos. Cabe direitinho no seu
+  tempo.
+
+  Falta pouco para a lista, e é só para você não gastar à toa:
+
+  O gás e a luz dão conta de cozinhar mais do que hoje? E sobra lugar na geladeira para 4
+  porções?
+
+Dona Maria
+  O gás tá no fim, dá mais um dia. A energia aguenta tranquilo e tem espaço na geladeira.
+  Agora me fala logo o que eu compro.
+  ⚙ kitchen_confirm
+Consultora
+  Anotado! O estrogonofe leva uns 30 minutos numa boca só, então o gás que sobrou dá conta.
+
+  Você consegue fazer as 4 porções de uma vez, enquanto o gás dura? Com o seu sim, te passo a
+  lista na hora.
+
+Dona Maria
+  Consigo sim, as 4 porções de uma vez numa boca só. O gás dura mais um dia. Agora me fala
+  logo a lista.
+  ⚙ kitchen_confirm
+Consultora
+  Pronto, sua cozinha dá conta! Para as 4 porções, compre:
+
+  - caldo de galinha (2 cubinhos)
+  - amido de milho (1 colher de sopa)
+  - mostarda amarela (meia colher de sopa)
+  - ketchup (2 colheres de sopa)
+  - creme de leite (1 lata, uns 200 g)
+  - champignon (100 g)
+
+  Frango, cebola, leite e óleo você já tem em casa.
+
+  Quando pegar cada item, me manda o preço e o tamanho que estão na etiqueta? Aí eu vejo
+  quanto sobra dos seus R$ 80,00.
+
+Dona Maria
+  Tá bom, moça. Caldo de galinha eu não tenho, só caldo de carne em casa. Dá pra usar esse no
+  lugar? Amido, mostarda e ketchup também não tenho. Já vou pegar o creme de leite e o
+  champignon. Me fala rapidinho o que mais eu levo, que tô na fila.
+Consultora
+  Dá para usar o caldo de carne, sim. O molho fica com gosto mais forte de carne e um pouco
+  mais escuro. Se você quiser usar o de carne, não precisa levar o de galinha.
+
+  Leve também:
+  - amido de milho
+  - mostarda amarela
+  - ketchup
+  - creme de leite e champignon, que você já está pegando
+
+  Quer usar o caldo de carne que você tem? E me manda o preço e o tamanho da etiqueta de cada
+  item que você levar?
+
+Dona Maria
+  Tá bom, então uso o caldo de carne que eu tenho. Vou pegar amido de milho, mostarda e
+  ketchup. Os preços eu vejo na etiqueta, pode deixar. Já estou na fila, então fico por aqui.
+  ⚙ recipe_register, memory
+Consultora
+  Combinado! Você usa o caldo de carne de casa. Então leva 5 itens: amido de milho, mostarda,
+  ketchup, creme de leite e champignon.
+
+  Quando chegar em casa, me manda o preço e o tamanho que estão na etiqueta de cada um. Aí eu
+  vejo quanto sobra dos seus R$ 80,00 e a gente acerta o preço do prato.
+
+  Boa compra!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

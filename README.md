@@ -163,7 +163,8 @@ A lista completa, com o código e o teste de cada uma, está em [docs/guardrails
 | **Aprovadas em tudo** | **20 de 25** (intervalo de 95%: 61% a 91%) |
 
 Das cinco reprovadas, uma é defeito do cenário. As outras são do agente e das regras dele: um preço inventado como exemplo, que o aviso pegou; um prato que
-ela já tinha aceitado e que ficou de fora quando o preço chegou; quatro opções de preço numa mensagem; e três perguntas em outra. [Cada falha](evals/results/bateria-final/LEIA-ME.md). A nota em
+ela já tinha aceitado e que ficou de fora quando o preço chegou; quatro opções de preço numa mensagem; e três perguntas em outra. [Cada falha](evals/results/bateria-final/LEIA-ME.md). As quatro foram
+corrigidas, e os mesmos cenários, com três conversas cada, passaram em [10 de 12](evals/results/falhas-da-bateria/LEIA-ME.md). A nota em
 tudo não se compara com as de baixo, porque a pergunta da linguagem simples foi reescrita antes desta bateria. Sem ela são 21 de 25.
 
 **A bateria maior,** com três conversas por cenário e três modelos, é a de 20 de dezembro, no commit `d35d1f6`, toda pela
@@ -210,7 +211,7 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.926 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 3.017 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade | 18 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
@@ -236,20 +237,23 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   antiga, mas português falado tem mais jeitos do que qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo. A segunda
   leitura por modelo tira só dois tipos de recusa cautelosa; as outras ainda repetem pergunta de vez em quando. Ver
   [docs/guardrails.md](docs/guardrails.md#como-a-prova-funciona).
-- **A segunda leitura não é determinística.** Foi medida em 48 frases, e não levantou nenhuma recusa que devia ficar, mas é um modelo. O mesmo vale
-  para o sim aos gastos da cozinha, medido em 130 respostas.
+- **A segunda leitura não é determinística.** Foi medida em 48 frases e em 50 conversas em que o sim veio antes do preço, e não levantou nenhuma
+  recusa que devia ficar, mas é um modelo. O mesmo vale para o sim aos gastos da cozinha, medido em 130 respostas.
 - **A resposta demora.** A mediana foi de 12 segundos na última bateria e de 20 na anterior, e uma resposta com pesquisa na internet pode passar de
   um minuto.
 - **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um.
-- **O rastro ao vivo não foi conferido de ponta a ponta.** O plugin oficial do Langfuse instala e carrega, mas nenhuma conversa ao vivo foi vista no
-  painel. O que foi conferido é o envio das conversas das avaliações.
+- **O rastro ao vivo foi conferido só na própria máquina.** Quatro conversas chegaram ao Langfuse local, com modelo, ferramentas e tokens. Com a
+  máquina sobrecarregada, uma chamada e uma resposta inteira se perderam sem aviso. O perfil sai com o rastro desligado.
 - **Medidas caseiras viram gramas por uma tabela média.** O valor aparece como estimado.
 - **O perfil atende uma cozinha.** Duas pessoas no mesmo perfil dividem a mesma despensa.
 - **O avaliador é um modelo, e os rótulos são de uma pessoa só.** A pergunta da linguagem simples foi reescrita em 23 de dezembro, com
   [casos novos](evals/results/linguagem-simples/LEIA-ME.md). Só a bateria de 23 de dezembro usa a nova. As outras notas deste README são da antiga,
   mais dura, e não se comparam.
 - **Um fato errado passou pela prova.** Em 1 de 63 conversas com o Opus, "O gás dura esse dia" foi gravado como gás que dá conta. A regra foi
-  apertada depois, com teste. Outras frases assim devem existir.
+  apertada depois, com teste. Em 23 de dezembro apareceu outra, ainda aberta: "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair
+  daqui" foi gravado como gás que ela já tem.
+- **Um sim claro ainda pode ser recusado.** "Pode sim, moça! Coloca a carne de panela", com "45 minutos antes da escola" na mesma fala, foi lido
+  como "quero ver outra coisa antes", e o agente perguntou de novo.
 - **Só o Opus tem três conversas por cenário, e no código de 20 de dezembro.** O código mudou depois, e as três baterias seguintes têm uma por
   cenário. Sonnet, Haiku e a versão só com prompt têm uma.
 

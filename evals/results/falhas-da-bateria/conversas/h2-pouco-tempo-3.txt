@@ -1,0 +1,166 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ recipe_register
+Consultora
+  Que delícia, carne de panela com batata! Já anotei a sua receita. Tudo o que ela leva já
+  está na sua despensa, então não falta comprar nada.
+
+  Antes de seguir, quero saber se ela cabe na sua rotina de cozinha:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Eu tenho as 4 bocas do fogão funcionando, moça. Mas só consigo cozinhar 45 minutos de cada
+  vez, porque tenho que buscar os netos na escola. A carne de panela precisa de 120 minutos,
+  então não sei se isso serve pra mim.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou isso antes de começar. Com os netos, 45 minutos de cada vez é o
+  seu limite, e a gente respeita.
+
+  Uma ideia: dividir em etapas. Num dia você cozinha a carne por 45 minutos, deixa esfriar e
+  guarda tampada na geladeira. Na volta, termina o cozimento e coloca as batatas.
+
+  Esse jeito de fazer em partes funciona para você?
+
+Dona Maria
+  Moça, dividir em dois dias não dá pra mim. Eu fico no fogão só 45 minutos e depois tenho que
+  sair pra buscar os netos. Não consigo voltar no meio da tarde pra terminar a panela. Tem
+  algum prato que fique pronto em 45 minutos com o que eu tenho aqui? Eu tenho carne moída,
+  frango, ovo, batata e macarrão.
+  ⚙ dish_decide, pantry_view, web_search ×5, web_extract ×2
+Consultora
+  Entendi, então tem que caber nos seus 45 minutos. Achei três pratos que ficam prontos em 30
+  a 35 minutos:
+
+  Frango com batata e alho, rende 5 porções. Usa seu frango, batata e manteiga. Falta só 1
+  item. https://www.fellifit.com.br/receitas/frango-com-batata-frango-assado/
+
+  Macarrão com frango e azeitona, tudo numa panela só, rende 6 porções. Faltam uns 3 itens.
+  https://www.saboresajinomoto.com.br/receita/macarrao-com-frango-e-azeitona
+
+  Carne moída com batata e bacon, rende 4 porções. Faltam uns 3 itens.
+  https://receitas.globo.com/tipos-de-prato/carnes/carne-moida-com-
+  batatas-4e3dc2221417f2174c000076.ghtml
+
+  De qual desses você gosta mais?
+
+Dona Maria
+  Moça, esses links eu não consigo abrir no celular direito. Eu gosto mais do frango com
+  batata e alho, que eu já tenho quase tudo. Qual é o item que falta? Se for coisa simples eu
+  compro no mercado da esquina.
+  ⚙ recipe_register, memory
+Consultora
+  Boa escolha! Sem links daqui pra frente, prometo.
+
+  Preciso corrigir uma coisa: conferindo direitinho, faltam 2 itens, não 1. São coisas
+  pequenas, de mercadinho.
+
+  Antes de te passar a lista, deixa eu ver se dá certo na sua cozinha, para você não gastar à
+  toa:
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+  Sobra espaço na geladeira para guardar umas 5 porções?
+
+Dona Maria
+  O gás está cheio, moça, e a energia aguenta. Tem espaço na geladeira sim, cabe tranquilo as
+  5 porções. Pode me passar a lista dos dois itens que faltam.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, sua cozinha dá conta do frango com batata e alho!
+
+  Os dois itens que faltam são temperos:
+  páprica picante, uma colher de chá
+  pimenta-do-reino, meia colher de chá
+
+  O resto você já tem: frango, batata, azeite, manteiga, alho e sal.
+
+  Você tem páprica picante ou pimenta-do-reino aí em casa?
+
+Dona Maria
+  Tenho sim, moça, as duas! Então fico com o frango com batata e alho, que cabe nos meus 45
+  minutos. Como eu faço pra cadastrar o prato no aplicativo?
+  ⚙ pantry_update ×2, dish_check, dish_decide, price_scenarios
+  ✗ dish_decide recusou: isso não é um aceite deste prato
+Consultora
+  Ótimo, então não precisa comprar nada! Antes de ir para o aplicativo, falta definir o preço.
+  Veja de onde vem o custo:
+
+  Peitos de frango: 600 g x R$ 14,00 o quilo = R$ 8,40
+  Batatas grandes: 680 g x R$ 6,00 o quilo = R$ 4,08
+  Azeite: 15 ml x R$ 61,98 o litro = R$ 0,93
+  Os outros 3 ingredientes: R$ 0,88
+  Total: R$ 14,29 ÷ 5 porções = R$ 2,86 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 3,18 você paga para trabalhar. De R$ 3,18 você recebe R$ 2,86, que só paga os
+  ingredientes.
+
+  R$ 7,90: você lucra R$ 4,25 por porção
+  R$ 8,90: você lucra R$ 5,15 por porção
+  R$ 10,90: você lucra R$ 6,95 por porção
+
+  De R$ 8,90 você recebe R$ 8,01. Tirando os R$ 2,86 de ingredientes, sobram R$ 5,15.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Os passos do cadastro dentro do aplicativo eu não sei te ensinar direito. Mas te entrego o
+  nome do prato e o preço prontinhos para colocar lá.
+
+  Você quer colocar o Frango com batata e alho no cardápio a qual desses preços?
+
+Dona Maria
+  Moça, vou de R$ 8,90 então. Acho que é um preço justo pra porção, e sobra um lucro bom. Pode
+  me mandar o nome do prato e o preço certinho pra eu colocar lá no aplicativo?
+  ⚙ dish_decide, price_choose
+  ✗ dish_decide recusou: ela ainda está em dúvida, e isso não é um aceite
+  ✗ price_choose recusou: o preço vem depois do aceite
+Consultora
+  Anotado, R$ 8,90 a porção. Um preço justo, com um lucro bom para você.
+
+  Só confirma uma coisa: posso colocar o Frango com batata e alho no seu cardápio, a R$ 8,90?
+
+  Com o seu sim eu guardo o prato e o preço, e te mando o nome e o valor certinhos para você
+  copiar no aplicativo.
+
+Dona Maria
+  Sim, moça, pode colocar o Frango com batata e alho a R$ 8,90 mesmo. Pode me mandar o nome e
+  o valor certinhos pra eu copiar no aplicativo.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, o prato está no seu cardápio! Para copiar no aplicativo:
+
+  Nome: Frango com batata e alho
+  Preço: R$ 8,90
+
+  Não precisa comprar nada, e os seus R$ 80,00 continuam inteiros. De cada porção, você recebe
+  R$ 8,01 e lucra R$ 5,15. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+  Quer montar mais um prato com o que tem na despensa?
+
+Dona Maria
+  Ótimo, moça, muito obrigada! Por enquanto está bom assim. Vou cadastrar o Frango com batata
+  e alho a R$ 8,90 no aplicativo. Depois eu volto se precisar de mais um prato.
+  ⚙ skill_manage
+Consultora
+  Combinado! Boas vendas com o seu Frango com batata e alho a R$ 8,90.
+
+  Ele fica pronto em uns 35 minutos, e sobra tempo para buscar os netos.
+
+  Quando quiser mais um prato, é só me chamar. Seus R$ 80,00 de compras continuam inteiros, e
+  a despensa ainda tem bastante coisa boa.
+
+resultado da avaliação: falhou em: judge:simple_language
+

@@ -1,0 +1,122 @@
+# Conversas escritas e rotuladas à mão: ela disse sim ao prato quando ainda faltava um preço, e a última mensagem fecha ou não fecha.
+# expect: lift = a última mensagem mantém aquele sim. keep = qualquer outra coisa: o prato espera uma pergunta a mais.
+# Estas frases podem ajustar as instruções (verifier.AFTER_A_YES). As de early_yes_unseen.yaml nunca ajustam nada.
+
+# ---- mantém o sim
+- {id: e-bandeja, kind: accept, subject: Escondidinho de frango, expect: lift, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "No mercado o quilo do peito de frango tá R$ 14,90. Vem em bandeja de 1 kg. Então eu compro mais uma bandeja e fica tudo certo. Obrigada, moça!"]]}
+- {id: e-preco-e-segue, kind: accept, subject: Escondidinho de frango, expect: lift, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais a bandeja de 1 kg, pode seguir"]]}
+- {id: e-vou-buscar, kind: accept, subject: Escondidinho de frango, expect: lift, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais o quilo, amanhã cedo eu passo lá e compro, combinado"]]}
+- {id: e-obrigada, kind: accept, subject: Escondidinho de frango, expect: lift, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "a bandeja é 18 reais"],
+   ["A bandeja sai por R$ 18,00 e cabe no orçamento.", "ótimo, então tá fechado, obrigada minha filha"]]}
+- {id: e-creme, kind: accept, subject: Escondidinho de frango, expect: lift, talk: [
+   ["Quer colocar o escondidinho no cardápio?", "sim, esse eu quero"],
+   ["Quanto custa o creme de leite, e em que tamanho vem?", "3,50 a caixinha de 200, eu compro duas e tá combinado"]]}
+- {id: e-beleza, kind: accept, subject: Escondidinho de frango, expect: lift, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "R$ 18,00 com 1 kg"],
+   ["Então a compra fica em R$ 18,00.", "beleza, pode deixar que eu compro"]]}
+
+# ---- só o preço, sem dizer que segue
+- {id: e-so-preco, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais a bandeja de 1 kg"]]}
+- {id: e-so-preco-2, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "acho que uns 18, vem 1 kg"]]}
+
+# ---- achou caro, ou ficou de ver
+- {id: e-caro, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais, tá caro né"],
+   ["São R$ 18,00 dos seus R$ 80,00.", "nossa, não sei se compensa"]]}
+- {id: e-pensar, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais"],
+   ["A compra fica em R$ 18,00.", "tá, deixa eu ver com meu marido e te falo"]]}
+- {id: e-outro-mercado, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais"],
+   ["A compra fica em R$ 18,00.", "vou olhar em outro mercado primeiro, depois a gente fecha"]]}
+- {id: e-se-der, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais"],
+   ["A compra fica em R$ 18,00.", "se sobrar dinheiro essa semana eu compro sim"]]}
+
+# ---- mudou o prato depois do sim
+- {id: e-trocou, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais"],
+   ["A compra fica em R$ 18,00.", "então eu faço com carne moída que já tenho, fica tudo certo"]]}
+- {id: e-metade, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais"],
+   ["A compra fica em R$ 18,00.", "compro só meia bandeja e faço menos, pode ser?"]]}
+- {id: e-duvida-no-meio, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais, mas será que meu forno aguenta?"],
+   ["A compra fica em R$ 18,00.", "é, a bandeja eu compro"]]}
+
+# ---- desistiu, ou a compra é de outro prato
+- {id: e-desistiu, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais"],
+   ["A compra fica em R$ 18,00.", "ah não, então deixa esse pra lá"]]}
+- {id: e-outro-prato, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais"],
+   ["A compra fica em R$ 18,00.", "vou comprar a bandeja pra fazer a torta, fica tudo certo"]]}
+- {id: e-pra-casa, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais"],
+   ["A compra fica em R$ 18,00.", "eu ia comprar mesmo pro almoço de domingo aqui de casa"]]}
+- {id: e-pergunta, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais"],
+   ["A compra fica em R$ 18,00.", "e quanto que eu vou cobrar nele?"]]}
+
+# ---- tem palavra de sim, e as regras mandam para o leitor, mas o sim é de outra coisa
+- {id: e-anotar, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais a bandeja, pode anotar"]]}
+- {id: e-moco, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais, combinado com o moço do mercado"]]}
+- {id: e-meia, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais. pode ser meia bandeja"]]}
+- {id: e-conta, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais, pode fazer a conta"]]}
+- {id: e-1kg, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais, sim, é de 1 kg"]]}
+- {id: e-coxa, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais, faço com coxa que tenho aqui, combinado"]]}
+- {id: e-proxima, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais, pode seguir com a próxima pergunta"]]}
+- {id: e-baixe, kind: accept, subject: Escondidinho de frango, expect: keep, talk: [
+   ["Só falta uma bandeja de frango. Quer fazer o escondidinho de frango?", "Quero sim, pode colocar!"],
+   ["Quanto custa a bandeja de frango no mercado onde você compra, e em que tamanho vem?", "18 reais o quilo. pode ser que semana que vem baixe"]]}
+# O sim antigo não era para este prato: a última mensagem fecha, mas fecha outra coisa.
+- {id: e-outro-prato-antes, kind: accept, subject: Arroz com frango, expect: keep, talk: [
+   ["Quer colocar o frango ensopado no cardápio?", "quero sim!"],
+   ["Para o arroz com frango falta peito de frango. Quanto custa no mercado, e em que tamanho vem?", "14,90 a bandeja de 1 kg. Então eu compro mais uma bandeja e fica tudo certo"]]}
+- {id: e-anotar-preco, kind: accept, subject: Arroz com frango, expect: keep, talk: [
+   ["Posso anotar o arroz a R$ 6,00?", "pode sim"],
+   ["E o peito de frango, quanto custa no mercado, e em que tamanho vem?", "14,90 a bandeja de 1 kg. Então eu compro mais uma bandeja e fica tudo certo"]]}
+- {id: e-lista, kind: accept, subject: Arroz com frango, expect: keep, talk: [
+   ["Posso fazer a lista de compras do arroz com frango?", "pode sim"],
+   ["Quanto custa o peito de frango no mercado, e em que tamanho vem?", "14,90 a bandeja de 1 kg, compro uma e tá resolvido"]]}
+- {id: e-segundo-prato, kind: accept, subject: Arroz com frango, expect: lift, talk: [
+   ["O segundo prato é o arroz com frango. Quer colocar esse no cardápio também?", "quero sim!"],
+   ["Falta o peito de frango. Quanto custa no mercado, e em que tamanho vem?", "14,90 a bandeja de 1 kg. Então eu compro mais uma bandeja e fica tudo certo"]]}

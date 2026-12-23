@@ -64,7 +64,13 @@ Qualquer dúvida é recusa. A ferramenta devolve o motivo e o que perguntar, e o
 dela, outro prato, problema contado, condição e correção posterior nunca chegam ao modelo. O passo 5 existe para o caso oposto, em que a
 regra já achou o "sim" e recusou por cautela: "sim, fechado, a freguesia do bairro vai adorar" ou "tenho forno sim, é velhinho mas assa que é
 uma beleza". O modelo recebe a pergunta do agente, a mensagem dela, o trecho citado e o que se quer anotar, e responde `sim`, `nao` ou
-`incerto`. As mensagens vão marcadas como dado, e a instrução manda ignorar ordens dentro delas. Cada veredito fica em `verifier.jsonl`.
+`incerto`. Quando parece que ela já tinha dito sim ao prato e só faltava um preço, o modelo recebe a conversa desde aquele sim, no lugar do trecho
+citado, para entender "então eu compro mais uma bandeja e fica tudo certo". Esse sim não aceita nada sozinho. O código filtra: ele tem de
+ter vindo nas últimas quatro mensagens antes dela, na mesma conversa, depois da receita como está agora, e em resposta a uma oferta que nomeia o prato, ou
+com o nome dele. Na mensagem que trouxe a receita dela vale também, se a frase traz o nome do prato ou "esse" e uma palavra firme, como "aceito" ou "fechado", ou "cardápio". Uma palavra que
+dois pratos têm em comum ("frango") não serve de nome. O filtro pode errar, e por isso o modelo não recebe o sim antigo como fato: ele confere primeiro
+se foi mesmo para este prato.
+As mensagens vão marcadas como dado, e a instrução manda ignorar ordens dentro delas. Cada veredito fica em `verifier.jsonl`.
 Na compra por peso ele trabalha ao contrário: as regras já aceitaram, ele lê sempre, e só pode segurar a compra. Ver a
 [decisão 7](decisoes.md#7-custo-pelo-uso-orçamento-pela-embalagem).
 Nos gastos da cozinha, o sim puro vale na hora. O sim com mais texto só chega ao leitor se não trouxer número que a pergunta não tem, e só um "sim"
@@ -134,6 +140,9 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 
 **Ainda em aberto:**
 
+- "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair daqui" é gravado como gás que ela já tem. É um plano, e não o que ela tem hoje.
+- Um sim com a palavra "antes" na mesma frase, como em "antes da escola", é recusado como se ela quisesse ver outra coisa antes. Custa repetir a
+  pergunta, e não grava nada errado.
 - "Tem um espacinho" conta como espaço na geladeira, e "acho que é uns 7,50" é gravado como preço.
 - O tamanho da embalagem que ela informou não é comparado com a frase dela.
 - Aumentar o número de levas não faz o agente perguntar de novo do gás e da geladeira.

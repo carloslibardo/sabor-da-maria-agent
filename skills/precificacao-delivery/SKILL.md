@@ -31,8 +31,10 @@ R$ X. Posso colocar o <prato> no cardápio?" Não termine em "fez sentido?": ela
 
 - Preço mais baixo ajuda a vender as primeiras unidades. Preço mais alto dá folga para gás e embalagem.
 - Se ela perguntar qual você escolheria, dê uma opinião com um motivo e devolva a decisão.
-- Se ela disser o preço dela antes de ver as opções ("vou vender a 28"), guarde o que ela escolheu e mostre, na mesma mensagem, as opções de
-  `price_scenarios` sem o campo `prices`, uma linha para cada, para ela comparar. Não peça para escolher de novo: diga que ela pode mudar.
+- Nunca mais de três preços na mesma mensagem, contando o dela.
+- Se ela disser o preço dela antes de ver as opções ("vou vender a 28"), guarde o que ela escolheu e chame `price_scenarios` uma vez só, com esse
+  preço em `prices`. Na mesma mensagem, mostre o dela e os de `para_comparar`, uma linha para cada. Não peça para escolher de novo: diga que ela
+  pode mudar.
   Se a ferramenta recusar o preço, siga "Guardar" abaixo. Se ela pedir o aceite, mostre as opções junto com essa pergunta.
 - "E se eu cobrar 20?" ainda não é escolha: mostre com `price_scenarios` e o campo `prices`, que não guarda nada.
 - Se ela souber quanto os vizinhos cobram, compare. Não invente preço de concorrente.

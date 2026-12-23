@@ -270,7 +270,7 @@ def test_the_question_shows_every_number_and_saves_nothing(accepted):
         "- gás: botijão de 13 kg por R$ 120,00",
         "- luz: conta de R$ 190,00 com 200 kWh",
         "- forno: a gás",
-        "- do dinheiro das compras, R$ 44,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50",
+        "- dos R$ 80,00 das compras, R$ 44,50 já têm destino e sobram R$ 35,50",
         "",
         "Está certo?",
     ]
@@ -412,7 +412,10 @@ def test_a_budget_that_changed_after_the_question_is_asked_again(accepted):
     with accepted.store.change("test", {}) as state:
         state["dishes"][DISH]["status"] = "considering"
     again = accepted.agent.kitchen_costs("s1", **call, confirmed=True)
-    assert again["guardado"] is False and "R$ 35,00 de R$ 80,00" in again["pergunte_assim"]
+    assert (
+        again["guardado"] is False
+        and "dos R$ 80,00 das compras, R$ 35,00 já têm destino e sobram R$ 45,00" in again["pergunte_assim"]
+    )
 
 
 def test_a_yes_to_the_costs_answers_nothing_else(accepted):
@@ -568,7 +571,7 @@ def test_every_effect_on_the_plan_has_its_line(accepted):
     assert lines[1:-2] == [
         "- marmita: pacote com 50 por R$ 20,00. Você comprou 1 com o dinheiro das compras: R$ 20,00",
         "- sai da lista de compras: 2 x marmita com 100 a R$ 35,00, total R$ 70,00",
-        "- do dinheiro das compras, R$ 24,50 de R$ 80,00 já têm destino, e antes eram R$ 74,50",
+        "- dos R$ 80,00 das compras, R$ 24,50 já têm destino e sobram R$ 55,50",
     ]
     left = accepted.agent.kitchen_costs("s1", prices=[pack(35, 100, "bought")])["pergunte_assim"]
     assert "Você comprou 1 com o dinheiro das compras: R$ 35,00\n" in left
@@ -604,7 +607,7 @@ def test_packaging_already_paid_leaves_the_portion_and_stays_spent(accepted):
     question = accepted.agent.kitchen_costs("s1", remove=["marmita"])["pergunte_assim"]
     assert (
         "- marmita: você não usa mais, e não entra na conta de cada porção\n" in question
-        and "R$ 64,50 de R$ 80,00 já têm destino, como antes" in question
+        and "dos R$ 80,00 das compras, R$ 64,50 já têm destino e sobram R$ 15,50" in question
     )
     result = confirms(accepted, remove=["marmita"])
     assert result["pratos"][0]["contas"] == []
@@ -671,7 +674,7 @@ def test_a_corrected_purchase_gives_its_pack_back_to_the_plan(accepted):
         "- apago a compra de 1 x marmita com 50 a R$ 20,00, total R$ 20,00, porque ela não aconteceu",
         "- marmita: pacote com 50 por R$ 18,00. Você comprou 1 com o dinheiro das compras: R$ 18,00",
         "- falta comprar com o dinheiro das compras: 1 x marmita com 50 a R$ 18,00, total R$ 18,00",
-        "- do dinheiro das compras, R$ 40,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50",
+        "- dos R$ 80,00 das compras, R$ 40,50 já têm destino e sobram R$ 39,50",
     ]
     confirms(accepted, **call)
     assert committed(accepted) == "R$ 40,50"
@@ -724,7 +727,7 @@ def test_a_pack_that_becomes_missing_has_its_line(accepted):
     confirms(accepted, prices=[pack(5, 4, "bought")])
     assert asks_her(accepted, undo=["c1"])[1:] == [
         "- falta comprar com o dinheiro das compras: 1 x marmita com 4 a R$ 5,00, total R$ 5,00",
-        "- do dinheiro das compras, R$ 14,50 de R$ 80,00 já têm destino, como antes",
+        "- dos R$ 80,00 das compras, R$ 14,50 já têm destino e sobram R$ 65,50",
     ]
 
 

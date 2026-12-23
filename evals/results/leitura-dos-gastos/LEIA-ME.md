@@ -7,7 +7,7 @@ Medida em 23 de dezembro de 2026 com `python -m evals.second_reading --auth clau
 | `kitchen_costs.yaml`, que ajustou a instrução ou a pergunta | 69 | 43 | 0 | 0 |
 | `kitchen_costs_unseen.yaml`, que nunca mudou nada | 61 | 37 | 0 | 0 |
 
-- São duas rodadas iguais, com o mesmo resultado nas duas. `report.md` é uma delas.
+- São duas rodadas iguais, com o mesmo resultado nas duas.
 - O número que vale é o da segunda lista. Zero em 37 ainda permite uma taxa real de erro de até uns 8%, com 95% de confiança.
 - Das 50 confirmações, no máximo uma por rodada ficou sem aceitar. Isso custa uma pergunta a mais.
 - As 22 primeiras respostas da segunda lista entraram no mesmo commit da primeira medida, então a ordem não dá para conferir. As outras entraram em um
@@ -22,3 +22,6 @@ Medida em 23 de dezembro de 2026 com `python -m evals.second_reading --auth clau
    segunda lista que ele errou passou para a primeira.
 4. A pergunta ficou mais curta, sem "e esse dinheiro volta", que a linha seguinte já conta. As duas rodadas da tabela são com ela. As duas anteriores
    também não aceitaram nada sem dever.
+5. A linha do orçamento mudou depois da tabela: era "do dinheiro das compras, R$ 26,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50", e em uma
+   conversa a cliente simulada disse que o "antes eram" confundiu. Agora diz quanto sobra. As 130 respostas foram medidas de novo com a linha nova, uma vez
+   e só com o Opus: 0 de 80 aceitas sem dever, e 50 de 50 confirmações. `report.md` é essa medida.

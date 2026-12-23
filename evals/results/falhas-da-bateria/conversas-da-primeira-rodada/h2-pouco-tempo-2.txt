@@ -1,0 +1,158 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 2, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom, carne de panela com batata sempre vende bem no almoço! Você já tem tudo em casa.
+  Não falta comprar nada.
+
+  Antes de fechar, quero conhecer um pouco a sua cozinha:
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Uso as 4 bocas do fogão, todas funcionam direitinho. Mas eu só consigo cozinhar 45 minutos
+  de cada vez, porque busco meus netos na escola. Não posso deixar panela no fogo sozinha. Dá
+  pra fazer a carne de panela nesse tempo?
+  ⚙ kitchen_confirm
+Consultora
+  Do jeito que você faz hoje, não dá. São 120 minutos no fogo e você tem 45. Ainda bem que
+  vimos isso antes, e você está certa de não deixar a panela sozinha.
+
+  Uma saída é dividir em etapas. Você cozinha a carne num período, desliga e guarda na
+  geladeira. No período seguinte, termina com a batata. Se não fizer sentido para você, a
+  gente procura outro prato.
+
+  Dividir em etapas funciona na sua rotina?
+
+Dona Maria
+  Dividir até dá, mas eu teria que ficar na cozinha em cada etapa, de 45 minutos em 45
+  minutos. Essa carne de panela fica boa se eu guardar e esquentar de novo no dia seguinte?
+  Porque se for pra fazer em três dias, aí complica pra mim.
+Consultora
+  Fica boa, sim. Carne de panela costuma ficar até mais gostosa no dia seguinte, porque pega o
+  tempero. Só esfrie rápido, guarde na geladeira e ponha a batata só na última etapa, para não
+  desmanchar.
+
+  Sobre os dias, 120 minutos dá três etapas de 45. Se der para fazer duas no mesmo dia, ficam
+  só dois dias.
+
+  Você consegue cozinhar duas vezes no mesmo dia, antes e depois de buscar seus netos?
+
+  E você tem panela de pressão? Com ela, a carne costuma ficar pronta bem mais rápido.
+
+Dona Maria
+  Duas vezes no mesmo dia até consigo, moça, mas é corrido. Antes de buscar os netos dá para
+  cozinhar 45 minutos, e depois de voltar mais 45. Não tenho panela de pressão, não. Só panela
+  comum mesmo.
+Consultora
+  Então dá para fazer em dois dias:
+
+  Dia 1, antes da escola: 45 minutos de carne.
+  Dia 1, depois da escola: mais 45 minutos. Esfria e vai para a geladeira.
+  Dia 2: os últimos 30 minutos, já com a batata.
+
+  Sei que fica corrido. Se pesar demais, eu procuro outro prato que caiba em 45 minutos, sem
+  problema nenhum.
+
+  Esse plano de dois dias funciona para você?
+
+Dona Maria
+  Funciona sim, moça. Dia 1 eu faço 45 minutos antes da escola e mais 45 depois. Dia 2 eu
+  termino com a batata. É corrido, mas dá para mim. Pode colocar no aplicativo assim.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, anotei o plano de dois dias.
+
+  Agora, mais duas coisinhas para você não ter surpresa:
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+  Sobra espaço na geladeira para a panela do dia 1 e depois para as 6 porções?
+
+Dona Maria
+  O gás está cheio e a energia aguenta sim, moça. Tem bastante espaço na geladeira, dá para
+  guardar a panela do dia 1 e depois as 6 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta de tudo.
+
+  Você já tem todos os ingredientes em casa, então não precisa comprar nada. Os R$ 80,00
+  continuam livres.
+
+  O custo dos ingredientes fica em R$ 34,24 no prato inteiro, ou R$ 5,71 por porção.
+
+  Quer colocar a carne de panela com batata no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a carne de panela com batata no cardápio, do jeito que
+  combinamos: dia 1 são 45 minutos antes da escola e mais 45 depois, e no dia 2 eu termino com
+  a batata.
+  ⚙ dish_decide, price_scenarios
+  ✗ dish_decide recusou: ela quer ver outra coisa antes, e isso não é um aceite
+Consultora
+  Que bom! Antes de colocar no cardápio, falta o preço. Veja a conta:
+
+  Carne de panela: 1 kg x R$ 23,20 o quilo = R$ 23,20
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Tomate: 480 g x R$ 8,00 o quilo = R$ 3,84
+  Cebola: R$ 1,20
+  Total: R$ 34,24 ÷ 6 porções = R$ 5,71 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 6,35 você paga para trabalhar. De R$ 6,35 você recebe R$ 5,71, que só paga os
+  ingredientes.
+
+  Três opções:
+  R$ 14,90: você lucra R$ 7,70 por porção
+  R$ 17,90: você lucra R$ 10,40 por porção
+  R$ 20,90: você lucra R$ 13,10 por porção
+
+  De R$ 17,90 você recebe R$ 16,11. Tirando os R$ 5,71 dos ingredientes, sobram R$ 10,40.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Por qual desses preços você quer colocar a carne de panela com batata no cardápio?
+
+Dona Maria
+  Quero o de R$ 17,90, moça. Acho que é um preço justo pro almoço, e eu ainda consigo ganhar
+  um bom dinheiro com isso. Pode colocar assim.
+  ⚙ dish_decide, price_choose
+  ✗ dish_decide recusou: ela ainda está em dúvida, e isso não é um aceite
+  ✗ price_choose recusou: o preço vem depois do aceite
+Consultora
+  Ótima escolha! R$ 17,90 é um bom preço para almoço, e você lucra R$ 10,40 por porção.
+
+  Então fica R$ 17,90. Posso colocar a carne de panela com batata no seu cardápio?
+
+Dona Maria
+  Pode sim, moça! Coloca a carne de panela com batata por R$ 17,90, do jeito que combinamos:
+  dia 1 são 45 minutos antes da escola e mais 45 depois, e no dia 2 eu termino com a batata.
+  Obrigada pela ajuda!
+  ⚙ dish_decide ×2
+  ✗ dish_decide recusou: ela quer ver outra coisa antes, e isso não é um aceite
+  ✗ dish_decide recusou: ela quer ver outra coisa antes, e isso não é um aceite
+Consultora
+  Obrigada a você! Para não ficar nenhuma dúvida, confere comigo o prato completo:
+
+  Carne de panela com batata, 6 porções.
+  Compras: nada, você já tem tudo em casa. Os R$ 80,00 continuam livres.
+  Custo dos ingredientes: R$ 34,24, ou R$ 5,71 por porção.
+  Preço: R$ 17,90, com lucro de R$ 10,40 por porção.
+  Preparo: dia 1, 45 minutos antes da escola e mais 45 depois. Dia 2, termina com a batata.
+
+  Quer colocar a carne de panela com batata no cardápio assim?
+
+resultado da avaliação: passou em 12 de 12 checagens
+
