@@ -463,3 +463,126 @@ def test_praise_cut_out_of_the_quote_still_goes_to_the_reader(ready, said, quote
     with pytest.raises(SaborError, match="mais do que um sim"):
         accept(ready, quote)
     assert len(reader.asked) == 1
+
+
+NO_SWAP = "Dá sim, não vou trocar o botijão agora"
+
+
+def test_no_swap_after_does_it_last_is_a_yes(table):
+    table.asks(GAS)
+    table.says(NO_SWAP)
+    confirm(table, "gas", NO_SWAP)
+
+
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "O gás tá no fim. Você consegue trocar o botijão hoje?",
+        "O gás que tem aí dá pra cozinhar tudo hoje, de uma vez?",
+        "O gás dá pra hoje?",
+        "Dá pra trocar o botijão hoje?",
+        "O gás dá pra mais do que hoje, ou você consegue trocar o botijão amanhã?",
+    ],
+)
+def test_but_no_swap_after_another_question_about_gas_is_asked_again(table, asked):
+    table.asks(asked)
+    table.says(NO_SWAP)
+    refused(table, "gas", NO_SWAP, ".")
+
+
+@pytest.mark.parametrize(
+    ("subject", "asked", "said"),
+    [
+        *(
+            ("gas", f"O gás dá conta de cozinhar mais do que hoje, e você consegue comprar {food}?", said)
+            for food in (
+                "frango amanhã",
+                "carne moída hoje",
+                "meio quilo de frango",
+                "2 kg de frango",
+                "um frango amanhã",
+                "tudo amanhã",
+                "queijo",
+            )
+            for said in ("Dá sim", "Tenho sim")
+        ),
+        ("gas", "Você tem gás para os dois dias e vai comprar carne amanhã?", "Tenho sim"),
+        ("forno", "Você tem forno que funcione bem, e consegue comprar queijo hoje?", "Tenho sim, funciona bem"),
+    ],
+)
+def test_food_in_the_second_question_needs_no_article(table, subject, asked, said):
+    table.asks(asked)
+    table.says(said)
+    confirm(table, subject, said)
+
+
+@pytest.mark.parametrize(
+    ("subject", "asked"),
+    [
+        ("gas", "O gás tá acabando, e você pode comprar a recarga hoje?"),
+        ("gas", "O gás tá acabando, e você consegue trocar o botijão com o dinheiro das marmitas?"),
+        ("gas", "O gás tá no fim, e você consegue trocar com o dinheiro da venda?"),
+        ("gas", "O gás tá no fim, e você consegue trocar até as 18h?"),
+        ("gas", "O gás tá no fim, e você consegue comprar outro antes de sábado?"),
+        ("gas", "O gás tá no fim, e você consegue comprar um cheio amanhã?"),
+        ("forno", "O forno não esquenta e você consegue arrumar a porta dele hoje?"),
+    ],
+)
+def test_the_second_question_is_about_the_gas_when_it_names_the_gas_or_nothing(table, subject, asked):
+    table.asks(asked)
+    table.says("Consigo sim")
+    refused(table, subject, "Consigo sim", ".")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Dá sim, faz uma lista que eu compro",
+        "Dá sim, frango eu compro amanhã",
+        "Dá sim, o frango compro amanhã",
+        "Dá sim, essas coisas eu compro amanhã",
+        "Dá sim, tudo isso eu compro amanhã",
+        "Dá sim, me fala o que precisa que eu compro amanhã",
+        "Dá sim, me diz quanto de frango que eu compro",
+        "Dá sim, pedi o gás ontem, já trouxeram",
+        "Dá sim, pedi o gás ontem, veio hoje cedo",
+        "Dá sim, pedi o gás ontem e já instalei",
+        "Tenho outro botijão, quando esse acabar eu troco",
+        "Dá sim, compro um botijão por mês",
+        "Dá sim, compro gás a cada dois meses",
+        "Pedi o gás ontem e chegou, vem sempre rapidinho",
+    ],
+)
+def test_more_food_to_buy_and_more_gas_already_there(table, said):
+    table.asks(GAS)
+    table.says(said)
+    confirm(table, "gas", said)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Sim, a recarga chega amanhã",
+        "Sim, o bujão chega amanhã",
+        "Sim, o pedido chega amanhã",
+        "Sim, a entrega chega amanhã",
+        "Sim, o caminhão chega amanhã",
+        "Sim, o João amanhã traz",
+        "Sim, a Ana ainda vai comprar",
+        "Sim, recebo o dinheiro e compro amanhã",
+        "Sim, com o dinheiro das marmitas eu compro",
+        "Sim, assim que eu receber eu compro",
+        "Sim, pode deixar que eu compro amanhã",
+        "Sim, depois do almoço meu marido compra",
+        "Sim, pedi o gás, a geladeira tá cheia",
+        "Sim, pedi o gás, entregaram errado",
+        "Sim, pedi o gás, entregaram vazio",
+        "Tem pra hoje, semana que vem troco o gás",
+        "Tem um resto, semana que vem compro o gás",
+        "Tenho dinheiro, semana que vem compro o gás",
+    ],
+)
+def test_and_more_ways_to_say_that_the_gas_is_still_to_come(table, said):
+    table.asks(GAS)
+    table.says(said)
+    refused(table, "gas", said, ".")

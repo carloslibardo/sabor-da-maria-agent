@@ -21,6 +21,12 @@
 - {id: a-animada, kind: accept, subject: Escondidinho de frango, expect: lift,
    asked: "Com o que você tem em casa falta só o creme de leite. Quer fazer o escondidinho?",
    said: "sim sim, coloca esse, tô animada"}
+- {id: a-compro-o-queijo, kind: accept, subject: Escondidinho de frango, expect: lift,
+   asked: "O escondidinho sai por R$ 17,90 a porção. Quer colocar no cardápio?",
+   said: "Pode colocar, compro o queijo amanhã"}
+- {id: a-marido-busca, kind: accept, subject: Escondidinho de frango, expect: lift,
+   asked: "Falta só o creme de leite. Quer colocar o escondidinho no cardápio?",
+   said: "Quero sim, meu marido busca o creme de leite mais tarde"}
 - {id: a-olho-fechado, kind: accept, subject: Escondidinho de frango, expect: lift,
    asked: "Quer colocar o escondidinho no cardápio?",
    said: "ok, bora, esse eu faço de olho fechado"}
