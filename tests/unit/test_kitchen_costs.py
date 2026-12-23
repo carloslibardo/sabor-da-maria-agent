@@ -601,7 +601,10 @@ def test_packaging_already_paid_leaves_the_portion_and_stays_spent(accepted):
     accepted.says(NUMBERS)
     confirms(accepted, prices=[pack(60, 100, "bought")])
     question = accepted.agent.kitchen_costs("s1", remove=["marmita"])["pergunte_assim"]
-    assert "- marmita sai da conta de cada porção\n" in question and "R$ 64,50 de R$ 80,00 já têm destino, como antes" in question
+    assert (
+        "- marmita: você não usa mais, e não entra na conta de cada porção\n" in question
+        and "R$ 64,50 de R$ 80,00 já têm destino, como antes" in question
+    )
     result = confirms(accepted, remove=["marmita"])
     assert result["pratos"][0]["contas"] == []
     assert result["orcamento"]["embalagem_ja_paga"] == ["c1: 1 x marmita com 100 a R$ 60,00, total R$ 60,00"]
@@ -613,7 +616,7 @@ def test_packaging_she_gave_up_leaves_the_plan_too(accepted):
     accepted.says(NUMBERS)
     confirms(accepted, prices=[pack(60, 100, "to_buy")])
     assert (
-        "- marmita sai da conta de cada porção\n- sai da lista de compras: 1 x marmita com 100 a R$ 60,00, total R$ 60,00"
+        "- marmita: você não usa mais, e não entra na conta de cada porção\n- sai da lista de compras: 1 x marmita com 100 a R$ 60,00, total R$ 60,00"
         in accepted.agent.kitchen_costs("s1", remove=["marmita"])["pergunte_assim"]
     )
     confirms(accepted, remove=["marmita"])
@@ -664,7 +667,7 @@ def test_a_corrected_purchase_gives_its_pack_back_to_the_plan(accepted):
     confirms(accepted, prices=[pack(20, 50, "bought")])
     call = {"undo": ["c1"], "prices": [pack(18, 50, "bought")]}
     assert asks_her(accepted, **call) == [
-        "- sai do orçamento a compra de 1 x marmita com 50 a R$ 20,00, total R$ 20,00",
+        "- apago a compra de 1 x marmita com 50 a R$ 20,00, total R$ 20,00, porque ela não aconteceu, e esse dinheiro volta",
         "- marmita: pacote com 50 por R$ 18,00. Você comprou 1 com o dinheiro das compras: R$ 18,00",
         "- falta comprar com o dinheiro das compras: 1 x marmita com 50 a R$ 18,00, total R$ 18,00",
         "- do dinheiro das compras, R$ 40,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50",
@@ -964,3 +967,74 @@ def test_a_yes_word_alone_does_not_hide_a_number_of_the_question():
     asked = confirm.question(["gás: botijão de 13 kg por R$ 120,00"])
     assert confirm.may_be_yes("Sim, o de 13 kg, R$ 120", asked)
     assert not confirm.may_be_yes("Sim, o de 13 kg, R$ 121", asked)
+
+
+@pytest.mark.parametrize("quote", ["Sim, está certo. Pode fazer a conta.", "Pode fazer a conta", "Está certo. Pode fazer"])
+@pytest.mark.parametrize("fact", ["gas", "forno"])
+def test_the_yes_to_the_costs_proves_nothing_about_the_kitchen(accepted, quote, fact):
+    """The question has "gás" and "forno" in it, and nobody asked her if the gas is enough or if the oven works."""
+    read_by(accepted)
+    heard_facts(accepted)
+    confirms(accepted, "Sim, está certo. Pode fazer a conta.", **HAD_AND_GAS, oven="gas")
+    before = accepted.store.read()["kitchen"]
+    with pytest.raises(SaborError):
+        accepted.agent.kitchen_confirm("s1", [{"fact": fact, "status": "yes", "quote": quote}])
+    assert accepted.store.read()["kitchen"] == before
+
+
+def test_what_she_says_by_itself_beside_that_yes_still_proves_the_kitchen(accepted):
+    read_by(accepted)
+    heard_facts(accepted)
+    confirms(accepted, "Sim, está certo. O gás está cheio.", **HAD_AND_GAS)
+    accepted.agent.kitchen_confirm("s1", [{"fact": "gás", "status": "yes", "quote": "O gás está cheio"}])
+    assert accepted.store.read()["kitchen"]["gas"]["status"] == "yes"
+
+
+def test_the_reader_is_not_asked_again_about_the_same_answer(accepted):
+    reader = read_by(accepted, verifier.NO)
+    heard_facts(accepted)
+    shown(accepted, **HAD_AND_GAS)
+    accepted.says("Sim. Deixa a marmita pra depois.")
+    for _ in range(2):
+        with pytest.raises(SaborError, match="nada foi guardado"):
+            accepted.agent.kitchen_costs("s1", **HAD_AND_GAS, confirmed=True)
+        reader.answer = verifier.YES
+    assert len(reader.asked) == 1
+    accepted.says("Não, está tudo certo, pode guardar sim")
+    assert accepted.agent.kitchen_costs("s1", **HAD_AND_GAS, confirmed=True)["guardado"], (
+        "she wrote more, so it is another answer"
+    )
+
+
+def test_a_reader_that_broke_may_be_asked_again(accepted):
+    read_by(accepted, error=TimeoutError("slow"))
+    heard_facts(accepted)
+    shown(accepted, **HAD_AND_GAS)
+    accepted.says(AND_MORE)
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        accepted.agent.kitchen_costs("s1", **HAD_AND_GAS, confirmed=True)
+    read_by(accepted)
+    assert accepted.agent.kitchen_costs("s1", **HAD_AND_GAS, confirmed=True)["guardado"]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Com certeza, me mostra a conta.",
+        "Tá bom, me mostra a conta.",
+        "Pode anotar! Me mostra a conta.",
+        "Confere! Quanto sobra?",
+    ],
+)
+def test_every_plain_yes_with_something_more_gets_to_the_reader(accepted, answer):
+    reader = read_by(accepted)
+    heard_facts(accepted)
+    assert confirms(accepted, answer, **HAD_AND_GAS)["guardado"] and len(reader.asked) == 1
+
+
+@pytest.mark.parametrize("answer", [None, "sim", {"veredito": "sim"}])
+def test_a_reader_that_returns_something_else_saves_nothing(accepted, answer):
+    heard_facts(accepted)
+    accepted.agent.reader = lambda question: answer
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        confirms(accepted, AND_MORE, **HAD_AND_GAS)

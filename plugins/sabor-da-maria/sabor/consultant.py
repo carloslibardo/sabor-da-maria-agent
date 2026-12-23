@@ -6,7 +6,7 @@ import copy
 import json
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -43,6 +43,7 @@ class Consultant:
     def __init__(self, store: Store, pantry_path: Path, evidence: Evidence, reader: verifier.Reader | None = None) -> None:
         self.store = store
         self.evidence = evidence
+        self._not_a_yes: tuple[dict, str] | None = None  # the last answer about the costs that the reader did not take as a yes
         self.reader = reader  # a second reading for the refusals the rules make out of caution; none means the rules alone
         self._pantry_path = Path(pantry_path)
 
@@ -763,7 +764,7 @@ class Consultant:
                 "depois": "mande esta pergunta sem mudar nada e sem escrever nada depois dela. Com o sim dela, repita esta chamada com "
                 "confirmed true",
             }
-        if not (confirm.only_yes(message) or self._reader_hears_yes(message, asked, question)):
+        if not (confirm.only_yes(message) or self._reader_hears_yes(yes, message, question)):
             raise SaborError(
                 "a resposta dela não confirma tudo, e nada foi guardado",
                 "repita a chamada sem confirmed, com o valor novo se ela mudou algo, e mande a pergunta que vier, inteira",
@@ -1083,18 +1084,24 @@ class Consultant:
                 f"tamanho e ele não foi, envie pack_sizes; {way_out}",
             )
 
-    def _reader_hears_yes(self, message: str, asked: str, question: str) -> bool:
-        """She said yes and something more. Without a reader, or when it breaks, she is asked again."""
-        return (
-            bool(self.reader)
-            and confirm.may_be_yes(message, question)
-            and self._second_reading(verifier.costs(asked, message)).lifts
-        )
+    def _reader_hears_yes(self, yes: dict, message: str, question: str) -> bool:
+        """She said yes and something more. Without a reader, or when it breaks, she is asked again.
+
+        One answer is read once: calling again until the reader agrees would turn a doubt into a yes.
+        """
+        if not self.reader or self._not_a_yes == (yes, message) or not confirm.may_be_yes(message, question):
+            return False
+        verdict = self._second_reading(verifier.costs(yes["asked"], message))
+        if not verdict.lifts and not verdict.failed:
+            self._not_a_yes = (yes, message)
+        return verdict.lifts
 
     def _second_reading(self, question: verifier.Question) -> verifier.Verdict:
         """Ask the reader, and keep what it said. A reader that breaks is a reader that is not sure."""
         try:
             verdict = self.reader(question)
+            if not isinstance(verdict, verifier.Verdict):
+                raise TypeError(f"{type(verdict).__name__} no lugar do veredito")
         except Exception as error:  # noqa: BLE001 - a model call can fail in any way, and the refusal must stand
             verdict = verifier.Verdict(verifier.UNSURE, f"leitor falhou: {type(error).__name__}: {error}"[:300], failed=True)
         record = {"tipo": question.kind, "anotacao": question.claim, "recusa": question.refused}
@@ -1108,7 +1115,8 @@ class Consultant:
 
     def _require_quote(self, session: str | None, quote: str, latest: bool = False) -> proof.Heard:
         if heard := self.evidence.find(session, quote, latest=latest, skip=overheads.answered):
-            return heard
+            # The question of the costs names the gas and the oven. Beside its yes, only what her words say by themselves counts.
+            return replace(heard, asked="") if overheads.is_ours(heard.asked) else heard
         if self.evidence.find(session, quote, latest=latest):
             raise SaborError("esse sim foi para os gastos da cozinha, e não para isto", "pergunte isto a ela em separado")
         where = "na última mensagem dela" if latest else "nas mensagens dela"

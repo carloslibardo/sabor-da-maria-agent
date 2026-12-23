@@ -105,11 +105,16 @@ def _lots(words: str) -> Iterator[Decimal]:
         yield from (whole_lots + n for n in proof.numbers(more))
 
 
+def is_ours(question: str) -> bool:
+    """The agent had just asked her to confirm these costs."""
+    asked = norm(question)
+    ours = _OF_COSTS.search(asked) or any(asked.endswith(norm(confirm.question([line]))) for line in _OVEN.values())
+    return bool(ours) and confirm.is_question(question)
+
+
 def answered(heard: proof.Heard) -> bool:
     """She said yes to a question about these costs, so that yes is no answer to anything else. What she said beside it may be."""
-    asked = norm(heard.asked)
-    ours = _OF_COSTS.search(asked) or any(asked.endswith(norm(confirm.question([line]))) for line in _OVEN.values())
-    return bool(ours) and confirm.is_question(heard.asked) and (confirm.only_yes(heard.message) or confirm.only_yes(heard.quote))
+    return is_ours(heard.asked) and (confirm.only_yes(heard.message) or confirm.only_yes(heard.quote))
 
 
 def save(costs: dict, raw: dict, hers: set[Decimal], portions: int) -> list[str]:
@@ -202,7 +207,7 @@ def undo(costs: dict, purchase: str) -> str:
     pack = costs[PACKAGING].get(row["pack"])
     if pack and pack["units"] == row["units"]:
         pack["plan"] += row["off_plan"]
-    return f"sai do orçamento a compra de {_bought(row)}"
+    return f"apago a compra de {_bought(row)}, porque ela não aconteceu, e esse dinheiro volta"
 
 
 def drop_pack(costs: dict, name: str) -> str:
@@ -211,7 +216,7 @@ def drop_pack(costs: dict, name: str) -> str:
     if key not in saved:
         names = ", ".join(p["name"] for p in saved.values()) or "nenhuma"
         raise SaborError(f"não guardei a embalagem “{name}”", f"guardadas: {names}")
-    return f"{saved.pop(key)['name']} sai da conta de cada porção"
+    return f"{saved.pop(key)['name']}: você não usa mais, e não entra na conta de cada porção"
 
 
 def set_oven(costs: dict, fuel: str) -> str:

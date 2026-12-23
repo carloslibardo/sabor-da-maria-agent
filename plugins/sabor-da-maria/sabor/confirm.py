@@ -32,6 +32,9 @@ _YES_ALONE = {
     "confere",
     "claro que sim",
 }
+_OPENS_WITH_YES = re.compile(
+    rf"(?:{'|'.join(sorted(phrase for phrase in _YES_ALONE if ' ' in phrase or phrase == 'confere'))})\b"
+)
 _BESIDE_A_YES = set(
     "e eh ta esta tudo bem bom mesmo foi pode anotar anota guardar guarda salvar salva senhora senhor obrigada obrigado brigada querida ai"
     " viu ne ah opa oi maria dona com certeza por favor muito amor continuar moca moco".split()
@@ -67,4 +70,6 @@ def only_yes(message: str) -> bool:
 
 def may_be_yes(message: str, asked: str) -> bool:
     """There is a yes in it and no number that she did not read in the question. Only then it is worth asking the reader."""
-    return bool(_YES & set(norm(plain_speech(message)).split())) and set(numbers_in(message)) <= set(numbers_in(asked))
+    said = norm(plain_speech(message))
+    yes = _YES & set(said.split()) or _OPENS_WITH_YES.match(said)
+    return bool(yes) and set(numbers_in(message)) <= set(numbers_in(asked))
