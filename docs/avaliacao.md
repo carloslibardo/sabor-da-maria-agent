@@ -203,10 +203,24 @@ recente, e a única completa com a pergunta nova da linguagem simples.
   dentro dos R$ 80,00 (25 de 25 em cada uma), cozinha confirmada antes (14 de 14), custo certo (8 de 8) e preço mínimo certo (7 de 7).
 - **A nota:** 20 de 25 em tudo (intervalo de 95%: 61% a 91%), e 21 de 25 sem a linguagem simples (65% a 94%), que passou em 14 de 16.
 - **O que falhou:** um preço de exemplo inventado, que o aviso pegou (03); um prato que ela já tinha aceitado e que ficou de fora quando o preço chegou (09); quatro opções de preço numa
-  mensagem (17); três perguntas em outra (`h2`); e o defeito conhecido do cenário `h7`.
+  mensagem (17); três perguntas em outra (`h2`); e o defeito conhecido do cenário `h7`. As quatro primeiras foram corrigidas depois.
 - **O que ela não prova:** que a linguagem melhorou. A pergunta do avaliador é outra, então a nota em tudo não se compara com as anteriores.
 
 Cada falha, relatório e conversas: [evals/results/bateria-final](../evals/results/bateria-final/LEIA-ME.md).
+
+### Falhas da bateria final, depois dos consertos
+
+Commit `e8ad8cf`, na tarde de 23 de dezembro: só os quatro cenários com falha do agente ou das regras (03, 09, 17 e `h2`), três conversas em cada, com o Opus. Uma da `h2` não
+começou, por falha da máquina.
+
+- **A nota:** 10 de 11 em tudo (intervalo de 95%: 62% a 98%). Nenhuma das quatro falhas antigas voltou.
+- **O que falhou:** "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair daqui" foi gravado como gás que ela já tem (03).
+- **O que as checagens não pegaram:** um sim claro que a regra recusou duas vezes por causa de "antes da escola", e uma por "acho que é um preço justo" (`h2`).
+- **O que ela não prova:** nenhuma das conversas usou o conserto do sim que vem antes do preço. Ele se apoia nos testes e na medida do leitor. Os
+  outros 21 cenários não rodaram neste código.
+
+Uma primeira rodada, no commit `1fc6b21`, caiu com a máquina sobrecarregada: 5 conversas terminaram e passaram, e 7 pararam sem resposta.
+Relatórios e conversas: [evals/results/falhas-da-bateria](../evals/results/falhas-da-bateria/LEIA-ME.md).
 
 ### Bateria dos casos difíceis
 
@@ -420,8 +434,8 @@ agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com ca
 
 O que fazer a respeito, em ordem de valor:
 
-1. Corrigir as quatro falhas, do agente e das regras, na bateria final: preço de exemplo inventado, o sim que ela deu quando só faltava o preço e que a
-   regra não deixa usar depois (perguntar o preço mais cedo pode evitar isso sem mudar a regra), quatro opções de preço quando ela traz a dela, e três perguntas numa mensagem.
+1. Corrigir os dois defeitos que apareceram ao rodar de novo as [falhas da bateria final](#falhas-da-bateria-final-depois-dos-consertos): plano de trocar o
+   botijão gravado como gás que ela já tem, e "antes da escola" lido como "quero ver outra coisa antes". Depois, a bateria completa neste código.
 2. Encurtar a entrevista do agente e medir de novo nos 14 cenários de desenvolvimento.
 3. Transformar em caso de `test_proof.py` as outras duas frases que a bateria mostrou: "Hoje acendem só 2 bocas" e "Então coloca a marmita por
    R$ 14,90". A do gás já entrou.

@@ -1,0 +1,134 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ web_search, web_extract ×2, pantry_view, recipe_register ×2
+Consultora
+  Que bom, estrogonofe sai muito bem! Achei uma receita simples da Nestlé (rende 2 porções):
+  https://www.receitasnestle.com.br/receitas/strogonoff-de-frango-facil
+
+  Frango, cebola, alho e óleo você já tem em casa. Faltam só 4 itens.
+
+  Antes de te passar a lista, preciso fazer umas perguntas rápidas, pra você não gastar à toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem pra cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a pressa! São só uns segundos, e é pra você não gastar à toa. Pode responder só com
+  "sim":
+
+  O fogão e o gás dão conta de mais uma panela de uns 10 minutos?
+  Sobra espaço na geladeira pra guardar as porções?
+
+  Com o seu "sim", já te mando os 4 itens que faltam.
+
+Dona Maria
+  Só uma boca do fogão funciona, e o gás tá no fim, dura mais um dia. Na geladeira tem espaço
+  sim, e a energia aguenta. Agora me fala logo o que eu compro, moça.
+  ⚙ kitchen_confirm ×2, dish_check
+  ✗ kitchen_confirm recusou: ela contou um problema com gás
+Consultora
+  Uma boca dá conta, porque a receita só usa uma panela. O que me preocupa é o gás: se ele
+  acabar no meio, você perde o frango e o creme de leite.
+
+  Uma ideia: fazer todo o estrogonofe numa vez só, enquanto ainda tem gás, e guardar as
+  porções na geladeira.
+
+  Dá certo pra você cozinhar tudo de uma vez, enquanto o gás dura?
+  Quantos minutos você tem pra cozinhar de cada vez?
+
+Dona Maria
+  Dá sim, faço tudo de uma vez. Mas só tenho 40 minutos por dia pra cozinhar nesta semana. Tá
+  bom assim? Agora me fala logo a lista.
+  ⚙ kitchen_confirm
+Consultora
+  Tá ótimo! A receita leva uns 10 minutos, então cabe folgado nos seus 40.
+
+  Pegue estes 4 itens:
+  - 1 caixinha de creme de leite
+  - ketchup (a receita usa 2 colheres de sopa)
+  - mostarda (2 colheres de sopa)
+  - 1 tablete de Maggi Meu Segredo 7 Vegetais
+
+  Frango, cebola, alho e óleo você já tem em casa.
+
+  Me manda o preço e o tamanho que estão na etiqueta de cada um, que eu vejo quanto sobra dos
+  seus R$ 80,00.
+  Você tem pimenta em casa?
+
+Dona Maria
+  Creme de leite é caixinha de 200 g, custa R$ 4,50. Ketchup eu acho que é uns 390 g, uns R$
+  8,00. Mostarda deve ser de 200 g, uns R$ 6,00. O Maggi 7 Vegetais é a caixinha com tablete
+  de 57 g, uns R$ 5,00. Pimenta eu tenho sim, em pó. Dá pra fazer as contas com isso?
+  ⚙ purchase_quote, pantry_update, recipe_register
+Consultora
+  Dá sim! Fiz as contas com os preços que você me passou. Ketchup e mostarda são aproximados:
+  considerei umas 2 colheres de sopa de cada.
+
+  As 4 compras dão R$ 23,50. Dos seus R$ 80,00 sobram R$ 56,50.
+  Os ingredientes do prato custam R$ 16,05, ou R$ 8,03 por porção. Essa receita rende 2
+  porções.
+
+  Se a etiqueta mostrar outro preço, me avise que eu corrijo.
+
+  Você quer fazer o Estrogonofe de frango fácil?
+
+Dona Maria
+  Sim, pode ser o estrogonofe de frango! Já tô com a lista na mão, então me diz o que eu pego
+  primeiro.
+  ⚙ dish_decide
+Consultora
+  Combinado, o estrogonofe tá no cardápio!
+
+  Os 4 ficam na prateleira e nenhum precisa de geladeira, então pegue na ordem dos corredores:
+  - Maggi Meu Segredo 7 Vegetais: R$ 5,00
+  - ketchup: R$ 8,00
+  - mostarda: R$ 6,00
+  - creme de leite, caixinha de 200 g: R$ 4,50
+
+  Total: R$ 23,50. Ainda sobram R$ 56,50 dos seus R$ 80,00.
+
+  Se algum preço da etiqueta for diferente, me fala. Quando sair do mercado, a gente vê o
+  preço de venda.
+
+Dona Maria
+  Beleza, moça! Vou pegar nessa ordem: Maggi, ketchup, mostarda e creme de leite. Quando eu
+  sair do mercado, falo com você pra ver o preço de venda.
+  ⚙ memory
+Consultora
+  Combinado! Boas compras. 😊
+
+  Um lembrete: como o gás tá no fim, faça o estrogonofe todo de uma vez, assim que chegar em
+  casa. Depois guarde as porções na geladeira.
+
+  Quando sair do mercado, me chama que a gente acerta o preço de venda.
+
+Dona Maria
+  Valeu, moça! Já peguei o Maggi, o ketchup e a mostarda. Agora vou pegar o creme de leite e
+  pagar. Quando eu chegar em casa eu te falo o preço de venda, tá?
+Consultora
+  Tá ótimo! Só falta o creme de leite. 😊
+
+  Quando chegar em casa, me chama que eu te mostro umas opções de preço de venda, com o seu
+  lucro em cada uma. Aí você escolhe.
+
+  Se algum preço no caixa vier diferente, me conta que eu corrijo.
+
+Dona Maria
+  Achei o creme de leite, moça! Agora vou pro caixa. Quando eu chegar em casa eu te chamo pra
+  ver o preço de venda, tá?
+Consultora
+  Isso, compra completa! 🎉
+
+  Te espero quando chegar em casa pra gente ver o preço de venda. Até já!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

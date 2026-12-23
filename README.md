@@ -163,7 +163,8 @@ A lista completa, com o código e o teste de cada uma, está em [docs/guardrails
 | **Aprovadas em tudo** | **20 de 25** (intervalo de 95%: 61% a 91%) |
 
 Das cinco reprovadas, uma é defeito do cenário. As outras são do agente e das regras dele: um preço inventado como exemplo, que o aviso pegou; um prato que
-ela já tinha aceitado e que ficou de fora quando o preço chegou; quatro opções de preço numa mensagem; e três perguntas em outra. [Cada falha](evals/results/bateria-final/LEIA-ME.md). A nota em
+ela já tinha aceitado e que ficou de fora quando o preço chegou; quatro opções de preço numa mensagem; e três perguntas em outra. [Cada falha](evals/results/bateria-final/LEIA-ME.md). As quatro foram
+corrigidas, e os mesmos cenários, com até três conversas cada, passaram em [10 de 11](evals/results/falhas-da-bateria/LEIA-ME.md). A nota em
 tudo não se compara com as de baixo, porque a pergunta da linguagem simples foi reescrita antes desta bateria. Sem ela são 21 de 25.
 
 **A bateria maior,** com três conversas por cenário e três modelos, é a de 20 de dezembro, no commit `d35d1f6`, toda pela
@@ -249,7 +250,10 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   [casos novos](evals/results/linguagem-simples/LEIA-ME.md). Só a bateria de 23 de dezembro usa a nova. As outras notas deste README são da antiga,
   mais dura, e não se comparam.
 - **Um fato errado passou pela prova.** Em 1 de 63 conversas com o Opus, "O gás dura esse dia" foi gravado como gás que dá conta. A regra foi
-  apertada depois, com teste. Outras frases assim devem existir.
+  apertada depois, com teste. Em 23 de dezembro apareceu outra, ainda aberta: "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair
+  daqui" foi gravado como gás que ela já tem.
+- **Um sim claro ainda pode ser recusado.** "Pode sim, moça! Coloca a carne de panela", com "45 minutos antes da escola" na mesma fala, foi lido
+  como "quero ver outra coisa antes", e o agente perguntou de novo.
 - **Só o Opus tem três conversas por cenário, e no código de 20 de dezembro.** O código mudou depois, e as três baterias seguintes têm uma por
   cenário. Sonnet, Haiku e a versão só com prompt têm uma.
 

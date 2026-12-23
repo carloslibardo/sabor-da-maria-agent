@@ -140,6 +140,9 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 
 **Ainda em aberto:**
 
+- "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair daqui" é gravado como gás que ela já tem. É um plano, e não o que ela tem hoje.
+- Um sim com a palavra "antes" na mesma frase, como em "antes da escola", é recusado como se ela quisesse ver outra coisa antes. Custa repetir a
+  pergunta, e não grava nada errado.
 - "Tem um espacinho" conta como espaço na geladeira, e "acho que é uns 7,50" é gravado como preço.
 - O tamanho da embalagem que ela informou não é comparado com a frase dela.
 - Aumentar o número de levas não faz o agente perguntar de novo do gás e da geladeira.
