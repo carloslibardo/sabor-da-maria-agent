@@ -597,14 +597,15 @@ ia junto. Agora a pergunta fica guardada no estado, e só o sim ao total lido gr
 
 - "não, foram 2", "sim, mas paguei 85" ou "acho que sim" nunca gravam. Cada uma vira outra pergunta, com o total corrigido, ou a mesma de novo;
 - o dinheiro da pergunta aberta fica separado. Enquanto ela não responde, o agente não aceita um prato que só cabe sem ele, e o alerta volta em toda
-  mensagem. Se a conta mudou no meio tempo, a pergunta é refeita com o total de agora;
+  mensagem. Se a conta mudou no meio tempo, a pergunta é refeita com o total de agora. A embalagem que ela ainda vai comprar segue a mesma regra;
 - com dois itens na mesma fala, cada um tem a sua pergunta. O sim vale para o item da pergunta que ela leu, mesmo que o modelo envie os dois;
 - outra compra contada enquanto uma pergunta espera não toma o lugar da primeira: o agente lê o total ou pergunta quanto foi ao todo;
 - a pergunta que ela negou não volta igual;
 - item que o modelo enviou e o código não entendeu nunca some da resposta: "sim, e mais 1 pote" grava o creme e pergunta o total do requeijão.
   "Sim, mais o requeijão" e "sim, os dois" também;
 - o sim pode vir com conversa em volta. "Isso mesmo, são 3 caixinhas e deu R$ 13,50. Quanto sobra dos 80?" é um sim: a pergunta sobre o dinheiro que
-  sobra é separada antes da leitura (`asides.py`), e repetir o total lido não é correção. Número diferente do lido nunca passa. Esse caso também veio de
+  sobra é separada antes da leitura (`asides.py`), e repetir o total lido não é correção. Só sai o que tem **todas** as palavras conhecidas: em "quanto
+  sobra com o requeijão que levei?", nada é cortado, porque ali tem uma compra. Número diferente do lido nunca passa. Esse caso também veio de
   uma conversa com o modelo real, em que ela confirmou várias vezes e a conta não mudou;
 - preço ou quantidade que ela falou e o modelo deixou de enviar é recusado, para o valor da lista não entrar no lugar do dela;
 - quem devolve uma parte e conta tudo, como em "devolvi 1, fiquei com 2 e paguei 40", lê o total novo. Se falta um número, a pergunta é quantas ficaram e

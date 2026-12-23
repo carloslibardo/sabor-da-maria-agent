@@ -1212,7 +1212,14 @@ class Consultant:
                 f"com essa embalagem as compras passam {brl(new - BUDGET)} dos {brl(BUDGET)}",
                 "conte isso a ela e pergunte se existe um pacote menor ou se ela já tem embalagem em casa",
             )
+        unsure = purchases.at_risk(purchases.doubts(state)) + purchases.held(state)
+        if unsure and new > old and new + unsure > BUDGET and any(raw.get("status") == overheads.TO_BUY for raw in prices):
+            raise SaborError(
+                f"{brl(unsure)} esperam a resposta dela, e com esse dinheiro a embalagem não cabe nos {brl(BUDGET)}",
+                f"pergunte antes “{self._doubts_to_ask(before)['pergunte']}” e guarde com purchase_done",
+            )
         left = f"sobram {brl(BUDGET - new)}" if new <= BUDGET else f"passam {brl(new - BUDGET)}"
+        left += f", sem contar {brl(unsure)} que esperam a resposta dela" if unsure else ""
         return costs, [
             *lines,
             *overheads.together(costs),

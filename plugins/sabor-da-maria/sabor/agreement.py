@@ -35,8 +35,10 @@ _NOT_ONLY_YES = re.compile(r"\b(nao|nem|mas|so|mais|menos|outr[oa]s?|acho|devolv
 _ONE_MORE = re.compile(
     r"\be (?:(?:agora|hoje|ontem|depois|tambem) )?(?:comprei|peguei|trouxe|mais)\b"
 )  # "sim, e comprei mais 2 frangos" is another purchase
-_SAYS_AGAIN = set("comprei paguei foram sao fiquei com no total deu por r reais".split())  # "sim, comprei 3 e paguei 13 reais"
-_IN_ALL = re.compile(r"\b(?:fiquei com|no total|ao todo)(?: (?:sao|foram|deu|comprei|paguei|r))* (\w+)")
+_SAYS_AGAIN = set(
+    "comprei paguei gastei foram sao fiquei com em no total deu por r reais".split()
+)  # "sim, comprei 3 e paguei 13 reais"
+_IN_ALL = re.compile(r"\b(?:fiquei com|no total|ao todo)(?: (?:sao|foram|deu|comprei|paguei|gastei|r))* (\w+)")
 _STORY = re.compile(
     rf"\b(?:comprei|peguei) (\w+)(?: {shopping_talk.PACKAGE})?,?(?: e)?(?: depois)? devolvi (\w+)(?: {shopping_talk.PACKAGE})?,?",
     re.IGNORECASE,

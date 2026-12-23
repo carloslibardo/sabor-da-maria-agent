@@ -2,6 +2,9 @@
 
 import pytest
 
+from sabor import asides
+from sabor.consultant import SaborError
+
 from .test_purchases import CHICKEN, chicken, money  # noqa: F401
 from .test_purchases_open_question import ALL, packs, pair, reply, turn  # noqa: F401
 from .test_purchases_review import CREAM
@@ -23,6 +26,22 @@ from .test_purchases_third_review import told  # noqa: F401
         "Sim! Quanto sobra?",
         "sim, quanto eu ainda tenho dos 80?",
         "Isso. E quanto ainda posso gastar?",
+        "sim, sobra quanto?",
+        "sim, moça. Sobra quanto?",
+        "já falei que sim! sobra quanto agora?",
+        "sim, qual o saldo?",
+        "sim! ainda sobra dinheiro?",
+        "isso mesmo, quanto dinheiro ainda tem?",
+        "isso, quanto falta gastar?",
+        "sim quanto sobra",
+        "sim, dá pra comprar o arroz ainda?",
+        "sim, ainda tenho dinheiro pro arroz?",
+        "sim, gastei 100 reais no total",
+        "isso, gastei 100 reais em 5 pacotes",
+        "Sim, moça. E quanto eu gastei até agora?",
+        "sim, comprei 5 pacotes e gastei 100, quanto sobra pra eu gastar?",
+        "sim, vamos continuar",
+        "sim, e agora?",
         "são 5 pacotes e deu 100 reais",
         "sim, no total 5",
         "sim, no total 100 reais",
@@ -56,6 +75,18 @@ def test_a_yes_with_talk_around_it_is_a_yes(told, words):  # noqa: F811
         "são 5 pacotes?",
         "quanto sobra dos 80?",
         "não. Quanto sobra?",
+        "sim, quanto sobra, mas foram 4",
+        "sim, quanto sobra, foram 4 na verdade",
+        "sim, quanto sobra, já que foram só 4",
+        "sim, quanto sobra, errei, eram 4",
+        "sim, quanto sobra, porque um eu ganhei",
+        "sim, quanto sobra tirando um que estragou",
+        "sim, quanto sobra sem contar 1 que é da minha irmã",
+        "sim quanto sobra foram 4",
+        "sim, quanto sobra com os 4 que ficaram?",
+        "sim, dá pra comprar arroz com o que sobrou dos 4?",
+        "não quanto sobra",
+        "não, quanto dinheiro ainda tenho?",
         "comprei 6, devolvi 2, fiquei com 5 e paguei 100 no total",
         "eu já disse que não",
         "sim, quanto sobra se eu devolver 1?",
@@ -99,6 +130,16 @@ def test_a_yes_that_tells_the_return_again_is_a_yes(told, words):  # noqa: F811
     told.asks("No total, você comprou 2 embalagens de peito de frango e pagou R$ 40,00, certo?")
     assert reply(told, words, CHICKEN, packs=2, paid=40) == ""
     assert purchases_of(told, "frango") == [(2, "40")]
+
+
+@pytest.mark.parametrize("numbers", [{}, {"paid": 57}])
+def test_a_price_after_the_question_about_the_money_is_heard(table, chicken, numbers):  # noqa: F811
+    words = "comprei o frango, quanto sobra, foi 57 reais tudo"
+    asked = reply(table, words, CHICKEN, **numbers)
+    if numbers:
+        assert asked == "" and purchases_of(table, "frango") == [(3, "57")]
+    else:
+        assert "paid" in asked and not purchases_of(table, "frango")
 
 
 # ------------------------------------------------------------- an item that she names with her yes is never dropped
@@ -146,6 +187,23 @@ def test_the_other_purchase_is_asked_about(pair, words):  # noqa: F811
     assert "requeijao" in pair.store.read()["to_confirm"]
 
 
+@pytest.mark.parametrize(
+    "words",
+    [
+        "Isso. Quanto sobra com o requeijão que levei também?",
+        "sim, quanto sobra agora que gastei 10 no requeijão?",
+        "sim, quanto sobra contando o requeijão que veio junto?",
+        "sim, quanto ainda tenho depois do requeijão?",
+    ],
+)
+def test_an_item_inside_the_question_about_the_money_is_not_lost(pair, words):  # noqa: F811
+    turn(pair, "comprei mais 1 caixinha de creme de leite", [BOTH[0] | {"packs": 1}])
+    pair.says(words)
+    with pytest.raises(SaborError):
+        pair.agent.purchase_done("s1", True, words, BOTH)
+    assert money(pair) == "R$ 14,50"
+
+
 def test_a_plain_yes_still_says_nothing_about_the_other_item(pair):  # noqa: F811
     turn(pair, "comprei mais 1 caixinha de creme de leite", [BOTH[0] | {"packs": 1}])
     assert "requeijão" not in said(pair, "sim")
@@ -173,3 +231,25 @@ def said(table, words, yes=True) -> str:
     """Everything that the tool tells the agent to ask, and what is still open afterwards."""
     turn(table, words, BOTH, yes=yes)
     return " ".join(table.agent.menu_summary()["alertas"])
+
+
+@pytest.mark.parametrize(
+    ("words", "kept"),
+    [
+        ("sim, agora gastei 80 e quanto sobra?", "sim, agora gastei 80."),
+        ("gastei 80 reais no total, quanto ainda tenho?", "gastei 80 reais no total."),
+        ("sim, já tenho 2", "sim, já tenho 2"),
+        ("sim, tenho 80", "sim, tenho 80"),
+        ("comprei 2, sobra 1", "comprei 2, sobra 1"),
+        ("paguei 13,50, quanto sobra", "paguei 13,50"),
+        ("não comprei, tenho em casa", "não comprei, tenho em casa"),
+        ("já falei que não, quanto sobra", "não"),
+        ("sim, dá frango", "sim, dá frango"),
+        ("quanto sobra dos 80?", "quanto sobra dos 80?"),
+        ("não me lembro quanto gastei", "não me lembro"),
+        ("sim, quanto sobra dos 5?", "sim, quanto sobra dos 5?"),
+        ("sim, dá pra comprar o requeijão que levei?", "sim, dá pra comprar o requeijão que levei?"),
+    ],
+)
+def test_only_known_words_about_her_money_are_set_apart(words, kept):
+    assert asides.without(words) == kept
