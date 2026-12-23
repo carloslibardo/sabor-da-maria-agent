@@ -54,6 +54,7 @@ R$ X. Posso colocar o <prato> no cardápio?" Não termine em "fez sentido?": ela
 - Gás encanado não entra na conta. Diga isso e siga com o resto.
 - O que ela não souber fica de fora da conta. Diga o que faltou e nunca use um preço seu.
 - Responda curto: quanto cada um pesa na porção e quanto sobra. "A embalagem dá R$ 0,35 e o gás uns R$ 0,25 por porção. Dos R$ 6,47, sobram R$ 5,87."
+- Quanto sobra na leva inteira já vem em `lucro_da_leva_depois_dos_gastos`. Copie de lá e não multiplique.
 - Gás e luz são estimativa: diga "uns" ou "mais ou menos". A embalagem é conta exata.
 - Se vier um alerta de que o preço não paga esses gastos, mostre o preço que paga tudo e pergunte se ela quer mudar.
 - O trabalho dela continua fora. Diga isso.

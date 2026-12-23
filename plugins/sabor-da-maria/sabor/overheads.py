@@ -54,6 +54,7 @@ _ASK = {
 class Extras:
     """The kitchen costs of one portion that are known, and what is still missing to know the others."""
 
+    servings: int
     lines: list[str] = field(default_factory=list)
     total: Decimal = Decimal(0)
     counted: list[str] = field(default_factory=list)
@@ -324,7 +325,7 @@ def _packs(many: int, name: str, units: int, price: str) -> str:
 
 def of_portion(costs: dict, dish: dict, servings: int) -> Extras:
     """Only what she told is counted. The rest is listed as missing, never guessed."""
-    extras, use = Extras(), dish.get("cooking")
+    extras, use = Extras(servings), dish.get("cooking")
     for pack in in_use(costs):
         extras.add(
             PACKAGING,

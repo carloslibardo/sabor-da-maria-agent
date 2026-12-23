@@ -65,7 +65,9 @@ def test_the_calculation_of_the_challenge_does_not_change(accepted):
     for same in ("custo_por_porcao", "de_onde_vem_o_custo", "preco_minimo"):
         assert after[same] == before[same]
     for old, new in zip(before["opcoes"], after["opcoes"], strict=True):
-        assert {k: v for k, v in new.items() if k != "lucro_depois_dos_gastos_da_cozinha"} == old
+        added = {"lucro_depois_dos_gastos_da_cozinha", "lucro_da_leva_depois_dos_gastos"}
+        assert new.keys() - old.keys() == added
+        assert {k: v for k, v in new.items() if k not in added} == old
 
 
 def test_packaging_is_the_price_of_the_pack_over_its_units(accepted):
@@ -122,6 +124,21 @@ def test_a_saved_price_shows_both_profits_and_the_price_that_pays_everything(acc
     assert (chosen["lucro_por_porcao"], chosen["lucro_depois_dos_gastos_da_cozinha"]) == ("R$ 6,47", "R$ 6,12")
     # (3.34 + 0.35) / 0.90 = 4.10
     assert accepted.agent.price_scenarios("s1", DISH)["gastos_da_cozinha"]["preco_que_paga_tudo_isso"] == "R$ 4,10"
+
+
+def test_the_profit_of_the_whole_batch_comes_with_the_one_of_a_portion(accepted):
+    """In a real conversation the agent multiplied by itself, and the amount had no source."""
+    accepted.says("vou de 10,90")
+    accepted.agent.price_choose("s1", DISH, "10,90", "vou de 10,90")
+    whole = "lucro_da_leva_depois_dos_gastos"
+    # (6.47 - 0.35) x 6 = 36.72
+    assert packaging(accepted)["pratos"][0]["preco_escolhido"][whole] == "R$ 36,72 em 6 porções"
+    assert accepted.agent.menu_summary()["aceitos"][0]["preco_escolhido"][whole] == "R$ 36,72 em 6 porções"
+    assert accepted.agent.price_scenarios("s1", DISH)["opcoes"][1][whole] == "R$ 36,72 em 6 porções"
+    # (4.67 - 0.35 - 0.25) x 6 = 24.42, now with the gas in
+    gas(accepted)
+    oven(accepted)
+    assert accepted.agent.price_scenarios("s1", DISH)["opcoes"][0][whole] == "R$ 24,42 em 6 porções"
 
 
 def test_what_she_did_not_tell_is_missing_and_never_guessed(accepted):

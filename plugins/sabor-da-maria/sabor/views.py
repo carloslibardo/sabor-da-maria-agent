@@ -318,8 +318,14 @@ def breakdown_view(b: Breakdown) -> dict:
 
 
 def after_kitchen(b: Breakdown, extras: overheads.Extras) -> dict:
-    """The second profit. The first one, of the challenge, stays beside it."""
-    return {"lucro_depois_dos_gastos_da_cozinha": brl(b.profit - extras.total)} if extras.counted else {}
+    """The second profit, of a portion and of the batch. The first one, of the challenge, stays beside it."""
+    if not extras.counted:
+        return {}
+    left = b.profit - extras.total
+    return {
+        "lucro_depois_dos_gastos_da_cozinha": brl(left),
+        "lucro_da_leva_depois_dos_gastos": f"{brl(left * extras.servings)} em {extras.servings} porções",
+    }
 
 
 def kitchen_account(cost: Decimal, extras: overheads.Extras) -> dict:
