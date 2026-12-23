@@ -417,6 +417,19 @@ resposta a outra pergunta e "ela disse o contrário depois" continuam recusa das
 recusas cautelosas existem em `proof.py`, para que uma terceira não entre sem decisão. A compra por peso, da [decisão 7](#7-custo-pelo-uso-orçamento-pela-embalagem), usa o mesmo leitor só para
 segurar.
 
+**O sim que veio antes do preço.** Em 23 de dezembro a bateria final mostrou um buraco: ela aceita o prato quando ainda falta um preço, o aceite não
+pode ser guardado, e a mensagem que traz o preço ("então eu compro mais uma bandeja e fica tudo certo") não parece um aceite para quem a lê
+sozinha. O leitor passou a ver a conversa desde aquele sim. O que não mudou: só a última mensagem dela aceita, as regras precisam achar nela uma
+palavra de sim, e a recusa das regras continua sendo a cautelosa. O código joga fora o sim antigo se a receita mudou depois dele, se ela recusou o
+prato, se a resposta era sobre a geladeira, os gastos, uma troca na receita ou outro prato com o mesmo frango, ou se a conversa é outra. A
+primeira instrução levantou 4 de 31 respostas que deviam ficar, como "18 reais, pode anotar". Com a instrução mais estreita foram 0 de 33.
+
+O leitor recebia o sim antigo como fato, e a regra que o achava errou em três revisões seguidas: contou um sim à geladeira, a outro prato com frango e a
+"posso anotar o arroz a R$ 6,00?". Cada lista de palavras deixava um buraco novo. Agora a regra é só um filtro, com a lista curta do que uma oferta pode
+ter, e o leitor confere primeiro se aquele sim foi para este prato. Medido de novo, com oito casos desse tipo: 0 de 39 levantadas sem dever e 10 dos 11
+sins de verdade, igual em duas medidas
+([medida](../evals/results/leitura-do-sim-antes-do-preco/LEIA-ME.md)). O custo é uma pergunta a mais quando ela não fala da compra.
+
 **Se o leitor falhar.** Erro, demora, resposta fora do formato, "não" ou "incerto": a recusa fica. O pior que um leitor ruim faz é nada.
 
 **Como foi medido antes de ligar.** 48 frases rotuladas à mão, 30 que têm de continuar recusadas. A regra, escrita antes de rodar: nenhuma das
@@ -495,7 +508,7 @@ devolve uma pergunta pronta, com uma linha para cada efeito, e só guarda depois
 > Anotei assim:
 > - marmita: pacote com 50 por R$ 20,00. Você comprou 2 com o dinheiro das compras: R$ 40,00
 > - gás: botijão de 13 kg por R$ 120,00
-> - do dinheiro das compras, R$ 44,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50
+> - dos R$ 80,00 das compras, R$ 44,50 já têm destino e sobram R$ 35,50
 >
 > Está certo?
 
@@ -588,7 +601,11 @@ ia junto. Agora a pergunta fica guardada no estado, e só o sim ao total lido gr
 - com dois itens na mesma fala, cada um tem a sua pergunta. O sim vale para o item da pergunta que ela leu, mesmo que o modelo envie os dois;
 - outra compra contada enquanto uma pergunta espera não toma o lugar da primeira: o agente lê o total ou pergunta quanto foi ao todo;
 - a pergunta que ela negou não volta igual;
-- item que o modelo enviou e o código não entendeu nunca some da resposta: "sim, e mais 1 pote" grava o creme e pergunta o total do requeijão;
+- item que o modelo enviou e o código não entendeu nunca some da resposta: "sim, e mais 1 pote" grava o creme e pergunta o total do requeijão.
+  "Sim, mais o requeijão" e "sim, os dois" também;
+- o sim pode vir com conversa em volta. "Isso mesmo, são 3 caixinhas e deu R$ 13,50. Quanto sobra dos 80?" é um sim: a pergunta sobre o dinheiro que
+  sobra é separada antes da leitura (`asides.py`), e repetir o total lido não é correção. Número diferente do lido nunca passa. Esse caso também veio de
+  uma conversa com o modelo real, em que ela confirmou várias vezes e a conta não mudou;
 - preço ou quantidade que ela falou e o modelo deixou de enviar é recusado, para o valor da lista não entrar no lugar do dela;
 - quem devolve uma parte e conta tudo, como em "devolvi 1, fiquei com 2 e paguei 40", lê o total novo. Se falta um número, a pergunta é quantas ficaram e
   quanto pagou. "Você já comprou?" não serve para o que já está na conta. Esse caso veio de uma conversa com o modelo real.

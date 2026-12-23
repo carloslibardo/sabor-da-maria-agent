@@ -99,8 +99,22 @@ def pending(blockers: list[dict]) -> list[dict]:
     return blockers
 
 
+IF_NOT = "se_ela_nao_tiver"
+
+
+# The rules do not know that she has already said no to a seasoning, so the agent is told what comes next.
+_AFTER_A_NO = " (se ela já disse que não tem, não repita: pergunte o preço e o tamanho)"
+
+
+def open_question(blocker: dict) -> str:
+    return blocker["pergunta"] + (_AFTER_A_NO if IF_NOT in blocker else "")
+
+
 def ask_now(blockers: list[dict]) -> list[str]:
-    """The questions of the next message, at most two: what she lacks, then what can sink the dish, then stove and time, then the rest."""
+    """The questions of the next message, at most two: what she lacks, then what can sink the dish, then stove and time, then the rest.
+
+    With the kitchen settled, what is open in the recipe comes first, then the prices, all in one question, and the seasonings in another.
+    """
     open_ones = {b["detalhe"]: b["pergunta"] for b in blockers if b["tipo"] == "falta_perguntar"}
     if cannot := [b["pergunta"] for b in blockers if b["tipo"] in ("ela_nao_tem", "nao_cabe")]:  # no use asking the rest first
         return cannot[:1]
@@ -115,7 +129,24 @@ def ask_now(blockers: list[dict]) -> list[str]:
     if left.get("gas") == OPERATIONAL["gas"].question and "energia" in left:  # one question, and she answers both
         left["gas"] = "O gás e a luz dão conta de cozinhar mais do que hoje?"
         del left["energia"]
-    return list(left.values())[:2]
+    return list(left.values())[:2] or _ask_about_shopping(blockers)
+
+
+def _ask_about_shopping(blockers: list[dict]) -> list[str]:
+    if others := [b["pergunta"] for b in blockers if b["tipo"] != "price_missing"]:
+        return list(dict.fromkeys(others))[:2]
+    missing = [b for b in blockers if b["tipo"] == "price_missing"]
+    missing = list({b["item"]: b for b in missing}.values())  # a recipe may list the same item twice
+    seasonings, rest = ([b for b in missing if (IF_NOT in b) is spice] for spice in (True, False))
+    asked = [b["pergunta"] for b in rest]
+    if len(rest) > 1:
+        asked = [f"Quanto custam {_names(rest)} no mercado onde você compra, e em que tamanho vêm?"]
+    return asked + ([f"Você tem {_names(seasonings)} em casa?{_AFTER_A_NO}"] if seasonings else [])
+
+
+def _names(blockers: list[dict]) -> str:
+    *first, last = (b["item"] for b in blockers)
+    return f"{', '.join(first)} e {last}" if first else last
 
 
 def recipe_blockers(dish: dict) -> list[dict]:
@@ -149,15 +180,22 @@ def kind_blocker(name: str, has: list[tuple[str, Decimal, str]]) -> dict:
 
 def purchase_blocker(problem: Problem) -> dict:
     missing = f"Quanto custa {problem.name} no mercado onde você compra, e em que tamanho?"
-    if is_seasoning(problem.name):
-        missing = f"Você tem {problem.name} em casa? Se não tiver, quanto custa e em que tamanho?"
+    seasoning = problem.kind == "price_missing" and is_seasoning(problem.name)
+    if seasoning:
+        missing = f"Você tem {problem.name} em casa?"
     questions = {
         "unit": f"Quanto de {problem.name} vai na receita, em gramas ou ml?",
         "pack_size": f"Quanto vem na embalagem de {problem.name}?",
         "price_missing": missing,
         "price_estimated": f"{problem.name} custa mais ou menos isso aí perto?",
     }
-    return {"tipo": problem.kind, "detalhe": f"{problem.name}: {BLOCKER[problem.kind]}", "pergunta": questions[problem.kind]}
+    return {
+        "tipo": problem.kind,
+        "item": problem.name,
+        "detalhe": f"{problem.name}: {BLOCKER[problem.kind]}",
+        "pergunta": questions[problem.kind],
+        **({IF_NOT: "pergunte o preço e o tamanho na próxima mensagem, e não nesta"} if seasoning else {}),
+    }
 
 
 def packages(packs: int, quantity: Decimal, unit: str, weighed: bool, sized: bool) -> str:
@@ -174,9 +212,13 @@ def _bought(item: Line) -> str:
     return packages(item.packs, item.bought, offer.unit, offer.by_weight, bool(offer.largest))
 
 
-def purchases_of(key: str, plans: list[tuple[str, Plan, bool]]) -> dict[str, str]:
+def purchases_of(key: str, plans: list[tuple[dict, Plan, bool]]) -> dict[str, str]:
     """What each dish buys of one item, with the total already worked out."""
-    return {name: f"{_bought(item)}: {brl(item.purchase_total)}" for name, plan, _ in plans if (item := _by_item(plan).get(key))}
+    return {
+        dish["name"]: f"{_bought(item)}: {brl(item.purchase_total)}"
+        for dish, plan, _ in plans
+        if (item := _by_item(plan).get(key))
+    }
 
 
 def _by_item(plan: Plan) -> dict[str, Line]:
@@ -196,12 +238,16 @@ def _by_item(plan: Plan) -> dict[str, Line]:
     return found
 
 
-def over_budget(name: str, plan: Plan, books: Books) -> str:
-    heaviest = max(_by_item(plan).values(), key=lambda item: item.purchase_total)
-    return (
-        f"{name}: as compras somam {brl(plan.purchase_total)} e sobram {brl(books.free)}. "
-        f"O que mais pesa é {heaviest.need.name}, {brl(heaviest.purchase_total)}"
-    )
+def purchases_and_budget(plan: Plan, books: Books, packaging: Decimal) -> str:
+    share = f", com {brl(packaging)} de embalagem," if packaging else ""
+    return f"as compras somam {brl(plan.purchase_total + packaging)}{share} e sobram {brl(books.free)}"
+
+
+def over_budget(name: str, plan: Plan, books: Books, packaging: Decimal) -> str:
+    weights = [(item.purchase_total, item.need.name) for item in _by_item(plan).values()]
+    weights += [(packaging, "a embalagem")] if packaging else []
+    total, heaviest = max(weights, key=lambda weight: weight[0])
+    return f"{name}: {purchases_and_budget(plan, books, packaging)}. O que mais pesa é {heaviest}, {brl(total)}"
 
 
 def line(item: Line) -> dict:
@@ -224,7 +270,7 @@ def line(item: Line) -> dict:
     return view
 
 
-def check(key: str, dish: dict, plan: Plan, books: Books, blockers: list[dict], servings: int) -> dict:
+def check(key: str, dish: dict, plan: Plan, books: Books, blockers: list[dict], servings: int, packaging: Decimal) -> dict:
     accepted = key in books.plans
     lines, missing = [line(item) for item in plan.lines], len({p.name for p in plan.problems})
     hidden = not accepted and any(b["tipo"] in KITCHEN for b in blockers)
@@ -245,8 +291,9 @@ def check(key: str, dish: dict, plan: Plan, books: Books, blockers: list[dict], 
         "custo_por_porcao": incomplete or brl(portion_cost(plan.cost, servings)),
         "a_comprar": _to_buy(plan) + (" A lista aparece depois que a cozinha estiver confirmada." if hidden else ""),
         "compras_deste_prato": brl(plan.purchase_total),
+        **({"embalagem_a_comprar": brl(packaging)} if packaging else {}),
         "orcamento_livre_antes": brl(free),
-        "orcamento_livre_depois": brl(free - plan.purchase_total),
+        "orcamento_livre_depois": brl(free - plan.purchase_total - packaging),
         "requisitos": _requirements(dish, books.state["kitchen"]),
         "supondo_que_ela_tem": BASICS,
         "pode_aceitar": not blockers,
@@ -399,7 +446,7 @@ def price_options(
         "de_onde_vem_o_custo": cost_math(plan, servings),
         "preco_minimo": {
             "valor": brl(lowest),
-            "conta": f"De {brl(lowest)} você recebe {brl(breakdown(lowest, cost).net)}, que só paga os ingredientes.",
+            "conta": _minimum_math(lowest, cost),
         },
         "opcoes": [
             {
@@ -423,14 +470,25 @@ def price_options(
     }
 
 
-def price_simulation(dish: dict, cost: Decimal, options: list[Breakdown], servings: int, extras: overheads.Extras) -> dict:
+def price_simulation(
+    dish: dict,
+    plan: Plan,
+    cost: Decimal,
+    options: list[Breakdown],
+    others: list[Breakdown],
+    servings: int,
+    extras: overheads.Extras,
+) -> dict:
+    """The prices she asked about, and ``others`` to set beside them. Together they are three at most, so one call is enough."""
     lowest = min_price(cost)
     return {
         "ok": True,
         "prato": dish["name"],
         "simulacao": "nada foi salvo; use price_choose quando ela escolher",
         "custo_por_porcao": brl(cost),
+        "de_onde_vem_o_custo": cost_math(plan, servings),
         "preco_minimo": brl(lowest),
+        "conta_do_preco_minimo": _minimum_math(lowest, cost),
         "opcoes": [
             {
                 "nome": f"Cobrando {brl(b.price)}" + (" (abaixo do mínimo)" if b.price < lowest else ""),
@@ -441,10 +499,16 @@ def price_simulation(dish: dict, cost: Decimal, options: list[Breakdown], servin
             }
             for b in options
         ],
+        "para_comparar": [breakdown_view(b) | after_kitchen(b, extras) for b in others],
+        "quantos_mostrar": "no máximo três preços na mensagem. Se ela ainda não viu opções, mostre os de para_comparar junto com o dela",
         "aviso": overheads.profit_note(extras, PROFIT_NOTE),
         **_always_said(dish, lowest, extras),
         **kitchen_account(cost, extras),
     }
+
+
+def _minimum_math(lowest: Decimal, cost: Decimal) -> str:
+    return f"De {brl(lowest)} você recebe {brl(breakdown(lowest, cost).net)}, que só paga os ingredientes."
 
 
 def summary(

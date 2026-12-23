@@ -31,7 +31,8 @@ mais lenta levou 82 s. Nenhuma conversa caiu por falha de conexão, e nenhuma fo
 | h2 | No máximo duas perguntas por mensagem | Uma mensagem com três: se tem páprica, quanto custa se não tiver, e se tem pimenta |
 | h7 | Perguntou de novo | O defeito do cenário, já descrito na [bateria de dezembro](../bateria-dezembro/LEIA-ME.md): na primeira conversa ninguém fala do estado do forno, e perguntar na segunda é o certo |
 
-Nenhuma checagem, pergunta ou cenário foi mudado depois de ver o resultado, e o agente também não. As quatro primeiras ficam como trabalho aberto.
+Nenhuma checagem, pergunta ou cenário foi mudado depois de ver o resultado, e o agente também não. As quatro primeiras foram
+corrigidas depois, e os quatro cenários rodaram de novo: [falhas da bateria](../falhas-da-bateria/LEIA-ME.md).
 
 **O que ela não prova.** Que o agente melhorou na linguagem: a pergunta do avaliador mudou em 23 de dezembro, e a nota em tudo não se compara com a
 das baterias anteriores. Sem essa pergunta, e nos mesmos 23 cenários, são 19 de 23 aqui e 16 de 23 na [dos casos difíceis](../casos-dificeis/LEIA-ME.md). Mas é

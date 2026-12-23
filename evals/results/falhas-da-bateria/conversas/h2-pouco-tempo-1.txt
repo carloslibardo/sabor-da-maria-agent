@@ -1,0 +1,151 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ recipe_register
+Consultora
+  Que delícia, carne de panela com batata sai muito bem no delivery! E tem uma boa notícia:
+  tudo o que a receita pede já está na sua despensa, então não falta comprar nada.
+
+  Antes de seguir, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do seu fogão funcionam bem para você usar ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Todas as 4 bocas do fogão funcionam bem, moça. Mas eu só tenho 45 minutos de cada vez,
+  porque tenho que buscar meus netos na escola. Não dá pra deixar panela no fogo sozinha. Será
+  que dá pra fazer a carne de panela nesse tempo?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você contou antes! Do jeito de hoje, com 120 minutos direto, não cabe nos seus
+  45.
+
+  Tem duas saídas. Uma é fazer em etapas: cozinha 45 minutos, desliga, busca os netos e
+  termina depois. A outra é trocar por outro prato que fique pronto em menos tempo.
+
+  Dividir a carne em etapas funciona para você?
+
+Dona Maria
+  Dividir em etapas não dá, moça. Eu não posso deixar panela no fogo sozinha e preciso sair
+  para buscar os netos. Tem algum prato que fique pronto em 45 minutos com o que eu tenho aí?
+  ⚙ dish_decide, pantry_view, web_search ×2, web_extract, recipe_register
+Consultora
+  Achei uma que cabe no seu tempo: carne moída com batatas, pronta em 30 minutos, numa panela
+  só. Você fica junto do fogão o tempo todo e ainda sobra folga para buscar os netos.
+
+  Ela usa a sua carne moída, batata, cebola, tomate e alho. Falta comprar 1 item.
+  https://jc.uol.com.br/receitadaboa/receitas/receita-de-carne-moida-com-batatas-tradicional-
+  aprenda-o-passo-a-passo-em-30-minutos.html
+
+  A receita rende 4 porções.
+
+  Você gosta de fazer carne moída com batata?
+
+  O gás e a luz dão conta de você cozinhar mais do que hoje?
+
+Dona Maria
+  Gosto sim, moça, carne moída com batata é receita que eu faço sempre. Sobre a cozinha: o gás
+  está cheio, a energia aguenta e tem espaço na geladeira.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, a cozinha está pronta!
+
+  Da sua despensa saem a carne moída, a batata, a cebola, o tomate, o alho e o óleo. Falta
+  comprar só o extrato de tomate. Por enquanto os R$ 80,00 estão inteiros.
+
+  Qual é o preço do extrato de tomate e o tamanho que está na etiqueta, no mercado onde você
+  compra?
+
+  Você tem cominho em pó e pimenta-do-reino em casa?
+
+Dona Maria
+  No mercado onde eu compro, o extrato de tomate sai uns R$ 6,90, na lata de 340 g. Cominho em
+  pó e pimenta-do-reino eu tenho sim, moça. Então não precisa comprar. Só o extrato mesmo.
+  ⚙ purchase_quote, pantry_update ×4, recipe_register
+  ✗ pantry_update recusou: nessa frase ela disse que não
+  ✗ pantry_update recusou: nessa frase ela disse que não
+Consultora
+  Anotei: R$ 6,90 a lata de 340 g. E o cominho e a pimenta ficam fora das compras.
+
+  A receita pede 2 colheres de sopa de extrato. Isso dá uns 30 g, é uma conta aproximada. Na
+  receita entram uns R$ 0,61 de extrato, e o resto da lata fica para outros pratos.
+
+  Com tudo isso, o custo dos ingredientes fica em R$ 18,78, o que dá R$ 4,70 por porção. A
+  compra é só a lata, de R$ 6,90, e dos R$ 80,00 ainda sobram R$ 73,10.
+
+  Você quer colocar a carne moída com batatas no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a carne moída com batatas no cardápio. Cabe no meu tempo e eu
+  faço essa receita sempre. Obrigada pela ajuda.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a carne moída com batatas entrou no seu cardápio! A compra é só 1 lata de extrato de
+  tomate, de R$ 6,90.
+
+  Agora vamos ao preço. De onde vem o custo:
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Batatas médias: 340 g x R$ 6,00 o quilo = R$ 2,04
+  Tomate médio: 120 g x R$ 8,00 o quilo = R$ 0,96
+  Os outros 4 ingredientes: R$ 1,78
+  Total: R$ 18,78 ÷ 4 porções = R$ 4,70 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 5,23 você paga para trabalhar. De R$ 5,23 você recebe R$ 4,71, que só paga os
+  ingredientes.
+
+  R$ 11,90: você lucra R$ 6,01 por porção
+  R$ 14,90: você lucra R$ 8,71 por porção
+  R$ 16,90: você lucra R$ 10,51 por porção
+
+  Por exemplo, de R$ 14,90 você recebe R$ 13,41. Tirando os R$ 4,70 de ingredientes, sobram R$
+  8,71.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 14,90 combina mais comigo, moça. Fica um preço bom para o cliente e sobra um
+  lucro razoável para mim. Pode colocar esse preço.
+  ⚙ price_choose
+Consultora
+  Combinado, ficou R$ 14,90!
+
+  Como ficou:
+  Prato: carne moída com batatas, 4 porções em 30 minutos
+  Compra: 1 lata de extrato de tomate, R$ 6,90. Dos R$ 80,00 sobram R$ 73,10
+  Preço: R$ 14,90. Você recebe R$ 13,41 e lucra R$ 8,71 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Quer montar outro prato rápido com o que sobrou na despensa?
+
+Dona Maria
+  Não precisa, moça, obrigada. Por enquanto quero só a carne moída com batatas mesmo. Pode
+  deixar assim.
+  ⚙ memory
+Consultora
+  Combinado, Dona Maria! Seu cardápio fica com a carne moída com batatas a R$ 14,90.
+
+  Para fazer, falta só comprar a lata de extrato de tomate.
+
+  Quando cozinhar, me conta quantas porções rendeu e quanto tempo levou. Se der diferente da
+  receita, eu refaço o custo e o lucro para você.
+
+  Boas vendas, e um abraço nos netos!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

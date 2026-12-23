@@ -6,11 +6,12 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 3.535 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 3.686 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 19 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
+| Leitura do sim antes do preço | O modelo não completa com um sim antigo uma resposta que só dá o preço | 50 conversas | Sim, ou a assinatura | `python -m evals.second_reading --set early-yes` |
 | Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 75 conversas | Sim, ou a assinatura | `python -m evals.second_reading --set by-weight` |
 | Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 130 respostas | Sim, ou a assinatura | `python -m evals.second_reading --set kitchen-costs` |
 
@@ -23,7 +24,7 @@ instalado, e por isso rodam na máquina de quem desenvolve.
 | Arquivo | Casos | Assunto |
 |---|---|---|
 | `test_proof.py` | 687 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
-| `test_evals.py` | 200 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
+| `test_evals.py` | 201 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
 | `test_grounding.py` | 107 | Receita comparada com a página aberta |
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
 | `test_amount_guard.py` | 67 | Valor sem origem, link que não foi aberto, registro de recusas |
@@ -33,7 +34,8 @@ instalado, e por isso rodam na máquina de quem desenvolve.
 | `test_evidence.py` | 30 | O que conta como fala dela, incluindo resumo de compactação |
 | `test_pantry.py`, `test_pantry_tools.py` | 43 | Despensa e embalagens |
 | `test_price_by_weight.py`, `test_weighed_*.py` | 1.211 | Preço por quilo: a conversa que falhou, a compra no peso, os jeitos de esconder um pacote fechado e o que não serve de prova. 725 são as duas regras do “sim” e do “não” contra cada frase que já enganou a leitura |
-| `test_purchases.py`, `test_purchases_review.py` | 150 | Dinheiro já gasto: desistir depois de comprar, compra em dúvida, pacote mais leve, prato feito, cada achado da revisão, e sequências sorteadas em que nada pode sumir nem ser cobrado duas vezes |
+| `test_purchases*.py` | 664 | Dinheiro já gasto: desistir depois de comprar, compra em dúvida, pacote mais leve, prato feito, cada achado das revisões, o sim com conversa em volta, e sequências sorteadas em que nada pode sumir nem ser cobrado duas vezes |
+| `test_early_answers.py` | 90 | O que a bateria final errou: perguntas demais, preços demais, embalagem fora do aviso, e o sim dado antes do preço |
 | `test_repeats.py` | 26 | Preço perguntado de novo |
 | Outros 13 arquivos | 154 | Unidades, texto, preço, orçamento, saldo, estado, planilha, envio para o Langfuse |
 
@@ -77,6 +79,8 @@ a conversa com um erro que não é do agente.
 ## Ver as conversas no Langfuse
 
 Opcional. O Langfuse é aberto e roda na própria máquina, sem conta e sem mandar conversa para fora. Precisa do Docker e de uns 2 GB de memória.
+O banco dele guarda, por padrão, um registro detalhado de si mesmo. Numa máquina ocupada isso tomava um processador inteiro e o rastro não era
+gravado, então [`clickhouse.xml`](../evals/langfuse/clickhouse.xml) desliga esses registros.
 
 ```bash
 docker compose -f evals/langfuse/compose.yml --env-file evals/langfuse/local.env up -d
@@ -104,13 +108,15 @@ do Hermes é o plugin de catálogo `langfuse`. Não há código nosso nisso.
 
 ```bash
 hermes -p sabor plugins install langfuse   # pede as chaves e guarda no .env do perfil
+hermes -p sabor plugins enable langfuse    # com as chaves já no .env, a instalação não liga o plugin sozinha
 # no mesmo .env, para o servidor local: HERMES_LANGFUSE_BASE_URL=http://localhost:3000
 ```
 
-- **Falta conferir de ponta a ponta.** O plugin instala e carrega no perfil, mas nenhum rastro ao vivo chegou a ser visto no Langfuse. O que segue é o
-  que a documentação do plugin diz. O envio das avaliações, acima, foi conferido.
-- **Um rastro por resposta,** chamado "Hermes turn", com o nome do perfil como ambiente e as respostas da mesma conversa na mesma sessão.
-- **Se o Langfuse cair, o agente continua.** O plugin só deixa de mandar.
+- **Conferido em 23 de dezembro,** com quatro conversas num perfil de teste e o Langfuse local. Cada resposta vira um rastro "Hermes turn",
+  com o nome do perfil como ambiente, o código da sessão, cada chamada ao modelo com tokens e custo, e cada ferramenta com entrada e saída. Numa
+  conversa de duas respostas, os dois rastros vieram com o mesmo código de sessão.
+- **Se o Langfuse não der conta, o agente continua, e o rastro sai incompleto.** Com a máquina sobrecarregada, um rastro ficou sem uma das chamadas ao
+  modelo e outro nunca apareceu. O agente respondeu normalmente, e nada avisou.
 - **Fica desligado por padrão.** Conversa de cliente é dado pessoal. Antes de ligar com uma cliente de verdade é preciso decidir o que mascarar e por
   quanto tempo guardar.
 - **Máquina muito carregada:** o Hermes espera 10 segundos o plugin carregar. Se passar disso, a conversa segue sem rastro e o aviso fica em
@@ -199,10 +205,24 @@ recente, e a única completa com a pergunta nova da linguagem simples.
   dentro dos R$ 80,00 (25 de 25 em cada uma), cozinha confirmada antes (14 de 14), custo certo (8 de 8) e preço mínimo certo (7 de 7).
 - **A nota:** 20 de 25 em tudo (intervalo de 95%: 61% a 91%), e 21 de 25 sem a linguagem simples (65% a 94%), que passou em 14 de 16.
 - **O que falhou:** um preço de exemplo inventado, que o aviso pegou (03); um prato que ela já tinha aceitado e que ficou de fora quando o preço chegou (09); quatro opções de preço numa
-  mensagem (17); três perguntas em outra (`h2`); e o defeito conhecido do cenário `h7`.
+  mensagem (17); três perguntas em outra (`h2`); e o defeito conhecido do cenário `h7`. As quatro primeiras foram corrigidas depois.
 - **O que ela não prova:** que a linguagem melhorou. A pergunta do avaliador é outra, então a nota em tudo não se compara com as anteriores.
 
 Cada falha, relatório e conversas: [evals/results/bateria-final](../evals/results/bateria-final/LEIA-ME.md).
+
+### Falhas da bateria final, depois dos consertos
+
+Commit `e8ad8cf`, na tarde de 23 de dezembro: só os quatro cenários com falha do agente ou das regras (03, 09, 17 e `h2`), três conversas em cada, com o Opus.
+
+- **A nota:** 10 de 12 em tudo (intervalo de 95%: 55% a 95%). Nenhuma das quatro falhas antigas voltou.
+- **O que falhou:** "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair daqui" foi gravado como gás que ela já tem (03), e linguagem simples em
+  uma `h2`: links que ela não conseguiu abrir e contas demais na mensagem do preço.
+- **O que as checagens não pegaram:** um sim claro que a regra recusou duas vezes por causa de "antes da escola", e uma por "acho que é um preço justo" (`h2`).
+- **O que ela não prova:** nenhuma das conversas usou o conserto do sim que vem antes do preço. Ele se apoia nos testes e na medida do leitor. Os
+  outros 21 cenários não rodaram neste código.
+
+Uma primeira rodada, no commit `1fc6b21`, caiu com a máquina sobrecarregada: 5 conversas terminaram e passaram, e 7 pararam sem resposta.
+Relatórios e conversas: [evals/results/falhas-da-bateria](../evals/results/falhas-da-bateria/LEIA-ME.md).
 
 ### Bateria dos casos difíceis
 
@@ -416,8 +436,8 @@ agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com ca
 
 O que fazer a respeito, em ordem de valor:
 
-1. Corrigir as quatro falhas, do agente e das regras, na bateria final: preço de exemplo inventado, o sim que ela deu quando só faltava o preço e que a
-   regra não deixa usar depois (perguntar o preço mais cedo pode evitar isso sem mudar a regra), quatro opções de preço quando ela traz a dela, e três perguntas numa mensagem.
+1. Corrigir os dois defeitos que apareceram ao rodar de novo as [falhas da bateria final](#falhas-da-bateria-final-depois-dos-consertos): plano de trocar o
+   botijão gravado como gás que ela já tem, e "antes da escola" lido como "quero ver outra coisa antes". Depois, a bateria completa neste código.
 2. Encurtar a entrevista do agente e medir de novo nos 14 cenários de desenvolvimento.
 3. Transformar em caso de `test_proof.py` as outras duas frases que a bateria mostrou: "Hoje acendem só 2 bocas" e "Então coloca a marmita por
    R$ 14,90". A do gás já entrou.

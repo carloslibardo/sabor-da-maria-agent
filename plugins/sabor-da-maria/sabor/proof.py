@@ -86,6 +86,13 @@ _GO_AHEAD = re.compile(r"\b(sim|pode|isso|claro|certeza|perfeito|beleza|blz|ok|o
 _PRICE_TALK = re.compile(r"\b(precos?|valor(es)?|contas?|lucr\w+|ganh\w+|quanto( \w+){0,3} (sobra\w*|receb\w+|cobr\w+))\b")
 _TO_SEE = re.compile(r"\b(ver|mostr\w+|saber|calcul\w+|explic\w+|qual|quais|fazer (a|as|uma|umas) contas?)\b")
 _TO_TAKE = re.compile(r"\b(cardapio|fazer(?! (a|as|uma|umas) contas?\b)|faco|coloc\w+|aceit\w+)\b")
+_OFFERS = re.compile(r"\b(quer|queria|gostaria|posso|podemos|vamos|topa|aceita|que tal)\b")
+# All that an offer of a dish may have besides its name. "Anotar", "lista", "receita" or a number make it a question about a step.
+_IN_AN_OFFER = set(
+    "quer queria gostaria posso podemos vamos topa aceita que tal voce senhora a o os as um uma de do da no na em pra para com e entao ja agora"
+    " mesmo tambem fazer vender colocar botar por fechar compra cardapio prato esse essa este esta ele ela seu sua hoje amanha sexta sabado domingo semana desta dessa".split()
+)
+_THIS_ONE = re.compile(r"\b(ess[ea]|est[ea])\b")
 _OFFER = re.compile(r"\b(prato|receita|fazer|fazemos|cardapio|lista|compras?)\b")
 _PICK = re.compile(
     r"\b(quero|prefiro|vou|fico|escolho|meio|primeir[oa]|segund[oa]|terceir[oa]|ultim[oa]|mais (barat|car|baix|alt)[oa]|ess[ea]|sim|isso|pode)\b"
@@ -434,6 +441,43 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         if not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
             cautious = cautious or Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix, soft=True)
     return cautious
+
+
+def took_it(heard: Heard, dish: str, others: list[str], foods: list[str], opening: bool = False) -> bool:
+    """An earlier message that looks like a yes to this dish: a yes to an offer of it, or words that name it.
+
+    It is a filter, not a proof: the reader sees the conversation from here on, and judges first if that yes was for this dish. ``foods`` are
+    the ingredients: "arroz" alone may be the food and not the "arroz com frango". In the ``opening`` message, the one that brings her recipe,
+    "quero vender" is the subject of the talk and not a yes.
+    """
+    if not norm(plain_speech(heard.quote)) or accepts(heard, dish, others) is not None:
+        return False
+    mine, shared = _stems(dish), _stems_of(others)
+    alone = mine - shared - _stems_of(foods)  # words that only this dish has
+
+    def names_it(text: str) -> bool:
+        said = _stems(text)
+        return not said & (shared - mine) and bool(said & alone or (mine and mine <= said))
+
+    said = norm(heard.quote)
+    if _stems(said) & (shared - mine):
+        return False
+    takes = _TO_TAKE.search(said) or (_WISH.search(said) and not _TO_BUY.search(said))
+    if opening:
+        takes = _FIRM.search(said) or "cardapio" in said
+    if takes and (names_it(said) or (_THIS_ONE.search(said) and names_it(heard.message))):
+        return True
+    questions = [norm(q) for q in re.findall(r"[^.!?\n]+(?=\?)", heard.asked)]
+    return any(
+        _offers(q, mine) and (names_it(q) or (not _stems(q) & (mine | shared) and names_it(heard.asked))) for q in questions
+    )
+
+
+def _offers(question: str, dish: set[str]) -> bool:
+    """ "Quer colocar o arroz com frango no cardápio?", "Vamos de arroz com frango?": every other word makes it a question about something else."""
+    opening = _OFFERS.search(question)
+    words = question[opening.start() :].split() if opening else []
+    return bool(words) and all(w in _IN_AN_OFFER or _stems(w) & dish for w in words)
 
 
 def _about_another(said: str, asked: str, dish: str, others: list[str] | None) -> bool:
@@ -1079,6 +1123,8 @@ def _places(clauses: list[_Clause], quote: str) -> Iterator[tuple[int, int]]:
     """First and last clause of each place where the quote appears."""
     words = [(word, i) for i, clause in enumerate(clauses) for word in clause.words.split()]
     wanted = norm(plain_speech(quote)).split()
+    if not wanted:  # an emoji alone
+        return
     for start in range(len(words) - len(wanted) + 1):
         if [w for w, _ in words[start : start + len(wanted)]] == wanted:
             yield words[start][1], words[start + len(wanted) - 1][1]
