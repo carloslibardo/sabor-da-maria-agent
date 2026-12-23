@@ -41,3 +41,7 @@ def test_channels_show_neither_tools_nor_memory_notices():
     assert display["memory_notifications"] == "off"
     channels = set(CONFIG["platform_toolsets"]) - {"cli"}
     assert {c: display["platforms"][c]["tool_progress"] for c in channels} == dict.fromkeys(channels, "off")
+
+
+def test_the_terminal_does_not_show_the_model_thinking_in_english():
+    assert CONFIG["display"]["show_reasoning"] is False
