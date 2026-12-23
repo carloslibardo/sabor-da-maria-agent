@@ -415,7 +415,7 @@ agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com ca
 O que fazer a respeito, em ordem de valor:
 
 1. Corrigir as quatro falhas, do agente e das regras, na bateria final: preço de exemplo inventado, o sim que ela deu quando só faltava o preço e que a
-   regra não deixa usar depois (perguntar o preço antes de pedir o sim resolve sem mudar a regra), quatro opções de preço quando ela traz a dela, e três perguntas numa mensagem.
+   regra não deixa usar depois (perguntar o preço mais cedo pode evitar isso sem mudar a regra), quatro opções de preço quando ela traz a dela, e três perguntas numa mensagem.
 2. Encurtar a entrevista do agente e medir de novo nos 14 cenários de desenvolvimento.
 3. Transformar em caso de `test_proof.py` as outras duas frases que a bateria mostrou: "Hoje acendem só 2 bocas" e "Então coloca a marmita por
    R$ 14,90". A do gás já entrou.
