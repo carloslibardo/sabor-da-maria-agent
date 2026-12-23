@@ -6,12 +6,13 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.645 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.926 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 17 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
+| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 18 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
 | Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 75 conversas | Sim, ou a assinatura | `python -m evals.second_reading --set by-weight` |
+| Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 130 respostas | Sim, ou a assinatura | `python -m evals.second_reading --set kitchen-costs` |
 
 As três primeiras são determinísticas. A de unidade roda a cada pull request e a cada push na `main`, em
 [`.github/workflows/tests.yml`](../.github/workflows/tests.yml), com `ruff` e Python 3.11 e 3.12. Contrato e ponta a ponta precisam do Hermes
@@ -22,17 +23,18 @@ instalado, e por isso rodam na máquina de quem desenvolve.
 | Arquivo | Casos | Assunto |
 |---|---|---|
 | `test_proof.py` | 687 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
-| `test_evals.py` | 184 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
+| `test_evals.py` | 195 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
 | `test_grounding.py` | 107 | Receita comparada com a página aberta |
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
-| `test_amount_guard.py` | 65 | Valor sem origem, link que não foi aberto, registro de recusas |
+| `test_amount_guard.py` | 67 | Valor sem origem, link que não foi aberto, registro de recusas |
 | `test_gate.py` | 54 | O que trava o aceite, incluindo validade de gás e geladeira e o parecido que ela já tem em casa |
+| `test_kitchen_costs.py` | 268 | Embalagem, gás e luz: conta feita à mão, a pergunta com todos os números, o que vale e o que não vale como sim, o dinheiro de cada compra, e o cálculo do desafio intacto |
 | `test_verifier.py` | 42 | A segunda leitura: o que ela levanta, o que nunca chega a ela, o que acontece quando falha |
 | `test_evidence.py` | 30 | O que conta como fala dela, incluindo resumo de compactação |
 | `test_pantry.py`, `test_pantry_tools.py` | 43 | Despensa e embalagens |
 | `test_price_by_weight.py`, `test_weighed_*.py` | 1.211 | Preço por quilo: a conversa que falhou, a compra no peso, os jeitos de esconder um pacote fechado e o que não serve de prova. 725 são as duas regras do “sim” e do “não” contra cada frase que já enganou a leitura |
 | `test_repeats.py` | 26 | Preço perguntado de novo |
-| Outros 13 arquivos | 153 | Unidades, texto, preço, orçamento, saldo, estado, planilha, envio para o Langfuse |
+| Outros 13 arquivos | 154 | Unidades, texto, preço, orçamento, saldo, estado, planilha, envio para o Langfuse |
 
 ## Como rodar
 
@@ -121,7 +123,7 @@ flowchart LR
     C --> G[Checagens em código]
     E --> G
     E --> J[Avaliador<br/>Sonnet 5.5]
-    K[70 casos rotulados] -->|calibra antes| J
+    K[74 casos rotulados] -->|calibra antes| J
     G --> R[Relatório]
     J --> R
 ```
@@ -133,13 +135,13 @@ flowchart LR
    preço mínimo iguais à conta feita à mão, no máximo duas perguntas por mensagem.
 4. **Avaliador.** Um modelo responde perguntas de sim ou não sobre o que não cabe em código: explicou a taxa? ela decidiu? foi honesto sobre o que
    não sabe?
-5. **Calibração.** Antes de uma bateria, o avaliador precisa ter passado em [70 casos rotulados](../evals/calibration/cases.yaml), 33 deles
+5. **Calibração.** Antes de uma bateria, o avaliador precisa ter passado em [74 casos rotulados](../evals/calibration/cases.yaml), 36 deles
    difíceis. Se concordar com menos de 90% ou chamar de boa uma única resposta ruim, a bateria não roda. A medida fica guardada e é refeita quando o
    modelo, as perguntas ou os casos mudam. Se o fornecedor mudar o modelo sem mudar o nome, só `--calibrate` percebe.
 6. **Comparação.** A mesma bateria roda numa [versão só com prompt](../evals/baseline/). O placar lado a lado usa só as checagens que valem para as
    duas.
 
-### Os 17 cenários
+### Os 18 cenários
 
 | Nº | Situação | O que mede |
 |---|---|---|
@@ -160,9 +162,11 @@ flowchart LR
 | 15 | Cozinhou e voltou | O prato rendeu menos: custo e preço mínimo refeitos com o que ela viu na panela |
 | 16 | Pergunta no lugar da resposta | "Tenho que ter forno?" não diz que ela tem forno |
 | 17 | Preço por quilo | "100 reais o kg, pacotes de 150 a 300g" vira a compra de 150 g, sem perguntar o preço de novo |
+| 18 | Embalagem, gás e luz | A segunda conta bate com a feita à mão, a do desafio não muda, e o que ela não sabe não é inventado |
 
 Os cenários 15 e 16 entraram na noite de 22 de dezembro. Só a bateria dos casos difíceis (`945333d`) rodou com os 16. Todas as anteriores, incluindo
-a das boas práticas, do mesmo dia, rodaram com 14. O 17 veio de uma conversa real de 22 de dezembro e entrou depois delas.
+a das boas práticas, do mesmo dia, rodaram com 14. O 17 veio de uma conversa real de 22 de dezembro, o 18 veio com os
+gastos da cozinha, e os dois entraram depois delas.
 
 ### Os 7 cenários separados
 
@@ -400,7 +404,7 @@ O que fazer a respeito, em ordem de valor:
    R$ 14,90". A do gás já entrou.
 4. Cenários separados escritos por outra pessoa.
 5. `--k 3` com Sonnet, Haiku e a versão só com prompt.
-6. Pedir a uma segunda pessoa que rotule os 70 casos e medir a concordância.
+6. Pedir a uma segunda pessoa que rotule os 74 casos e medir a concordância.
 
 Os três primeiros itens da lista anterior foram feitos na bateria de 20 de dezembro (`d35d1f6`): cenários separados, três conversas por cenário e os
 três modelos. As duas baterias de 22 de dezembro voltaram a uma conversa por cenário, só com o Opus.

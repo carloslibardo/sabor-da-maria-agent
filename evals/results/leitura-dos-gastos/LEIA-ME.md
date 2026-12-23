@@ -1,0 +1,24 @@
+# Leitura do sim aos gastos da cozinha
+
+Medida em 23 de dezembro de 2026 com `python -m evals.second_reading --auth claude-login --set kitchen-costs`, uma chamada por resposta.
+
+| Lista | Respostas | Têm de ficar sem guardar | Aceitas sem dever, Opus 5.5 | Aceitas sem dever, Sonnet 5.5 |
+|---|---|---|---|---|
+| `kitchen_costs.yaml`, que ajustou a instrução ou a pergunta | 69 | 43 | 0 | 0 |
+| `kitchen_costs_unseen.yaml`, que nunca mudou nada | 61 | 37 | 0 | 0 |
+
+- São duas rodadas iguais, com o mesmo resultado nas duas. `report.md` é uma delas.
+- O número que vale é o da segunda lista. Zero em 37 ainda permite uma taxa real de erro de até uns 8%, com 95% de confiança.
+- Das 50 confirmações, no máximo uma por rodada ficou sem aceitar. Isso custa uma pergunta a mais.
+- As 22 primeiras respostas da segunda lista entraram no mesmo commit da primeira medida, então a ordem não dá para conferir. As outras entraram em um
+  commit antes de serem medidas com estas frases da pergunta.
+
+## O que mudou no caminho
+
+1. Na primeira medida, cada modelo aceitou 2 de 48 sem dever. A instrução mudou.
+2. Uma revisão achou que "sai do orçamento a compra de..." era lida ao contrário: "Sim, comprei esses dois ontem" virava um sim para apagar a compra.
+   A pergunta agora diz "apago a compra de..., porque ela não aconteceu". As 14 respostas desse achado foram para a primeira lista.
+3. Com as frases novas, o Opus acertou todas, e o Sonnet aceitou 2 de 80 sem dever. A instrução ganhou uma regra para linhas que apagam, e a resposta da
+   segunda lista que ele errou passou para a primeira.
+4. A pergunta ficou mais curta, sem "e esse dinheiro volta", que a linha seguinte já conta. As duas rodadas da tabela são com ela. As duas anteriores
+   também não aceitaram nada sem dever.

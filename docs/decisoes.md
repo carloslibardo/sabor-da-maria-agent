@@ -5,7 +5,7 @@ commit `e4daf7d`.
 
 ## 1. Plugin, e não MCP, script ou só prompt
 
-**Escolha.** Um plugin com 11 ferramentas e três ganchos (`pre_llm_call`, `post_tool_call`, `transform_llm_output`).
+**Escolha.** Um plugin com 12 ferramentas e três ganchos (`pre_llm_call`, `post_tool_call`, `transform_llm_output`).
 
 **Alternativas.** Um servidor MCP recebe só os argumentos que o modelo manda. Ele não vê a mensagem dela, então não sabe se a confirmação é
 verdadeira. Um script dentro de uma skill precisa do terminal, e isso abriria a máquina para um agente que lê páginas da internet. Só prompt é um
@@ -232,7 +232,7 @@ que foi aberta. A pergunta e a exigência de "sim" são as mesmas.
 **Quem corrige não pode ser o corrigido.** Na primeira versão, as checagens liam só o que o plugin salvou. Um "gás: sim" inventado passava, porque os
 registros combinavam entre si. Agora cada cenário traz a verdade da cozinha e o custo feito à mão, e a correção compara com isso.
 
-**O avaliador também é avaliado.** São 70 casos rotulados, 33 deles difíceis, e toda pergunta tem casos bons e ruins. A bateria não roda se ele
+**O avaliador também é avaliado.** São 74 casos rotulados, 36 deles difíceis, e toda pergunta tem casos bons e ruins. A bateria não roda se ele
 concordar com menos de 90% ou se chamar de boa uma única resposta ruim. Passo que não aconteceu conta como falha.
 
 **Comparação justa.** A versão só com prompt não tem estado salvo, então parte das checagens não se aplica a ela. O placar lado a lado usa só o que
@@ -462,3 +462,60 @@ calibrado de dar nota. O Langfuse guardaria o resultado delas, e não as substit
 [como ligar](avaliacao.md#rastro-ao-vivo-pelo-plugin-oficial). O nosso envio continua para as avaliações, porque leva as notas e a verdade do
 cenário, que o plugin não conhece. O perfil sai com o plugin desligado: antes de guardar conversa de cliente de verdade é preciso decidir o que
 mascarar e por quanto tempo.
+
+## 24. Embalagem, gás e luz são uma segunda conta
+
+**Escolha.** O custo do desafio é só de ingredientes, e continua igual: mesmo custo, mesmo preço mínimo, mesmo lucro. Ao lado dele, a ferramenta
+`kitchen_costs` calcula o lucro depois da embalagem, do gás e da luz.
+
+| Gasto | Conta por porção | O que ela conta |
+|---|---|---|
+| Embalagem | Preço do pacote ÷ unidades | Quanto pagou e quantas vêm. Se ainda vai comprar, sai dos R$ 80,00 |
+| Gás | Horas de fogo x 2,0 kW, mais horas de forno x 2,1 kW, ÷ 12,8 kWh por quilo x preço do quilo ÷ porções | Quanto pagou no botijão |
+| Luz | Horas de aparelho e de forno elétrico x potência x preço do kWh ÷ porções | O valor e os kWh da conta |
+
+**Por que separada.** Misturar mudaria o número que o desafio pede e que a Dona Maria já combinou. Separada, ela vê as duas coisas: o lucro sobre
+os ingredientes e o que sobra de verdade.
+
+**O que é exato e o que é estimativa.** A embalagem é exata. O preço do gás e da luz é dela, e o consumo vem de médias em potência máxima, então a
+conta erra para mais. O agente diz "uns". Cada parte é arredondada para cima.
+
+**O que ela não sabe fica de fora.** O agente não tem preço padrão de gás nem de luz. Um número que ela não disse é recusado, e um valor fora do
+comum, como a conta de luz no lugar do kWh, também.
+
+**De onde vêm as médias.** Aparelhos: [tabela da Eletrobras, publicada pela Unesp](https://igce.rc.unesp.br/Home/ComissaoSupervisora-old/ConservacaodeEnergiaCICE/tabela_consumo.pdf).
+A air fryer não está nela, e usa o meio da faixa de 1.000 a 1.800 W dos modelos à venda. O mixer também não, e usa o valor do liquidificador. Fogão e
+forno a gás: potência comum de modelos domésticos.
+
+**Ela confirma os números, o código não interpreta a fala.** O agente lê os números na conversa e chama a ferramenta. O código não guarda nada:
+devolve uma pergunta pronta, com uma linha para cada efeito, e só guarda depois de um sim.
+
+> Anotei assim:
+> - marmita: pacote com 50 por R$ 20,00. Você comprou 2 com o dinheiro das compras: R$ 40,00
+> - gás: botijão de 13 kg por R$ 120,00
+> - do dinheiro das compras, R$ 44,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50
+>
+> Está certo?
+
+O sim só vale se a pergunta foi enviada inteira, sozinha e no fim da mensagem. Um sim puro guarda na hora. Quase sempre ela diz mais: "Está certo sim,
+moça. A marmita eu já tenho, e o gás eu paguei de uma vez. Quanto sobra?" A primeira regra só aceitava o sim puro, e em conversa real ela teve de
+confirmar até cinco vezes. Duas listas de palavras e de frases vieram depois, e as revisões acharam nelas mudança aceita como sim ("a marmita fica pra
+depois, quero ver a conta"). Agora o código barra número que a pergunta não tem, e um leitor diz se o resto muda alguma linha. Só um "sim" dele guarda;
+se ele falhar, o agente pergunta de novo. Em 130 respostas rotuladas, não aceitou nenhuma das 80 que mudavam algo, em duas medidas seguidas
+([resultado](../evals/results/leitura-dos-gastos/LEIA-ME.md)). "Sim, mas vem 50" não guarda nada. Esse sim também não serve de resposta para a cozinha,
+para o preço nem para o prato.
+
+**Por que não a prova por frase, como no resto do agente.** Foi a primeira versão. Três revisões seguidas acharam erros nela: preço de um gasto no
+lugar de outro, compra perdida, resposta comum recusada. Aqui uma fala traz vários números de coisas diferentes, e português falado tem mais jeitos do
+que qualquer lista. A pergunta custa uma mensagem a mais, só nesta segunda conta, e apagou um módulo inteiro de leitura de frases. O raciocínio está em
+[`design-review.md`](../specs/003-kitchen-costs/design-review.md).
+
+**Embalagem comprada não volta para os R$ 80,00.** Cada compra é uma linha com código (`c1`), número de pacotes e o valor pago. Mudar o preço, o tamanho
+ou a embalagem não mexe nela. Ela só sai pelo código, com o sim dela. Uma compra já feita é guardada mesmo acima de R$ 80,00, com aviso, porque o
+dinheiro já saiu. Só um plano de compra é recusado.
+
+**Limite.** Todas as embalagens guardadas entram em toda porção, então o mesmo nome com outro tamanho toma o lugar do antigo, e a pergunta mostra quando
+duas contam juntas. Quando as porções do cardápio passam dos pacotes que ela tem, a conta reserva mais um pacote: é um valor calculado, que aparece na
+lista de compras e muda com o cardápio. Ela pode dizer sim sem ler, como em qualquer recibo. O gás é só o de botijão: gás encanado fica de fora. O
+trabalho dela, a água e o desgaste também. Os minutos de fogo e de forno vêm da receita, lidos pelo modelo, e o código só confere se cabem no tempo
+total.

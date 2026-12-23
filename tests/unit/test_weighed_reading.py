@@ -234,7 +234,8 @@ def test_the_shopping_list_adds_the_weight_of_two_dishes():
     offer = Offer("queijo", D(1000), "g", D(100), "maria", by_weight=True)
     lines = [Need("queijo", "queijo", D(n), "g") for n in (150, 200)]
     plans = {str(n): SimpleNamespace(lines=_empty(offer).plan([need]).lines) for n, need in enumerate(lines)}
-    books = SimpleNamespace(plans=plans, state={"dishes": {"0": {"name": "um"}, "1": {"name": "dois"}}})
+    state = {"dishes": {"0": {"name": "um"}, "1": {"name": "dois"}}, "kitchen_costs": {}}
+    books = SimpleNamespace(plans=plans, portions=0, state=state)
     assert views.shopping(books)[0]["quantidade"] == "cerca de 350 g"
 
 

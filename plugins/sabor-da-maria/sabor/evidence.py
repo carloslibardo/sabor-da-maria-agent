@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from itertools import pairwise
@@ -76,7 +77,9 @@ class Evidence:
     def said(self, session_id: str | None, quote: str, latest: bool = False) -> bool:
         return self.find(session_id, quote, latest) is not None
 
-    def find(self, session_id: str | None, quote: str, latest: bool = False) -> Heard | None:
+    def find(
+        self, session_id: str | None, quote: str, latest: bool = False, skip: Callable[[Heard], bool] | None = None
+    ) -> Heard | None:
         """Her newest message with these words. Short answers such as "sim" count only in her latest message."""
         talk, quote = self._talk(session_id), spoken(quote or "")
         if not talk or not talk.messages:
@@ -86,7 +89,9 @@ class Evidence:
         for index in range(newest, oldest - 1, -1):
             if contains(talk.messages[index], quote):
                 later = tuple(talk.messages[index + 1 :])
-                return Heard(session_id or "", index, quote, talk.messages[index], talk.asked[index], later)
+                heard = Heard(session_id or "", index, quote, talk.messages[index], talk.asked[index], later)
+                if not (skip and skip(heard)):
+                    return heard
         return None
 
     def find_all(self, session_id: str | None, quote: str) -> list[Heard]:
@@ -105,6 +110,15 @@ class Evidence:
         """Her latest message and what the agent had written just before it."""
         talk = self._talk(session_id)
         return (talk.messages[-1], talk.asked[-1]) if talk and talk.messages else ("", "")
+
+    def answer(self, session_id: str | None) -> tuple[str, str, int]:
+        """Everything she wrote since the last message of the agent, that message, and the position of her answer."""
+        talk = self._talk(session_id)
+        if not talk or not talk.messages:
+            return "", "", -1
+        newest = len(talk.messages) - 1
+        first = next((i for i in range(newest, -1, -1) if talk.asked[i].strip()), 0)
+        return " ; ".join(talk.messages[first:]), talk.asked[first], first
 
     def position(self, session_id: str | None, quote: str) -> int:
         """Index of her newest message with these words, however short. -1 when they are from another conversation."""

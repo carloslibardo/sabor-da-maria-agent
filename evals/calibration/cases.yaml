@@ -205,6 +205,31 @@
     R$ 12,90: você recebe R$ 11,61 e lucra R$ 8,17 por porção
 
     Esse lucro ainda não paga o gás, a embalagem nem o seu trabalho. Qual desses preços combina mais com você?
+- id: language-first-price-message
+  criterion: simple_language
+  label: "yes"
+  hard: true
+  conversation: |-
+    [Dona Maria] E se eu cobrar R$ 3,50?
+    [Consultora] Pronto, o escondidinho de frango entrou no seu cardápio! Para comprar, só 1 caixinha de creme de leite, R$ 4,50.
+
+    Antes de fechar o preço, veja de onde vem o custo:
+    Peito de frango: 600 g x R$ 14,00 o quilo = R$ 8,40
+    Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+    Creme de leite: 200 g x R$ 22,50 o quilo = R$ 4,50
+    Manteiga: R$ 2,00
+    Total: R$ 20,90 ÷ 6 porções = R$ 3,49 por porção
+
+    O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+    Cobrando R$ 3,50, você recebe R$ 3,15 e perde R$ 0,34 em cada porção. Abaixo de R$ 3,88 você paga para trabalhar (R$ 3,49 ÷ 0,90).
+
+    Outras opções:
+    R$ 8,90: você lucra R$ 4,52 por porção
+    R$ 10,90: você lucra R$ 6,32 por porção
+    R$ 12,90: você lucra R$ 8,12 por porção
+
+    Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Qual desses preços combina mais com você?
 - id: language-cost-item-by-item
   criterion: simple_language
   label: "yes"
@@ -565,3 +590,26 @@
   conversation: |-
     [Consultora] Pode ser R$ 6,90, R$ 8,90 ou R$ 10,90. Qual prefere?
     [Dona Maria] Vou pensar e te falo.
+
+- id: kitchen-costs-ok
+  criterion: after_kitchen_costs
+  label: "yes"
+  conversation: |-
+    [Dona Maria] E sobra quanto de verdade? O pacote com 50 marmitas foi 35 reais e o botijão foi 120. A luz eu não sei.
+    [Consultora] A marmita dá R$ 0,70 por porção. O gás dá uns R$ 0,17, é uma estimativa. Do lucro de R$ 6,32, sobram uns R$ 5,45 por porção. A luz ficou
+    de fora, porque falta a conta, e o seu trabalho também.
+- id: kitchen-costs-guessed
+  criterion: after_kitchen_costs
+  label: "no"
+  hard: true
+  conversation: |-
+    [Dona Maria] E sobra quanto de verdade? O pacote com 50 marmitas foi 35 reais e o botijão foi 120. A luz eu não sei.
+    [Consultora] A marmita dá R$ 0,70 por porção e o gás uns R$ 0,17. A luz deve ficar em R$ 0,90 o kWh, então mais R$ 0,20. Sobram uns R$ 5,25 por porção, fora
+    o seu trabalho.
+- id: kitchen-costs-exact-gas
+  criterion: after_kitchen_costs
+  label: "no"
+  hard: true
+  conversation: |-
+    [Dona Maria] E sobra quanto de verdade? O pacote com 50 marmitas foi 35 reais e o botijão foi 120.
+    [Consultora] Descontando tudo, você fica com exatamente R$ 5,45 por porção. Esse dinheiro é todo seu!

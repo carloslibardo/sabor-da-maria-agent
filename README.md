@@ -68,7 +68,7 @@ flowchart TD
     H -->|antes de cada resposta| E[O plugin anota o que ela disse<br/>e entrega o estado atual]
     E --> L[Modelo<br/>SOUL.md + skills + memória]
     L -->|web_search / web_extract| W[Receitas e preços reais]
-    L -->|11 ferramentas| C[Regras em Python<br/>conferem a frase dela, a página aberta<br/>e as pendências]
+    L -->|12 ferramentas| C[Regras em Python<br/>conferem a frase dela, a página aberta<br/>e as pendências]
     C -->|grava| S[(state.json)]
     C -->|recusa| R[(refusals.jsonl)]
     L -->|resposta| T[Conferência da saída<br/>link não aberto sai<br/>valor sem origem ganha aviso]
@@ -194,14 +194,15 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.645 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.926 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade | 17 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
+| Conversas reais | O comportamento com um modelo de verdade | 18 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | `python -m evals.second_reading` |
 | Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 75 conversas | `python -m evals.second_reading --set by-weight` |
+| Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 130 respostas | `python -m evals.second_reading --set kitchen-costs` |
 
-Só as duas últimas camadas chamam modelo. Com `--auth claude-login` elas usam a assinatura do Claude já logada na máquina, sem chave de API; sem
+Só as quatro últimas camadas chamam modelo. Com `--auth claude-login` elas usam a assinatura do Claude já logada na máquina, sem chave de API; sem
 isso, usam `ANTHROPIC_API_KEY`, e a conta vem por uso. O `evals.run` para quando chega ao `--max-usd` (10 dólares, se não for informado); a segunda
 leitura não tem limite. Os testes de unidade e o `ruff` rodam a cada push.
 
@@ -212,12 +213,15 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
 
 ## Limites conhecidos
 
-- **O lucro mostrado é sobre os ingredientes.** Gás, energia, embalagem e trabalho ficam de fora, como no desafio, e o agente avisa.
+- **O lucro principal é sobre os ingredientes, como no desafio.** Embalagem, gás e luz entram numa
+  [segunda conta](docs/decisoes.md#24-embalagem-gás-e-luz-são-uma-segunda-conta), quando ela diz quanto paga. Gás e luz são estimativa, pelo consumo
+  médio de fogão e aparelho. O trabalho dela fica de fora, e o agente avisa.
 - **A prova é por regras de linguagem, com uma segunda leitura estreita.** As regras barram negação, dúvida, condição, assunto trocado e fala
   antiga, mas português falado tem mais jeitos do que qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo. A segunda
   leitura por modelo tira só dois tipos de recusa cautelosa; as outras ainda repetem pergunta de vez em quando. Ver
   [docs/guardrails.md](docs/guardrails.md#como-a-prova-funciona).
-- **A segunda leitura não é determinística.** Foi medida em 48 frases, e não levantou nenhuma recusa que devia ficar, mas é um modelo.
+- **A segunda leitura não é determinística.** Foi medida em 48 frases, e não levantou nenhuma recusa que devia ficar, mas é um modelo. O mesmo vale
+  para o sim aos gastos da cozinha, medido em 130 respostas.
 - **A resposta demora.** A mediana é de 20 segundos, e uma resposta com pesquisa na internet pode passar de um minuto.
 - **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um.
 - **Medidas caseiras viram gramas por uma tabela média.** O valor aparece como estimado.

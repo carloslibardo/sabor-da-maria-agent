@@ -7,6 +7,7 @@ from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TYPE_CHECKING
 
+from . import overheads
 from .catalog import BASICS, OPERATIONAL
 from .ledger import BUDGET, Ledger, Line, Plan, Problem
 from .pantry import PantryItem, is_seasoning
@@ -37,7 +38,9 @@ CONTEXT_LIMIT = 2500
 
 
 def budget(books: Books) -> dict:
-    return {"limite": brl(BUDGET), "comprometido": brl(books.ledger.spent), "livre": brl(books.free)}
+    view = {"limite": brl(BUDGET), "comprometido": brl(books.ledger.spent), "livre": brl(books.free)}
+    paid = overheads.purchases(books.state["kitchen_costs"])
+    return view | ({"embalagem_ja_paga": paid} if paid else {})
 
 
 def pantry_item(item: PantryItem, ledger: Ledger) -> dict:
@@ -307,16 +310,51 @@ def shopping(books: Books) -> list[dict]:
         shown.append(
             {"item": name, "embalagens": e["embalagens"], **weighed, "total": brl(e["total"]), "para": ", ".join(e["pratos"])}
         )
-    return shown
+    return shown + overheads.shopping(books.state["kitchen_costs"], books.portions)
 
 
 def breakdown_view(b: Breakdown) -> dict:
     return {"preco": brl(b.price), "taxa_do_app_10": brl(b.fee), "voce_recebe": brl(b.net), "lucro_por_porcao": brl(b.profit)}
 
 
-def _always_said(dish: dict, lowest: Decimal) -> dict:
+def after_kitchen(b: Breakdown, extras: overheads.Extras) -> dict:
+    """The second profit, of a portion and of the batch. The first one, of the challenge, stays beside it."""
+    if not extras.counted:
+        return {}
+    left = b.profit - extras.total
+    return {
+        "lucro_depois_dos_gastos_da_cozinha": brl(left),
+        "lucro_da_leva_depois_dos_gastos": f"{brl(left * extras.servings)} em {extras.servings} porções",
+    }
+
+
+def kitchen_account(cost: Decimal, extras: overheads.Extras) -> dict:
+    """Packaging, gas and electricity of one portion, and the price that also pays for them."""
+    if not extras.counted:
+        return {}
+    return {
+        "gastos_da_cozinha": {
+            "por_porcao": brl(extras.total),
+            "contas": extras.lines,
+            "preco_que_paga_tudo_isso": brl(min_price(cost + extras.total)),
+            **({"falta_saber": extras.missing} if extras.missing else {}),
+        }
+    }
+
+
+def dish_after_kitchen(dish: dict, cost: Decimal | None, extras: overheads.Extras) -> dict:
+    view = {"prato": dish["name"], "contas": extras.lines, "falta_saber": extras.missing}
+    if cost is not None:
+        view |= kitchen_account(cost, extras)
+        if dish.get("price"):
+            chosen = breakdown(Decimal(dish["price"]["value"]), cost)
+            view["preco_escolhido"] = breakdown_view(chosen) | after_kitchen(chosen, extras)
+    return view | {"aviso": overheads.profit_note(extras, PROFIT_NOTE)}
+
+
+def _always_said(dish: dict, lowest: Decimal, extras: overheads.Extras) -> dict:
     """What every message with prices must carry, and a reminder when she is only looking."""
-    said = {"diga_sempre": [f"Abaixo de {brl(lowest)} você paga para trabalhar.", PROFIT_NOTE]}
+    said = {"diga_sempre": [f"Abaixo de {brl(lowest)} você paga para trabalhar.", overheads.profit_note(extras, PROFIT_NOTE)]}
     if dish["status"] == "candidate":
         said["prato_em_conversa"] = (
             "ela ainda não aceitou o prato: mostre os preços e pergunte se ela quer colocar no cardápio por um deles. "
@@ -347,7 +385,9 @@ def _times_price(item: Line) -> str:
     return f"{qty(quantity, unit)} x {brl(item.cost / quantity * size)} {per}"
 
 
-def price_options(dish: dict, plan: Plan, cost: Decimal, options: list[Breakdown], servings: int) -> dict:
+def price_options(
+    dish: dict, plan: Plan, cost: Decimal, options: list[Breakdown], servings: int, extras: overheads.Extras
+) -> dict:
     names = ["Preço de entrada", "Equilibrado", "Margem maior"] if len(options) == 3 else ["Mais em conta", "Margem maior"]
     lowest = min_price(cost)
     return {
@@ -363,6 +403,7 @@ def price_options(dish: dict, plan: Plan, cost: Decimal, options: list[Breakdown
             {
                 "nome": name,
                 **breakdown_view(b),
+                **after_kitchen(b, extras),
                 "ingredientes_no_preco": percent(cost / b.price),
                 "conta": f"{brl(cost)} ÷ {percent(b.target)} = {brl(b.raw)}, arredondado para {brl(b.price)}",
                 "lucro_da_leva": f"{brl(b.profit * servings)} em {servings} porções",
@@ -374,12 +415,13 @@ def price_options(dish: dict, plan: Plan, cost: Decimal, options: list[Breakdown
             "O app fica com 10% do preço: de cada R$ 10,00, ela recebe R$ 9,00.",
             "Lucro: o que ela recebe menos o custo dos ingredientes.",
         ],
-        "aviso": PROFIT_NOTE,
-        **_always_said(dish, lowest),
+        "aviso": overheads.profit_note(extras, PROFIT_NOTE),
+        **_always_said(dish, lowest, extras),
+        **kitchen_account(cost, extras),
     }
 
 
-def price_simulation(dish: dict, cost: Decimal, options: list[Breakdown], servings: int) -> dict:
+def price_simulation(dish: dict, cost: Decimal, options: list[Breakdown], servings: int, extras: overheads.Extras) -> dict:
     lowest = min_price(cost)
     return {
         "ok": True,
@@ -391,24 +433,33 @@ def price_simulation(dish: dict, cost: Decimal, options: list[Breakdown], servin
             {
                 "nome": f"Cobrando {brl(b.price)}" + (" (abaixo do mínimo)" if b.price < lowest else ""),
                 **breakdown_view(b),
+                **after_kitchen(b, extras),
                 "ingredientes_no_preco": percent(cost / b.price),
                 "lucro_da_leva": f"{brl(b.profit * servings)} em {servings} porções",
             }
             for b in options
         ],
-        "aviso": PROFIT_NOTE,
-        **_always_said(dish, lowest),
+        "aviso": overheads.profit_note(extras, PROFIT_NOTE),
+        **_always_said(dish, lowest, extras),
+        **kitchen_account(cost, extras),
     }
 
 
-def summary(books: Books, costs: dict[str, Decimal], questions: dict[str, list[str]], alerts: list[str]) -> dict:
+def summary(
+    books: Books,
+    costs: dict[str, Decimal],
+    extras: dict[str, overheads.Extras],
+    questions: dict[str, list[str]],
+    alerts: list[str],
+) -> dict:
     dishes = books.state["dishes"]
     accepted = []
     for key in books.plans:
         dish, cost = dishes[key], costs[key]
         entry = {"prato": dish["name"], "custo_por_porcao": brl(cost), "preco_minimo": brl(min_price(cost))}
         if dish.get("price"):
-            entry["preco_escolhido"] = breakdown_view(breakdown(Decimal(dish["price"]["value"]), cost))
+            chosen = breakdown(Decimal(dish["price"]["value"]), cost)
+            entry["preco_escolhido"] = breakdown_view(chosen) | after_kitchen(chosen, extras[key])
         accepted.append(entry)
     return {
         "ok": True,
@@ -474,6 +525,8 @@ def context(books: Books, questions: dict[str, list[str]], alerts: list[str], no
         f"Aceitos: {', '.join(accepted) or 'nenhum'}",
         f"Cozinha: {'; '.join(kitchen(books.state)) or 'nada confirmado ainda'}",
     ]
+    spends = overheads.known(books.state["kitchen_costs"], books.portions)
+    rows += [f"Gastos da cozinha que ela contou: {'; '.join(spends)}"] if spends else []
     rows += [f"Recusados: {', '.join(rejected)}"] if rejected else []
     rows += [f"Aprendizados: {'; '.join(learned)}"] if learned else []
     rows += [f"Em conversa: {' | '.join(talking) or 'nenhum'}"]  # last, so it is what gets cut: menu_summary has the full list

@@ -278,6 +278,104 @@ TOOLS = [
         ),
     },
     {
+        "name": "kitchen_costs",
+        "description": (
+            "What she pays for packaging, cooking gas and electricity, and her profit after them. It is a second calculation: "
+            "ingredient cost and minimum price do not change. Offer it after the price is chosen, or when she asks about these "
+            "costs. Two calls: the first saves nothing and returns `pergunte_assim`. Send that question as it is. After her yes, "
+            "repeat the same call with confirmed true. Send only numbers she said: never guess. Gas and electricity come out as "
+            "estimates: say so."
+        ),
+        "parameters": _object(
+            {
+                "prices": {
+                    "type": "array",
+                    "items": _object(
+                        {
+                            "kind": {"type": "string", "enum": ["embalagem", "gas", "energia"]},
+                            "name": {
+                                "type": "string",
+                                "description": "Packaging only: what it is, e.g. 'marmita'. Keep the saved name.",
+                            },
+                            "price": {
+                                "type": "number",
+                                "description": "Of one pack, one cylinder or one bill, unless total is true. Leave piped gas out.",
+                            },
+                            "quantity": {
+                                "type": "number",
+                                "description": (
+                                    "Units in one pack (omit when the price is of one unit); kg of the cylinder (omit for the usual "
+                                    "13 kg); kWh on the bill (omit when price is already the price of one kWh)."
+                                ),
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": ["to_buy", "bought", "had"],
+                                "description": (
+                                    "Packaging only, required the first time. bought: a purchase already paid with the money of the "
+                                    "shopping; each one adds up. to_buy: she still has to buy it. had: she has it, and it takes no "
+                                    "money of the shopping. Omit it when only the current price or the units changed."
+                                ),
+                            },
+                            "packs": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "How many packs she bought or will buy. Default 1.",
+                            },
+                            "total": {
+                                "type": "boolean",
+                                "description": "True when price is what all the packs cost together: 3 packs for 100 is price 100, packs 3.",
+                            },
+                        },
+                        ["kind", "price"],
+                    ),
+                },
+                "oven": {"type": "string", "enum": ["gas", "eletrico"], "description": "Her oven, when the recipe uses it."},
+                "remove": {
+                    "type": "array",
+                    "description": "Saved names of packaging she no longer uses. What she already paid stays spent.",
+                    "items": {"type": "string"},
+                },
+                "undo": {
+                    "type": "array",
+                    "description": (
+                        "Ids of purchases that did not happen or were told wrong, such as 'c1'. To correct one, send its id here and "
+                        "the right purchase in prices, in the same call."
+                    ),
+                    "items": {"type": "string"},
+                },
+                "confirmed": {
+                    "type": "boolean",
+                    "description": "True only after she said yes to the question of this same call.",
+                },
+                "use": _object(
+                    {
+                        "dish_id": {"type": "string"},
+                        "burner_minutes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "For one batch, from the recipe: minutes of each lit burner added up. Two burners for 20 is 40.",
+                        },
+                        "oven_minutes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "description": "Oven time of one batch, with preheating.",
+                        },
+                        "appliances": {
+                            "type": "array",
+                            "items": _object(
+                                {"name": {"type": "string"}, "minutes": {"type": "integer", "minimum": 1}}, ["name", "minutes"]
+                            ),
+                            "description": "Electric appliances of the recipe and their minutes. Leave out what she does not plug in.",
+                        },
+                    },
+                    ["dish_id", "burner_minutes"],
+                ),
+            },
+            [],
+        ),
+    },
+    {
         "name": "menu_summary",
         "description": "Accepted dishes with cost and price, dishes still in conversation, rejected dishes, the shopping list and the budget.",
         "parameters": _object({}, []),

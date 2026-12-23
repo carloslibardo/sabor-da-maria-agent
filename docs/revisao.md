@@ -209,7 +209,7 @@ Os três foram atacados na segunda rodada. O que sobrou de cada um está em
 - **A trava está no lugar certo.** No aceite, e não no fluxo da conversa. O modelo conversa livremente, e a ferramenta recusa.
 - **A conta é do código.** Tudo em `Decimal`, com a verdade de cada cenário calculada à mão e fora do agente.
 - **Quem corrige não é o corrigido.** As checagens comparam com a verdade do cenário, e não com o que o plugin salvou.
-- **O avaliador é avaliado.** 70 casos rotulados, medidos de novo quando o modelo, as perguntas ou os casos mudam, e a bateria não roda se ele chamar de boa uma resposta ruim.
+- **O avaliador é avaliado.** 74 casos rotulados, medidos de novo quando o modelo, as perguntas ou os casos mudam, e a bateria não roda se ele chamar de boa uma resposta ruim.
 - **Há uma linha de base.** A versão só com prompt, no mesmo commit e nos mesmos cenários.
 - **Os resultados ruins estão publicados.** As seis primeiras baterias, com 5 de 14 no meio, e as duas reprovadas da última sem mudar o teste.
 - **A superfície é mínima.** Lista fechada de ferramentas em todos os canais. Uma página maliciosa não tem o que acionar.
@@ -237,7 +237,7 @@ frango?") e dos quatro pontos fracos do veredito.
 | **Langfuse** | Pergunta da entrega: seria melhor para a avaliação? | Só como visor opcional, na própria máquina. Ele guarda rastros e notas, e não traz o que dá valor aqui: cliente com fatos escondidos, checagem contra a verdade do cenário e avaliador calibrado. [Decisão 23](decisoes.md) e [alternativas.md](alternativas.md) | Rodou em 22 de dezembro com as 23 conversas da última bateria. Não mudou nota nenhuma |
 
 Testes de unidade: de 1.035 para 1.144 nesta rodada. Depois dela vieram a [revisão de boas práticas](boas-praticas.md) e os [casos difíceis de 22 de
-dezembro](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro): hoje são 1.401 testes, 16 cenários de desenvolvimento e duas baterias mais novas,
+dezembro](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro): hoje são 2.926 testes, 18 cenários de desenvolvimento e duas baterias mais novas,
 em [avaliacao.md](avaliacao.md#todas-as-baterias-completas). Contrato 9 de 9 e ponta a ponta 10 de 10 no Hermes real, com o código novo.
 
 ### Bateria nova

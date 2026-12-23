@@ -31,6 +31,7 @@ TOOLS = {
     "dish_feedback",
     "price_scenarios",
     "price_choose",
+    "kitchen_costs",
     "menu_summary",
 }
 ALLOWED = {"sabor", "web", "skills", "memory", "session_search"}

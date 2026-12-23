@@ -83,7 +83,7 @@ class Plugin:
             except SaborError as error:
                 result = error.payload
                 self._keep_refusal(name, session_id, args or {}, result)
-            except (StateError, ValueError, KeyError, TypeError) as error:
+            except (StateError, ValueError, KeyError, TypeError, AttributeError) as error:
                 result = {"ok": False, "erro": str(error), "como_resolver": "confira os campos da chamada e tente de novo"}
             return json.dumps(result, ensure_ascii=False)
 

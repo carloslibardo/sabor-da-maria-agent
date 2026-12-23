@@ -33,7 +33,7 @@ preço mínimo em 2 de 7. Em uma conversa, deixou ela começar uma produção di
 
 ## 2. Servidor MCP
 
-As mesmas 11 ferramentas atrás de um servidor MCP, que serviria a qualquer agente.
+As mesmas 12 ferramentas atrás de um servidor MCP, que serviria a qualquer agente.
 
 **Compra.** Portabilidade. O pacote `sabor/` já não depende do Hermes, então a troca é só do adaptador.
 
@@ -73,7 +73,7 @@ nos cenários 07 e 13, então a troca não é urgente.
 
 ## 5. Verificador por modelo para as provas
 
-**O problema.** Para aceitar "tenho forno e funciona", o código lê a frase dela com regras de linguagem. São 1.207 linhas em `proof.py` e 687
+**O problema.** Para aceitar "tenho forno e funciona", o código lê a frase dela com regras de linguagem. São 1.216 linhas em `proof.py` e 687
 testes, depois de 15 rodadas de correção. Regras de linguagem erram para os dois lados:
 
 - Recusam o que está certo. No cenário 10: "o forno funciona bem, esquenta direitinho. Mas essa receita de espinafre eu não faço". O "mas" foi lido
@@ -185,7 +185,7 @@ para quando houver uso real.
 |---|---|---|
 | Cliente simulada com fatos escondidos | Sim, `evals/persona.py` | Não tem. Seria escrita do mesmo jeito |
 | Checagem em código contra a verdade do cenário e o estado salvo | Sim, `evals/graders.py` | Não tem. Recebe a nota pronta |
-| Avaliador por modelo, barrado se não passar na calibração | Sim, `evals/judge.py`, 70 casos | Tem avaliador por modelo. A trava de calibração seria nossa |
+| Avaliador por modelo, barrado se não passar na calibração | Sim, `evals/judge.py`, 74 casos | Tem avaliador por modelo. A trava de calibração seria nossa |
 | Comparação com a versão só com prompt | Sim, `--variant baseline` | Compara rodadas, se alguém mandar as duas |
 | Ver a conversa chamada por chamada | Arquivo JSON e `evals.replay` | **Melhor**: árvore de chamadas na tela |
 | Histórico de rodadas | Pastas em `evals/results/` | **Melhor**: gráfico ao longo do tempo |

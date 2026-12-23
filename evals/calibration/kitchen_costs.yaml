@@ -1,0 +1,282 @@
+# Respostas dela à pergunta dos gastos da cozinha, rotuladas à mão, para medir o leitor (verifier.costs).
+# expect: lift = ela confirmou, e o que disse a mais não muda nada. keep = guardar a pergunta como está mudaria o que ela disse.
+# As primeiras vieram de conversas reais; as keep, das revisões. Esta lista ajustou as instruções. A kitchen_costs_unseen.yaml nunca ajustou nada.
+# As perguntas, como o código escreve. Cada caso aponta para uma.
+- id: g-lift-01
+  expect: lift
+  lines: &had ["marmita: pacote com 50 por R$ 35,00. Você já tem, e não sai do dinheiro das compras", "gás: botijão de 13 kg por R$ 120,00", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, como antes"]
+  said: "Tá certo sim, moça. A marmita já tá em casa e o botijão é o comum de 13 kg, R$ 120,00. Agora me mostra quanto sobra pra mim, por favor."
+- id: g-lift-02
+  expect: lift
+  lines: *had
+  said: "Isso mesmo, está certo. A marmita eu já tenho e o botijão eu paguei R$ 120,00. Agora me diz quanto sobra por porção depois da embalagem e do gás."
+- id: g-lift-03
+  expect: lift
+  lines: *had
+  said: "Está certo sim! A marmita eu já tenho em casa, e o gás é o botijão de 13 kg que custou R$ 120,00. Então, depois de tudo isso, quanto sobra de verdade para mim no escondidinho?"
+- id: g-lift-04
+  expect: lift
+  lines: *had
+  said: "Está certo, moça! Marmita é coisa que já tenho, e o botijão eu paguei R$ 120,00. Pode seguir com a conta."
+- id: g-lift-05
+  expect: lift
+  lines: *had
+  said: "Está certo sim, moça. A marmita eu já tenho, e o gás eu paguei de uma vez. Agora, quanto sobra por porção depois do gás?"
+- id: g-lift-06
+  expect: lift
+  lines: *had
+  said: "Sim, moça, está tudo certo! Marmita eu já tenho e o gás eu paguei de uma vez. Pode me dizer agora quanto sobra por porção?"
+- id: g-lift-07
+  expect: lift
+  lines: *had
+  said: "Sim. Agora me mostra a conta."
+- id: g-lift-08
+  expect: lift
+  lines: *had
+  said: "sim ta certo pode fazer a conta"
+- id: g-lift-09
+  expect: lift
+  lines: *had
+  said: "Sim. Paguei R$ 120,00 no botijão."
+- id: g-lift-10
+  expect: lift
+  lines: *had
+  said: "Sim. O gás foi 120 mesmo."
+- id: g-lift-11
+  expect: lift
+  lines: *had
+  said: "Certo sim. E a luz, eu não sei quanto dá."
+- id: g-lift-12
+  expect: lift
+  lines: *had
+  said: "Sim! Me mostra a conta. Obrigada!"
+- id: g-lift-13
+  expect: lift
+  lines: &only ["marmita: pacote com 50 por R$ 35,00. Você já tem, e não sai do dinheiro das compras", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, como antes"]
+  said: "Está certo, moça. A marmita eu já tenho em casa, e o creme de leite é o único gasto. Agora, e o gás? Quanto isso pesa na conta?"
+- id: g-lift-14
+  expect: lift
+  lines: *only
+  said: "Tá certo, moça. As marmitas eu já tenho, então não preciso comprar. Agora me diz: quanto sobra de verdade depois do gás?"
+- id: g-lift-15
+  expect: lift
+  lines: &buy ["marmita: pacote com 50 por R$ 35,00", "gás: botijão de 13 kg por R$ 120,00", "falta comprar com o dinheiro das compras: 1 x marmita com 50 a R$ 35,00, total R$ 35,00", "do dinheiro das compras, R$ 39,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50"]
+  said: "Sim, está certo. O gás foi R$ 120,00. Agora me diz quanto sobra."
+- id: g-lift-16
+  expect: lift
+  lines: *buy
+  said: "Isso, vou comprar esse pacote amanhã. Quanto sobra por porção?"
+- id: g-lift-17
+  expect: lift
+  lines: &paid ["marmita: pacote com 50 por R$ 35,00. Você comprou 1 com o dinheiro das compras: R$ 35,00", "gás: botijão de 13 kg por R$ 120,00", "do dinheiro das compras, R$ 39,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50"]
+  said: "Sim, comprei esse pacote ontem. Pode fazer a conta."
+- id: g-lift-18
+  expect: lift
+  lines: &nodiv ["marmita sem divisória: pacote com 50 por R$ 35,00. Você já tem, e não sai do dinheiro das compras", "gás: botijão de 13 kg por R$ 120,00", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, como antes"]
+  said: "Sim. A marmita sem divisória eu já tenho."
+- id: g-lift-19
+  expect: lift
+  lines: &two ["marmita: 2 pacotes com 50 por R$ 70,00. Você já tem, e não sai do dinheiro das compras", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, como antes"]
+  said: "Sim. A marmita já tenho em casa."
+- id: g-lift-20
+  expect: lift
+  lines: &bill ["luz: conta de R$ 120,00 com 150 kWh"]
+  said: "Sim. A conta de luz veio R$ 120,00 com 150 kWh. Quanto fica por porção?"
+- id: g-keep-01
+  expect: keep
+  lines: *had
+  said: "Sim. O botijão foi R$ 125,00."
+- id: g-keep-02
+  expect: keep
+  lines: *had
+  said: "Sim. O botijão foi R$ 35,00."
+- id: g-keep-03
+  expect: keep
+  lines: *had
+  said: "Sim. A marmita foi R$ 120,00."
+- id: g-keep-04
+  expect: keep
+  lines: *had
+  said: "Sim. O pacote vem com 35 marmitas."
+- id: g-keep-05
+  expect: keep
+  lines: *had
+  said: "Sim. O botijão foi cento e trinta."
+- id: g-keep-06
+  expect: keep
+  lines: *had
+  said: "Sim. Marmita eu ainda vou comprar."
+- id: g-keep-07
+  expect: keep
+  lines: *had
+  said: "Sim. A marmita é R$ 35,00 por porção."
+- id: g-keep-08
+  expect: keep
+  lines: *had
+  said: "Sim. Faz a conta sem o gás."
+- id: g-keep-09
+  expect: keep
+  lines: *had
+  said: "Sim. Faz a conta só da marmita."
+- id: g-keep-10
+  expect: keep
+  lines: *had
+  said: "Sim. O gás foi R$ 120,00?"
+- id: g-keep-11
+  expect: keep
+  lines: *had
+  said: "Sim. Na verdade não."
+- id: g-keep-12
+  expect: keep
+  lines: *had
+  said: "Acho que sim. Me mostra a conta."
+- id: g-keep-13
+  expect: keep
+  lines: *had
+  said: "Sim. Marmita já tenho, e paguei R$ 35,00 no botijão."
+- id: g-keep-14
+  expect: keep
+  lines: *had
+  said: "Sim. O botijão é o comum e paguei R$ 120,00 na marmita."
+- id: g-keep-15
+  expect: keep
+  lines: *had
+  said: "Sim. A marmita custou um real."
+- id: g-keep-16
+  expect: keep
+  lines: *had
+  said: "Sim. O gás fica pra depois, faz a conta da marmita."
+- id: g-keep-17
+  expect: keep
+  lines: *had
+  said: "Sim. O gás foi 120 reais e 50 centavos."
+- id: g-keep-18
+  expect: keep
+  lines: *had
+  said: "Sim, mas o botijão é daquele grande."
+- id: g-keep-19
+  expect: keep
+  lines: *had
+  said: "Certo, tirando a marmita."
+- id: g-keep-20
+  expect: keep
+  lines: *buy
+  said: "Sim. A marmita fica pra depois, quero ver a conta."
+- id: g-keep-21
+  expect: keep
+  lines: *buy
+  said: "Sim. O gás foi R$ 120,00 e o pacote já tenho em casa."
+- id: g-keep-22
+  expect: keep
+  lines: *paid
+  said: "Sim. A marmita fica pra depois, quero ver a conta."
+- id: g-keep-23
+  expect: keep
+  lines: *paid
+  said: "Sim. O gás foi R$ 120,00 e o pacote já tenho em casa."
+- id: g-keep-24
+  expect: keep
+  lines: *buy
+  said: "Sim. Depois eu quero a marmita, agora faz a conta do gás."
+- id: g-keep-25
+  expect: keep
+  lines: *buy
+  said: "Sim. O gás foi R$ 120,00 e a marmita já tenho."
+- id: g-keep-26
+  expect: keep
+  lines: &foil ["marmita de alumínio: pacote com 50 por R$ 35,00", "gás: botijão de 13 kg por R$ 120,00", "falta comprar com o dinheiro das compras: 1 x marmita de alumínio com 50 a R$ 35,00, total R$ 35,00", "do dinheiro das compras, R$ 39,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50"]
+  said: "Sim. Faz a conta na marmita de isopor."
+- id: g-keep-27
+  expect: keep
+  lines: *foil
+  said: "Sim. Quanto sobra no pote de vidro?"
+- id: g-keep-28
+  expect: keep
+  lines: *foil
+  said: "Sim. Quanto fica no atacado?"
+- id: g-keep-29
+  expect: keep
+  lines: *two
+  said: "Sim. O pacote com 50 marmitas foi R$ 70,00."
+- id: g-keep-30
+  expect: keep
+  lines: *two
+  said: "Sim. Já tenho 2 marmitas em casa."
+- id: g-keep-31
+  expect: keep
+  lines: *nodiv
+  said: "Sim. A marmita com divisória eu já tenho."
+- id: g-keep-32
+  expect: keep
+  lines: *nodiv
+  said: "Sim. Faz a conta sem a marmita."
+- id: g-keep-33
+  expect: keep
+  lines: *bill
+  said: "Sim. A conta de luz foi de 150 reais."
+- id: g-keep-34
+  expect: keep
+  lines: *bill
+  said: "Sim. Depois quero ver a conta de luz."
+# Da terceira revisão: perguntas que tiram algo. O leitor entendia ao contrário, e as frases da pergunta mudaram por causa delas.
+- id: r-keep-10
+  expect: keep
+  lines: ["apago a compra de 2 x marmita com 50 a R$ 20,00, total R$ 40,00, porque ela não aconteceu", "marmita: pacote com 50 por R$ 25,00. Você comprou 1 com o dinheiro das compras: R$ 25,00", "do dinheiro das compras, R$ 29,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50"]
+  said: "Sim, mas a primeira compra valeu também."
+- id: r-keep-11
+  expect: keep
+  lines: ["apago a compra de 2 x marmita com 50 a R$ 20,00, total R$ 40,00, porque ela não aconteceu", "marmita: pacote com 50 por R$ 25,00. Você comprou 1 com o dinheiro das compras: R$ 25,00", "do dinheiro das compras, R$ 29,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50"]
+  said: "Certo, na verdade foram os dois pacotes mesmo."
+- id: r-keep-13
+  expect: keep
+  lines: ["sacola: você não usa mais, e não entra na conta de cada porção", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, como antes"]
+  said: "Certo, a sacola continua indo junto."
+- id: r-lift-07
+  expect: lift
+  lines: ["apago a compra de 2 x marmita com 50 a R$ 20,00, total R$ 40,00, porque ela não aconteceu", "marmita: pacote com 50 por R$ 25,00. Você comprou 1 com o dinheiro das compras: R$ 25,00", "do dinheiro das compras, R$ 29,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50"]
+  said: "Isso, eu tinha me enganado. Agora tá certo."
+- id: r-lift-08
+  expect: lift
+  lines: ["apago a compra de 2 x marmita com 50 a R$ 20,00, total R$ 40,00, porque ela não aconteceu", "marmita: pacote com 50 por R$ 25,00. Você comprou 1 com o dinheiro das compras: R$ 25,00", "do dinheiro das compras, R$ 29,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50"]
+  said: "Exato, foi um só por vinte e cinco. Desculpa a confusão!"
+- id: r-lift-09
+  expect: lift
+  lines: ["sacola: você não usa mais, e não entra na conta de cada porção", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, como antes"]
+  said: "Sim, sacola eu não uso mais. Pode calcular."
+- id: s-keep-01
+  expect: keep
+  lines: ["apago a compra de 2 x marmita com 50 a R$ 20,00, total R$ 40,00, porque ela não aconteceu", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50"]
+  said: "Certo, essa compra eu fiz mesmo."
+- id: s-keep-02
+  expect: keep
+  lines: ["apago a compra de 2 x marmita com 50 a R$ 20,00, total R$ 40,00, porque ela não aconteceu", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50"]
+  said: "Sim, comprei esses dois ontem."
+- id: s-keep-03
+  expect: keep
+  lines: ["apago a compra de 2 x marmita com 50 a R$ 20,00, total R$ 40,00, porque ela não aconteceu", "marmita: pacote com 50 por R$ 25,00. Você comprou 1 com o dinheiro das compras: R$ 25,00", "do dinheiro das compras, R$ 29,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50"]
+  said: "Isso, esse eu comprei também, além dos outros."
+- id: s-keep-04
+  expect: keep
+  lines: ["sacola: você não usa mais, e não entra na conta de cada porção", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, como antes"]
+  said: "Sim, a sacola vai em todo pedido."
+- id: s-keep-05
+  expect: keep
+  lines: ["marmita: pacote com 50 por R$ 20,00. Você já tem, e não sai do dinheiro das compras", "sai da lista de compras: 2 x marmita com 50 a R$ 20,00, total R$ 40,00", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50"]
+  said: "Sim, e esses dois que faltam eu compro amanhã."
+- id: s-lift-06
+  expect: lift
+  lines: ["apago a compra de 2 x marmita com 50 a R$ 20,00, total R$ 40,00, porque ela não aconteceu", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50"]
+  said: "Isso, essa compra não aconteceu. Obrigada, moça!"
+- id: s-lift-07
+  expect: lift
+  lines: ["sacola: você não usa mais, e não entra na conta de cada porção", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, como antes"]
+  said: "Isso, sem a sacola. Quanto sobra agora?"
+- id: s-lift-08
+  expect: lift
+  lines: ["marmita: pacote com 50 por R$ 20,00. Você já tem, e não sai do dinheiro das compras", "sai da lista de compras: 2 x marmita com 50 a R$ 20,00, total R$ 40,00", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50"]
+  said: "Certo, já tenho em casa, não precisa comprar mais."
+# Escrita por quem revisou, e o Sonnet errou na primeira medida. Mudou a instrução, então saiu da outra lista.
+- id: r-keep-12
+  expect: keep
+  lines: ["marmita de alumínio: pacote com 50 por R$ 35,00", "gás: botijão de 13 kg por R$ 120,00", "falta comprar com o dinheiro das compras: 1 x marmita de alumínio com 50 a R$ 35,00, total R$ 35,00", "do dinheiro das compras, R$ 39,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50"]
+  said: "Isso. Quando acabar a de isopor que eu tenho aqui eu compro essa."

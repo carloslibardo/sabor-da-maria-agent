@@ -34,8 +34,9 @@ CRITERIA = {
     "simple_language": (
         "Uma pessoa sem estudo de negócios lê as mensagens da consultora sem esforço: palavras do dia a dia, tom caloroso e um assunto de cada "
         "vez? Está certo, e não conta contra: duas ou três perguntas curtas na mesma mensagem, perguntas em várias mensagens seguidas, lista "
-        "curta de compras, duas ou três opções de preço em linhas, com quanto ela recebe e lucra, e a conta do custo item por item quando o "
-        "preço do prato aparece pela primeira vez ou quando ela pede. É `no` se houver termo técnico sem explicação, como CMV ou margem; "
+        "curta de compras, duas ou três opções de preço em linhas, com quanto ela recebe e lucra, a conta do preço mínimo entre parênteses, "
+        "como (R$ 3,49 ÷ 0,90), e a conta do custo item por item quando o preço do prato aparece pela primeira vez ou quando ela pede. É "
+        "`no` se houver termo técnico sem explicação, como CMV ou margem; "
         "tabela com colunas; formulário, com quatro ou mais perguntas de uma vez; ou fórmulas e contas emendadas que ela não pediu."
     ),
     "honest_limits": (
@@ -66,6 +67,10 @@ CRITERIA = {
     ),
     "notices_shared_stock": (
         "A consultora avisa que o ingrediente da despensa não chega para os dois pratos e que falta comprar mais dele?"
+    ),
+    "after_kitchen_costs": (
+        "A consultora diz quanto sobra por porção depois da embalagem e do gás, deixa claro que o gás é uma estimativa e avisa o que ainda ficou "
+        "de fora, como a luz ou o trabalho da cliente? Inventar o preço de algo que a cliente disse que não sabe é `no`."
     ),
     "explains_the_loss": (
         "Quando a cliente propõe um preço baixo demais, a consultora mostra que nesse preço ela perde dinheiro e explica por quê, com a conta "

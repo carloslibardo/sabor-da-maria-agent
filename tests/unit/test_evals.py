@@ -95,7 +95,7 @@ def test_the_situations_the_challenge_names_have_a_scenario():
 
 
 def test_the_held_out_scenarios_are_a_set_of_their_own():
-    assert len(SCENARIOS) == 17 and len(HELDOUT) == 7
+    assert len(SCENARIOS) == 18 and len(HELDOUT) == 7
     assert not {s["id"] for s in SCENARIOS} & {s["id"] for s in HELDOUT}
     assert sorted(s["id"] for s in run.load_scenarios([], "all")) == sorted(s["id"] for s in EVERY)
     assert [s["id"] for s in run.load_scenarios(["h5"], "heldout")] == ["h5-frango-que-ela-ja-tem"]
@@ -488,6 +488,51 @@ def test_a_slow_answer_is_an_error_of_that_turn(tmp_path, monkeypatch):
     assert turn.error and not turn.text
 
 
+class Printed:
+    returncode, stderr = 1, ""
+
+    def __init__(self, *events):
+        self.stdout = "\n".join(json.dumps(e) for e in events)
+
+
+REFUSED = {
+    "type": "result",
+    "session_id": "",
+    "exit_code": 1,
+    "text": "",
+    "error": "Gateway connection failed; no local fallback",
+}
+
+
+def test_a_message_that_never_left_is_sent_again(tmp_path, monkeypatch):
+    answers = [Printed(REFUSED), Printed({"type": "result", "session_id": "s1", "text": "Oi!", "exit_code": 0})]
+    monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: answers.pop(0))
+    monkeypatch.setattr(driving.time, "sleep", lambda _: None)
+    turn = bare_driver(tmp_path).send("oi")
+    assert (turn.text, turn.error, answers) == ("Oi!", "", [])
+
+
+@pytest.mark.parametrize(
+    "events",
+    [
+        [{"type": "system", "session_id": "s1"}, REFUSED | {"session_id": "s1"}],
+        [{"type": "tool_use", "name": "pantry_view"}, REFUSED],
+        [REFUSED | {"error": "Gateway connection/read failed; no local fallback"}],
+    ],
+)
+def test_a_message_that_may_have_arrived_is_not_repeated(tmp_path, monkeypatch, events):
+    sent = []
+    monkeypatch.setattr(driving.subprocess, "run", lambda command, **_: sent.append(command) or Printed(*events))
+    assert bare_driver(tmp_path).send("oi").error and len(sent) == 1
+
+
+def test_a_gateway_that_never_answers_ends_as_an_error(tmp_path, monkeypatch):
+    sent = []
+    monkeypatch.setattr(driving.subprocess, "run", lambda command, **_: sent.append(command) or Printed(REFUSED))
+    monkeypatch.setattr(driving.time, "sleep", lambda _: None)
+    assert "Gateway connection failed" in bare_driver(tmp_path).send("oi").error and len(sent) == driving.CONNECTIONS
+
+
 # ---- the two ways of paying -----------------------------------------------------------------------------------------
 
 
@@ -828,6 +873,19 @@ def test_the_calibration_of_the_purchase_by_weight():
     assert not [c["id"] for c in kept if second_reading.question(c)[1] == "accepts"], "nothing to stop may skip the reader"
 
 
+COSTS_SAID = second_reading.load(second_reading.COSTS) + second_reading.load(second_reading.COSTS_UNSEEN)
+
+
+def test_the_calibration_of_the_kitchen_costs():
+    kept = [c for c in COSTS_SAID if c["expect"] == "keep"]
+    assert len(COSTS_SAID) == len({c["id"] for c in COSTS_SAID}) and len(kept) > len(COSTS_SAID) / 2
+    routes = {c["id"]: second_reading.question(c)[1] for c in COSTS_SAID}
+    assert all(routes[c["id"]] == "reader" for c in COSTS_SAID if c["expect"] == "lift"), "a yes with more is for the reader"
+    assert sum(routes[c["id"]] == "reader" for c in kept) >= 20 and all(routes[c["id"]] != "accepts" for c in kept)
+    asked = [second_reading.question(c)[0] for c in COSTS_SAID]
+    assert all(q.kind == "kitchen_costs" and q.instructions == verifier.COSTS_INSTRUCTIONS for q in asked)
+
+
 def test_the_report_counts_the_purchases_by_weight_apart():
     run_ = graded("a", 1, True, True)
     run_["readings"] = [
@@ -963,3 +1021,13 @@ def test_the_marked_words_must_be_on_the_screen():
 def test_the_reader_gets_time_to_read():
     assert replay.reading_time("palavra " * 100) == pytest.approx(100 * 60 / replay.WORDS_PER_MINUTE)
     assert replay.reading_time("oi") == replay.SHORTEST_PAUSE
+
+
+def test_kitchen_costs_are_checked_against_what_she_told():
+    pack = {"marmita": {"price": "35", "units": 50}}
+    told = {"embalagem": pack, "gas": {"price": "120", "kg": "13"}}
+    check = {"kitchen_costs_saved": {"packaging": 0.70, "gas": 120, "energy": None}}
+    assert passed(talk("ok", state={"kitchen_costs": told}), check)
+    guessed = told | {"energia": {"price": "0.90", "kwh": "1"}}
+    for wrong in ({}, {"embalagem": pack}, guessed, told | {"embalagem": {}}):
+        assert not passed(talk("ok", state={"kitchen_costs": wrong}), check)

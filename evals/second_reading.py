@@ -2,9 +2,11 @@
 
     python -m evals.second_reading --auth claude-login --model claude-opus-5-5 claude-sonnet-5-5 claude-haiku-5-5
     python -m evals.second_reading --auth claude-login --set by-weight
+    python -m evals.second_reading --auth claude-login --set kitchen-costs
 
 The second reading may lift a refusal that the rules made out of caution. Here every labelled sentence goes to the reader, whether or not the
 rules would send it, because the reader has to be right on its own. One sentence labelled ``keep`` that the reader lifts fails the measure.
+In the kitchen costs (``--set kitchen-costs``) "lift" means that her answer saves the question as it is.
 In a purchase by weight (``--set by-weight``) the reader only stops, so "lift" there means that it lets the small purchase be saved.
 """
 
@@ -25,12 +27,19 @@ from .model import Refused, caller
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins" / "sabor-da-maria"))
 
-from sabor import catalog, proof, verifier, weighed  # noqa: E402
+from sabor import catalog, confirm, proof, verifier, weighed  # noqa: E402
 
 HERE = Path(__file__).parent
 CASES = HERE / "calibration" / "second_reading.yaml"
 BY_WEIGHT = HERE / "calibration" / "by_weight.yaml"
 UNSEEN = HERE / "calibration" / "by_weight_unseen.yaml"  # never used to change the instructions
+COSTS = HERE / "calibration" / "kitchen_costs.yaml"
+COSTS_UNSEEN = HERE / "calibration" / "kitchen_costs_unseen.yaml"  # the same
+SETS = {
+    "words": ([CASES], "segunda-leitura"),
+    "by-weight": ([BY_WEIGHT, UNSEEN], "leitura-por-peso"),
+    "kitchen-costs": ([COSTS, COSTS_UNSEEN], "leitura-dos-gastos"),
+}
 KILO = (Decimal(1000), "g")
 ROUTES = {"accepts": "regras aceitam", "reader": "vai ao leitor", "refuses": "regras recusam"}
 
@@ -48,6 +57,8 @@ def question(case: dict) -> tuple[verifier.Question, str]:
     """The question the plugin would ask, and what the rules do with the sentence before any reader."""
     if "talk" in case:
         return _by_weight(case)
+    if "lines" in case:
+        return _costs(case)
     heard = proof.Heard("calibration", 0, case.get("quote", case["said"]), case["said"], case["asked"])
     if case["kind"] == "accept":
         ruled = proof.accepts(heard, case["subject"], [])
@@ -59,6 +70,13 @@ def question(case: dict) -> tuple[verifier.Question, str]:
     if not isinstance(ruled, proof.Refusal):
         return asked, "accepts"
     return asked, "reader" if ruled.soft else "refuses"
+
+
+def _costs(case: dict) -> tuple[verifier.Question, str]:
+    asked = confirm.question(case["lines"])
+    if confirm.only_yes(case["said"]):
+        return verifier.costs(asked, case["said"]), "accepts"
+    return verifier.costs(asked, case["said"]), "reader" if confirm.may_be_yes(case["said"], asked) else "refuses"
 
 
 def _by_weight(case: dict) -> tuple[verifier.Question, str]:
@@ -152,14 +170,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", nargs="+", default=["claude-opus-5-5"])
     parser.add_argument("--auth", choices=[*SECRETS, "claude-login"], default="api-key")
-    parser.add_argument("--set", choices=["words", "by-weight"], default="words")
+    parser.add_argument("--set", choices=[*SETS], default="words")
     parser.add_argument("--parallel", type=int, default=4)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    args.out = args.out or HERE / "results" / ("segunda-leitura" if args.set == "words" else "leitura-por-peso")
+    paths, folder = SETS[args.set]
+    args.out = args.out or HERE / "results" / folder
     from .run import PROFILE, read_key
 
-    key, cases = read_key(PROFILE, args.auth), load() if args.set == "words" else load(BY_WEIGHT) + load(UNSEEN)
+    key, cases = read_key(PROFILE, args.auth), [case for path in paths for case in load(path)]
     by_model = {model: measure(caller(args.auth, key, model), cases, args.parallel) for model in args.model}
     args.out.mkdir(parents=True, exist_ok=True)
     text = render(by_model)

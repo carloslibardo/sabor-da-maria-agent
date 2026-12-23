@@ -1053,6 +1053,19 @@ def _broken(words: str) -> bool:
 # ------------------------------------------------------------- reading a message
 
 
+def sentences(text: str) -> Iterator[re.Match]:
+    """Each sentence, with the text in group 1 and what ends it in group 2."""
+    return _SENTENCES.finditer(text)
+
+
+def clauses(message: str) -> list[_Clause]:
+    return _clauses(message)
+
+
+def dozens(text: str) -> set[Decimal]:
+    return _dozens(text)
+
+
 def _clauses(message: str) -> list[_Clause]:
     found = []
     for number, match in enumerate(_SENTENCES.finditer(_THEN_WHAT.sub(". ", plain_speech(message)))):
