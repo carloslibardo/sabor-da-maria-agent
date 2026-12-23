@@ -881,6 +881,52 @@ def test_a_story_never_hides_the_verdict_nor_names_a_message_that_does_not_exist
         _story(tmp_path, ["1.9"])
 
 
+def _talk(*pairs):
+    return {"sessions": [{"turns": [{"user": user, "reply": reply, "tools": []} for user, reply in pairs]}]}
+
+
+AIR_FRYER = _talk(
+    ("Quero vender escondidinho", "O seu forno funciona?"),
+    ("Queimou", "Que pena. Você tem air fryer em casa?"),
+    ("Air fryer eu não tenho, moça.", "Vamos de panela. Quanto tempo você tem?"),
+    ("Duas horas", "Combinado."),
+    ("Obrigada", "Por nada."),
+)
+
+
+def test_a_cut_never_hides_an_answer_nor_the_question_it_answers():
+    steps = list(replay.scenes({"file": "x", "turns": ["1.1", "1.2", "1.4"]}, AIR_FRYER))
+    assert [s.kind for s in steps] == ["turn", "turn", "cut", "turn", "cut"]
+    assert steps[2].notes == [
+        "Ela respondeu: “Air fryer eu não tenho, moça.”",
+        "A consultora perguntou: “Quanto tempo você tem?”",
+    ]
+    assert steps[4].notes == []  # "Combinado." asked nothing
+
+
+def test_a_cut_does_not_link_a_question_to_what_she_says_on_another_day():
+    run = {"sessions": [*_talk(("oi", "Qual prato?"))["sessions"], *_talk(("Voltei!", "Que bom!"))["sessions"]]}
+    assert [s.notes for s in replay.scenes({"file": "x", "turns": ["2.1"]}, run) if s.kind == "cut"] == [[]]
+    assert [s.notes for s in replay.scenes({"file": "x", "turns": ["1.1"]}, run) if s.kind == "cut"] == [[]]
+
+
+def test_a_cut_over_two_days_is_told_on_each_day():
+    run = {"sessions": [*_talk(("oi", "a"), ("sim", "b"))["sessions"], *_talk(("Voltei", "c"), ("Fiz", "d"))["sessions"]]}
+    steps = list(replay.scenes({"file": "x", "turns": ["1.1", "2.2"]}, run))
+    assert [(s.kind, s.count) for s in steps] == [("turn", 0), ("cut", 1), ("day", 0), ("cut", 1), ("turn", 0)]
+
+
+def test_a_long_quote_keeps_whole_sentences_and_says_it_was_shortened():
+    text = replay.shortened("Uma frase inteira aqui. " * 20)
+    assert text.endswith("aqui. (…)") and len(text) <= replay.QUOTE + 4
+
+
+def test_the_marked_words_must_be_on_the_screen():
+    list(replay.scenes({"file": "x", "turns": ["1.3"], "mark": ["Air fryer eu não tenho"]}, AIR_FRYER))
+    with pytest.raises(ValueError, match="Air fryer eu não tenho"):
+        list(replay.scenes({"file": "x", "turns": ["1.2"], "mark": ["Air fryer eu não tenho"]}, AIR_FRYER))
+
+
 def test_the_reader_gets_time_to_read():
     assert replay.reading_time("palavra " * 100) == pytest.approx(100 * 60 / replay.WORDS_PER_MINUTE)
     assert replay.reading_time("oi") == replay.SHORTEST_PAUSE

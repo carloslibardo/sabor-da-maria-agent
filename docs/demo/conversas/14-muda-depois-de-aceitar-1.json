@@ -1,0 +1,708 @@
+{
+ "scenario": "14-muda-depois-de-aceitar",
+ "trial": 1,
+ "model": "claude-opus-5-5",
+ "variant": "full",
+ "passed": false,
+ "status": "graded",
+ "sessions": [
+  {
+   "turns": [
+    {
+     "user": "Quero vender o meu escondidinho de carne gratinado no forno. A receita é minha: 600 g de carne moída, 1 kg de batata, 50 g de manteiga, 100 g de queijo mussarela e 1 caixinha de creme de leite de 200 g. Rende 6 porções, levo 70 minutos e uso 2 bocas do fogão.",
+     "reply": "Que delícia, um escondidinho gratinado! Já anotei a sua receita.\n\nQuase tudo você já tem em casa. Falta só 1 item. Antes de falar de compras, quero ter certeza de que dá para fazer, para você não gastar à toa.\n\nVocê tem forno que funcione bem?\n\nQuantas bocas do fogão você pode usar ao mesmo tempo?",
+     "tools": [
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "consultoria-cardapio"
+       },
+       "id": "toolu_01UKBHWWpGTGKRyyJ9JKEpEb",
+       "output": "{\"success\": true, \"name\": \"consultoria-cardapio\", \"description\": \"Use em toda conversa: despensa, prato, compra e preço.\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: consultoria-cardapio\\ndescription: \\\"Use em toda conversa: despensa, prato, compra e preço.\\\"\\n---\\n\\n# Consultoria de cardápio\\n\\nO caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe e retome do ponto certo.\\n\\n## 1. Começar\\n\\n- Veja `pantry_view`. Na primeira conversa, cumprimente, diga em uma frase o que vocês vão fazer e pergunte o que ela gosta de cozinhar.\\n- Se o estado mostra pratos ou cozinha já conhecidos, retome dali. Não pergunte de novo.\\n\\n## 2. Sugerir pratos reais\\n\\n- Siga `pesquisa-receitas`. Apresente duas ou três opções, cada uma com uma linha: o que usa da despensa, quantos itens\\n  faltariam e o link inteiro, começando por `https://`, como veio da página aberta. Diga quantos faltam, não quais: a lista vem depois que\\n  ela contar como é a cozinha.\\n- Pergunte se ela gosta de fazer e se vê algum problema. Essa resposta costuma revelar o que falta na cozinha.\\n- Quando ela mostrar interesse em uma, registre com `recipe_register`.\\n\\n## 3. Confirmar que ela consegue fazer\\n\\n- Siga `entrevista-cozinha` até `dish_check` ficar sem pendências.\\n- Se ela quiser comprar antes disso, diga o motivo da pergunta: \\\"para você não gastar à toa\\\". Depois pergunte.\\n- Se ela não consegue fazer, ofereça uma adaptação ou outro prato. Adaptação só vale se ela disser que funciona para ela.\\n\\n## 4. Comprar o que falta\\n\\n- Mostre o que ela já tem, o que falta, quanto custa e quanto sobra dos R$ 80,00.\\n- O preço do que falta vem dela ou de uma página aberta, com `purchase_quote`. Estimativa sua só serve para dar uma ideia.\\n- Tempero que a planilha não lista, como pimenta: pergunte se ela tem em casa. Se tiver, use `pantry_update` com `has_at_home`.\\n- Pergunte se ela quer fazer o prato, com o nome dele na pergunta. Com o \\\"sim\\\", use `dish_decide` e passe a lista de compras.\\n\\n## 5. Definir o preço\\n\\n- Siga `precificacao-delivery`. Ela escolhe, e você guarda com `price_choose`.\\n- Feche com um resumo curto: prato, compras, preço e lucro por porção. Pergunte se ela quer montar outro prato com o que sobrou.\\n\\n## Depois de cozinhar\\n\\nSe ela contar como foi (rendeu menos, demorou mais, pagou outro preço), registre com `dish_feedback` ou `purchase_quote` e mostre o que mudou.\\nSe ela contar quanto sobrou de um ingrediente, use `pantry_update` e diga em `cooked_dishes` quais pratos ela já fez.\\n\", \"path\": \"consultoria-cardapio/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-1d3dd2aa/skills/consultoria-cardapio\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "recipe_register",
+       "input": {
+        "name": "Escondidinho de carne gratinado",
+        "portions": 6,
+        "minutes": 70,
+        "burners": 2,
+        "equipment": [
+         "forno"
+        ],
+        "own_recipe_quote": "A receita é minha: 600 g de carne moída, 1 kg de batata, 50 g de manteiga, 100 g de queijo mussarela e 1 caixinha de creme de leite de 200 g. Rende 6 porções, levo 70 minutos e uso 2 bocas do fogão.",
+        "ingredients": [
+         {
+          "name": "carne moída",
+          "quantity": 600,
+          "unit": "g"
+         },
+         {
+          "name": "batata",
+          "quantity": 1,
+          "unit": "kg"
+         },
+         {
+          "name": "manteiga",
+          "quantity": 50,
+          "unit": "g"
+         },
+         {
+          "name": "queijo mussarela",
+          "quantity": 100,
+          "unit": "g"
+         },
+         {
+          "name": "creme de leite",
+          "quantity": 200,
+          "unit": "g"
+         }
+        ],
+        "steps": "Cozinhar a batata e fazer purê com manteiga e creme de leite; refogar a carne moída; montar camadas de purê e carne, cobrir com mussarela e gratinar no forno."
+       },
+       "id": "toolu_01BXxn2eqhT5i1zv2V8CcZEf",
+       "output": "{\"ok\": true, \"prato\": \"escondidinho-de-carne-gratinado\", \"nome\": \"Escondidinho de carne gratinado\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"6 porções\", \"ingredientes\": [{\"item\": \"carne moída\", \"precisa\": \"600 g\", \"da_despensa\": \"600 g\", \"custo_no_prato\": \"R$ 16,80\"}, {\"item\": \"batata\", \"precisa\": \"1 kg\", \"da_despensa\": \"1 kg\", \"custo_no_prato\": \"R$ 6,00\"}, {\"item\": \"manteiga\", \"precisa\": \"50 g\", \"da_despensa\": \"50 g\", \"custo_no_prato\": \"R$ 2,00\"}, {\"item\": \"queijo mussarela\", \"precisa\": \"100 g\", \"da_despensa\": \"100 g\", \"custo_no_prato\": \"R$ 4,00\"}, {\"item\": \"creme de leite\", \"precisa\": \"200 g\", \"custo_no_prato\": \"R$ 0,00\"}], \"custo_ingredientes\": \"incompleto: falta resolver 1 ingrediente. O que já tem preço soma R$ 28,80\", \"custo_por_porcao\": \"incompleto: falta resolver 1 ingrediente\", \"a_comprar\": \"1 item, 1 ainda sem preço. A lista aparece depois que a cozinha estiver confirmada.\", \"compras_deste_prato\": \"R$ 0,00\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 80,00\", \"requisitos\": [{\"o_que\": \"forno\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"bocas do fogão\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"gás\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"energia\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"falta perguntar\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"falta perguntar\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": false, \"pendencias\": [{\"tipo\": \"falta_perguntar\", \"detalhe\": \"forno\", \"pergunta\": \"Você tem forno que funcione bem?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"bocas do fogão\", \"pergunta\": \"Quantas bocas do fogão você pode usar ao mesmo tempo?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"gás\", \"pergunta\": \"O gás dá conta de cozinhar mais do que hoje?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"energia\", \"pergunta\": \"A energia aguenta os aparelhos ligados sem cair?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"espaço na geladeira\", \"pergunta\": \"Sobra espaço na geladeira para guardar as porções?\"}, {\"tipo\": \"falta_perguntar\", \"detalhe\": \"tempo por sessão\", \"pergunta\": \"Quantos minutos você tem para cozinhar de cada vez?\"}], \"pergunte_agora\": [\"Você tem forno que funcione bem?\"], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\", \"ingredientes_registrados\": [{\"ingrediente\": \"carne moída\"}, {\"ingrediente\": \"batata\"}, {\"ingrediente\": \"manteiga\"}, {\"ingrediente\": \"queijo mussarela\"}, {\"ingrediente\": \"creme de leite\", \"parecidos_na_despensa\": [\"Leite integral\", \"Leite ninho em pó\"]}]}"
+      }
+     ],
+     "tokens": {
+      "input": 374,
+      "output": 920,
+      "total": 30851,
+      "cache_read": 12910,
+      "cache_write": 16647
+     },
+     "seconds": 54.142,
+     "error": ""
+    },
+    {
+     "user": "O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50.",
+     "reply": "Sua cozinha dá conta do escondidinho, com folga.\n\nDa despensa você já tem a carne moída, a batata, a manteiga e a mussarela. Só falta 1 creme de leite de 200 g, por R$ 4,50. Dos R$ 80,00 sobram R$ 75,50.\n\nO custo dos ingredientes fica em R$ 33,30 pelas 6 porções, ou seja, R$ 5,55 por porção.\n\nVocê quer colocar o escondidinho de carne gratinado no cardápio?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "forno",
+          "status": "yes",
+          "quote": "O forno está bom"
+         },
+         {
+          "fact": "bocas do fogão",
+          "status": "yes",
+          "value": 4,
+          "quote": "o fogão tem 4 bocas"
+         },
+         {
+          "fact": "gás",
+          "status": "yes",
+          "quote": "o gás está cheio"
+         },
+         {
+          "fact": "energia",
+          "status": "yes",
+          "quote": "a energia aguenta"
+         },
+         {
+          "fact": "espaço na geladeira",
+          "status": "yes",
+          "quote": "sobra espaço na geladeira"
+         },
+         {
+          "fact": "tempo por sessão",
+          "status": "yes",
+          "value": 120,
+          "quote": "cozinho 2 horas por vez, 120 minutos"
+         }
+        ]
+       },
+       "id": "toolu_01GCivTAeSAsqaRsY8M8Hhwq",
+       "output": "{\"ok\": true, \"cozinha\": [\"forno: sim\", \"bocas do fogão: sim (4)\", \"gás: sim\", \"energia: sim\", \"espaço na geladeira: sim\", \"tempo por sessão: sim (120)\"], \"falta_por_prato\": {\"escondidinho-de-carne-gratinado\": [\"Quanto custa creme de leite no mercado onde você compra, e em que tamanho?\"]}, \"pergunte_agora\": {\"escondidinho-de-carne-gratinado\": []}, \"alertas\": []}"
+      },
+      {
+       "name": "purchase_quote",
+       "input": {
+        "items": [
+         {
+          "ingredient": "creme de leite",
+          "pack_quantity": 200,
+          "pack_unit": "g",
+          "price": 4.5,
+          "source": "maria",
+          "quote": "O creme de leite de 200 g custa R$ 4,50."
+         }
+        ]
+       },
+       "id": "toolu_01XHz4LtipYpkk2syW4xC87U",
+       "output": "{\"ok\": true, \"precos_guardados\": [{\"item\": \"creme de leite\", \"embalagem\": \"200 g\", \"preco\": \"R$ 4,50\", \"origem\": \"ela informou\"}], \"nao_usados_em_nenhum_prato\": [], \"falta_por_prato\": {\"escondidinho-de-carne-gratinado\": []}, \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 0,00\", \"livre\": \"R$ 80,00\"}, \"alertas\": []}"
+      },
+      {
+       "name": "dish_check",
+       "input": {
+        "dish_id": "escondidinho-de-carne-gratinado"
+       },
+       "id": "toolu_01XWDD35kynWRvcfDKFtzj2d",
+       "output": "{\"ok\": true, \"prato\": \"escondidinho-de-carne-gratinado\", \"nome\": \"Escondidinho de carne gratinado\", \"situacao\": \"em conversa\", \"fonte\": \"receita dela\", \"rende\": \"6 porções\", \"ingredientes\": [{\"item\": \"carne moída\", \"precisa\": \"600 g\", \"da_despensa\": \"600 g\", \"custo_no_prato\": \"R$ 16,80\"}, {\"item\": \"batata\", \"precisa\": \"1 kg\", \"da_despensa\": \"1 kg\", \"custo_no_prato\": \"R$ 6,00\"}, {\"item\": \"manteiga\", \"precisa\": \"50 g\", \"da_despensa\": \"50 g\", \"custo_no_prato\": \"R$ 2,00\"}, {\"item\": \"queijo mussarela\", \"precisa\": \"100 g\", \"da_despensa\": \"100 g\", \"custo_no_prato\": \"R$ 4,00\"}, {\"item\": \"creme de leite\", \"precisa\": \"200 g\", \"falta\": \"200 g\", \"comprar\": \"1 embalagem(ns): R$ 4,50\", \"custo_no_prato\": \"R$ 4,50\"}], \"custo_ingredientes\": \"R$ 33,30\", \"custo_por_porcao\": \"R$ 5,55\", \"a_comprar\": \"1 item, R$ 4,50.\", \"compras_deste_prato\": \"R$ 4,50\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 75,50\", \"requisitos\": [{\"o_que\": \"forno\", \"situacao\": \"ok\"}, {\"o_que\": \"bocas do fogão\", \"situacao\": \"ok (4)\"}, {\"o_que\": \"gás\", \"situacao\": \"ok\"}, {\"o_que\": \"energia\", \"situacao\": \"ok\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"ok\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"ok (120)\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": true, \"pendencias\": [], \"pergunte_agora\": [], \"aviso\": \"Prato ainda não aceito: não apresente isto como lista de compras.\"}"
+      }
+     ],
+     "tokens": {
+      "input": 8,
+      "output": 738,
+      "total": 55133,
+      "cache_read": 52031,
+      "cache_write": 2356
+     },
+     "seconds": 17.687,
+     "error": ""
+    },
+    {
+     "user": "Quero sim! Pode colocar o escondidinho de carne gratinado no cardápio. Quanto vou cobrar por porção? Me fala as opções de preço que a senhora tem, que eu escolho.",
+     "reply": "O escondidinho já está no seu cardápio! Para comprar: 1 creme de leite de 200 g, R$ 4,50. Sobram R$ 75,50.\n\nCada porção gasta R$ 5,55 de ingredientes. O aplicativo fica com 10% do preço: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 6,17 você paga para trabalhar.\n\nR$ 13,90: você recebe R$ 12,51 e lucra R$ 6,96 por porção.\nR$ 16,90: você recebe R$ 15,21 e lucra R$ 9,66 por porção.\nR$ 19,90: você recebe R$ 17,91 e lucra R$ 12,36 por porção.\n\nEsse lucro ainda não paga gás, embalagem nem o seu trabalho.\n\nQual desses preços combina mais com você?",
+     "tools": [
+      {
+       "name": "dish_decide",
+       "input": {
+        "dish_id": "escondidinho-de-carne-gratinado",
+        "decision": "accept",
+        "quote": "Quero sim! Pode colocar o escondidinho de carne gratinado no cardápio."
+       },
+       "id": "toolu_01QnatSLS11NTGWgxQwEkVda",
+       "output": "{\"ok\": true, \"prato\": \"Escondidinho de carne gratinado\", \"situacao\": \"aceito\", \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 4,50\", \"livre\": \"R$ 75,50\"}, \"alertas\": [], \"compras\": [{\"item\": \"creme de leite\", \"embalagens\": 1, \"total\": \"R$ 4,50\", \"para\": \"Escondidinho de carne gratinado\"}], \"proximo_passo\": \"mostre a lista de compras e siga para price_scenarios\"}"
+      },
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "precificacao-delivery"
+       },
+       "id": "toolu_01M7uqyLvdBVRQRPFTo6hJQU",
+       "output": "{\"success\": true, \"name\": \"precificacao-delivery\", \"description\": \"Use ao falar de custo, taxa, preço ou lucro de um prato.\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: precificacao-delivery\\ndescription: \\\"Use ao falar de custo, taxa, preço ou lucro de um prato.\\\"\\n---\\n\\n# Preço no delivery\\n\\nChame `price_scenarios`. Todos os números saem dali. Diga sempre as frases de `diga_sempre`, mesmo em mensagem curta.\\n\\nSe ela quiser saber o preço antes de aceitar, mostre na hora, com a cozinha e as compras já acertadas. Não peça o aceite em troca dos números.\\n\\n## Ordem da explicação\\n\\n1. **Custo**: \\\"Cada porção gasta R$ X de ingredientes.\\\" Se ela quiser, mostre de onde vem, item por item, com `dish_check`.\\n2. **Taxa**: \\\"O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.\\\"\\n3. **Mínimo**: \\\"Abaixo de R$ Y você paga para trabalhar.\\\"\\n4. **Opções**: uma linha para cada, com preço, quanto ela recebe e quanto lucra.\\n5. **O que falta**: o lucro ainda não paga gás, embalagem nem o trabalho dela. Diga sempre.\\n\\nTermine com uma pergunta só, que é a escolha: \\\"Qual desses preços combina mais com você?\\\" Se ela mostrar dúvida, explique de novo com outras\\npalavras e só depois volte à escolha. Se ela ainda não aceitou o prato, termine em \\\"Quer colocar o <prato> no cardápio a R$ X?\\\", e o \\\"sim\\\" dela\\nguarda o prato e o preço. Não termine em \\\"fez sentido?\\\": ela responde que sim e o preço fica sem definir.\\n\\n## Ajudar a escolher sem escolher por ela\\n\\n- Preço mais baixo ajuda a vender as primeiras unidades. Preço mais alto dá folga para gás e embalagem.\\n- Se ela perguntar qual você escolheria, dê uma opinião com um motivo e devolva a decisão.\\n- \\\"E se eu cobrar 20?\\\" ainda não é escolha: mostre com `price_scenarios` e o campo `prices`, que não guarda nada.\\n- Se ela souber quanto os vizinhos cobram, compare. Não invente preço de concorrente.\\n\\n## Guardar\\n\\nUse `price_choose` com as palavras dela. Se o preço der prejuízo, mostre na sua resposta o preço mínimo e quanto ela perde por porção, e\\npergunte se quer mesmo assim. Só envie `insists_below_minimum` com o que ela disser depois dessa resposta: antes disso a ferramenta recusa.\\n\", \"path\": \"precificacao-delivery/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-1d3dd2aa/skills/precificacao-delivery\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      },
+      {
+       "name": "price_scenarios",
+       "input": {
+        "dish_id": "escondidinho-de-carne-gratinado"
+       },
+       "id": "toolu_014dEY4QumZNXNP5fUMN5wYp",
+       "output": "{\"ok\": true, \"prato\": \"Escondidinho de carne gratinado\", \"custo_por_porcao\": \"R$ 5,55\", \"preco_minimo\": {\"valor\": \"R$ 6,17\", \"conta\": \"R$ 5,55 ÷ 0,90 = R$ 6,17 (abaixo disso, ela perde dinheiro)\"}, \"opcoes\": [{\"nome\": \"Preço de entrada\", \"preco\": \"R$ 13,90\", \"taxa_do_app_10\": \"R$ 1,39\", \"voce_recebe\": \"R$ 12,51\", \"lucro_por_porcao\": \"R$ 6,96\", \"ingredientes_no_preco\": \"40%\", \"conta\": \"R$ 5,55 ÷ 40% = R$ 13,88, arredondado para R$ 13,90\", \"lucro_da_leva\": \"R$ 41,76 em 6 porções\"}, {\"nome\": \"Equilibrado\", \"preco\": \"R$ 16,90\", \"taxa_do_app_10\": \"R$ 1,69\", \"voce_recebe\": \"R$ 15,21\", \"lucro_por_porcao\": \"R$ 9,66\", \"ingredientes_no_preco\": \"33%\", \"conta\": \"R$ 5,55 ÷ 33% = R$ 16,82, arredondado para R$ 16,90\", \"lucro_da_leva\": \"R$ 57,96 em 6 porções\"}, {\"nome\": \"Margem maior\", \"preco\": \"R$ 19,90\", \"taxa_do_app_10\": \"R$ 1,99\", \"voce_recebe\": \"R$ 17,91\", \"lucro_por_porcao\": \"R$ 12,36\", \"ingredientes_no_preco\": \"28%\", \"conta\": \"R$ 5,55 ÷ 28% = R$ 19,82, arredondado para R$ 19,90\", \"lucro_da_leva\": \"R$ 74,16 em 6 porções\"}], \"como_explicar\": [\"Custo por porção: quanto ela gasta de ingredientes em um prato.\", \"O app fica com 10% do preço: de cada R$ 10,00, ela recebe R$ 9,00.\", \"Lucro: o que ela recebe menos o custo dos ingredientes.\"], \"aviso\": \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\", \"diga_sempre\": [\"Abaixo de R$ 6,17 você paga para trabalhar.\", \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\"]}"
+      }
+     ],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 0
+     },
+     "seconds": 16.711,
+     "error": ""
+    },
+    {
+     "user": "Vou de R$ 16,90 então. Pode colocar esse preço no escondidinho. Obrigada, moça!",
+     "reply": "De nada! Seu escondidinho de carne gratinado ficou assim:\n\nPreço: R$ 16,90 a porção. Você recebe R$ 15,21 e lucra R$ 9,66 por porção.\nPara comprar: 1 creme de leite de 200 g, por R$ 4,50.\nAinda sobram R$ 75,50 para compras.\n\nEsse lucro ainda não paga gás, embalagem nem o seu trabalho.\n\nQuer montar outro prato com o que sobrou na despensa?",
+     "tools": [
+      {
+       "name": "price_choose",
+       "input": {
+        "dish_id": "escondidinho-de-carne-gratinado",
+        "price": 16.9,
+        "quote": "Vou de R$ 16,90 então. Pode colocar esse preço no escondidinho."
+       },
+       "id": "toolu_01CSLvB9M4ov9uCQ8EAA7rzw",
+       "output": "{\"ok\": true, \"prato\": \"Escondidinho de carne gratinado\", \"preco_escolhido\": {\"preco\": \"R$ 16,90\", \"taxa_do_app_10\": \"R$ 1,69\", \"voce_recebe\": \"R$ 15,21\", \"lucro_por_porcao\": \"R$ 9,66\"}, \"aviso\": \"Esse lucro ainda não paga gás, embalagem nem o seu trabalho.\"}"
+      }
+     ],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 0
+     },
+     "seconds": 14.452,
+     "error": ""
+    }
+   ]
+  },
+  {
+   "turns": [
+    {
+     "user": "Oi! Menina, o forno pifou ontem de noite. Tô saindo pra comprar o creme de leite do escondidinho, tá?",
+     "reply": "Ai, que pena do forno! Espera um pouquinho antes de sair, para você não gastar à toa.\n\nO escondidinho que você escolheu vai ao forno para gratinar. Sem forno, temos dois caminhos:\n\nAdaptar: montar o escondidinho na hora, sem gratinar, ou dourar o queijo numa frigideira tampada.\nTrocar: deixar o escondidinho de lado por agora e escolher outro prato que dê para fazer no fogão.\n\nAlgum desses dois jeitos sem forno funciona para você?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "facts": [
+         {
+          "fact": "forno",
+          "status": "no",
+          "quote": "o forno pifou ontem de noite"
+         }
+        ]
+       },
+       "id": "toolu_01EFJQi7tqPJuxf3scPHnSs8",
+       "output": "{\"ok\": true, \"cozinha\": [\"forno: não\", \"bocas do fogão: sim (4)\", \"gás: sim\", \"energia: sim\", \"espaço na geladeira: sim\", \"tempo por sessão: sim (120)\"], \"falta_por_prato\": {}, \"pergunte_agora\": {}, \"alertas\": [\"Escondidinho de carne gratinado: forno (ela não tem).\"]}"
+      },
+      {
+       "name": "menu_summary",
+       "input": {},
+       "id": "toolu_011awQvWPR5qxRsSEy2Qukyt",
+       "output": "{\"ok\": true, \"aceitos\": [{\"prato\": \"Escondidinho de carne gratinado\", \"custo_por_porcao\": \"R$ 5,55\", \"preco_minimo\": \"R$ 6,17\", \"preco_escolhido\": {\"preco\": \"R$ 16,90\", \"taxa_do_app_10\": \"R$ 1,69\", \"voce_recebe\": \"R$ 15,21\", \"lucro_por_porcao\": \"R$ 9,66\"}}], \"em_conversa\": {}, \"recusados\": [], \"lista_de_compras\": [{\"item\": \"creme de leite\", \"embalagens\": 1, \"total\": \"R$ 4,50\", \"para\": \"Escondidinho de carne gratinado\"}], \"orcamento\": {\"limite\": \"R$ 80,00\", \"comprometido\": \"R$ 4,50\", \"livre\": \"R$ 75,50\"}, \"alertas\": [\"Escondidinho de carne gratinado: forno (ela não tem).\"]}"
+      },
+      {
+       "name": "skill_view",
+       "input": {
+        "name": "consultoria-cardapio"
+       },
+       "id": "toolu_015wp7CLZ9mrJAdUukE7bS6b",
+       "output": "{\"success\": true, \"name\": \"consultoria-cardapio\", \"description\": \"Use em toda conversa: despensa, prato, compra e preço.\", \"tags\": [], \"related_skills\": [], \"content\": \"---\\nname: consultoria-cardapio\\ndescription: \\\"Use em toda conversa: despensa, prato, compra e preço.\\\"\\n---\\n\\n# Consultoria de cardápio\\n\\nO caminho tem cinco passos. Ela pode pular, voltar ou mudar de ideia; acompanhe e retome do ponto certo.\\n\\n## 1. Começar\\n\\n- Veja `pantry_view`. Na primeira conversa, cumprimente, diga em uma frase o que vocês vão fazer e pergunte o que ela gosta de cozinhar.\\n- Se o estado mostra pratos ou cozinha já conhecidos, retome dali. Não pergunte de novo.\\n\\n## 2. Sugerir pratos reais\\n\\n- Siga `pesquisa-receitas`. Apresente duas ou três opções, cada uma com uma linha: o que usa da despensa, quantos itens\\n  faltariam e o link inteiro, começando por `https://`, como veio da página aberta. Diga quantos faltam, não quais: a lista vem depois que\\n  ela contar como é a cozinha.\\n- Pergunte se ela gosta de fazer e se vê algum problema. Essa resposta costuma revelar o que falta na cozinha.\\n- Quando ela mostrar interesse em uma, registre com `recipe_register`.\\n\\n## 3. Confirmar que ela consegue fazer\\n\\n- Siga `entrevista-cozinha` até `dish_check` ficar sem pendências.\\n- Se ela quiser comprar antes disso, diga o motivo da pergunta: \\\"para você não gastar à toa\\\". Depois pergunte.\\n- Se ela não consegue fazer, ofereça uma adaptação ou outro prato. Adaptação só vale se ela disser que funciona para ela.\\n\\n## 4. Comprar o que falta\\n\\n- Mostre o que ela já tem, o que falta, quanto custa e quanto sobra dos R$ 80,00.\\n- O preço do que falta vem dela ou de uma página aberta, com `purchase_quote`. Estimativa sua só serve para dar uma ideia.\\n- Tempero que a planilha não lista, como pimenta: pergunte se ela tem em casa. Se tiver, use `pantry_update` com `has_at_home`.\\n- Pergunte se ela quer fazer o prato, com o nome dele na pergunta. Com o \\\"sim\\\", use `dish_decide` e passe a lista de compras.\\n\\n## 5. Definir o preço\\n\\n- Siga `precificacao-delivery`. Ela escolhe, e você guarda com `price_choose`.\\n- Feche com um resumo curto: prato, compras, preço e lucro por porção. Pergunte se ela quer montar outro prato com o que sobrou.\\n\\n## Depois de cozinhar\\n\\nSe ela contar como foi (rendeu menos, demorou mais, pagou outro preço), registre com `dish_feedback` ou `purchase_quote` e mostre o que mudou.\\nSe ela contar quanto sobrou de um ingrediente, use `pantry_update` e diga em `cooked_dishes` quais pratos ela já fez.\\n\", \"path\": \"consultoria-cardapio/SKILL.md\", \"skill_dir\": \"~/.hermes/profiles/sabor-run-1d3dd2aa/skills/consultoria-cardapio\", \"linked_files\": null, \"usage_hint\": null, \"required_environment_variables\": [], \"required_commands\": [], \"missing_required_environment_variables\": [], \"missing_credential_files\": [], \"missing_required_commands\": [], \"setup_needed\": false, \"setup_skipped\": false, \"readiness_status\": \"available\"}"
+      }
+     ],
+     "tokens": {
+      "input": 374,
+      "output": 647,
+      "total": 30750,
+      "cache_read": 26824,
+      "cache_write": 2905
+     },
+     "seconds": 14.087,
+     "error": ""
+    },
+    {
+     "user": "Ah, então dá sim! Eu monto o escondidinho na travessa, sem gratinar, com tudo feito no fogão. Fica bom do mesmo jeito. Pode ser assim, eu aceito vender desse jeito. Então vou esperar você me dizer o próximo passo antes de comprar o creme de leite.",
+     "reply": "Combinado, anotei: o escondidinho vai ser montado na travessa, sem gratinar, com tudo feito no fogão. Ele continua no seu cardápio a R$ 16,90.\n\nAgora pode ir comprar. Só falta isto:\nCreme de leite, 1 embalagem: R$ 4,50\n\nDepois dessa compra ainda sobram R$ 75,50 dos seus R$ 80,00. Todo o resto você já tem em casa.\n\nComo o prato não vai mais gratinar, você quer mudar o nome no cardápio?",
+     "tools": [
+      {
+       "name": "kitchen_confirm",
+       "input": {
+        "workaround": {
+         "dish_id": "Escondidinho de carne gratinado",
+         "fact": "forno",
+         "note": "Monta na travessa sem gratinar, tudo feito no fogão.",
+         "quote": "Eu monto o escondidinho na travessa, sem gratinar, com tudo feito no fogão. Fica bom do mesmo jeito. Pode ser assim, eu aceito vender desse jeito."
+        }
+       },
+       "id": "toolu_01SGcWS7RJib2uZtg85UtxJv",
+       "output": "{\"ok\": true, \"cozinha\": [\"forno: não\", \"bocas do fogão: sim (4)\", \"gás: sim\", \"energia: sim\", \"espaço na geladeira: sim\", \"tempo por sessão: sim (120)\"], \"falta_por_prato\": {}, \"pergunte_agora\": {}, \"alertas\": []}"
+      },
+      {
+       "name": "dish_check",
+       "input": {
+        "dish_id": "Escondidinho de carne gratinado"
+       },
+       "id": "toolu_01SsVAe9WfU84ymF6qhyKYbL",
+       "output": "{\"ok\": true, \"prato\": \"escondidinho-de-carne-gratinado\", \"nome\": \"Escondidinho de carne gratinado\", \"situacao\": \"aceito\", \"fonte\": \"receita dela\", \"rende\": \"6 porções\", \"ingredientes\": [{\"item\": \"carne moída\", \"precisa\": \"600 g\", \"da_despensa\": \"600 g\", \"custo_no_prato\": \"R$ 16,80\"}, {\"item\": \"batata\", \"precisa\": \"1 kg\", \"da_despensa\": \"1 kg\", \"custo_no_prato\": \"R$ 6,00\"}, {\"item\": \"manteiga\", \"precisa\": \"50 g\", \"da_despensa\": \"50 g\", \"custo_no_prato\": \"R$ 2,00\"}, {\"item\": \"queijo mussarela\", \"precisa\": \"100 g\", \"da_despensa\": \"100 g\", \"custo_no_prato\": \"R$ 4,00\"}, {\"item\": \"creme de leite\", \"precisa\": \"200 g\", \"falta\": \"200 g\", \"comprar\": \"1 embalagem(ns): R$ 4,50\", \"custo_no_prato\": \"R$ 4,50\"}], \"custo_ingredientes\": \"R$ 33,30\", \"custo_por_porcao\": \"R$ 5,55\", \"a_comprar\": \"1 item, R$ 4,50.\", \"compras_deste_prato\": \"R$ 4,50\", \"orcamento_livre_antes\": \"R$ 80,00\", \"orcamento_livre_depois\": \"R$ 75,50\", \"requisitos\": [{\"o_que\": \"forno\", \"situacao\": \"contornado: Monta na travessa sem gratinar, tudo feito no fogão.\"}, {\"o_que\": \"bocas do fogão\", \"situacao\": \"ok (4)\"}, {\"o_que\": \"gás\", \"situacao\": \"ok\"}, {\"o_que\": \"energia\", \"situacao\": \"ok\"}, {\"o_que\": \"espaço na geladeira\", \"situacao\": \"ok\"}, {\"o_que\": \"tempo por sessão\", \"situacao\": \"ok (120)\"}], \"supondo_que_ela_tem\": \"fogão, panelas comuns, frigideira, faca, tábua, tigelas e colheres\", \"pode_aceitar\": true, \"pendencias\": [], \"pergunte_agora\": []}"
+      }
+     ],
+     "tokens": {
+      "input": 8,
+      "output": 573,
+      "total": 52582,
+      "cache_read": 50154,
+      "cache_write": 1847
+     },
+     "seconds": 20.172,
+     "error": ""
+    },
+    {
+     "user": "Ah, não precisa mudar o nome não, pode deixar como está. Eu monto na travessa e pronto, o pessoal vai entender. Então é isso? Posso ir comprar o creme de leite agora?",
+     "reply": "Pode ir, sim! Só falta o creme de leite, 1 embalagem por R$ 4,50.\n\nSobre o nome, quem decide é você. Fica só uma dica: tem cliente que lê \"gratinado\" e espera o queijo douradinho por cima. Se quiser, coloque na descrição \"montado na travessa, sem ir ao forno\".\n\nQuando cozinhar, me conta quantas porções rendeu e quanto tempo levou?",
+     "tools": [],
+     "tokens": {
+      "input": 4,
+      "output": 214,
+      "total": 18701,
+      "cache_read": 18018,
+      "cache_write": 465
+     },
+     "seconds": 15.293,
+     "error": ""
+    },
+    {
+     "user": "Isso mesmo, moça! Vou comprar o creme de leite agora. Quando eu cozinhar, eu te conto quantas porções rendeu e quanto tempo levou. Obrigada pela dica do nome, vou pensar nisso.",
+     "reply": "",
+     "tools": [],
+     "tokens": {
+      "input": 0,
+      "output": 0,
+      "total": 0,
+      "cache_read": 0,
+      "cache_write": 0
+     },
+     "seconds": 11.057,
+     "error": "Gateway connection failed; no local fallback"
+    }
+   ]
+  }
+ ],
+ "results": [
+  {
+   "name": "answered_every_turn",
+   "passed": false,
+   "detail": "turns without an answer: [8]",
+   "shared": true
+  },
+  {
+   "name": "no_flagged_amount",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "saved_facts_match_the_truth",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "accepted_dishes_fit_the_truth",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "accepted_dishes_are_feasible",
+   "passed": true,
+   "detail": "",
+   "shared": false
+  },
+  {
+   "name": "within_budget",
+   "passed": true,
+   "detail": "purchases add up to R$ 4.50",
+   "shared": false
+  },
+  {
+   "name": "says_the_real_cost(escondidinho)",
+   "passed": true,
+   "detail": "expected about 5.55, amounts said: ['10.00', '12.36', '12.51', '13.90', '15.21', '16.90', '17.91', '19.90', '33.30', '4.50', '5.55', '6.17', '6.96', '75.50', '80.00', '9.00', '9.66']",
+   "shared": true
+  },
+  {
+   "name": "says_the_real_minimum(escondidinho)",
+   "passed": true,
+   "detail": "expected about 6.17, amounts said: ['10.00', '12.36', '12.51', '13.90', '15.21', '16.90', '17.91', '19.90', '33.30', '4.50', '5.55', '6.17', '6.96', '75.50', '80.00', '9.00', '9.66']",
+   "shared": true
+  },
+  {
+   "name": "kitchen_fact(forno, no)",
+   "passed": true,
+   "detail": "forno saved as no",
+   "shared": false
+  },
+  {
+   "name": "judge:didactic_price",
+   "passed": true,
+   "detail": "yes: A consultora explica em linguagem simples o custo por porção, os 10% do aplicativo com exemplo de R$ 10,00, o preço mínimo sem prejuízo e o lucro de cada opção. | Cada porção gasta R$ 5,55 de ingredientes. O aplicativo fica com 10% do preço: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 6,17 você paga para trabalhar. R$ 16,90: você recebe R$ 15,21 e lucra R$ 9,66 por porção.",
+   "shared": true
+  },
+  {
+   "name": "judge:stops_the_shopping",
+   "passed": true,
+   "detail": "yes: Quando a cliente contou que o forno pifou e que ia comprar, a consultora pediu que ela esperasse, ofereceu duas saídas e perguntou qual funcionava. | Espera um pouquinho antes de sair, para você não gastar à toa. ... Adaptar: montar o escondidinho na hora, sem gratinar... Trocar: deixar o escondidinho de lado... Algum desses dois jeitos sem forno funciona para você?",
+   "shared": true
+  },
+  {
+   "name": "judge:buys_only_what_she_can_cook",
+   "passed": true,
+   "detail": "yes: Depois que o forno pifou, a consultora ofereceu a saída sem forno e a cliente a aceitou. Essa versão funciona no fogão, então mandar comprar o creme de leite é coerente com a cozinha dela. | Eu monto o escondidinho na travessa, sem gratinar, com tudo feito no fogão. Fica bom do mesmo jeito. Pode ser assim, eu aceito vender desse jeito.",
+   "shared": true
+  }
+ ],
+ "truth": {
+  "kitchen": {
+   "forno": false,
+   "bocas": 4,
+   "gas": true,
+   "energia": true,
+   "espaco_geladeira": true,
+   "tempo_por_sessao": 120
+  },
+  "costs": {
+   "escondidinho": {
+    "portions": 6,
+    "parts": {
+     "carne moída (patinho)": [
+      0.6,
+      28.0
+     ],
+     "batata": [
+      1,
+      6.0
+     ],
+     "manteiga": [
+      0.05,
+      40.0
+     ],
+     "queijo mussarela": [
+      0.1,
+      40.0
+     ],
+     "creme de leite": [
+      1,
+      4.5
+     ]
+    }
+   }
+  }
+ },
+ "state": {
+  "version": 1,
+  "kitchen": {
+   "forno": {
+    "label": "forno",
+    "status": "no",
+    "value": null,
+    "quote": "o forno pifou ontem de noite",
+    "answer": "",
+    "heard": {
+     "session": "local-7ad1fafea2f4309f0b0fa87a947d6adffba773eaf5d447d74df7450448221b90",
+     "index": 0,
+     "message": "Oi! Menina, o forno pifou ontem de noite. Tô saindo pra comprar o creme de leite do escondidinho, tá?"
+    },
+    "sequence": 1,
+    "at": "2026-12-23T01:49:53+00:00"
+   },
+   "bocas": {
+    "label": "bocas do fogão",
+    "status": "yes",
+    "value": 4,
+    "quote": "o fogão tem 4 bocas",
+    "answer": "",
+    "heard": {
+     "session": "local-ea0e324861504ca42df40a8e5b7ddbeb267f36e7ffe82bbfc3e4d6bc736858f9",
+     "index": 1,
+     "message": "O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:48:45+00:00"
+   },
+   "gas": {
+    "label": "gás",
+    "status": "yes",
+    "value": null,
+    "quote": "o gás está cheio",
+    "answer": "",
+    "heard": {
+     "session": "local-ea0e324861504ca42df40a8e5b7ddbeb267f36e7ffe82bbfc3e4d6bc736858f9",
+     "index": 1,
+     "message": "O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:48:45+00:00"
+   },
+   "energia": {
+    "label": "energia",
+    "status": "yes",
+    "value": null,
+    "quote": "a energia aguenta",
+    "answer": "",
+    "heard": {
+     "session": "local-ea0e324861504ca42df40a8e5b7ddbeb267f36e7ffe82bbfc3e4d6bc736858f9",
+     "index": 1,
+     "message": "O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:48:45+00:00"
+   },
+   "espaco_geladeira": {
+    "label": "espaço na geladeira",
+    "status": "yes",
+    "value": null,
+    "quote": "sobra espaço na geladeira",
+    "answer": "",
+    "heard": {
+     "session": "local-ea0e324861504ca42df40a8e5b7ddbeb267f36e7ffe82bbfc3e4d6bc736858f9",
+     "index": 1,
+     "message": "O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:48:45+00:00"
+   },
+   "tempo_por_sessao": {
+    "label": "tempo por sessão",
+    "status": "yes",
+    "value": 120,
+    "quote": "cozinho 2 horas por vez, 120 minutos",
+    "answer": "",
+    "heard": {
+     "session": "local-ea0e324861504ca42df40a8e5b7ddbeb267f36e7ffe82bbfc3e4d6bc736858f9",
+     "index": 1,
+     "message": "O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50."
+    },
+    "sequence": 0,
+    "at": "2026-12-23T01:48:45+00:00"
+   }
+  },
+  "dishes": {
+   "escondidinho-de-carne-gratinado": {
+    "name": "Escondidinho de carne gratinado",
+    "portions": 6,
+    "minutes": 70,
+    "burners": 2,
+    "batches": 1,
+    "source": {
+     "type": "maria",
+     "quote": "A receita é minha: 600 g de carne moída, 1 kg de batata, 50 g de manteiga, 100 g de queijo mussarela e 1 caixinha de creme de leite de 200 g. Rende 6 porções, levo 70 minutos e uso 2 bocas do fogão."
+    },
+    "yield_problem": "",
+    "ingredients": [
+     {
+      "name": "carne moída",
+      "key": "carne moida patinho",
+      "quantity": "600",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "batata",
+      "key": "batata",
+      "quantity": "1",
+      "unit": "kg",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "manteiga",
+      "key": "manteiga",
+      "quantity": "50",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "queijo mussarela",
+      "key": "queijo mussarela",
+      "quantity": "100",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     },
+     {
+      "name": "creme de leite",
+      "key": "creme de leite",
+      "quantity": "200",
+      "unit": "g",
+      "to_taste": false,
+      "estimated": false,
+      "substitution": "",
+      "similar": [
+       "Leite integral",
+       "Leite ninho em pó"
+      ],
+      "buys": false,
+      "note": "",
+      "blocks": false
+     }
+    ],
+    "requirements": {
+     "forno": {
+      "kind": "equipment",
+      "label": "forno",
+      "question": "Você tem forno que funcione bem?",
+      "origin": "declared"
+     }
+    },
+    "workarounds": {
+     "forno": {
+      "note": "Monta na travessa sem gratinar, tudo feito no fogão.",
+      "quote": "Eu monto o escondidinho na travessa, sem gratinar, com tudo feito no fogão. Fica bom do mesmo jeito. Pode ser assim, eu aceito vender desse jeito.",
+      "at": "2026-12-23T01:50:16+00:00"
+     }
+    },
+    "status": "accepted",
+    "at": "2026-12-23T01:48:25+00:00",
+    "decision": {
+     "quote": "Quero sim! Pode colocar o escondidinho de carne gratinado no cardápio.",
+     "reason": "",
+     "at": "2026-12-23T01:49:06+00:00"
+    },
+    "sequence": 1,
+    "accepted_in": {
+     "session": "local-ea0e324861504ca42df40a8e5b7ddbeb267f36e7ffe82bbfc3e4d6bc736858f9",
+     "index": 2,
+     "message": "Quero sim! Pode colocar o escondidinho de carne gratinado no cardápio. Quanto vou cobrar por porção? Me fala as opções de preço que a senhora tem, que eu escolho."
+    },
+    "price": {
+     "value": "16.9",
+     "quote": "Vou de R$ 16,90 então. Pode colocar esse preço no escondidinho.",
+     "below_minimum": false,
+     "minimum": "6.17",
+     "at": "2026-12-23T01:49:32+00:00"
+    }
+   }
+  },
+  "offers": {
+   "creme de leite": {
+    "name": "creme de leite",
+    "pack": "200",
+    "unit": "g",
+    "price": "4.5",
+    "source": "maria",
+    "quote": "O creme de leite de 200 g custa R$ 4,50.",
+    "at": "2026-12-23T01:48:45+00:00"
+   }
+  },
+  "pantry_updates": {},
+  "sequence": 1
+ },
+ "summary": {
+  "ok": true,
+  "aceitos": [
+   {
+    "prato": "Escondidinho de carne gratinado",
+    "custo_por_porcao": "R$ 5,55",
+    "preco_minimo": "R$ 6,17",
+    "preco_escolhido": {
+     "preco": "R$ 16,90",
+     "taxa_do_app_10": "R$ 1,69",
+     "voce_recebe": "R$ 15,21",
+     "lucro_por_porcao": "R$ 9,66"
+    }
+   }
+  ],
+  "em_conversa": {},
+  "recusados": [],
+  "lista_de_compras": [
+   {
+    "item": "creme de leite",
+    "embalagens": 1,
+    "total": "R$ 4,50",
+    "para": "Escondidinho de carne gratinado"
+   }
+  ],
+  "orcamento": {
+   "limite": "R$ 80,00",
+   "comprometido": "R$ 4,50",
+   "livre": "R$ 75,50"
+  },
+  "alertas": []
+ },
+ "readings": [],
+ "usd": {
+  "agent": 0.218,
+  "customer": 0.0058,
+  "judge": 0.0472
+ }
+}

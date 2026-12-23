@@ -23,7 +23,7 @@ A revisão deixou quatro pontos fracos. Uma segunda rodada de trabalho, descrita
 | A prova por regras recusa frases corretas | Segunda leitura por modelo, em duas recusas cautelosas, medida em 48 frases | Reduzido, não eliminado. Levantou 17 recusas na bateria nova, todas certas |
 | Uma conversa por cenário, sem conjunto separado | Sete cenários separados, congelados antes de rodar, e três repetições | Feito. A nota caiu de 12 de 14 para 26 de 63 |
 | Só o Opus medido | Sonnet e Haiku nos mesmos 21 cenários | Feito, com uma conversa por cenário |
-| Vídeo de demonstração não gravado | Gravação de conversas reais da avaliação, sem narração | Feito, com 8 min 16 s. Sem narração |
+| Vídeo de demonstração não gravado | Gravação de conversas reais da avaliação, sem narração | Feito, com 6 min 18 s. Sem narração |
 
 ## O que foi verificado
 
@@ -55,7 +55,7 @@ A revisão deixou quatro pontos fracos. Uma segunda rodada de trabalho, descrita
 | 2 a 3 cenários, conta didática, ela decide | Atende | Três cenários mais o preço que ela quiser simular. `price_choose` exige a escolha dela |
 | Fluxo não linear | Atende | A trava é no aceite, e não na ordem. Ver [decisoes.md](decisoes.md#2-a-trava-fica-no-aceite-e-não-na-conversa) |
 | Repositório | Atende | |
-| Vídeo de demonstração | Atende: 8 min 16 s de conversas reais, sem narração | [demo.md](demo.md) |
+| Vídeo de demonstração | Atende: 6 min 18 s de conversas reais, sem narração | [demo.md](demo.md) |
 
 ## Achados corrigidos
 
@@ -233,7 +233,7 @@ frango?") e dos quatro pontos fracos do veredito.
 | **Cenários separados** | Os 14 cenários serviram para desenvolver e para medir | 7 cenários novos em [`evals/heldout`](../evals/heldout/LEIA-ME.md), gravados no commit `7ce51bd`, antes da primeira conversa com eles. Nunca usados para ajustar o agente. [Decisão 22](decisoes.md) | `python -m evals.run --set heldout` |
 | **Três modelos e três repetições** | Uma conversa por cenário, só com Opus | `--set dev`, `heldout` ou `all`, com `--k 3`. O relatório conta quantas vezes a segunda leitura foi chamada e quantas recusas levantou | Ver [Bateria nova](#bateria-nova) |
 | **Tudo pela assinatura** | A avaliação pedia chave de API | `--auth claude-login` usa a assinatura do Claude logada na máquina para o agente, a cliente simulada, o avaliador e a calibração | Nenhuma chave de API existe no ambiente em que as baterias rodaram |
-| **Gravação de conversa** | Não havia vídeo | `python -m evals.replay` passa na tela uma conversa gravada pela avaliação, e `scripts/demo-video.sh` grava isso em vídeo | Ver [demo.md](demo.md) |
+| **Gravação de conversa** | Não havia vídeo | `python -m evals.replay` passa na tela uma conversa gravada pela avaliação, e `python -m evals.video` desenha a mesma história em vídeo | Ver [demo.md](demo.md) |
 | **Langfuse** | Pergunta da entrega: seria melhor para a avaliação? | Só como visor opcional, na própria máquina. Ele guarda rastros e notas, e não traz o que dá valor aqui: cliente com fatos escondidos, checagem contra a verdade do cenário e avaliador calibrado. [Decisão 23](decisoes.md) e [alternativas.md](alternativas.md) | Rodou em 22 de dezembro com as 23 conversas da última bateria. Não mudou nota nenhuma |
 
 Testes de unidade: de 1.035 para 1.144 nesta rodada. Depois dela vieram a [revisão de boas práticas](boas-praticas.md) e os [casos difíceis de 22 de
