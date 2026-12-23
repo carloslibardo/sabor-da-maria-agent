@@ -110,6 +110,11 @@ de prompt continua valendo.
 **Escolha.** O CMV conta o que a receita usa. O orçamento conta a embalagem inteira, porque é o que ela paga no caixa. A sobra entra na despensa para
 o próximo prato.
 
+**Preço por quilo.** "100 reais o kg, tem pacotes de 150 a 300g" não é uma embalagem de 1 kg. A ferramenta guarda o preço do quilo e os tamanhos, e
+calcula a compra: o que falta, ou o menor pacote quando falta menos que isso. Sem tamanho informado, a compra mínima é de 50 g. O total é aproximado,
+porque o pacote pesado na loja nunca tem o peso exato. Ler um pacote fechado como preço por quilo esconderia gasto, e por isso a regra só vale se ela
+disse "o quilo" ao lado daquele preço.
+
 **Detalhe.** O custo por porção é arredondado para cima, para que "lucro zero" nunca esconda prejuízo.
 
 ## 8. Três opções de preço: custo em 40%, 33% e 28% do preço

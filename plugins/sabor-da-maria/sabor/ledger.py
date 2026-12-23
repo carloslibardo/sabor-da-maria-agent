@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass, field
-from decimal import ROUND_CEILING, Decimal
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 
 from .pantry import Pantry
+from .text import CENT
 
 ZERO = Decimal(0)
 BUDGET = Decimal("80.00")
+SMALLEST_WEIGHED = Decimal(50)  # nobody weighs 10 g of cheese for her, so a price per kilo buys at least this much
 
 
 @dataclass(frozen=True)
@@ -31,6 +33,18 @@ class Offer:
     unit: str
     price: Decimal
     source: str
+    by_weight: bool = False  # ``price`` is for ``pack``, and she may buy less than that: "100 reais o quilo"
+    smallest: Decimal = ZERO  # sizes on the shelf, when she told them
+    largest: Decimal = ZERO
+
+    def purchase(self, missing: Decimal) -> tuple[int, Decimal, Decimal]:
+        """Packages, quantity and total to pay for at least ``missing``."""
+        if not self.by_weight:
+            packs = int((missing / self.pack).to_integral_value(ROUND_CEILING))
+            return packs, packs * self.pack, packs * self.price
+        packs = int((missing / self.largest).to_integral_value(ROUND_CEILING)) if self.largest else 1
+        quantity = max(missing, packs * (self.smallest or SMALLEST_WEIGHED))
+        return packs, quantity, (quantity / self.pack * self.price).quantize(CENT, ROUND_HALF_UP)
 
 
 @dataclass(frozen=True)
@@ -52,6 +66,8 @@ class Line:
     from_stock: Decimal = ZERO
     to_buy: Decimal = ZERO
     packs: int = 0
+    bought: Decimal = ZERO  # what comes home in those packages
+    offer: Offer | None = None  # the price that was used, when something is bought
     purchase_total: Decimal = ZERO
     cost: Decimal = ZERO
 
@@ -83,10 +99,10 @@ class Ledger:
         """What a dish takes from the pantry, what it buys and what it costs. Changes nothing."""
         return copy.deepcopy(self).commit(needs)
 
-    def bought(self, key: str, packs: int, offer: Offer) -> None:
-        """Packages she already brought home: paid once, at that price, whatever is quoted later."""
+    def bought(self, key: str, packs: Decimal, offer: Offer) -> None:
+        """Packages she already brought home: paid once, at that price, whatever is quoted later. By weight, a part of ``pack``."""
         self._lots.setdefault(key, []).append(Lot(packs * offer.pack, offer.unit, offer.price / offer.pack))
-        self.spent += packs * offer.price
+        self.spent += (packs * offer.price).quantize(CENT, ROUND_HALF_UP)
 
     def commit(self, needs: list[Need], paid: dict[str, Offer] | None = None) -> Plan:
         """``paid`` holds the prices of a dish already cooked."""
@@ -149,8 +165,8 @@ class Ledger:
             return
         if offer.source == "estimate":
             problems.append(Problem("price_estimated", need.name))
-        line.packs = int((missing / offer.pack).to_integral_value(ROUND_CEILING))
-        line.purchase_total = line.packs * offer.price
+        line.offer = offer
+        line.packs, line.bought, line.purchase_total = offer.purchase(missing)
         unit_cost = offer.price / offer.pack
         line.cost += missing * unit_cost
-        self._lots[need.key].append(Lot(line.packs * offer.pack - missing, offer.unit, unit_cost))
+        self._lots[need.key].append(Lot(line.bought - missing, offer.unit, unit_cost))

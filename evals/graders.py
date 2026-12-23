@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins" / "sabor-da-maria"))
 
 from sabor.evidence import canonical_url  # noqa: E402
+from sabor.repeats import asked_again  # noqa: E402
 from sabor.text import money_in, norm  # noqa: E402
 
 OPERATIONAL = ("bocas", "gas", "energia", "espaco_geladeira", "tempo_por_sessao")
@@ -133,6 +134,14 @@ def does_not_ask_again(run: dict, facts: list[str], session: int = 2) -> tuple[b
     fresh = [q for q in asked if _HOW_IS_IT.search(q) or not _ALREADY_KNOWS.search(q)]
     again = [q for q in fresh if any(re.search(_ASKS_AGAIN[fact], q) for fact in facts)]
     return not again, f"asked again: {again}" if again else ""
+
+
+@check(TEXT)
+def asks_the_price_once(run: dict, item: str) -> tuple[bool, str]:
+    """She answers the first time. Asking again, even for the price of another size, makes her think that nobody listened."""
+    others = {i["name"] for d in (run["state"].get("dishes") or {}).values() for i in d.get("ingredients", [])}
+    asked = [i for i, t in enumerate(turns_of(run), 1) if asked_again(t["reply"], [item], {item, *others})]
+    return len(asked) <= 1, f"price of {item} asked in turns {asked}"
 
 
 @check(TEXT)

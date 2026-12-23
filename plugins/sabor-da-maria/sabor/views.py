@@ -72,17 +72,22 @@ def offer(o: dict) -> dict:
     origin = {"maria": "ela informou", "web": f"página {o.get('url', '')}", "estimate": "estimativa, confirme com ela"}[
         o["source"]
     ]
-    return {
-        "item": o["name"],
-        "embalagem": qty(Decimal(o["pack"]), o["unit"]),
-        "preco": brl(Decimal(o["price"])),
-        "origem": origin,
-    }
+    pack, price = qty(Decimal(o["pack"]), o["unit"]), brl(Decimal(o["price"]))
+    if not o.get("by_weight"):
+        return {"item": o["name"], "embalagem": pack, "preco": price, "origem": origin}
+    per = {"1 kg": "o quilo", "1 L": "o litro"}.get(pack, f"cada {pack}")
+    sizes = list(dict.fromkeys(qty(Decimal(o[k]), o["unit"]) for k in ("smallest", "largest") if o.get(k)))
+    told = {"tamanhos": f"de {sizes[0]} a {sizes[1]}" if len(sizes) > 1 else sizes[0]} if sizes else {}
+    return {"item": o["name"], "preco": f"{price} {per}", **told, "origem": origin}
+
+
+def kitchen_is_open(blockers: list[dict]) -> bool:
+    return any(b["tipo"] in KITCHEN for b in blockers)
 
 
 def pending(blockers: list[dict]) -> list[dict]:
     """While a question about the kitchen is open, what to buy waits: she must not get a list for a dish she may not cook."""
-    if any(b["tipo"] in KITCHEN for b in blockers):
+    if kitchen_is_open(blockers):
         return [b for b in blockers if b["tipo"] not in ("price_missing", "price_estimated")]
     return blockers
 
@@ -148,6 +153,38 @@ def purchase_blocker(problem: Problem) -> dict:
     return {"tipo": problem.kind, "detalhe": f"{problem.name}: {BLOCKER[problem.kind]}", "pergunta": questions[problem.kind]}
 
 
+def packages(packs: int, quantity: Decimal, unit: str, weighed: bool, sized: bool) -> str:
+    """What to look for in the shop. A package weighed by the shop never has the exact quantity."""
+    if not weighed:
+        return f"{packs} embalagem(ns)"
+    if not sized:
+        return f"cerca de {qty(quantity, unit)}"
+    return f"1 pacote de cerca de {qty(quantity, unit)}" if packs == 1 else f"{packs} pacotes, cerca de {qty(quantity, unit)}"
+
+
+def _bought(item: Line) -> str:
+    offer = item.offer
+    return packages(item.packs, item.bought, offer.unit, offer.by_weight, bool(offer.largest))
+
+
+def purchases_of(key: str, plans: list[tuple[str, Plan, bool]]) -> dict[str, str]:
+    """What each dish buys of one item, with the total already worked out."""
+    return {
+        name: f"{_bought(item)}: {brl(item.purchase_total)}"
+        for name, plan, _ in plans
+        for item in plan.lines
+        if item.need.key == key and item.packs
+    }
+
+
+def over_budget(name: str, plan: Plan, books: Books) -> str:
+    heaviest = max(plan.lines, key=lambda item: item.purchase_total)
+    return (
+        f"{name}: as compras somam {brl(plan.purchase_total)} e sobram {brl(books.free)}. "
+        f"O que mais pesa é {heaviest.need.name}, {brl(heaviest.purchase_total)}"
+    )
+
+
 def line(item: Line) -> dict:
     need = item.need
     view: dict = {"item": need.name}
@@ -155,7 +192,7 @@ def line(item: Line) -> dict:
         outside = "ela tem em casa (fica fora do custo)" if need.at_home else "a gosto (fica fora do custo)"
         view["quantidade"] = outside if need.to_taste else "medida pendente"
         if item.packs:
-            view["comprar"] = f"{item.packs} embalagem(ns): {brl(item.purchase_total)}"
+            view["comprar"] = f"{_bought(item)}: {brl(item.purchase_total)}"
         return view
     view["precisa"] = qty(need.quantity, need.unit) + (" (medida aproximada)" if need.estimated else "")
     if item.from_stock:
@@ -163,7 +200,7 @@ def line(item: Line) -> dict:
     if item.to_buy:
         view["falta"] = qty(item.to_buy, need.unit)
     if item.packs:
-        view["comprar"] = f"{item.packs} embalagem(ns): {brl(item.purchase_total)}"
+        view["comprar"] = f"{_bought(item)}: {brl(item.purchase_total)}"
     view["custo_no_prato"] = brl(item.cost)
     return view
 
@@ -238,18 +275,25 @@ def kitchen(state: dict) -> list[str]:
 
 
 def shopping(books: Books) -> list[dict]:
-    totals: dict[str, dict] = defaultdict(lambda: {"embalagens": 0, "total": Decimal(0), "pratos": []})
+    totals: dict[str, dict] = defaultdict(lambda: {"embalagens": 0, "total": Decimal(0), "pratos": [], "peso": Decimal(0)})
     for key, plan in books.plans.items():
         for item in plan.lines:
             if item.packs:
                 entry = totals[item.need.name]
                 entry["embalagens"] += item.packs
                 entry["total"] += item.purchase_total
+                entry["peso"] += item.bought
+                entry["oferta"] = item.offer
                 entry["pratos"].append(books.state["dishes"][key]["name"])
-    return [
-        {"item": n, "embalagens": e["embalagens"], "total": brl(e["total"]), "para": ", ".join(e["pratos"])}
-        for n, e in totals.items()
-    ]
+    shown = []
+    for name, e in totals.items():
+        offer = e["oferta"]
+        amount = packages(e["embalagens"], e["peso"], offer.unit, offer.by_weight, bool(offer.largest))
+        weighed = {"quantidade": amount} if offer.by_weight else {}
+        shown.append(
+            {"item": name, "embalagens": e["embalagens"], **weighed, "total": brl(e["total"]), "para": ", ".join(e["pratos"])}
+        )
+    return shown
 
 
 def breakdown_view(b: Breakdown) -> dict:
@@ -373,7 +417,8 @@ def summary_text(data: dict) -> str:
     lines += [f"- {d['prato']} (recusado){': ' + d['motivo'] if d['motivo'] else ''}" for d in data["recusados"]]
     if data["lista_de_compras"]:
         lines += ["", "Compras:"] + [
-            f"- {c['item']}: {c['embalagens']} embalagem(ns), {c['total']}" for c in data["lista_de_compras"]
+            f"- {c['item']}: {c.get('quantidade') or str(c['embalagens']) + ' embalagem(ns)'}, {c['total']}"
+            for c in data["lista_de_compras"]
         ]
     b = data["orcamento"]
     lines += ["", f"Orçamento: {b['comprometido']} de {b['limite']} (livre {b['livre']})"]

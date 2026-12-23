@@ -36,7 +36,7 @@ flowchart TD
 | Configuração | `config.yaml` | Modelo, lista fechada de ferramentas, memória, aprovação de skills | Tira do agente tudo o que ele não precisa: terminal, arquivos, navegador |
 | Adaptador | `plugins/sabor-da-maria/__init__.py` | Liga as regras ao Hermes: ferramentas, três ganchos e `/cardapio` | Só ele importa o Hermes. Trocar de agente é trocar este arquivo |
 | Regras | `plugins/sabor-da-maria/sabor/` | Despensa, receita, cozinha, compras, preço e prova | Python puro, sem Hermes e sem pacote externo. É o que os 1.360 testes de unidade exercitam |
-| Estado | `<perfil>/sabor-da-maria/` | `state.json`, `events.jsonl`, `pages.json`, `refusals.jsonl` | Fato que custa dinheiro fica em arquivo conferido, e não na memória do modelo |
+| Estado | `<perfil>/sabor-da-maria/` | `state.json`, `events.jsonl`, `pages.json`, `refusals.jsonl`, `repeats.jsonl` | Fato que custa dinheiro fica em arquivo conferido, e não na memória do modelo |
 
 ### Dentro de `sabor/`
 
@@ -49,7 +49,8 @@ flowchart TD
 | `catalog.py` | O que uma receita pode exigir: equipamento, técnica e os cinco fatos operacionais |
 | `evidence.py` | O que ela escreveu em cada conversa, e os valores em reais que têm origem conhecida |
 | `proof.py` | Diz se a frase citada prova o que o modelo quer gravar |
-| `ledger.py` | Lotes de estoque, compra por embalagem, sobra e custo do prato |
+| `ledger.py` | Lotes de estoque, compra por embalagem ou por peso, sobra e custo do prato |
+| `repeats.py` | Acha na resposta um preço perguntado de novo |
 | `pricing.py` | Taxa de 10%, preço mínimo, lucro e as opções de preço |
 | `consultant.py` | Os casos de uso por trás das ferramentas. Toda regra que protege a Dona Maria é aplicada aqui |
 | `views.py` | A saída das ferramentas, com os valores já formatados para o modelo copiar |

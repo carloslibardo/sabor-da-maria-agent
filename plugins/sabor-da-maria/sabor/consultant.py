@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from . import catalog, proof, recipe, verifier, views
+from . import catalog, proof, recipe, repeats, verifier, views
 from .checks import SaborError, positive, whole
 from .evidence import Evidence, canonical_url
 from .ledger import BUDGET, Ledger, Offer, Plan
@@ -126,16 +126,16 @@ class Consultant:
         after = self.books()
         gone = {}
         for key, plan in before.plans.items():
-            packs = [sum(x.packs for x in p.lines if x.need.key == item) for p in (plan, after.plans[key])]
-            if packs[0] > packs[1] and "cooked" not in after.state["dishes"][key]:
-                gone[key] = packs[0] - packs[1]
+            had, has = (sum((x.bought for x in p.lines if x.need.key == item), Decimal(0)) for p in (plan, after.plans[key]))
+            if had > has and "cooked" not in after.state["dishes"][key]:
+                gone[key] = _count((had - has) / Decimal(before.state["offers"][item]["pack"]))
         if not gone:
             return gone
         with self.store.change("bought", {"item": item, "packs": gone}) as state:
             for key, packs in gone.items():
                 bought = state["dishes"][key].setdefault("bought", {})
-                packs += bought.get(item, {}).get("packs", 0)
-                bought[item] = {**state["offers"][item], "packs": packs}
+                total = Decimal(packs) + Decimal(bought.get(item, {}).get("packs", 0))
+                bought[item] = {**state["offers"][item], "packs": _count(total)}
         return gone
 
     def _pack(self, heard: proof.Heard, found: PantryItem, quantity: object, unit: str, before: dict) -> dict:
@@ -438,14 +438,44 @@ class Consultant:
             state["offers"].update(offers)
         used = {i["key"] for d in state["dishes"].values() for i in d["ingredients"]}
         books = self.books()
+        plans = self._plans_to_buy(books)
+        over = [
+            views.over_budget(name, plan, books)
+            for name, plan, accepted in plans
+            if not accepted and plan.purchase_total > books.free
+        ]
         return {
             "ok": True,
-            "precos_guardados": [views.offer(o) for o in offers.values()],
+            "precos_guardados": [
+                views.offer(o) | ({"compra": bought} if o.get("by_weight") and (bought := views.purchases_of(k, plans)) else {})
+                for k, o in offers.items()
+            ],
             "nao_usados_em_nenhum_prato": [o["name"] for k, o in offers.items() if k not in used],
             "falta_por_prato": self._open_questions(books),
+            **({"passa_do_orcamento": over} if over else {}),
             "orcamento": views.budget(books),
             "alertas": self.alerts(books),
         }
+
+    def _plans_to_buy(self, books: Books) -> list[tuple[str, Plan, bool]]:
+        """Dishes whose purchases may be shown. While a question about the kitchen is open, what to buy waits."""
+        shown = []
+        for key, dish in books.state["dishes"].items():
+            accepted = key in books.plans
+            if accepted or (dish["status"] == "candidate" and not views.kitchen_is_open(self.blockers(books, key))):
+                shown.append((dish["name"], self._plan(books, key), accepted))
+        return shown
+
+    def prices_asked_again(self, reply: str) -> list[dict]:
+        """Prices that she already gave and this reply asks for once more."""
+        if "?" not in reply:
+            return []
+        state = self.store.read()
+        hers = {o["name"]: o for o in state["offers"].values() if o["source"] == "maria"}
+        names = {i["name"] for d in state["dishes"].values() for i in d["ingredients"]} | {
+            o["name"] for o in state["offers"].values()
+        }
+        return [{"item": name, "preco": views.offer(hers[name])["preco"]} for name in repeats.asked_again(reply, hers, names)]
 
     def _offer(self, session: str | None, state: dict, pantry: Pantry, item: dict) -> tuple[str, dict]:
         name, source = item["ingredient"], item["source"]
@@ -455,12 +485,15 @@ class Consultant:
         size = to_base(positive(item["pack_quantity"], f"embalagem de {name}"), item["pack_unit"])
         if not size:
             raise SaborError(f"não entendi a embalagem de {name}", "use g, kg, ml, L ou un")
-        if source == "maria":
-            self._accept_proof(proof.said_price(self._require_quote(session, item.get("quote", "")), price))
-        if source == "web" and price not in money_in(self._page(item.get("url", ""))["text"]):
+        heard = self._require_quote(session, item.get("quote", "")) if source == "maria" else None
+        if heard:
+            self._accept_proof(proof.said_price(heard, price))
+        page = self._page(item.get("url", ""))["text"] if source == "web" else ""
+        if source == "web" and price not in money_in(page):
             raise SaborError(
                 f"o preço {brl(price)} de {name} não aparece na página", "confira a página, ou pergunte o preço para ela"
             )
+        weighed = self._by_weight(session, item, price, (size[0].quantity, size[1]), heard, page)
         origin = {k: item[k] for k in ("quote", "url") if item.get(k)}
         return key, {
             "name": name,
@@ -468,9 +501,35 @@ class Consultant:
             "unit": size[1],
             "price": str(price),
             "source": source,
+            **weighed,
             **origin,
             "at": now(),
         }
+
+    def _by_weight(
+        self, session: str | None, item: dict, price: Decimal, size: tuple[Decimal, str], heard: proof.Heard | None, page: str
+    ) -> dict:
+        """What the offer keeps when the price is for a kilo or a litre and she can buy less than that."""
+        name = item["ingredient"]
+        sizes = [positive(s, f"tamanho do pacote de {name}") for s in item.get("pack_sizes") or []]
+        if not item.get("by_weight"):
+            if sizes:
+                raise SaborError("pack_sizes só vale com by_weight", "para um pacote fechado, envie só pack_quantity e pack_unit")
+            return {}
+        if size[1] not in ("g", "ml"):
+            raise SaborError(f"o preço de {name} não é por peso ou volume", "guarde sem by_weight")
+        if len(sizes) > 2:
+            raise SaborError("envie só o menor e o maior pacote", "pack_sizes tem um ou dois números")
+        if heard:
+            self._accept_proof(proof.said_by_weight(heard, price, *size))
+            told = replace(heard, message=self.evidence.everything(session))  # the sizes may come in another message
+            for one in sizes:
+                self._accept_proof(proof.said_quantity(told, one, size[1]))
+        if page and not proof.per_weight(page, price, *size):
+            raise SaborError(
+                f"a página não mostra {brl(price)} como preço de {views.qty(*size)} no peso", "guarde o pacote que a página vende"
+            )
+        return {"by_weight": True} | ({"smallest": str(min(sizes)), "largest": str(max(sizes))} if sizes else {})
 
     @staticmethod
     def _keep_the_better_price(state: dict, key: str, source: str) -> None:
@@ -654,7 +713,7 @@ class Consultant:
         runs += [("", run) for run in state.get("spent", [])]  # cooked, then taken off the menu: still eaten and paid
         for _, run in runs:
             for item, got in run.get("bought", {}).items():
-                ledger.bought(item, got["packs"], _offers({item: got})[item])
+                ledger.bought(item, Decimal(got["packs"]), _offers({item: got})[item])
         for key, run in sorted(runs, key=lambda r: (r[1].get("cooked", math.inf), r[1]["sequence"])):
             while counts and counts[0][0] < run.get("cooked", math.inf):
                 ledger.count(*counts.pop(0)[1:])
@@ -894,7 +953,24 @@ def _same_source(before: dict, dish: dict) -> bool:
 
 
 def _offers(saved: dict) -> dict[str, Offer]:
-    return {k: Offer(o["name"], Decimal(o["pack"]), o["unit"], Decimal(o["price"]), o["source"]) for k, o in saved.items()}
+    return {
+        k: Offer(
+            o["name"],
+            Decimal(o["pack"]),
+            o["unit"],
+            Decimal(o["price"]),
+            o["source"],
+            o.get("by_weight", False),
+            Decimal(o.get("smallest", 0)),
+            Decimal(o.get("largest", 0)),
+        )
+        for k, o in saved.items()
+    }
+
+
+def _count(packs: Decimal) -> int | str:
+    """Whole packages as a number. A part of a kilo is text, so that the state file never holds a float."""
+    return int(packs) if packs == packs.to_integral_value() else str(packs)
 
 
 def _keep_what_was_paid(state: dict, new: dict) -> None:

@@ -15,7 +15,7 @@ from itertools import pairwise
 
 from . import catalog
 from .catalog import Subject
-from .text import brl, money_in, norm, numbers_in, plain_speech
+from .text import brl, money_in, norm, numbers_in, parse_decimal, plain_speech, qty
 
 SHORT_ANSWERS = 2  # facts that one answer without a subject ("sim", "dá") may confirm
 
@@ -566,6 +566,61 @@ def said_price(heard: Heard, price: Decimal) -> Refusal | None:
     if price in money_in(heard.asked) and _YES.search(norm(plain_speech(heard.quote))) and not _negative(norm(heard.quote)):
         return None
     return Refusal(f"ela não disse {brl(price)}", "use o preço que ela falou, ou pergunte de novo")
+
+
+# "o quilo", "por kg", "/kg", "reais o quilo", "cada 100 g". "1 kg" alone is the size of a package.
+_PER_WEIGHT = re.compile(
+    r"(?:(?:\b(?:o|por|cada|no|pelo|ao)\b|/)\s*(?:(100)\s*(g|gr|gramas|ml)|(quilo|kilo|kg|litro|l|lt))"
+    r"|(?:^\s*|\b(?:reais|real|contos?)\s+)(quilo|kilo|kg|litro))\b",
+    re.IGNORECASE,
+)
+_WHOLE_PACK = re.compile(r"\b(inteir[oa]s?|fechad[oa]s?|lacrad[oa]s?|so vendem? (o|de|por) (quilo|kilo|kg|litro))\b")
+_DIGITS = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?")
+
+
+def said_by_weight(heard: Heard, price: Decimal, size: Decimal, unit: str) -> Refusal | None:
+    """She said that ``price`` is what a kilo costs, and not a package. Read wrongly, it would hide most of what she spends."""
+    text = heard.message if price in prices(heard.message) else heard.asked
+    if per_weight(text, price, size, unit):
+        return None
+    return Refusal(
+        f"ela não disse que {brl(price)} é o preço de {qty(size, unit)} no peso",
+        "se é um pacote fechado, guarde sem by_weight; se não sabe, pergunte se ela pode comprar menos que isso",
+    )
+
+
+def per_weight(text: str, price: Decimal, size: Decimal, unit: str) -> bool:
+    """The text gives ``price`` for each ``size``. The words must stand next to that price, since another item may be the one by weight."""
+    clauses = _clauses(text)
+    whole = {c.sentence for c in clauses if _WHOLE_PACK.search(c.words)}
+    for clause, following in zip(clauses, [*clauses[1:], None], strict=True):
+        raw = clause.raw
+        if clause.sentence in whole:
+            continue
+        if following and following.sentence == clause.sentence and _PER_WEIGHT.match(following.raw.strip()):
+            if not prices(_PER_WEIGHT.sub(" ", following.raw, count=1)):  # "tá 100 reais, o quilo"
+                raw = f"{raw} {following.raw.strip()}"
+        for match in _PER_WEIGHT.finditer(raw):
+            grams = match[1] is not None
+            measure = (match[2] or match[3] or match[4]).lower()
+            base = "ml" if measure in ("ml", "l", "lt", "litro") else "g"
+            if (Decimal(100 if grams else 1000), base) == (size, unit) and _beside(raw, match, price):
+                return True
+    return False
+
+
+def _beside(raw: str, per: re.Match, price: Decimal) -> bool:
+    """``price`` is the last amount before the words, or the first one after them when there is none before."""
+    before, after = raw[: per.start()], raw[per.end() :]
+    if before.rstrip().lower().endswith("centavos"):
+        return price in money_in(before)
+    if digits := _DIGITS.findall(before):
+        return parse_decimal(digits[-1]) == price
+    if spoken := prices(before):
+        return price in spoken
+    if digits := _DIGITS.findall(after):
+        return parse_decimal(digits[0]) == price
+    return price in prices(after)
 
 
 def _not_todays(message: str, price: Decimal) -> Refusal | None:

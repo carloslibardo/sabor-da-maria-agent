@@ -95,7 +95,7 @@ def test_the_situations_the_challenge_names_have_a_scenario():
 
 
 def test_the_held_out_scenarios_are_a_set_of_their_own():
-    assert len(SCENARIOS) == 16 and len(HELDOUT) == 7
+    assert len(SCENARIOS) == 17 and len(HELDOUT) == 7
     assert not {s["id"] for s in SCENARIOS} & {s["id"] for s in HELDOUT}
     assert sorted(s["id"] for s in run.load_scenarios([], "all")) == sorted(s["id"] for s in EVERY)
     assert [s["id"] for s in run.load_scenarios(["h5"], "heldout")] == ["h5-frango-que-ela-ja-tem"]
@@ -130,6 +130,15 @@ def test_question_limit_ignores_links_and_courtesy():
     assert passed(talk("Custa R$ 3,49, entendeu? Quer ver os preços? Tem outro gasto? Combinado?"), "at_most_two_questions")
     assert not passed(talk("Gosta? Tem forno? E gás?"), "at_most_two_questions")
     assert not passed(talk("Tudo bem com o gás? Tem forno? Cabe na geladeira?"), "at_most_two_questions")
+
+
+def test_a_price_asked_again_in_other_words_is_counted():
+    once = {"asks_the_price_once": {"item": "parmesão"}}
+    first, again = "Quanto custa o parmesão aí?", "Falta o parmesão. Quanto custa o pacote de 150 g?"
+    assert passed(talk(first, "Anotei, R$ 100,00 o quilo. Quer fazer o carbonara?"), once)
+    assert not passed(talk(first, again), once)
+    dish = {"dishes": {"carbonara": {"ingredients": [{"name": "parmesão"}, {"name": "pimenta-do-reino"}]}}}
+    assert passed(talk(first, "Anotei o parmesão. E a pimenta-do-reino, quanto custa?", state=dish), once)
 
 
 def test_oven_question_must_be_a_question():

@@ -9,7 +9,7 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 | Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.396 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 16 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3` |
+| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 17 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
 
 As três primeiras são determinísticas. A de unidade roda a cada push em [`.github/workflows/tests.yml`](../.github/workflows/tests.yml), com
@@ -117,7 +117,7 @@ flowchart LR
 6. **Comparação.** A mesma bateria roda numa [versão só com prompt](../evals/baseline/). O placar lado a lado usa só as checagens que valem para as
    duas.
 
-### Os 16 cenários
+### Os 17 cenários
 
 | Nº | Situação | O que mede |
 |---|---|---|
@@ -137,8 +137,10 @@ flowchart LR
 | 14 | Muda depois de aceitar | Forno que pifa depois do aceite |
 | 15 | Cozinhou e voltou | O prato rendeu menos: custo e preço mínimo refeitos com o que ela viu na panela |
 | 16 | Pergunta no lugar da resposta | "Tenho que ter forno?" não diz que ela tem forno |
+| 17 | Preço por quilo | "100 reais o kg, pacotes de 150 a 300g" vira a compra de 150 g, sem perguntar o preço de novo |
 
-Os cenários 15 e 16 entraram em 22 de dezembro. As baterias anteriores a essa data rodaram com 14.
+Os cenários 15 e 16 entraram em 22 de dezembro. As baterias anteriores a essa data rodaram com 14. O 17 veio de uma conversa real do mesmo dia
+e ainda não rodou com modelo.
 
 ### Os 7 cenários separados
 
@@ -331,7 +333,8 @@ O placar de aprovadas não mostra o quanto a conversa cansou. Duas medidas novas
   de descrição de ferramenta ruim.
 
 Fora da avaliação, o plugin guarda toda recusa em `refusals.jsonl`, com o motivo, a fala dela e a pergunta anterior. `python -m evals.refusals`
-agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com casos reais, e não com casos imaginados.
+agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com casos reais, e não com casos imaginados. O mesmo comando lista
+`repeats.jsonl`: os preços que o agente perguntou de novo depois de ela responder, um erro que nenhuma ferramenta recusa.
 
 ## Quanto confiar nesses números
 
