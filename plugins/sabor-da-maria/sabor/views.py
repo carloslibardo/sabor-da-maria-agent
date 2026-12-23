@@ -100,10 +100,12 @@ def pending(blockers: list[dict]) -> list[dict]:
 IF_NOT = "se_ela_nao_tiver"
 
 
+# The rules do not know that she has already said no to a seasoning, so the agent is told what comes next.
+_AFTER_A_NO = " (se ela já disse que não tem, não repita: pergunte o preço e o tamanho)"
+
+
 def open_question(blocker: dict) -> str:
-    """The rules do not know that she has already said no to a seasoning, so the agent is told what comes next."""
-    way = " (se ela já disse que não tem, não repita: pergunte o preço e o tamanho)" if IF_NOT in blocker else ""
-    return blocker["pergunta"] + way
+    return blocker["pergunta"] + (_AFTER_A_NO if IF_NOT in blocker else "")
 
 
 def ask_now(blockers: list[dict]) -> list[str]:
@@ -130,14 +132,14 @@ def ask_now(blockers: list[dict]) -> list[str]:
 
 def _ask_about_shopping(blockers: list[dict]) -> list[str]:
     if others := [b["pergunta"] for b in blockers if b["tipo"] != "price_missing"]:
-        return others[:2]
+        return list(dict.fromkeys(others))[:2]
     missing = [b for b in blockers if b["tipo"] == "price_missing"]
     missing = list({b["item"]: b for b in missing}.values())  # a recipe may list the same item twice
     seasonings, rest = ([b for b in missing if (IF_NOT in b) is spice] for spice in (True, False))
     asked = [b["pergunta"] for b in rest]
     if len(rest) > 1:
         asked = [f"Quanto custam {_names(rest)} no mercado onde você compra, e em que tamanho vêm?"]
-    return asked + ([f"Você tem {_names(seasonings)} em casa?"] if seasonings else [])
+    return asked + ([f"Você tem {_names(seasonings)} em casa?{_AFTER_A_NO}"] if seasonings else [])
 
 
 def _names(blockers: list[dict]) -> str:

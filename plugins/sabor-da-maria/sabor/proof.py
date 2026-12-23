@@ -86,7 +86,9 @@ _GO_AHEAD = re.compile(r"\b(sim|pode|isso|claro|certeza|perfeito|beleza|blz|ok|o
 _PRICE_TALK = re.compile(r"\b(precos?|valor(es)?|contas?|lucr\w+|ganh\w+|quanto( \w+){0,3} (sobra\w*|receb\w+|cobr\w+))\b")
 _TO_SEE = re.compile(r"\b(ver|mostr\w+|saber|calcul\w+|explic\w+|qual|quais|fazer (a|as|uma|umas) contas?)\b")
 _TO_TAKE = re.compile(r"\b(cardapio|fazer(?! (a|as|uma|umas) contas?\b)|faco|coloc\w+|aceit\w+)\b")
-_OFFERS = re.compile(rf"\b(quer|queria|gostaria|posso|podemos|vamos|topa|aceita)\b.*{_TO_TAKE.pattern}")
+_OFFERS = re.compile(r"\b(quer|queria|gostaria|posso|podemos|vamos|topa|aceita|que tal)\b")
+_IN_AN_OFFER = set("quer queria gostaria posso podemos topa aceita que tal voce entao seu sua dona maria sim ja".split())
+_THIS_ONE = re.compile(r"\b(ess[ea]|est[ea])\b")
 _OFFER = re.compile(r"\b(prato|receita|fazer|fazemos|cardapio|lista|compras?)\b")
 _PICK = re.compile(
     r"\b(quero|prefiro|vou|fico|escolho|meio|primeir[oa]|segund[oa]|terceir[oa]|ultim[oa]|mais (barat|car|baix|alt)[oa]|ess[ea]|sim|isso|pode)\b"
@@ -441,16 +443,40 @@ def took_it(heard: Heard, dish: str, others: list[str]) -> bool:
     """An earlier message in which she took this dish: a yes to an offer of it, or words that name it.
 
     ``accepts`` is not enough for that. A "sim" to a question about the fridge that names the dish passes there, because whoever calls it also
-    has the newest message to go by.
+    has the newest message to go by. Here a word that two dishes share ("frango") names neither, and an offer with anything else in it
+    ("trocar a cebola do arroz?", "uma lasanha no cardápio?") is not an offer of this dish.
     """
     if not norm(plain_speech(heard.quote)) or accepts(heard, dish, others) is not None:
         return False
+    shared = set().union(*(_stems(name) for name in others or []))
+    only_here, elsewhere = _stems(dish) - shared, shared - _stems(dish)
+
+    def names_it(text: str) -> bool:
+        return bool(_stems(text) & only_here) and not _stems(text) & elsewhere
+
     said = norm(heard.quote)
-    if _stems(said) & _stems(dish) and (_TO_TAKE.search(said) or (_WISH.search(said) and not _TO_BUY.search(said))):
-        return True
-    asked = [norm(q) for q in re.findall(r"[^.!?\n]+(?=\?)", heard.asked)]
-    about_it = _stems(heard.asked) & _stems(dish) or "cardapio" in norm(heard.asked)
-    return bool(about_it) and any(_OFFERS.search(q) for q in asked)
+    if _stems(said) & elsewhere:
+        return False
+    takes = _TO_TAKE.search(said) or (_WISH.search(said) and not _TO_BUY.search(said))
+    if takes and (names_it(said) or (_THIS_ONE.search(said) and names_it(heard.message))):
+        return not _names_a_variation(said, dish)
+    questions = [norm(q) for q in re.findall(r"[^.!?\n]+(?=\?)", heard.asked)]
+    return any(_offers(q, dish) and (names_it(q) or (not _stems(q) & shared and names_it(heard.asked))) for q in questions)
+
+
+def _offers(question: str, dish: str) -> bool:
+    """ "Quer colocar o arroz com frango no cardápio?", "Vamos de arroz com frango?": an offer of the dish and of nothing else."""
+    if not (opening := _OFFERS.search(question)):
+        return False
+    offer = question[opening.start() :]
+    wanted = _TO_TAKE.search(offer) or (_stems(offer) & _stems(dish) and not _TO_BUY.search(offer) and not _TO_SEE.search(offer))
+    return bool(wanted) and not _unknown(offer.split(), dish, _WITH_A_YES | _IN_AN_OFFER)
+
+
+def _names_a_variation(said: str, dish: str) -> bool:
+    """ "frango assado" when the dish is "arroz com frango"."""
+    words = said.split()
+    return any(_stems(w) & _stems(dish) and _unknown([after], dish, _WITH_A_YES) for w, after in pairwise(words))
 
 
 def _about_another(said: str, asked: str, dish: str, others: list[str] | None) -> bool:

@@ -133,9 +133,10 @@ class Evidence:
             return False
         return talk.messages[mark["index"]] == mark["message"] and heard.index <= mark["index"]
 
-    def newest(self, session_id: str | None) -> dict:
-        """A mark of her newest message, to tell later what she said after it."""
+    def newest(self, session_id: str | None, included: bool = False) -> dict:
+        """A mark of her newest message, to tell later what she said after it, or from it on when ``included``."""
         talk = self.exchanges(session_id)
+        talk = talk[:-1] if included else talk
         return {"session": session_id, "messages": len(talk), "newest": list(talk[-1]) if talk else []}
 
     def since(self, session_id: str | None, mark: dict | None) -> int | None:
@@ -144,7 +145,8 @@ class Evidence:
         if not mark or mark["session"] != session_id or mark["messages"] > len(talk):
             return None
         at = mark["messages"]
-        return at if not at or list(talk[at - 1]) == mark["newest"] else None
+        # Hermes and this plugin add blocks to a message, and what is left of it may have other spaces.
+        return at if not at or [norm(t) for t in talk[at - 1]] == [norm(t) for t in mark["newest"]] else None
 
     def everything(self, session_id: str | None) -> str:
         talk = self._talk(session_id)

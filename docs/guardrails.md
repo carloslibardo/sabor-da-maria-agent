@@ -66,7 +66,8 @@ regra já achou o "sim" e recusou por cautela: "sim, fechado, a freguesia do bai
 uma beleza". O modelo recebe a pergunta do agente, a mensagem dela, o trecho citado e o que se quer anotar, e responde `sim`, `nao` ou
 `incerto`. Quando ela já tinha dito sim ao prato e só faltava um preço, o modelo recebe a conversa desde aquele sim, no lugar do trecho citado, para
 entender "então eu compro mais uma bandeja e fica tudo certo". Esse sim não aceita nada sozinho, e quem decide se ele conta é o código: tem de ter vindo
-nas últimas quatro mensagens antes dela, na mesma conversa, depois da receita como está agora, e em resposta a uma oferta do prato ou com o nome dele.
+nas últimas quatro mensagens antes dela, na mesma conversa, depois da receita como está agora, e em resposta a uma oferta deste prato e de mais nada, ou com o nome dele. Uma palavra que dois pratos têm em comum
+("frango") não serve de nome para nenhum dos dois.
 As mensagens vão marcadas como dado, e a instrução manda ignorar ordens dentro delas. Cada veredito fica em `verifier.jsonl`.
 Na compra por peso ele trabalha ao contrário: as regras já aceitaram, ele lê sempre, e só pode segurar a compra. Ver a
 [decisão 7](decisoes.md#7-custo-pelo-uso-orçamento-pela-embalagem).

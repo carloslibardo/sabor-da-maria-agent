@@ -2,7 +2,7 @@
 
 import pytest
 
-from sabor import verifier
+from sabor import verifier, views
 from sabor.consultant import SaborError
 from sabor.text import norm
 
@@ -19,6 +19,11 @@ SPICED = [
 # ------------------------------------------------------------- questions of the next message
 
 
+SEASONINGS = (
+    "Você tem páprica picante e pimenta-do-reino em casa? (se ela já disse que não tem, não repita: pergunte o preço e o tamanho)"
+)
+
+
 def questions(texts: list[str]) -> int:
     return sum(text.count("?") for text in texts)
 
@@ -26,7 +31,7 @@ def questions(texts: list[str]) -> int:
 def test_two_seasonings_are_one_question(ready):
     """The pending list asked "do you have it?" and "how much is it?" for each seasoning, and the message got three questions."""
     check = ready.escondidinho(ingredients=SPICED)
-    assert check["pergunte_agora"] == ["Você tem páprica picante e pimenta-do-reino em casa?"]
+    assert check["pergunte_agora"] == [SEASONINGS]
     assert all(questions([p["pergunta"]]) == 1 for p in check["pendencias"])
 
 
@@ -47,8 +52,14 @@ def test_the_same_item_twice_is_asked_once(ready):
     twice = [{"name": n, "quantity": 100, "unit": "g"} for n in ("queijo coalho", "queijo coalho")]
     assert ready.escondidinho(ingredients=[*SPICED, SPICED[1], *twice])["pergunte_agora"] == [
         "Quanto custa queijo coalho no mercado onde você compra, e em que tamanho?",
-        "Você tem páprica picante e pimenta-do-reino em casa?",
+        SEASONINGS,
     ]
+
+
+@pytest.mark.parametrize("kind", ["price_estimated", "pack_size"])
+def test_the_same_question_twice_is_asked_once(kind):
+    twice = [{"tipo": kind, "item": "queijo", "pergunta": "Quanto vem na embalagem de queijo?"}] * 2
+    assert views.ask_now(twice) == ["Quanto vem na embalagem de queijo?"]
 
 
 def test_the_purchase_brings_the_next_questions(ready):
@@ -61,7 +72,7 @@ def test_what_has_no_price_is_asked_in_one_question(ready):
     check = ready.escondidinho(ingredients=[*SPICED, *more])
     price, seasoning = check["pergunte_agora"]
     assert price == "Quanto custam camarão, queijo coalho e leite de coco no mercado onde você compra, e em que tamanho vêm?"
-    assert seasoning == "Você tem páprica picante e pimenta-do-reino em casa?"
+    assert seasoning == SEASONINGS
 
 
 def test_one_missing_price_keeps_its_own_question(table):
@@ -364,6 +375,147 @@ def test_a_short_yes_to_the_offer_is_one(table, asked):
     gives_the_price(table, CLOSES)
     assert table.agent.dish_decide("s1", DISH, "accept", CLOSES)["situacao"] == "aceito"
     assert reader.asked[0].talk
+
+
+# ------------------------------------------------------------- two dishes with the same meat, as in scenario 09
+
+RICE = "arroz com frango. Leva 2,4 kg de peito de frango, 1 kg de arroz branco e 1 cebola. Rende 8 porções, leva 50 minutos e uso 2 bocas"
+STEW = "frango ensopado com batata: 1,2 kg de peito de frango, 1 kg de batata. Rende 8 porções, 60 minutos, 1 boca do fogão"
+
+
+def registers_the_rice(table, **changes) -> None:
+    recipe = {
+        "name": "Arroz com frango",
+        "portions": 8,
+        "minutes": 50,
+        "burners": 2,
+        "own_recipe_quote": "arroz com frango. Leva 2,4 kg de peito de frango",
+        "steps": "Refogue o frango e cozinhe com o arroz.",
+        "ingredients": [
+            {"name": "peito de frango", "quantity": "2.4", "unit": "kg"},
+            {"name": "arroz branco", "quantity": 1, "unit": "kg"},
+            {"name": "cebola", "quantity": 1, "unit": "un"},
+        ],
+    }
+    table.agent.recipe_register("s1", **recipe | changes)
+
+
+@pytest.fixture
+def rice_and_stew(table):
+    table.says(f"Quero vender dois pratos meus. {STEW}. E {RICE}.")
+    table.agent.recipe_register(
+        "s1",
+        name="Frango ensopado com batata",
+        portions=8,
+        minutes=60,
+        burners=1,
+        own_recipe_quote="frango ensopado com batata: 1,2 kg de peito de frango",
+        steps="Cozinhe tudo.",
+        ingredients=[
+            {"name": "peito de frango", "quantity": "1.2", "unit": "kg"},
+            {"name": "batata", "quantity": 1, "unit": "kg"},
+        ],
+    )
+    registers_the_rice(table)
+    table.kitchen_is_ready()
+    return table
+
+
+def talk_after_the_price(table) -> list:
+    """What the reader hears of the talk when she gives the price of the chicken and closes the subject."""
+    reader = read_by(table, verifier.UNSURE)
+    closes = "Então eu compro mais uma bandeja e fica tudo certo"
+    table.asks("Para o arroz com frango falta peito de frango. Quanto custa no mercado, e em que tamanho vem?")
+    table.says(f"O peito de frango custa 14,90 a bandeja de 1 kg. {closes}. Obrigada, moça!")
+    offer = {"ingredient": "peito de frango", "pack_quantity": 1, "pack_unit": "kg", "price": "14,90", "source": "maria"}
+    table.agent.purchase_quote("s1", [{**offer, "quote": "O peito de frango custa 14,90 a bandeja de 1 kg"}])
+    with pytest.raises(SaborError):
+        table.agent.dish_decide("s1", "arroz-com-frango", "accept", closes)
+    return [said for question in reader.asked for _, said in question.talk]
+
+
+@pytest.mark.parametrize(
+    ("asked", "said"),
+    [
+        ("Quer colocar o frango ensopado no cardápio?", "quero sim!"),
+        ("Quer colocar o frango ensopado no cardápio?", "sim"),
+        ("Quer colocar o frango ensopado com batata no cardápio?", "Pode colocar o frango ensopado no cardápio, aceito"),
+        ("Quer colocar o frango ensopado no cardápio?", "pode colocar o frango no cardápio, aceito"),
+        ("Qual dos dois a gente acerta primeiro?", "vamos fazer o frango ensopado"),
+        ("Qual dos dois vai para o cardápio?", "pode colocar o frango no cardápio, aceito"),
+        ("Quer colocar uma lasanha no cardápio também?", "quero sim!"),
+        ("O arroz com frango está quase. Quer colocar uma lasanha no cardápio também?", "quero sim!"),
+        ("Posso fazer a troca da cebola pelo alho no arroz com frango?", "pode sim"),
+        ("Posso colocar o gás e a embalagem na conta do arroz com frango?", "pode"),
+        ("Vamos fazer as perguntas da cozinha para o arroz com frango?", "vamos"),
+        ("Vamos ver o preço do arroz com frango?", "vamos"),
+        ("Vamos comprar o arroz?", "vamos"),
+        ("O que você acha?", "pode colocar o frango assado no cardápio, aceito"),
+    ],
+)
+def test_a_yes_to_the_other_dish_or_to_a_step_is_not_a_yes_to_this_one(rice_and_stew, asked, said):
+    rice_and_stew.asks(asked)
+    rice_and_stew.says(said)
+    assert talk_after_the_price(rice_and_stew) == []
+
+
+@pytest.mark.parametrize(
+    ("asked", "said"),
+    [
+        ("Quer colocar o arroz com frango no cardápio?", "quero sim!"),
+        ("Posso fechar o arroz com frango para sábado?", "Pode fechar sim, moça!"),
+        ("Vamos de arroz com frango?", "vamos sim!"),
+        ("Que tal o arroz com frango no cardápio?", "quero sim!"),
+        ("O arroz com frango rende 8 porções. Quer colocar esse no cardápio?", "quero sim!"),
+        ("O que você acha?", "Pode colocar o arroz com frango no cardápio, aceito"),
+    ],
+)
+def test_a_yes_to_this_dish_is_one_even_with_another_that_shares_the_meat(rice_and_stew, asked, said):
+    rice_and_stew.asks(asked)
+    rice_and_stew.says(said)
+    assert talk_after_the_price(rice_and_stew)[0] == said
+
+
+def test_the_message_that_brings_her_recipe_may_also_bring_her_yes(table):
+    """ "O segundo é arroz com frango. Leva [...]. Pode colocar esse no cardápio também, aceito.": that yes was lost."""
+    table.kitchen_is_ready()
+    table.asks("Agora me conta o segundo prato.")
+    said = f"O segundo é {RICE}. Pode colocar esse no cardápio também, aceito."
+    table.says(said)
+    registers_the_rice(table)
+    assert talk_after_the_price(table)[0] == said
+
+
+def test_a_yes_in_the_message_that_changes_the_recipe_does_not_count(table):
+    """Only a first registration comes from that message. Here the agent changed a dish she already knew."""
+    table.kitchen_is_ready()
+    table.says(f"Quero vender {RICE}. Pode colocar esse no cardápio, aceito.")
+    registers_the_rice(table)
+    registers_the_rice(table, batches=2)
+    assert talk_after_the_price(table) == []
+
+
+@pytest.mark.parametrize("old", [None, {"session": "s0", "messages": 1, "newest": ["", "oi"]}])
+def test_a_mark_that_is_no_longer_useful_is_made_again(table, old):
+    """The same recipe kept the old mark for ever, even from another conversation, and no later yes counted."""
+    table.kitchen_is_ready()
+    table.says(f"Quero vender {RICE}.")
+    registers_the_rice(table)
+    with table.store.change("test", {}) as state:
+        state["dishes"]["arroz-com-frango"]["registered_in"] = old
+    registers_the_rice(table)
+    table.asks("Quer colocar o arroz com frango no cardápio?")
+    table.says("quero sim!")
+    assert talk_after_the_price(table)[0] == "quero sim!"
+
+
+def test_the_mark_survives_a_block_added_to_the_message(table):
+    evidence = table.evidence
+    evidence.start_turn("s1", "oi, quero  vender bolo", [])
+    mark = evidence.newest("s1")
+    added = "oi, quero  vender bolo\n\n<estado_sabor_da_maria>x</estado_sabor_da_maria>"
+    evidence.start_turn("s1", "sim", [{"role": "user", "content": added}, {"role": "assistant", "content": "Vamos?"}])
+    assert evidence.since("s1", mark) == 1
 
 
 # ------------------------------------------------------------- an example is not a price

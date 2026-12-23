@@ -420,7 +420,7 @@ segurar.
 pode ser guardado, e a mensagem que traz o preço ("então eu compro mais uma bandeja e fica tudo certo") não parece um aceite para quem a lê
 sozinha. O leitor passou a ver a conversa desde aquele sim. O que não mudou: só a última mensagem dela aceita, as regras precisam achar nela uma
 palavra de sim, e a recusa das regras continua sendo a cautelosa. O código joga fora o sim antigo se a receita mudou depois dele, se ela recusou o
-prato, se a resposta era sobre a geladeira ou os gastos, ou se a conversa é outra. A primeira instrução levantou 4 de 31 respostas que deviam ficar, como "18 reais,
+prato, se a resposta era sobre a geladeira, os gastos, uma troca na receita ou outro prato com o mesmo frango, ou se a conversa é outra. A primeira instrução levantou 4 de 31 respostas que deviam ficar, como "18 reais,
 pode anotar". Com a instrução mais estreita foram 0 de 33 em duas medidas, e 8 e 9 dos 9 sins de verdade
 ([medida](../evals/results/leitura-do-sim-antes-do-preco/LEIA-ME.md)). O custo é uma pergunta a mais quando ela não fala da compra.
 
@@ -502,7 +502,7 @@ devolve uma pergunta pronta, com uma linha para cada efeito, e só guarda depois
 > Anotei assim:
 > - marmita: pacote com 50 por R$ 20,00. Você comprou 2 com o dinheiro das compras: R$ 40,00
 > - gás: botijão de 13 kg por R$ 120,00
-> - do dinheiro das compras, R$ 44,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50
+> - dos R$ 80,00 das compras, R$ 44,50 já têm destino e sobram R$ 35,50
 >
 > Está certo?
 

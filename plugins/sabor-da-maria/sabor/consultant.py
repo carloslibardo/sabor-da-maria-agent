@@ -288,7 +288,10 @@ class Consultant:
             dish["cooking"] = cooking
         # A yes she gave before this says nothing about the dish as it is now.
         same = before and "decision" not in before and _same_dish(before, dish)
-        dish["registered_in"] = before.get("registered_in") if same else self.evidence.newest(session)
+        if same and self.evidence.since(session, before.get("registered_in")) is not None:
+            dish["registered_in"] = before["registered_in"]
+        else:  # her own recipe is new to nobody: "leva 1 kg de arroz, pode colocar no cardápio" is a yes to it
+            dish["registered_in"] = self.evidence.newest(session, included=her_own and not before)
         with self.store.change("recipe_register", {"dish": key, "source": source}) as state:
             state["dishes"][key] = dish
         result = {**self.dish_check(session, key), "ingredientes_registrados": [views.registered(i) for i in dish["ingredients"]]}
@@ -854,11 +857,11 @@ class Consultant:
                 f"com essa embalagem as compras passam {brl(new - BUDGET)} dos {brl(BUDGET)}",
                 "conte isso a ela e pergunte se existe um pacote menor ou se ela já tem embalagem em casa",
             )
-        was = f", e antes eram {brl(old)}" if new != old else ", como antes"
+        left = f"sobram {brl(BUDGET - new)}" if new <= BUDGET else f"passam {brl(new - BUDGET)}"
         return costs, [
             *lines,
             *overheads.together(costs),
-            f"do dinheiro das compras, {brl(new)} de {brl(BUDGET)} já têm destino{was}",
+            f"dos {brl(BUDGET)} das compras, {brl(new)} já têm destino e {left}",
         ]
 
     def _kitchen_view(self, use: dict | None) -> dict:
