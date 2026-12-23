@@ -457,7 +457,7 @@ def context(books: Books, questions: dict[str, list[str]], alerts: list[str], no
         f"Aceitos: {', '.join(accepted) or 'nenhum'}",
         f"Cozinha: {'; '.join(kitchen(books.state)) or 'nada confirmado ainda'}",
     ]
-    spends = overheads.known(books.state["kitchen_costs"])
+    spends = overheads.known(books.state["kitchen_costs"], books.portions)
     rows += [f"Gastos da cozinha que ela contou: {'; '.join(spends)}"] if spends else []
     rows += [f"Recusados: {', '.join(rejected)}"] if rejected else []
     rows += [f"Aprendizados: {'; '.join(learned)}"] if learned else []

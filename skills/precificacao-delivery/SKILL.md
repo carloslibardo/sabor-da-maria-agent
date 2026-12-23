@@ -45,7 +45,8 @@ R$ X. Posso colocar o <prato> no cardápio?" Não termine em "fez sentido?": ela
   nada e termine a mensagem nela. Uma palavra gentil antes pode; outra pergunta ou outro número, não.
 - Com o sim dela, repita a mesma chamada com `confirmed`. Se ela mudar algo ("sim, mas vem 50"), chame de novo com o número novo e pergunte de novo.
 - Em `status`, diga se ela já comprou com o dinheiro das compras (`bought`), se ainda vai comprar (`to_buy`) ou se já tinha (`had`). Se foram
-  vários pacotes, `price` e `quantity` são de um só, e o número deles vai em `packs`.
+  vários pacotes, `price` e `quantity` são de um só, e o número deles vai em `packs`. Se ela só disse o total ("3 pacotes por 100"), mande o total
+  em `price` com `total`.
 - Compra contada errada: mande o código dela (`c1`) em `undo` e a compra certa em `prices`, na mesma chamada.
 - Embalagem que ela não usa mais sai com `remove`. O que já foi pago continua no orçamento.
 - Os minutos de fogo, de forno e de aparelho saem da receita e vão no campo `use`. Eles não precisam do sim dela.

@@ -280,7 +280,7 @@ TOOLS = [
                             },
                             "price": {
                                 "type": "number",
-                                "description": "Of one pack, one cylinder or one bill. Two packs for 40: send 20 and packs 2. Leave piped gas out.",
+                                "description": "Of one pack, one cylinder or one bill, unless total is true. Leave piped gas out.",
                             },
                             "quantity": {
                                 "type": "number",
@@ -302,6 +302,10 @@ TOOLS = [
                                 "type": "integer",
                                 "minimum": 1,
                                 "description": "How many packs she bought or will buy. Default 1.",
+                            },
+                            "total": {
+                                "type": "boolean",
+                                "description": "True when price is what all the packs cost together: 3 packs for 100 is price 100, packs 3.",
                             },
                         },
                         ["kind", "price"],

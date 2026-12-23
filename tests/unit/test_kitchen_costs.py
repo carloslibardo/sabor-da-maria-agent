@@ -544,13 +544,14 @@ def test_every_effect_on_the_plan_has_its_line(accepted):
     accepted.says(NUMBERS)
     confirms(accepted, prices=[pack(35, 100, "to_buy", packs=2)])
     lines = accepted.agent.kitchen_costs("s1", prices=[pack(20, 50, "bought")])["pergunte_assim"].splitlines()
-    assert lines[1:4] == [
+    assert lines[1:-2] == [
         "- marmita: pacote com 50 por R$ 20,00. Você comprou 1 com o dinheiro das compras: R$ 20,00",
         "- sai da lista de compras: 2 x marmita com 100 a R$ 35,00, total R$ 70,00",
         "- do dinheiro das compras, R$ 24,50 de R$ 80,00 já têm destino, e antes eram R$ 74,50",
     ]
     left = accepted.agent.kitchen_costs("s1", prices=[pack(35, 100, "bought")])["pergunte_assim"]
-    assert "Você comprou 1 com o dinheiro das compras: R$ 35,00. Falta comprar 1 com o dinheiro das compras: R$ 35,00" in left
+    assert "Você comprou 1 com o dinheiro das compras: R$ 35,00\n" in left
+    assert "- falta comprar com o dinheiro das compras: 1 x marmita com 100 a R$ 35,00, total R$ 35,00, e antes eram 2\n" in left
 
 
 def test_an_id_is_never_used_again(accepted):
@@ -592,7 +593,7 @@ def test_packaging_she_gave_up_leaves_the_plan_too(accepted):
     accepted.says(NUMBERS)
     confirms(accepted, prices=[pack(60, 100, "to_buy")])
     assert (
-        "e da lista de compras: 1 x marmita com 100 a R$ 60,00, total R$ 60,00"
+        "- marmita sai da conta de cada porção\n- sai da lista de compras: 1 x marmita com 100 a R$ 60,00, total R$ 60,00"
         in accepted.agent.kitchen_costs("s1", remove=["marmita"])["pergunte_assim"]
     )
     confirms(accepted, remove=["marmita"])
@@ -628,3 +629,201 @@ def test_more_portions_than_the_paid_packs_ask_for_another_one(accepted):
     accepted.says("fiz ontem, rendeu 9 porções")
     accepted.agent.dish_feedback("s1", DISH, "rendeu 9 porções", portions=9)
     assert committed(accepted) == "R$ 24,50"
+
+
+# ------------------------------------------------------------------ what the last review found
+
+
+def asks_her(table, **call):
+    return table.agent.kitchen_costs("s1", **call)["pergunte_assim"].splitlines()[1:-2]
+
+
+def test_a_corrected_purchase_gives_its_pack_back_to_the_plan(accepted):
+    accepted.says("vou comprar 2 pacotes de 50, 20 reais cada. Comprei um. Errei, foi 18")
+    confirms(accepted, prices=[pack(20, 50, "to_buy", packs=2)])
+    confirms(accepted, prices=[pack(20, 50, "bought")])
+    call = {"undo": ["c1"], "prices": [pack(18, 50, "bought")]}
+    assert asks_her(accepted, **call) == [
+        "- sai do orçamento a compra de 1 x marmita com 50 a R$ 20,00, total R$ 20,00",
+        "- marmita: pacote com 50 por R$ 18,00. Você comprou 1 com o dinheiro das compras: R$ 18,00",
+        "- falta comprar com o dinheiro das compras: 1 x marmita com 50 a R$ 18,00, total R$ 18,00",
+        "- do dinheiro das compras, R$ 40,50 de R$ 80,00 já têm destino, e antes eram R$ 44,50",
+    ]
+    confirms(accepted, **call)
+    assert committed(accepted) == "R$ 40,50"
+
+
+def test_a_purchase_that_did_not_happen_goes_back_to_the_list(accepted):
+    accepted.says("vou comprar 2 pacotes de 50, 20 reais cada")
+    confirms(accepted, prices=[pack(20, 50, "to_buy", packs=2)])
+    confirms(accepted, prices=[pack(20, 50, "bought")])
+    assert "- falta comprar com o dinheiro das compras: 2 x marmita com 50 a R$ 20,00, total R$ 40,00, e antes era 1" in asks_her(
+        accepted, undo=["c1"]
+    )
+    confirms(accepted, undo=["c1"])
+    assert committed(accepted) == "R$ 44,50"
+
+
+def test_what_she_gave_up_does_not_come_back_with_a_correction(accepted):
+    accepted.says("2 pacotes de 50 por 20 reais")
+    confirms(accepted, prices=[pack(20, 50, "to_buy", packs=2)])
+    confirms(accepted, prices=[pack(20, 50, "bought")])
+    confirms(accepted, prices=[pack(20, 50, "had")])
+    confirms(accepted, undo=["c1"])
+    assert committed(accepted) == "R$ 4,50"
+
+
+@pytest.mark.parametrize(
+    ("steps", "spent"),
+    [
+        # the menu has six portions
+        ([[pack(20, 50, "had")], [pack(4, 5, "bought")]], "R$ 8,50"),
+        ([[pack(20, 50, "had")], [pack(4, 5, "to_buy")]], "R$ 8,50"),
+        ([[pack(20, 100, "bought")], [pack(4, 5, "bought")]], "R$ 28,50"),
+        ([[pack(5, 4, "bought")], [pack(5, 4, "had")]], "R$ 9,50"),
+        ([[pack(5, 4, "bought"), pack(4, 4, "bought")]], "R$ 13,50"),
+    ],
+)
+def test_nothing_is_missing_when_she_has_enough(accepted, steps, spent):
+    accepted.says("20 reais com 50, 20 com 100, 4 reais com 5, 5 reais com 4")
+    for prices in steps[:-1]:
+        confirms(accepted, prices=prices)
+    missing = [line for line in asks_her(accepted, prices=steps[-1]) if "falta comprar" in line.lower()]
+    assert bool(missing) == (steps[-1][0]["status"] == "to_buy")
+    confirms(accepted, prices=steps[-1])
+    assert committed(accepted) == spent
+
+
+def test_a_pack_that_becomes_missing_has_its_line(accepted):
+    accepted.says("4 marmitas por 5 reais")
+    confirms(accepted, prices=[pack(5, 4, "bought")])
+    confirms(accepted, prices=[pack(5, 4, "bought")])
+    assert asks_her(accepted, undo=["c1"])[1:] == [
+        "- falta comprar com o dinheiro das compras: 1 x marmita com 4 a R$ 5,00, total R$ 5,00",
+        "- do dinheiro das compras, R$ 14,50 de R$ 80,00 já têm destino, como antes",
+    ]
+
+
+def test_an_equal_purchase_after_the_history_is_shortened_is_not_lost(accepted):
+    call = {"prices": [pack(20, 50, "bought")]}
+    accepted.says("comprei 50 por 20")
+    confirms(accepted, **call)
+    yes = accepted.store.read()["kitchen_costs"]["yes"]
+    accepted.new_session()
+    for _ in range(yes["at"]):
+        accepted.says("comprei mais um igual, 50 por 20")
+    confirms(accepted, **call)
+    assert accepted.agent.evidence.answer("s1")[2] == yes["at"]
+    assert committed(accepted) == "R$ 44,50"
+
+
+@pytest.mark.parametrize(("many", "price"), [(3, 100), (3, 50), (7, 80)])
+def test_packs_told_only_by_their_total(accepted, many, price):
+    accepted.says(f"comprei {many} pacotes de 50 por {price} reais")
+    item = pack(price, 50, "bought", packs=many, total=True)
+    assert (
+        f"- marmita: {many} pacotes com 50 por R$ {price},00. Você comprou {many} com o dinheiro das compras: R$ {price},00"
+        in asks_her(accepted, prices=[item])
+    )
+    confirms(accepted, prices=[item])
+    assert accepted.agent.menu_summary()["orcamento"]["comprometido"] == f"R$ {price + 4},50"
+
+
+def test_a_total_that_takes_all_the_money_left_is_not_above_the_limit(accepted):
+    """75.50 / 7 does not divide. Its seven parts are still 75.50."""
+    accepted.says("vou comprar 7 pacotes de 50, tudo por 75,50")
+    confirms(accepted, prices=[pack("75.50", 50, "to_buy", packs=7, total=True)])
+    assert committed(accepted) == "R$ 80,00"
+
+
+def test_a_total_nobody_said_is_refused(accepted):
+    accepted.says("comprei 3 pacotes de 50")
+    with pytest.raises(SaborError, match="não disse R. 100,00"):
+        accepted.agent.kitchen_costs("s1", prices=[pack(100, 50, "bought", packs=3, total=True)])
+
+
+@pytest.mark.parametrize(
+    ("words", "units"),
+    [
+        ("duzentas marmitas", 200),
+        ("trezentas marmitas", 300),
+        ("quinhentas", 500),
+        ("vêm quatrocentos", 400),
+        ("novecentas e cinquenta", 950),
+        ("vem mil", 1000),
+        ("dois mil", 2000),
+        ("mil e duzentas", 1200),
+        ("dois centos", 200),
+        ("meio milheiro", 500),
+        ("3 milheiros", 3000),
+        ("2 pacotes, 100 marmitas ao todo", 50),
+    ],
+)
+def test_big_numbers_in_words(accepted, words, units):
+    accepted.says(f"{words}, por 35 reais")
+    packs = 2 if units == 50 else 1
+    assert f"com {units} por" in asks_her(accepted, prices=[pack(35, units, "had", packs=packs)])[0]
+
+
+def test_a_question_of_the_agent_in_the_same_words_is_not_about_the_costs(accepted):
+    accepted.asks("Anotei assim: a sua energia aguenta a air fryer e o forno junto. Está certo?")
+    accepted.says("sim")
+    assert accepted.agent._require_quote("s1", "sim").message == "sim"
+
+
+def test_an_older_answer_in_the_same_words_still_counts(accepted):
+    accepted.asks("A energia da sua casa aguenta tudo ligado?")
+    accepted.says("isso mesmo")
+    accepted.asks("E quanto foi o botijão?")
+    accepted.says("o botijão foi 120")
+    shown(accepted, prices=[{"kind": "gas", "price": 120}])
+    accepted.says("isso mesmo")
+    assert "aguenta" in accepted.agent._require_quote("s1", "isso mesmo").asked
+    with pytest.raises(SaborError, match="esse sim foi para os gastos"):
+        accepted.agent._require_quote("s1", "isso mesmo", latest=True)
+
+
+@pytest.mark.parametrize("call", [{"oven": "gas"}, {"oven": "eletrico"}, {"prices": [{"kind": "energia", "price": "0.95"}]}])
+def test_the_yes_to_one_line_is_still_only_for_the_costs(accepted, call):
+    accepted.says("o kwh é 0,95")
+    shown(accepted, **call)
+    accepted.says("sim")
+    with pytest.raises(SaborError, match="esse sim foi para os gastos"):
+        accepted.agent._require_quote("s1", "sim")
+
+
+@pytest.mark.parametrize(
+    "answer", ["está", "sim, muito obrigada", "claro que sim", "com certeza", "confere", "sim, pode continuar"]
+)
+def test_more_ways_to_say_yes(accepted, answer):
+    accepted.says("35 reais, vêm 100")
+    assert confirms(accepted, answer, prices=[pack()])["guardado"]
+
+
+@pytest.mark.parametrize("answer", ["confere aí", "sim, muito caro", "pode continuar", "que"])
+def test_and_what_is_still_not_a_yes(accepted, answer):
+    accepted.says("35 reais, vêm 100")
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        confirms(accepted, answer, prices=[pack()])
+
+
+def test_the_question_with_numbered_lines_is_the_same_question(accepted):
+    accepted.says(HER_WORDS)
+    lines = accepted.agent.kitchen_costs("s1", prices=ALL)["pergunte_assim"].split("\n- ")
+    accepted.asks(lines[0] + "".join(f"\n{n}. {line}" for n, line in enumerate(lines[1:], 1)))
+    accepted.says("sim")
+    assert accepted.agent.kitchen_costs("s1", prices=ALL, confirmed=True)["guardado"]
+
+
+def test_a_rate_with_three_decimals_is_shown_whole(accepted):
+    accepted.says("o kwh é 0,956")
+    item = {"kind": "energia", "price": 0.956}
+    assert asks_her(accepted, prices=[item]) == ["- luz: R$ 0,956 por kWh"]
+    assert confirms(accepted, prices=[item])["ja_sei"] == ["luz R$ 0,956 por kWh"]
+
+
+def test_a_new_conversation_knows_every_pack_still_to_buy(accepted):
+    accepted.says("o pacote com 5 é 4 reais")
+    confirms(accepted, prices=[pack(4, 5, "to_buy")])
+    accepted.new_session()
+    assert "marmita R$ 4,00 com 5 (falta comprar 2)" in accepted.agent.context()

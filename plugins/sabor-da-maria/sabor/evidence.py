@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from itertools import pairwise
@@ -76,7 +77,9 @@ class Evidence:
     def said(self, session_id: str | None, quote: str, latest: bool = False) -> bool:
         return self.find(session_id, quote, latest) is not None
 
-    def find(self, session_id: str | None, quote: str, latest: bool = False) -> Heard | None:
+    def find(
+        self, session_id: str | None, quote: str, latest: bool = False, skip: Callable[[Heard], bool] | None = None
+    ) -> Heard | None:
         """Her newest message with these words. Short answers such as "sim" count only in her latest message."""
         talk, quote = self._talk(session_id), spoken(quote or "")
         if not talk or not talk.messages:
@@ -86,7 +89,9 @@ class Evidence:
         for index in range(newest, oldest - 1, -1):
             if contains(talk.messages[index], quote):
                 later = tuple(talk.messages[index + 1 :])
-                return Heard(session_id or "", index, quote, talk.messages[index], talk.asked[index], later)
+                heard = Heard(session_id or "", index, quote, talk.messages[index], talk.asked[index], later)
+                if not (skip and skip(heard)):
+                    return heard
         return None
 
     def latest(self, session_id: str | None) -> tuple[str, str]:

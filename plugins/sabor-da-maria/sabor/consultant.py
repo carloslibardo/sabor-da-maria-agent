@@ -662,7 +662,7 @@ class Consultant:
             return self._kitchen_view(use)
         message, asked, at = self.evidence.answer(session)
         call = json.dumps([prices, oven, remove, undo], sort_keys=True, default=str)
-        yes = {"session": session, "at": at, "call": call}
+        yes = {"session": session, "at": at, "asked": asked, "call": call}
         if confirmed and self.store.read()["kitchen_costs"].get("yes") == yes:  # the same call again, with the same answer
             return {"guardado": True, **self._kitchen_view(use)}
         costs, lines = self._with_costs(session, prices or [], oven, remove or [], undo or [])
@@ -705,6 +705,7 @@ class Consultant:
         for raw in prices:
             lines += overheads.save(costs, raw, hers, before.portions)
         lines += [overheads.set_oven(costs, oven)] if oven else []
+        lines += overheads.still_to_buy(state["kitchen_costs"], costs, before.portions)
         if not (undo or remove or any(raw["kind"] == overheads.PACKAGING for raw in prices)):
             return costs, lines
         old, new = before.ledger.spent, self.books({**state, "kitchen_costs": costs}).ledger.spent
@@ -726,7 +727,7 @@ class Consultant:
         shown = [_find(books.state, use["dish_id"])[0]] if use else [k for k, d in dishes.items() if d["status"] != "rejected"]
         return {
             "ok": True,
-            "ja_sei": overheads.known(books.state["kitchen_costs"]),
+            "ja_sei": overheads.known(books.state["kitchen_costs"], books.portions),
             "pratos": [views.dish_after_kitchen(dishes[k], *self._cost_and_extras(books, k)) for k in shown],
             "orcamento": views.budget(books),
             "alertas": self.alerts(books),
@@ -996,10 +997,10 @@ class Consultant:
         return verdict
 
     def _require_quote(self, session: str | None, quote: str, latest: bool = False) -> proof.Heard:
-        if heard := self.evidence.find(session, quote, latest=latest):
-            if confirm.is_question(heard.asked) and confirm.only_yes(heard.message):
-                raise SaborError("esse sim foi para os gastos da cozinha, e não para isto", "pergunte isto a ela em separado")
+        if heard := self.evidence.find(session, quote, latest=latest, skip=overheads.answered):
             return heard
+        if self.evidence.find(session, quote, latest=latest):
+            raise SaborError("esse sim foi para os gastos da cozinha, e não para isto", "pergunte isto a ela em separado")
         where = "na última mensagem dela" if latest else "nas mensagens dela"
         raise SaborError(f"não encontrei “{quote}” {where}", "pergunte para ela e copie as palavras exatas da resposta")
 

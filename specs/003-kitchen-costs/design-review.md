@@ -25,18 +25,23 @@ One question confirms everything in the call. It costs one more turn, only for t
 ## Rules
 
 - **The code never infers what a sentence did to the money.** Each change is an explicit argument, and she reads it before it is saved.
-- **`bought` adds a purchase. `to_buy` sets the plan. `had` clears the plan and touches no purchase.** Buying takes its packs off the plan. Another
-  size ends the plan of the old one.
+- **`bought` adds a purchase. `to_buy` sets the plan. `had` clears the plan and touches no purchase.** Buying takes its packs off the plan, and
+  `undo` gives them back. Another size ends the plan of the old one.
 - **A purchase changes only by its id**, in `undo`. A correction is `undo` plus the right purchase, in one call and one question.
-- **A purchase she already made is saved above R$ 80,00 too**, with a warning. Only a plan is refused for the budget.
-- **The number of packs is an argument** (`packs`), and it is in the question with the total.
+- **A purchase she already made is saved above R$ 80,00 too**, with a warning. Only a call with `to_buy` is refused for
+  the budget. A new price of a pack she already planned is a fact: it is saved, and the warning says that it no longer fits.
+- **The number of packs is an argument** (`packs`), and it is in the question with the total. It may come from an account ("100 marmitas, 50 in
+  each pack"), so it is not refused when she did not say it. When she told only the total, `total` says that the price is of all the packs.
 - **A price or a quantity nobody said is refused.** She must have said the number, or the total of the packs. This stops a guess from being
   suggested to her. It does not read what the number was about: the question does that.
-- **One yes confirms one call once.** The key is the position of her answer in the session, not its words. Ids are never used again.
+- **One yes confirms one call once.** The key is the position of her answer in the session and the question, not her words. Ids are never used again.
 - **Each effect has its own line**: a plan that ends, a packaging that leaves, two packagings in each portion, and the money before and after.
 - **Every packaging line says what happens to the money**, also when nothing happens.
 - **This yes is no answer for another tool.** The question names gas and prices, so `kitchen_confirm`, `price_choose` and `dish_decide` refuse it.
-- **More portions than packs reserve one more pack.** It is a calculated value, shown in the shopping list, and never saved as her plan.
+  The code knows its question by the lines of money, not by the opening: the agent may write "Anotei assim" in a summary of its own.
+- **More portions than packs reserve one more pack.** It is a calculated value, shown in the shopping list, and never saved as her plan. Packs of
+  any size count. After `had` she has enough at home, so only a pack she plans is still to buy.
+- **What is still to buy is written once for each packaging, at the end**, from the state before the call to the state after it.
 - **The oven is a line of the question. The minutes of use come from the recipe** and need no yes.
 - **State saved by earlier commits of this branch does not have to open.** It was never released.
 - **Every purchase is listed with its id** in the result, in the context of a new conversation and in `menu_summary`.

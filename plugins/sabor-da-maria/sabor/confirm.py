@@ -26,12 +26,16 @@ _YES_ALONE = {
     "pode salvar",
     "e sim",
     "foi sim",
+    "esta",
+    "com certeza",
+    "confere",
 }
 _BESIDE_A_YES = set(
     "e eh ta esta tudo bem bom mesmo foi pode anotar anota guardar guarda salvar salva senhora senhor obrigada obrigado brigada querida ai"
-    " viu ne ah opa oi maria dona com certeza por favor".split()
+    " viu ne ah opa oi maria dona com certeza por favor muito que amor continuar".split()
 )
 _OPENING = "Anotei assim:"
+_NUMBERED = re.compile(r"^\s*\d+[.)]\s+", re.MULTILINE)
 
 
 def question(lines: list[str]) -> str:
@@ -39,7 +43,8 @@ def question(lines: list[str]) -> str:
 
 
 def was_asked(asked: str, wanted: str) -> bool:
-    """She read this whole question, last in the message and alone. Bold, bullets, line breaks and a kind word before it do not matter."""
+    """She read this whole question, last in the message and alone. Bold, bullets, numbered lines, line breaks and a kind word before it do not matter."""
+    asked = _NUMBERED.sub("", asked)
     before, found, after = norm(asked).rpartition(norm(wanted))
     return bool(found) and not after.strip() and asked.count("?") == 1 and not re.search(r"\d", before)
 
