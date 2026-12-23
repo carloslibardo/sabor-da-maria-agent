@@ -598,7 +598,8 @@ class Consultant:
         books = self.books()
         key, dish = self._accepted(books, dish_id)
         cost, value = self._portion(books, key), positive(price, "preço")
-        self._accept_proof(proof.chose_price(heard, value))
+        others = [d["name"] for k, d in books.state["dishes"].items() if k != key]
+        self._accept_proof(proof.chose_price(heard, value, dish["name"], others))
         result, lowest = breakdown(value, cost), min_price(cost)
         if value < lowest:
             loss = f", com prejuízo de {brl(-result.profit)} por porção" if result.profit < 0 else ""

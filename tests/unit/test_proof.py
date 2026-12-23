@@ -1785,3 +1785,321 @@ def test_an_answer_that_ends_in_a_question_is_still_an_answer(table, said):
 def test_the_same_holds_for_other_equipment(table, said):
     table.says(said)
     refused(table, "batedeira", said, "pergunta dela")
+
+
+# ---------------------------------------------------------------- hardening of the speech rules
+
+OVEN = "Você tem forno que funcione bem?"
+
+
+def heard_after(table, asked, said):
+    table.asks(asked)
+    table.says(said)
+
+
+def not_saved(table, asked, said, fact, **more):
+    heard_after(table, asked, said)
+    before = table.store.read()["kitchen"]
+    with pytest.raises(SaborError):
+        confirm(table, fact, said, **more)
+    assert table.store.read()["kitchen"] == before
+
+
+def is_saved(table, asked, said, fact, status="yes", value=None):
+    heard_after(table, asked, said)
+    confirm(table, fact, said, status=status, value=value)
+    assert saved(table, fact)["status"] == status
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Vendi o forno, agora tenho só um cooktop",
+        "minha vizinha tem forno",
+        "tinha um forno bom",
+        "tenho que comprar um forno",
+        "meu forno funcionava bem ate semana passada",
+        "tenho mas é da minha irmã",
+    ],
+)
+def test_an_oven_that_is_not_hers_today_is_refused(table, said):
+    not_saved(table, OVEN, said, "forno")
+
+
+@pytest.mark.parametrize("said", ["tinha um velho, agora tenho um novo", "tenho sim, ganhei da minha mãe"])
+def test_an_oven_that_is_hers_today_is_saved(table, said):
+    is_saved(table, OVEN, said, "forno")
+
+
+GAS = "O gás dá conta de cozinhar mais do que hoje?"
+FRIDGE = "Sobra espaço na geladeira para guardar as 6 porções?"
+POWER = "A energia aguenta os aparelhos ligados sem cair?"
+
+
+@pytest.mark.parametrize(
+    "asked, said, fact",
+    [
+        (GAS, "tem um restinho", "gas"),
+        (GAS, "tem pouco gás", "gas"),
+        (GAS, "tem gás só pra hoje", "gas"),
+        (GAS, "tem gas ta no finalzinho", "gas"),
+        (GAS, "tenho que comprar gas", "gas"),
+        (FRIDGE, "cabe umas duas marmitinhas", "espaco_geladeira"),
+        (POWER, "aguenta um aparelho por vez", "energia"),
+        (POWER, "tem que ligar um de cada vez", "energia"),
+        (POWER, "tem dia que a luz vai embora", "energia"),
+    ],
+)
+def test_almost_none_is_not_a_yes(table, asked, said, fact):
+    not_saved(table, asked, said, fact)
+
+
+BECHAMEL = "Você já fez molho branco sem empelotar?"
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "ja fiz e empelotou tudo",
+        "sim, empelotou",
+        "ja fiz molho branco e deu errado",
+        "minha mae sempre fazia molho branco",
+        "sempre quis aprender",
+    ],
+)
+def test_a_technique_that_went_wrong_is_not_known(table, said):
+    table.escondidinho(techniques=["molho bechamel"])
+    not_saved(table, BECHAMEL, said, "molho_bechamel")
+
+
+@pytest.mark.parametrize("said", ["já fiz, nunca empelotou", "aprendi com minha mãe e faço sempre"])
+def test_a_technique_that_works_is_known(table, said):
+    table.escondidinho(techniques=["molho bechamel"])
+    is_saved(table, BECHAMEL, said, "molho_bechamel")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "tenho mais demora demais pra esquentar",
+        "tenho mais é da minha irmã",
+        "tenho só q demora demais pra esquentar",
+        "tenho forno q num esquenta",
+    ],
+)
+def test_chat_spelling_of_but_and_not_is_read(table, said):
+    not_saved(table, OVEN, said, "forno")
+
+
+def test_a_burner_that_num_lights_is_not_counted(table):
+    not_saved(table, "Quantas bocas do fogão você pode usar ao mesmo tempo?", "4 e uma num acende", "bocas", value=4)
+
+
+OFFER = "O escondidinho pede R$ 4,50 de compras. Quer colocar no cardápio?"
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "quero, desde que fique abaixo de 30 reais",
+        "quero, contanto que caiba no dinheiro",
+        "quero, caso sobre dinheiro",
+    ],
+)
+def test_a_yes_that_waits_is_not_a_yes(ready, said):
+    heard_after(ready, OFFER, said)
+    with pytest.raises(SaborError):
+        ready.agent.dish_decide("s1", DISH, "accept", said)
+
+
+@pytest.mark.parametrize(
+    "asked, said, note",
+    [
+        (
+            "Sem forno, dá para gratinar na frigideira tampada?",
+            "ja fiz na frigideira e deu errado",
+            "gratinar na frigideira tampada",
+        ),
+        (
+            "Sem forno, dá para gratinar na frigideira tampada?",
+            "vi na internet que da pra fazer na frigideira",
+            "gratinar na frigideira",
+        ),
+        ("Sem forno, dá para gratinar na frigideira tampada?", "minha mae fazia na frigideira", "gratinar na frigideira tampada"),
+        ("Você consegue usar o forno da vizinha?", "sim, se ela deixar", "usar o forno da vizinha"),
+        ("Você consegue usar o forno da vizinha?", "pode ser, vou falar com ela", "usar o forno da vizinha"),
+    ],
+)
+def test_a_way_around_that_is_not_settled_is_refused(table, asked, said, note):
+    table.escondidinho()
+    table.kitchen_is_ready(oven="no")
+    heard_after(table, asked, said)
+    with pytest.raises(SaborError):
+        table.agent.kitchen_confirm("s1", workaround={"dish_id": DISH, "fact": "forno", "note": note, "quote": said})
+
+
+def second_dish(ready):
+    url = "https://www.receitas.com.br/outra"
+    line = "500 g de carne moída"
+    ready.opens(url, f"Panqueca de carne\nRendimento: 6 porções\nIngredientes\n- {line}\nModo de preparo\nRefogue tudo.")
+    ready.agent.recipe_register(
+        "s1",
+        name="Panqueca de carne",
+        portions=6,
+        minutes=40,
+        burners=1,
+        steps="Refogue tudo.",
+        source_url=url,
+        ingredients=[{"name": "carne moída", "quantity": 500, "unit": "g", "source_text": line}],
+    )
+
+
+@pytest.mark.parametrize("said", ["sim, quero", "sim, aceito esse prato", "pode ser"])
+def test_a_yes_to_one_dish_does_not_accept_the_other(ready, said):
+    second_dish(ready)
+    heard_after(ready, "Quer colocar o escondidinho de frango no cardápio?", said)
+    with pytest.raises(SaborError, match="outro prato"):
+        ready.agent.dish_decide("s1", "panqueca-de-carne", "accept", said)
+
+
+def test_a_price_for_one_dish_is_not_saved_on_another(accepted):
+    second_dish(accepted)
+    accepted.says("o gás dá conta e sobra espaço na geladeira")
+    confirm(accepted, "gas", "o gás dá conta")
+    confirm(accepted, "espaco_geladeira", "sobra espaço na geladeira")
+    accepted.says("aceito a panqueca de carne")
+    accepted.agent.dish_decide("s1", "panqueca-de-carne", "accept", "aceito a panqueca de carne")
+    accepted.says("vou vender o escondidinho por 17,90")
+    with pytest.raises(SaborError, match="outro prato"):
+        accepted.agent.price_choose("s1", "panqueca-de-carne", "17,90", "vou vender o escondidinho por 17,90")
+
+
+THREE = "Tenho três opções: R$ 12,90, R$ 14,90 e R$ 17,90. Qual você prefere?"
+
+
+@pytest.mark.parametrize(
+    "said, price",
+    [
+        ("a vizinha cobra 15", 15),
+        ("antes eu vendia a 15", 15),
+        ("ja vendi 20 marmita hj", 20),
+        ("to entre 12,90 e 14,90", "14.90"),
+        ("14,90 é puxado", "14.90"),
+        ("deixa eu ver com meu marido o de 14,90", "14.90"),
+        ("no meio da semana eu decido", "14.90"),
+        ("segunda eu te falo, quero pensar", "14.90"),
+        ("primeiro quero entender", "12.90"),
+    ],
+)
+def test_a_number_that_is_not_her_choice_is_not_saved(accepted, said, price):
+    heard_after(accepted, THREE, said)
+    with pytest.raises(SaborError):
+        accepted.agent.price_choose("s1", DISH, price, said)
+
+
+def cream(table, said, price):
+    table.says(said)
+    item = {
+        "ingredient": "creme de leite",
+        "pack_quantity": 200,
+        "pack_unit": "g",
+        "price": price,
+        "source": "maria",
+        "quote": said,
+    }
+    return table.agent.purchase_quote("s1", [item])
+
+
+@pytest.mark.parametrize(
+    "said, price",
+    [
+        ("creme de leite de 200g nao é 3 nao, é 5", 3),
+        ("creme de leite era 3 agora ta 5", 3),
+        ("ano passado o creme de leite custava 3", 3),
+        ("se achar creme de leite por 3 eu compro", 3),
+        ("preciso de 2 creme de leite", 2),
+        ("não sei, será que tá 4,50?", "4,50"),
+        ("Acho que uns 4,50, não tenho certeza", "4,50"),
+    ],
+)
+def test_a_price_she_did_not_give_as_todays_is_refused(table, said, price):
+    table.escondidinho()
+    with pytest.raises(SaborError):
+        cream(table, said, price)
+
+
+@pytest.mark.parametrize("said", ["creme de leite de 200g nao é 3 nao, é 5", "creme de leite era 3 agora ta 5"])
+def test_the_corrected_price_is_taken(table, said):
+    table.escondidinho()
+    cream(table, said, 5)
+
+
+@pytest.mark.parametrize(
+    "asked, said, fact",
+    [
+        (POWER, "não cai não", "energia"),
+        (POWER, "aguenta, não cai não", "energia"),
+        (POWER, "nunca caiu", "energia"),
+        (POWER, "aqui a luz não cai", "energia"),
+        ("Você tem panela de pressão e se sente tranquila usando?", "tenho sim, não tenho medo não", "panela_de_pressao"),
+        (OVEN, "tenho sim, funciona, não dá problema não", "forno"),
+    ],
+)
+def test_a_doubled_no_about_trouble_is_a_yes(table, asked, said, fact):
+    is_saved(table, asked, said, fact)
+
+
+@pytest.mark.parametrize("said", ["não cai não", "Precisa de energia mesmo?"])
+def test_no_trouble_and_a_question_do_not_save_a_no(table, said):
+    not_saved(table, POWER, said, "energia", status="no")
+
+
+MINUTES = "Quantos minutos você tem para cozinhar de cada vez?"
+
+
+@pytest.mark.parametrize(
+    "said, value",
+    [
+        ("trabalho fora 8 horas, chego cansada", 480),
+        ("2 horas no sabado, na semana só 1", 120),
+        ("tinha 2 horas agora só 1", 120),
+        ("no sabado tenho 2 horas na semana so 1 hora", 120),
+    ],
+)
+def test_time_she_does_not_have_is_not_saved(table, said, value):
+    not_saved(table, MINUTES, said, "tempo_por_sessao", value=value)
+
+
+@pytest.mark.parametrize("said", ["2 horas no sabado, na semana só 1", "tinha 2 horas agora só 1"])
+def test_the_shorter_time_is_saved(table, said):
+    is_saved(table, MINUTES, said, "tempo_por_sessao", value=60)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "simmm",
+        "siim",
+        "ss",
+        "aham",
+        "uhum",
+        "vamo",
+        "vamo fazer",
+        "coloca aí",
+        "põe aí",
+        "fico com esse",
+        "esse mesmo",
+        "escondidinho",
+        "vai ser esse",
+        "demorou",
+        "quero siiim",
+    ],
+)
+def test_everyday_yes_accepts_the_offered_dish(ready, said):
+    heard_after(ready, "Quer colocar o Escondidinho de frango no cardápio?", said)
+    ready.agent.dish_decide("s1", DISH, "accept", said)
+
+
+@pytest.mark.parametrize("said", ["simmm", "ss", "aham", "uhum"])
+def test_everyday_yes_confirms_the_oven(table, said):
+    is_saved(table, OVEN, said, "forno")
