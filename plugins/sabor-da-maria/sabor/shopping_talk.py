@@ -211,6 +211,18 @@ def says_no(heard: proof.Heard) -> bool:
     return _negates(norm(plain_speech(heard.message)))
 
 
+def tells_another(heard: proof.Heard) -> bool:
+    """One more purchase, and not a new number for the one that she was asked about: "sim, e hoje comprei 2"."""
+    words = norm(plain_speech(heard.message))
+    if says_no(heard) or re.search(r"\bmas\b", words):
+        return bool(re.search(r"\balem d", words))
+    return _adds(heard) or (says_bought(heard) and not only_pays(heard))
+
+
+def says_more_than_yes(heard: proof.Heard) -> bool:
+    return bool(re.search(r"\b(e|tambem|outr[oa]s?)\b", norm(plain_speech(heard.message))))
+
+
 def says_only(heard: proof.Heard) -> bool:
     return bool(_ONLY.search(norm(plain_speech(heard.message))))
 
@@ -447,6 +459,12 @@ def told_prices(heard: proof.Heard, name: str, others: Collection[str]) -> set[D
                     found.add(Decimal(value))
         owner = (_whose(part, name, others) or [owner])[-1]
     return found
+
+
+def prices_by_name(heard: proof.Heard, name: str, others: Collection[str]) -> set[Decimal]:
+    """The 22 of "9,50 no creme e 22 no requeijão"."""
+    said = re.findall(r"(\d+(?:[.,]\d{1,2})?)\s+(?:reais\s+)?n[oa]s?\s+(\w+)", heard.message, re.IGNORECASE)
+    return {Decimal(value.replace(",", ".")) for value, what in said if _whose(what, name, others) == ["mine"]}
 
 
 def _whose(text: str, name: str, others: Collection[str]) -> list[str]:

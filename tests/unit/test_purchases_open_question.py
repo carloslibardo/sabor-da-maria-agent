@@ -496,3 +496,58 @@ def test_the_answer_about_one_item_is_not_an_answer_about_the_other(pair):
     pair.asks("No total, quantas embalagens de creme de leite ficaram com você, e quanto pagou?")
     turn(pair, "2, paguei 9 reais", [{"ingredient": CREAM, "packs": 2, "paid": 9}, {"ingredient": "requeijão"}])
     assert purchases_of(pair, "requeijão") == [(1, "10")] and purchases_of(pair, "leite") == [(2, "9")]
+
+
+# ------------------------------------------------------------- nothing that she said is dropped without a word
+
+
+@pytest.mark.parametrize(
+    "words", ["sim, e comprei mais 1 pote também", "sim, e comprei 1 pote também", "sim, e mais 1 pote", "isso, e mais 1 pote"]
+)
+def test_the_item_that_was_not_understood_is_asked_about(pair, words):
+    turn(pair, "comprei mais 1 caixinha de creme de leite", [{"ingredient": CREAM, "packs": 1}])
+    asked = turn(pair, words, [{"ingredient": CREAM}, {"ingredient": "requeijão", "packs": 1}])
+    assert "requeijão" in asked and "Você já comprou" not in asked
+    assert "requeijao" in pair.store.read()["to_confirm"]
+    turn(pair, "2, paguei 20 reais", [{"ingredient": "requeijão", "packs": 2, "paid": 20}])
+    assert purchases_of(pair, "requeijão") == [(2, "20")] and len(purchases_of(pair, "leite")) == 2
+
+
+def test_the_return_that_was_not_understood_is_asked_about(pair):
+    turn(pair, "devolvi o creme de leite", [{"ingredient": CREAM}], yes=False)
+    asked = turn(pair, "sim, e o pote também", [{"ingredient": CREAM}, {"ingredient": "requeijão"}], yes=False)
+    assert "requeijão ficaram com você" in asked and not purchases_of(pair, "leite")
+
+
+def test_one_more_without_a_verb_is_not_asked_as_you_already_bought(told):  # noqa: F811
+    asked = reply(told, "mais 1 frango", CHICKEN, packs=1)
+    assert asked.startswith("No total") and packs(told) == 3
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "sim, e hoje comprei 2",
+        "comprei 2 pacotes de frango hoje",
+        "sim, e ontem comprei 2 pacotes",
+        "não, comprei mais 2 além desse",
+    ],
+)
+def test_another_purchase_without_more_does_not_take_the_place_either(told, words):  # noqa: F811
+    reply(told, "comprei mais 1 pacote de frango", CHICKEN, packs=1)
+    assert ALL in reply(told, words, CHICKEN, packs=2)
+
+
+def test_three_purchases_in_a_row_are_all_counted(told):  # noqa: F811
+    for count in (1, 2, 1):
+        asked = reply(told, f"comprei mais {count} pacote{'s' * (count > 1)} de frango", CHICKEN, packs=count)
+    assert ALL in asked and [q["money"] for q in told.store.read()["to_confirm"].values()] == ["80"]
+
+
+def test_one_answer_with_the_numbers_of_both_items_saves_both(pair):
+    both = [{"ingredient": CREAM, "packs": 1, "paid": 5}, {"ingredient": "requeijão", "packs": 1, "paid": 12}]
+    turn(pair, "comprei mais 1 creme de leite por 5 e mais 1 requeijão por 12", both)
+    pair.asks("No total, quantas embalagens de creme de leite você comprou, e quanto pagou?")
+    both = [{"ingredient": CREAM, "packs": 2, "paid": 9.5}, {"ingredient": "requeijão", "packs": 2, "paid": 22}]
+    assert turn(pair, "2 de cada, 9,50 no creme de leite e 22 no requeijão", both) == ""
+    assert purchases_of(pair, "requeijão") == [(2, "22")] and purchases_of(pair, "leite") == [(2, "9.50")]

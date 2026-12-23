@@ -687,40 +687,21 @@ class Consultant:
         books = self.books()
         planned = self._to_buy(books)
         packaging = ", ".join(p["item"] for p in overheads.shopping(books.state["kitchen_costs"], books.portions))
-        raw, unsaved = {recipe.item_key(i["ingredient"], books.pantry): i for i in items or []}, []
-        returned: set[str] = set()  # she speaks of giving it back, and it is not clear what stayed
+        raw = {recipe.item_key(i["ingredient"], books.pantry): i for i in items or []}
+        returned, unsaved = set(), []
         if len(raw) < len(items or []):
             raise SaborError("o mesmo item veio duas vezes", "envie cada item uma vez, com o total que ela disse")
         others = self._names(books.state) | {i["ingredient"] for i in raw.values()}
         if raw:
             names = {k: books.state["offers"].get(k, {}).get("name") or i["ingredient"] for k, i in raw.items()}
             self._not_packaging(books.state, names, bought)
-            answers = {k: n for k, n in names.items() if agreement.asked(heard, n, others)}
-            for key, name in names.items():
-                sale = receipts.Sale(
-                    key, name, books.state["offers"].get(key, {}), None, raw[key], heard, others, self._accept_proof
+            sales = {
+                k: receipts.Sale(
+                    k, n, books.state["offers"].get(k, {}), planned.get(k), raw[k], heard, others, self._accept_proof
                 )
-                if (
-                    key not in answers
-                    and receipts.returned(books.state, sale)
-                    and self._verdict(heard, name, others, wanted) != wanted
-                ):
-                    returned.add(key)
-            try:
-                self._she_says(heard, {k: n for k, n in names.items() if k not in answers and k not in returned}, others, wanted)
-            except SaborError as refused:
-                replied = [
-                    k
-                    for k, n in names.items()
-                    if shopping_talk.answers(heard, n, others) and self._verdict(heard, n, others, wanted) == wanted
-                ]
-                clear = {k: n for k, n in names.items() if k in answers or k in returned or k in replied}
-                open_too = [q for k, n in names.items() if k not in clear and (q := receipts.still_open(books.state, k, n))]
-                if not clear:
-                    raise (open_too or [refused])[0] from None
-                spoken = any(shopping_talk.named(heard.message, n, others) for k, n in names.items() if k not in clear)
-                unsaved = open_too or ([refused] if spoken else [])
-                names = clear  # her yes is about the question that she read, and the others are asked next
+                for k, n in names.items()
+            }
+            names, returned, unsaved = self._clear_ones(books.state, sales, wanted)
             packaging = ""
         else:
             on_offer = {k: o["name"] for k, o in books.state["offers"].items()}
@@ -740,6 +721,8 @@ class Consultant:
         try:
             with self.store.change("purchase_done", {"bought": bought, "items": raw or list(names), "quote": quote}) as state:
                 purchases.adopt(state)
+                for refused in unsaved:
+                    receipts.keep_question(state, refused)
                 for key, name in names.items():
                     as_it_was = copy.deepcopy(state)
                     try:
@@ -771,6 +754,37 @@ class Consultant:
             **self._doubts_to_ask(books),
             "alertas": self.alerts(books),
         }
+
+    def _clear_ones(self, state: dict, sales: dict[str, receipts.Sale], wanted: str) -> tuple[dict, set, list[SaborError]]:
+        """What her words settle, the items that she speaks of giving back, and a refusal for each one that is not clear.
+
+        An answer is about the question that she read, also when the model sends it with other items.
+        """
+        names, one = {k: s.name for k, s in sales.items()}, next(iter(sales.values()))
+        heard, others = one.heard, one.others
+        answers = {k for k, n in names.items() if agreement.asked(heard, n, others)}
+        fits = {k for k, n in names.items() if self._verdict(heard, n, others, wanted) == wanted}
+        returned = {k for k, s in sales.items() if k not in answers | fits and receipts.returned(state, s)}
+        try:
+            self._she_says(heard, {k: n for k, n in names.items() if k not in answers | returned}, others, wanted)
+        except SaborError as refused:
+            replied = {k for k in fits if shopping_talk.answers(heard, names[k], [o for o in others if o != names[k]])}
+            if wanted == shopping_talk.BOUGHT:
+                replied |= {k for k, s in sales.items() if receipts.counted_and_priced(s)}
+            clear = {k: n for k, n in names.items() if k in answers | returned | replied}
+            left = [s for k, s in sales.items() if k not in clear]
+            unsaved = []
+            for sale in left:
+                waits = receipts.still_open(state, sale.item, sale.name)
+                if not waits and clear and receipts.only_sent_along(sale):
+                    continue
+                unsaved.append(
+                    waits or receipts.not_understood(state, sale, wanted == shopping_talk.BOUGHT, bool(clear)) or refused
+                )
+            if not clear:
+                raise unsaved[0] from None
+            return clear, returned, [r for i, r in enumerate(unsaved) if r not in unsaved[:i]]
+        return names, returned, []
 
     def _keep_questions(self, unsaved: list[SaborError]) -> None:
         """Nothing was saved, and what she still has to answer is asked again until she does."""

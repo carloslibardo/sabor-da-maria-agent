@@ -588,6 +588,7 @@ ia junto. Agora a pergunta fica guardada no estado, e só o sim ao total lido gr
 - com dois itens na mesma fala, cada um tem a sua pergunta. O sim vale para o item da pergunta que ela leu, mesmo que o modelo envie os dois;
 - outra compra contada enquanto uma pergunta espera não toma o lugar da primeira: o agente lê o total ou pergunta quanto foi ao todo;
 - a pergunta que ela negou não volta igual;
+- item que o modelo enviou e o código não entendeu nunca some da resposta: "sim, e mais 1 pote" grava o creme e pergunta o total do requeijão;
 - preço ou quantidade que ela falou e o modelo deixou de enviar é recusado, para o valor da lista não entrar no lugar do dela;
 - quem devolve uma parte e conta tudo, como em "devolvi 1, fiquei com 2 e paguei 40", lê o total novo. Se falta um número, a pergunta é quantas ficaram e
   quanto pagou. "Você já comprou?" não serve para o que já está na conta. Esse caso veio de uma conversa com o modelo real.

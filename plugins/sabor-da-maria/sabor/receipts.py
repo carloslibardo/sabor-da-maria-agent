@@ -87,6 +87,27 @@ def returned(state: dict, sale: Sale) -> bool:
     )
 
 
+def counted_and_priced(sale: Sale) -> bool:
+    """She answers about two items at once: "2 de cada, 9,50 no creme e 22 no requeijão"."""
+    paid, others = sale.raw.get("paid"), [o for o in sale.others if norm(o) != norm(sale.name)]
+    prices = shopping_talk.prices_by_name(sale.heard, sale.name, others)
+    return bool(paid and sale.raw.get("packs") and shopping_talk.asked_total(sale.heard) and Decimal(str(paid)) in prices)
+
+
+def only_sent_along(sale: Sale) -> bool:
+    """A plain "sim" about another item, that the model sent with this one too. There is nothing to ask."""
+    return not any(sale.raw.get(k) for k in ("packs", "amount", "paid")) and not shopping_talk.says_more_than_yes(sale.heard)
+
+
+def not_understood(state: dict, sale: Sale, bought: bool, with_others: bool) -> SaborError | None:
+    """The account has this item, so "você já comprou?" would not say what changed. She is asked for the total."""
+    mine, numbers = purchases.of_item(state, sale.item), any(sale.raw.get(k) for k in ("packs", "amount", "paid"))
+    if not (sale.offer and purchases.told(mine)) or not (with_others or (bought and numbers and shopping_talk.adds(sale.heard))):
+        return None
+    packs = sale.raw.get("packs") if bought else None
+    return _ask_in_all(state, sale, mine, stays=not bought, more=int(packs) * Decimal(sale.offer["price"]) if packs else None)
+
+
 def what_stayed(state: dict, sale: Sale) -> SaborError:
     return _ask_in_all(state, sale, purchases.of_item(state, sale.item), stays=True)
 
@@ -259,9 +280,8 @@ def _read_back(
 def _proposed(state: dict, sale: Sale, mine: list[dict], rows: list[dict], old: list[dict], new: dict) -> SaborError:
     """The question with the total that the account will have after her yes."""
     waits = purchases.waiting(state).get(sale.item, {})
-    unknown = waits and (waits["new"] or purchases.doubts(state, sale.item))  # nobody knows yet what the total is
-    another = unknown and waits["source"] != purchases.source(sale.heard) and shopping_talk.adds(sale.heard)
-    if not old and another and not shopping_talk.says_no(sale.heard):
+    unknown = waits and (Decimal(waits["money"] or 0) or waits["new"] or purchases.doubts(state, sale.item))
+    if not old and unknown and waits["source"] != purchases.source(sale.heard) and shopping_talk.tells_another(sale.heard):
         both = Decimal(waits["money"] or 0) + _money([new])
         return _ask_in_all(state, sale, mine, more=both)  # one more, and she has not agreed with the one before it
     after = [r for r in rows if r not in old] + [new]
