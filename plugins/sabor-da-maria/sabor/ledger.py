@@ -100,7 +100,9 @@ class Ledger:
 
     def count(self, key: str, quantity: Decimal) -> None:
         """She counted what is left. Less than expected comes off the oldest lot; more has the cost of the pantry."""
-        lots, extra = self._lots[key], quantity - self.available(key)
+        lots, extra = self._lots.get(key), quantity - self.available(key)
+        if not lots:  # never bought and not in the spreadsheet
+            return
         if extra >= 0:
             lots[0].quantity += extra
             return

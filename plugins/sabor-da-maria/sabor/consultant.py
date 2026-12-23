@@ -74,6 +74,11 @@ class Consultant:
         books = self.books()
         found = books.pantry.match(item).item
         if not found:
+            key = recipe.item_key(item, books.pantry)
+            if stock_quantity is not None and books.state["pantry_updates"].get(key, {}).get("at_home"):
+                return self._seasoning_gone(heard, key, item, stock_quantity)
+            if stock_quantity is not None and key in books.state["offers"]:
+                return self._leftover(heard, books, key, item, stock_quantity, unit, cooked_dishes or [])
             return self._seasoning_at_home(heard, item, has_at_home, books.pantry)
         if (stock_quantity is None) == (pack_quantity is None):
             raise SaborError(
@@ -85,6 +90,7 @@ class Consultant:
             update |= self._pack(heard, found, pack_quantity, unit, update)
         else:
             update["stock"] = self._counted(heard, found, stock_quantity, unit)
+            update.pop("in_packs", None)
         with self.store.change("pantry_update", {"item": found.key, **update, "quote": quote, "cooked": cooked}) as state:
             for key in cooked:
                 _mark_cooked(state, key)
@@ -116,7 +122,7 @@ class Consultant:
                 bought[item] = {**state["offers"][item], "packs": packs}
 
     def _pack(self, heard: proof.Heard, found: PantryItem, quantity: object, unit: str, before: dict) -> dict:
-        if found.unit != "un":
+        if found.unit != "un" and not before.get("pack"):
             raise SaborError(f"a planilha já diz o tamanho de {found.name}", "use stock_quantity para corrigir quanto sobrou")
         told = positive(quantity, "tamanho da embalagem")
         size = to_base(told, unit)
@@ -124,8 +130,12 @@ class Consultant:
             raise SaborError(f"não entendi a unidade “{unit}”", "use g, kg, ml ou L")
         self._accept_proof(proof.said_quantity(heard, told, unit))
         update = {"pack": str(size[0].quantity), "unit": size[1]}
-        if before.get("stock") is not None:  # she had counted packages
-            update["stock"] = str(Decimal(before["stock"]) * size[0].quantity)
+        if before.get("stock") is not None:
+            if before.get("in_packs"):  # a count that was made in packages follows the new size
+                packs = Decimal(before["stock"]) / Decimal(before["pack"])
+                update |= {"stock": str(packs * size[0].quantity), "in_packs": True}
+            elif not before.get("pack"):  # she had counted packages
+                update |= {"stock": str(Decimal(before["stock"]) * size[0].quantity), "in_packs": True}
         return update
 
     def _counted(self, heard: proof.Heard, found: PantryItem, quantity: object, unit: str) -> str:
@@ -135,6 +145,38 @@ class Consultant:
             raise SaborError(f"não sei converter “{unit}” para {found.unit}", "use a mesma medida da planilha")
         self._accept_proof(proof.said_quantity(heard, told, unit))
         return str(amount.quantity)
+
+    def _seasoning_gone(self, heard: proof.Heard, key: str, name: str, quantity: object) -> dict:
+        """She had it at home and ran out: from now on it is bought and priced like anything else."""
+        if positive(quantity, "estoque", zero=True):
+            raise SaborError(f"{name} está marcado como “ela tem em casa”", "se acabou, envie stock_quantity 0")
+        self._accept_proof(proof.said_quantity(heard, Decimal(0), ""))
+        with self.store.change("pantry_update", {"item": key, "at_home": False, "quote": heard.quote}) as state:
+            del state["pantry_updates"][key]
+        return {"ok": True, "item": name, "situacao": "acabou; volta para as compras e o custo"}
+
+    def _leftover(
+        self, heard: proof.Heard, books: Books, key: str, name: str, quantity: object, unit: str, cooked_dishes: list[str]
+    ) -> dict:
+        """What is left of something bought for a cooked dish, which the spreadsheet does not list."""
+        cooked = [self._accepted_dish(books, d, "só um prato aceito pode já ter sido feito")[0] for d in cooked_dishes]
+        runs = [d for k, d in books.state["dishes"].items() if "cooked" in d or k in cooked]
+        runs += books.state.get("spent", [])
+        if not any(key == i["key"] for d in runs for i in d["ingredients"]):
+            raise SaborError(f"nenhum prato feito usou {name}", "se ela já cozinhou, envie cooked_dishes")
+        told = positive(quantity, "estoque", zero=True)
+        amount = convert(told, unit, books.state["offers"][key]["unit"], key)
+        if not amount:
+            raise SaborError(f"não sei converter “{unit}”", "use a mesma medida da compra")
+        self._accept_proof(proof.said_quantity(heard, told, unit))
+        with self.store.change("pantry_update", {"item": key, "stock": str(amount.quantity), "quote": heard.quote}) as state:
+            for dish in cooked:
+                _mark_cooked(state, dish)
+            update = {"stock": str(amount.quantity), "after_cooked": _last_cooked(state), "quote": heard.quote, "at": now()}
+            state["pantry_updates"][key] = update
+        books = self.books()
+        left = views.qty(books.ledger.available(key), books.state["offers"][key]["unit"])
+        return {"ok": True, "item": {"item": name, "sobra": left}, "alertas": self.alerts(books)}
 
     def _seasoning_at_home(self, heard: proof.Heard, name: str, has_it: bool, pantry: Pantry) -> dict:
         """Pepper and herbs are rarely in a spreadsheet. If she says she has them, they are neither bought nor priced."""
@@ -581,7 +623,7 @@ class Consultant:
         counts = sorted(
             (update.get("after_cooked", 0), key, Decimal(update["stock"]))
             for key, update in state["pantry_updates"].items()
-            if update.get("stock") is not None and key in pantry.items
+            if update.get("stock") is not None and (key in pantry.items or key in state["offers"])
         )
         runs = [(k, d) for k, d in state["dishes"].items() if d["status"] == "accepted"]
         runs += [("", run) for run in state.get("spent", [])]  # cooked, then taken off the menu: still eaten and paid
