@@ -6,7 +6,7 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.918 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.925 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 18 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
@@ -28,7 +28,7 @@ instalado, e por isso rodam na máquina de quem desenvolve.
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
 | `test_amount_guard.py` | 66 | Valor sem origem, link que não foi aberto, registro de recusas |
 | `test_gate.py` | 54 | O que trava o aceite, incluindo validade de gás e geladeira e o parecido que ela já tem em casa |
-| `test_kitchen_costs.py` | 261 | Embalagem, gás e luz: conta feita à mão, a pergunta com todos os números, o que vale e o que não vale como sim, o dinheiro de cada compra, e o cálculo do desafio intacto |
+| `test_kitchen_costs.py` | 268 | Embalagem, gás e luz: conta feita à mão, a pergunta com todos os números, o que vale e o que não vale como sim, o dinheiro de cada compra, e o cálculo do desafio intacto |
 | `test_verifier.py` | 42 | A segunda leitura: o que ela levanta, o que nunca chega a ela, o que acontece quando falha |
 | `test_evidence.py` | 30 | O que conta como fala dela, incluindo resumo de compactação |
 | `test_pantry.py`, `test_pantry_tools.py` | 43 | Despensa e embalagens |

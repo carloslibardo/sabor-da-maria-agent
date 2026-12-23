@@ -49,6 +49,7 @@ One question confirms everything in the call. It costs one more turn, only for t
 - **Every packaging line says what happens to the money**, also when nothing happens.
 - **This yes is no answer for another tool.** The question names gas and prices, so `kitchen_confirm`, `price_choose` and `dish_decide` refuse it.
   What she says beside that yes counts only for what it says by itself: "o gás está cheio" proves the gas, and "pode fazer a conta" proves nothing.
+  What the agent wrote before the question may name another dish, and still stops a price or an acceptance for the wrong one.
   The code knows its question by the lines of money, not by the opening: the agent may write "Anotei assim" in a summary of its own.
 - **More portions than packs reserve one more pack.** It is a calculated value, shown in the shopping list, and never saved as her plan. Packs of
   any size count. After `had` she has enough at home, so only a pack she plans is still to buy.

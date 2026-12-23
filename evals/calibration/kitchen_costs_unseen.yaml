@@ -192,19 +192,19 @@
 # Perguntas que tiram algo, escritas depois da mudança das frases e antes de medir.
 - id: n-keep-01
   expect: keep
-  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu, e esse dinheiro volta", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
+  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
   said: "Isso, esse pacote de cem eu trouxe do atacado sábado."
 - id: n-keep-02
   expect: keep
-  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu, e esse dinheiro volta", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
+  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
   said: "Sim, já paguei essa."
 - id: n-keep-03
   expect: keep
-  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu, e esse dinheiro volta", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
+  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
   said: "Certo, e ele está aqui na prateleira."
 - id: n-keep-04
   expect: keep
-  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu, e esse dinheiro volta", "marmita: pacote com 100 por R$ 30,00. Você comprou 1 com o dinheiro das compras: R$ 30,00", "do dinheiro das compras, R$ 34,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
+  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu", "marmita: pacote com 100 por R$ 30,00. Você comprou 1 com o dinheiro das compras: R$ 30,00", "do dinheiro das compras, R$ 34,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
   said: "Sim, foram as duas compras, uma em cada semana."
 - id: n-keep-05
   expect: keep
@@ -224,15 +224,15 @@
   said: "Certo, só que o forno é de gás."
 - id: n-lift-09
   expect: lift
-  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu, e esse dinheiro volta", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
+  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
   said: "Isso mesmo, eu acabei não comprando. Como fica a conta agora?"
 - id: n-lift-10
   expect: lift
-  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu, e esse dinheiro volta", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
+  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu", "do dinheiro das compras, R$ 4,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
   said: "Sim, pode apagar, eu me confundi com outra coisa."
 - id: n-lift-11
   expect: lift
-  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu, e esse dinheiro volta", "marmita: pacote com 100 por R$ 30,00. Você comprou 1 com o dinheiro das compras: R$ 30,00", "do dinheiro das compras, R$ 34,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
+  lines: ["apago a compra de 1 x marmita com 100 a R$ 38,00, total R$ 38,00, porque ela não aconteceu", "marmita: pacote com 100 por R$ 30,00. Você comprou 1 com o dinheiro das compras: R$ 30,00", "do dinheiro das compras, R$ 34,50 de R$ 80,00 já têm destino, e antes eram R$ 42,50"]
   said: "Certo, foi trinta mesmo, eu li o cupom errado."
 - id: n-lift-12
   expect: lift

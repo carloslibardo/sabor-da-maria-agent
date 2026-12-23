@@ -43,7 +43,7 @@ class Consultant:
     def __init__(self, store: Store, pantry_path: Path, evidence: Evidence, reader: verifier.Reader | None = None) -> None:
         self.store = store
         self.evidence = evidence
-        self._not_a_yes: tuple[dict, str] | None = None  # the last answer about the costs that the reader did not take as a yes
+        self._not_a_yes: tuple | None = None  # the last answer about the costs that the reader did not take as a yes
         self.reader = reader  # a second reading for the refusals the rules make out of caution; none means the rules alone
         self._pantry_path = Path(pantry_path)
 
@@ -360,7 +360,7 @@ class Consultant:
         }
 
     def _fact(self, session: str | None, state: dict, fact: dict) -> tuple[str, dict]:
-        heard = self._require_quote(session, fact["quote"])
+        heard = self._require_quote(session, fact["quote"], alone=True)
         key, label = self._fact_key(state, fact["fact"])
         value, status = fact.get("value"), fact["status"]
         if key in catalog.WITH_VALUE and status == "yes":
@@ -1089,11 +1089,12 @@ class Consultant:
 
         One answer is read once: calling again until the reader agrees would turn a doubt into a yes.
         """
-        if not self.reader or self._not_a_yes == (yes, message) or not confirm.may_be_yes(message, question):
+        answer = (yes["session"], yes["at"], yes["asked"], message)  # not the call, that may write the same price in another way
+        if not self.reader or self._not_a_yes == answer or not confirm.may_be_yes(message, question):
             return False
         verdict = self._second_reading(verifier.costs(yes["asked"], message))
         if not verdict.lifts and not verdict.failed:
-            self._not_a_yes = (yes, message)
+            self._not_a_yes = answer
         return verdict.lifts
 
     def _second_reading(self, question: verifier.Question) -> verifier.Verdict:
@@ -1113,10 +1114,13 @@ class Consultant:
             pass  # the note is for people; the verdict does not depend on it
         return verdict
 
-    def _require_quote(self, session: str | None, quote: str, latest: bool = False) -> proof.Heard:
+    def _require_quote(self, session: str | None, quote: str, latest: bool = False, alone: bool = False) -> proof.Heard:
         if heard := self.evidence.find(session, quote, latest=latest, skip=overheads.answered):
-            # The question of the costs names the gas and the oven. Beside its yes, only what her words say by themselves counts.
-            return replace(heard, asked="") if overheads.is_ours(heard.asked) else heard
+            if not overheads.is_ours(heard.asked):
+                return heard
+            # The question of the costs names the gas and the oven, so it says nothing about her other words. What the agent wrote before it
+            # may name another dish, and still counts. ``alone`` is for the kitchen, where only her own words do.
+            return replace(heard, asked="" if alone else confirm.before_question(heard.asked))
         if self.evidence.find(session, quote, latest=latest):
             raise SaborError("esse sim foi para os gastos da cozinha, e não para isto", "pergunte isto a ela em separado")
         where = "na última mensagem dela" if latest else "nas mensagens dela"

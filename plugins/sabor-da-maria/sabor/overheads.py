@@ -207,7 +207,7 @@ def undo(costs: dict, purchase: str) -> str:
     pack = costs[PACKAGING].get(row["pack"])
     if pack and pack["units"] == row["units"]:
         pack["plan"] += row["off_plan"]
-    return f"apago a compra de {_bought(row)}, porque ela não aconteceu, e esse dinheiro volta"
+    return f"apago a compra de {_bought(row)}, porque ela não aconteceu"
 
 
 def drop_pack(costs: dict, name: str) -> str:

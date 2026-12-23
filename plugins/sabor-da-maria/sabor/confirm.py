@@ -58,6 +58,12 @@ def is_question(asked: str) -> bool:
     return norm(_OPENING) in norm(asked) and norm(asked).endswith(norm(ASK))
 
 
+def before_question(asked: str) -> str:
+    """What the agent wrote before the question. Without its opening in plain sight, nothing."""
+    parts = re.split(r"anotei\s+assim", asked, maxsplit=1, flags=re.IGNORECASE)
+    return parts[0] if len(parts) == 2 else ""
+
+
 def only_yes(message: str) -> bool:
     """A yes and nothing else. "Sim, mas vem 50" changes something, and so may any word that is not in the lists."""
     words = norm(plain_speech(message)).split()
