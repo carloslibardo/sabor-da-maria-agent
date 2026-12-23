@@ -133,6 +133,11 @@ _CONDITION = re.compile(
     r"|\b(?:depois|assim) que\b|\bquando (?:o|a|os|as|eu|ele|ela|meu|minha|tiver|sobrar|der|puder|consertar\w*|receber)\b"
 )
 
+_STILL_TO_ASK = re.compile(  # "quero, mas deixa eu falar com meu marido": somebody, or tomorrow, decides
+    r"\bdeixa eu (so |primeiro )?(pensar|falar|perguntar|confirmar|conversar|ver com)\b"
+    r"|\b(te )?(falo|confirmo|respondo|aviso) (amanha|depois|mais tarde)\b|\b(amanha|depois) (eu )?te (falo|confirmo|respondo|aviso)\b"
+)
+
 # What she has today: not what is gone, what she still has to buy, or what is somebody else's.
 _GONE = re.compile(r"\b(tinha|tinhamos|tive|vendi|vendemos|doei|emprestei|roubaram|funcionava|dei (o|a|meu|minha|embora))\b")
 _GOT_ANOTHER = re.compile(
@@ -402,7 +407,7 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         if _UNSURE.search(text) or _HYPOTHESIS.search(text):
             return Refusal("ela ainda está em dúvida, e isso não é um aceite", fix)
         whole = " ".join(c.words for c in sentence)
-        if _CONDITION.search(whole):
+        if _CONDITION.search(whole) or _STILL_TO_ASK.search(said):
             return Refusal("ela pôs uma condição, e isso ainda não é um aceite", "resolva a condição com ela e pergunte de novo")
         if touched[0].question and not _WISH.search(text):
             return Refusal("isso é uma pergunta dela, não um aceite", fix)

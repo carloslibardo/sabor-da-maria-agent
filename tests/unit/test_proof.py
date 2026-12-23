@@ -1904,6 +1904,9 @@ OFFER = "O escondidinho pede R$ 4,50 de compras. Quer colocar no cardápio?"
         "quero, desde que fique abaixo de 30 reais",
         "quero, contanto que caiba no dinheiro",
         "quero, caso sobre dinheiro",
+        "quero, mas deixa eu falar com meu marido",
+        "quero sim, amanhã te confirmo",
+        "gostei, quero. Te falo amanhã",
     ],
 )
 def test_a_yes_that_waits_is_not_a_yes(ready, said):
