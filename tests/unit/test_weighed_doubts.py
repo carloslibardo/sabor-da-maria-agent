@@ -11,16 +11,12 @@ from sabor.consultant import SaborError
 from .test_price_by_weight import KILO, carbonara  # noqa: F401  (carbonara is a fixture)
 from .test_verifier import read_by
 from .test_weighed_proof import PRICE, told
-from .test_weighed_reading import ASK, CHEESE, PER_KILO, buy, saved
+from .test_weighed_reading import ASK, CHEESE, buy, saved
 
 D = Decimal
 PROMISED = "Anotei, R$ 100,00 o quilo. Os 150 g saem por R$ 15,00."
 YES = (ASK, "sim")
 WHERE = "Onde você compra o parmesão?"
-
-
-def plain(*turns, sizes=(), at=0) -> bool:
-    return weighed.is_plain(list(turns), at, *KILO, [D(s) for s in sizes], CHEESE, ["bacon"], D(100))
 
 
 # ------------------------------------------------------------------ what a yes does not settle
@@ -51,41 +47,80 @@ def test_a_yes_does_not_settle_a_price_or_a_package(carbonara, words, turns, siz
     assert not saved(carbonara)
 
 
+@pytest.mark.parametrize(
+    "question, answer",
+    [
+        ("Falta o queijo parmesão ralado. Onde você costuma comprar?", "no mercado, vem em pacote de 500 g"),
+        ("Você já tem parmesão em casa?", "não, o parmesão vem em pacote de 500 g"),
+        ("Onde você compra?", "no mercado, eles cobram 5 reais pra ralar"),
+        ("Você tem fogão?", "tenho. ah, e pra ralar o queijo cobram 5 reais"),
+    ],
+)
+def test_whatever_she_told_before_the_price_reaches_the_reader(carbonara, question, answer):  # noqa: F811
+    carbonara.asks(question)
+    carbonara.says(answer)
+    for n in range(12):
+        carbonara.asks("E o fogão?")
+        carbonara.says(f"tem {n} bocas")
+    reader = read_by(carbonara, verifier.NO)
+    with pytest.raises(SaborError):
+        buy(carbonara, PRICE, YES)
+    assert answer in reader.asked[0].text() and not saved(carbonara)
+
+
+@pytest.mark.parametrize("words", ["tenho que levar 500 g", "preciso levar meio quilo", "precisa levar meio quilo"])
+def test_what_she_has_to_take_reaches_the_reader(carbonara, words):  # noqa: F811
+    read_by(carbonara, verifier.NO)
+    with pytest.raises(SaborError):
+        buy(carbonara, f"{PRICE}, mas {words}", YES)
+    assert not saved(carbonara)
+
+
+@pytest.mark.parametrize(
+    "question, answer",
+    [
+        ("Você já tem parmesão em casa?", "não, o parmesão vem em pacote de 500 g"),
+        ("Tem parmesão na despensa?", "acabou, o parmesão só tem pacote de 500 g"),
+        ("O que você precisa comprar?", "o parmesão, pacote de 500 g, e o bacon"),
+    ],
+)
+def test_a_package_of_the_shop_told_in_the_pantry_talk_counts(question, answer):
+    talk = [(question, answer), ("Quanto custa o parmesão?", PRICE)]
+    assert weighed.said_how_sold(talk, 1, *KILO, [D(500)], CHEESE, ["bacon"], D(100)) is None
+
+
 def test_a_package_told_before_the_price_is_still_there():
     before = (WHERE, "no mercado, vem em pacote de 500 g")
     talk = [before, ("E quanto custa?", PRICE)]
     refusal = weighed.said_how_sold(talk, 1, *KILO, (), CHEESE, ["bacon"], D(100))
     assert "[500]" in refusal.fix
     assert weighed.said_how_sold(talk, 1, *KILO, [D(500)], CHEESE, ["bacon"], D(100)) is None
-    assert not plain(*talk, YES, at=1)
 
 
 @pytest.mark.parametrize("answer", ["eles vendem menos?", "dá?", "e pode?", "pode comprar menos?"])
 def test_her_question_back_is_not_a_yes(answer):
-    assert not plain(("", PRICE), (ASK, answer))
     assert told((ASK, answer))
 
 
-# ------------------------------------------------------------------ what needs no reader
+# ------------------------------------------------------------------ what she needs or has
 
 
 @pytest.mark.parametrize(
-    "turns, sizes",
+    "words, turns, sizes",
     [
-        ([("", "100 reais o kg, mas eu só quero 150 g"), YES], ()),
-        ([("", "100 reais o kg, preciso só de 150 g né"), YES], ()),
-        ([("", PRICE), ("Quanto de parmesão você tem?", "200 g"), YES], ()),
-        ([("", PRICE), ("Quanto de macarrão você tem em casa?", "um pacote de 500 g"), YES], ()),
-        ([("", PRICE), ("Você tem forno?", "tenho não, só o fogão de 4 bocas"), YES], ()),
-        ([("", "100 reais o kg, tem pacotes diversos de 150 a 300g"), YES], (150, 300)),
-        ([("", "100 reais o kg, eles cortam na hora"), YES], ()),
-        ([("", "100 reais o kg, compro 2 pacotes de 200 g"), YES], (200,)),
-        ([(PER_KILO, "100"), ("R$ 100,00 o quilo?", "isso"), (ASK, "dá sim, viu?")], ()),
-        ([("", "o quilo do parmesão tá 100 reais lá no mercado"), (ASK, "dá sim, sem problema")], ()),
+        ("100 reais o kg, mas eu só quero 150 g", [YES], ()),
+        ("100 reais o kg, preciso só de 150 g né", [YES], ()),
+        (PRICE, [("Quanto de parmesão você tem?", "200 g"), YES], ()),
+        (PRICE, [("Quanto de macarrão você tem em casa?", "um pacote de 500 g"), YES], ()),
+        ("100 reais o kg, tem pacotes diversos de 150 a 300g", [YES], (150, 300)),
+        ("100 reais o kg, compro 2 pacotes de 200 g", [YES], (200,)),
+        (PRICE, [(ASK, "dá sim, viu?")], ()),
     ],
 )
-def test_what_she_needs_or_has_leaves_no_doubt(turns, sizes):
-    assert plain(*turns, sizes=sizes)
+def test_the_rules_accept_what_she_needs_or_has(carbonara, words, turns, sizes):  # noqa: F811
+    reader = read_by(carbonara)
+    buy(carbonara, words, *turns, sizes=sizes)
+    assert saved(carbonara) and len(reader.asked) == 1
 
 
 def test_a_package_at_home_is_not_on_the_shelf():

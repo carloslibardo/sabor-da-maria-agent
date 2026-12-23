@@ -4,7 +4,7 @@ The rules in ``proof`` keep every hard refusal: a no, a doubt, a question of her
 Only a refusal marked ``soft`` gets here, and only a clear yes from the reader lifts it. A reader that fails, is not
 sure or answers anything else leaves the refusal where it was, so the worst a bad reader can do is nothing.
 
-A purchase by weight goes the other way: the rules accepted it, the talk is not plain, and the reader can only stop it.
+A purchase by weight goes the other way: the rules accepted it, and the reader can only stop it.
 A reader that fails leaves the decision with the rules there too.
 """
 

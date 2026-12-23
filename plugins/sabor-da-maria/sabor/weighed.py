@@ -9,9 +9,9 @@ No list of sentences closes, on either side, so two rules hold whatever she said
 - after a plain no, no small purchase goes through until she says otherwise.
 What is not clearly about this item can only take a proof back, and never makes one.
 
-What the rules accept is final only when the talk is plain (``is_plain``): a yes settles the quantity, and not a fee, another price or a
-package that she told. Anything else also needs the reader of ``verifier``, which can stop the purchase and never makes one. The way out of
-that stop is what she pays for the amount that the dish uses: it is a price of its own and needs none of this (``way_out``).
+What the rules accept also needs the reader of ``verifier``, which can stop the purchase and never makes one. Rules that tried to tell when the
+reader could be skipped opened a new hole in each review, so it always reads. The way out when it stops one is what she pays for the amount that
+the dish uses: it is a price of its own and needs none of this (``way_out``).
 """
 
 from __future__ import annotations
@@ -89,7 +89,6 @@ _CATCH = re.compile(  # beside "por peso" or "sim", it is a whole piece, another
     r"\b(dobro|metade|sobe\w*|aument\w+|a mais|cobra\w* mais|custa\w* (\w+ ){0,2}mais|pagando|acrescimo|diferenca|(por|nesse) (esse )?(preco|valor) nao|nao (\w+ )?(por|nesse|esse) (esse )?(preco|valor)|preco (muda|e outro|eh outro)|muda\w* (o |de )?preco|tod[oa]s?|grand\w+|pedacao|outr[oa]s?|feira|atacad\w+|se fosse|mais car[oa]s?|so (quilo|kilo|kg)"
     r"|so (o|a|os|as|na|no|em|de|tem|vende|vendem) (?!que\b|tanto\b))"
 )
-_ONLY = re.compile(r"\bso (?=(o|a|os|as|na|no|em|de|tem) )")  # "preciso só de 150 g", "só o fogão"
 _SAME_PRICE = re.compile(
     r"\b(nao (custa|sai|fica|cobra\w*) (a )?mais( caro)?|sem (nenhuma )?diferenca|nao (tem|muda) (diferenca|(o |de )?preco))\b"
 )
@@ -108,11 +107,6 @@ _FINE = _PLAIN_YES | set(  # beside a yes, these take nothing back
     " quiser quero quanto tanto compro levo pego sempre assim ja muito facil obrigada obrigado tudo reais real kg quilo litro gramas cada moco rapaz"
     " pedaco pedacinho dona maria aqui ai".split()
 )
-# With the words above, all that a talk may have for a yes to settle it. What is not here is only read by one more reader.
-_KNOWN_BESIDE = set("do da dos das e eh ou preciso precisa quero uso tenho casa receita prato so um uma uns umas kg".split())
-_KNOWN_OF_SIZES = set(
-    "tem vem pacote pacotes tamanho tamanhos diverso diversos varios variados entre ate compro levo cada".split()
-)
 _PLAIN_NO = set("nao e eh vem ta fechado fechada inteiro la moca senhora viu ne precisa que o a pacote".split())
 _CHEAPER = re.compile(
     r"\b((por|pelo|mais ou) menos|menos (car[oa]|dinheiro|reais|de \d+ reais))\b"
@@ -122,9 +116,9 @@ _HERS = re.compile(
     r"\b(preciso|precisa|precisamos|receita|uso|usei|leva|casa|tenho|temos|sobrou|sobra|falta|faltam|faltou|despensa|geladeira|armario|freezer|abri"
     r"|aberto)\b"
 )  # an amount that is not on the shelf
-_PANTRY = re.compile(r"\b(voce|vc|senhora) (ja |ainda )?(tem|precisa|usa|quer)\b|\b(em casa|despensa|geladeira|armario|sobrou)\b")
-_AT_THE_SHOP = re.compile(r"\b(mercad\w+|vend\w+|menos|tamanhos?|pacot\w*|fechad\w+)\b")
-_SHOP = re.compile(r"\b(mercad\w+|vend\w+|compr\w+)\b")
+_PANTRY = re.compile(r"\b((voce|vc|senhora) (ja |ainda )?tem|ja tem|em casa|despensa|geladeira|armario|sobrou)\b")
+_AT_THE_SHOP = re.compile(r"\b(mercad\w+|vend\w+|menos|tamanhos?|pacot\w*|fechad\w+|compr\w+)\b")
+_SHOP = re.compile(r"\b(mercad\w+|vend\w+|compr\w+|vem|la|so tem|nao tenho|acab\w+|falt\w+)\b")
 _TO_GET = re.compile(r"\bprecis\w+ (levar|comprar|pegar)\b")
 _HOW_IT_IS_SOLD = re.compile(
     r"\b(pacot\w*|embalage\w+|tamanhos?|quilo|kilo|kg|litro|menos|fechad\w+|inteir\w+|peso|gramas?|vend\w+)\b"
@@ -284,37 +278,13 @@ def way_out(talk: list[Exchange], at: int, size: Decimal, unit: str, name: str =
     )
 
 
-def is_plain(
-    talk: list[Exchange],
-    at: int,
-    size: Decimal,
-    unit: str,
-    sizes: Collection[Decimal] = (),
-    name: str = "",
-    others: Collection[str] = (),
-    price: Decimal | None = None,
-) -> bool:
-    """Her newest message is a yes, and nothing more, to the exact question, and nothing that she said before is left for it to settle:
-    "vem em pacote de 500 g" or "tem uma taxa", and then "sim", is not plain."""
-    asked, text = talk[-1]
-    questions = [words for words, question in _asked_sentences(asked) if question]
-    text = _TAG.sub(" ", text)
-    words = set(norm(_NO_PROBLEM.sub(" sim ", text)).split())
-    if "?" in text or questions != [norm(the_question(size, unit, name))] or not words <= _PLAIN_YES or not words & _SURE:
-        return False
-    item = _Item(name, others, (size, unit), price)
-    return not any(item.leaves_a_doubt(i - at, *turn, sizes) for i, turn in enumerate(talk[:-1]))
-
-
-def about(
-    talk: list[Exchange], at: int, size: Decimal, unit: str, name: str, others: Collection[str], price: Decimal
-) -> set[int]:
-    """The messages that the reader needs, however long the talk is."""
-    item = _Item(name, others, (size, unit), price)
+def about(talk: Collection[Exchange], name: str) -> set[int]:
+    """The messages that the reader needs, however long the talk is: any that names the item, or where she speaks of a package, a size or money."""
+    mine = _name_stems(name)
     return {
         i
-        for i, turn in enumerate(talk)
-        if (i >= at and item.place(i - at, *turn) in ("price", "told")) or item.leaves_a_doubt(i - at, *turn, ())
+        for i, (asked, text) in enumerate(talk)
+        if _name_stems(f"{asked} {text}") & mine or _PACK.search(norm(text)) or _amounts_or_sizes(text)
     }
 
 
@@ -468,66 +438,6 @@ class _Item:
             _LOWEST.search(norm(piece)) and any(t.base == self.unit for t in _told_sizes(piece))
             for piece, _ in self.pieces(text, True)
         )
-
-    def leaves_a_doubt(self, distance: int, asked: str, text: str, sizes: Collection[Decimal]) -> bool:
-        """She said something of this item that "dá para comprar menos?" does not settle. What is not known counts as a doubt, because it
-        costs only the reader."""
-        sentences = _asked_sentences(asked)
-        pantry = _of_the_pantry(sentences)
-        pieces = list(self.pieces(_TAG.sub(" ", _NO_NEED.sub(" ", _NO_PROBLEM.sub(" ", text)))))
-        if distance < 0:
-            if not (_name_stems(text) & self.own or self._asked_by_name(sentences)):
-                return False
-            return not pantry and any(self._is_about_the_shelf(piece, sizes, before=True) for piece, _ in pieces)
-        place = self.place(distance, asked, text)
-        if not place:
-            return False
-        if _yes(text) and any(  # "é pacote de 500 g?", and she answers "isso"
-            question and _PACK.search(norm(piece)) and not _OFFERS.search(norm(piece)) and self._is_about_the_shelf(piece, sizes)
-            for piece, question in self.pieces(asked)
-        ):
-            return True
-        if place == "aside" and any(q for _, q in sentences) and not (_name_stems(asked) & self.own or _amounts(asked)):
-            return any(self._is_about_the_shelf(piece, sizes) for piece, _ in pieces)  # the agent had asked about the stove
-        return any(question or not self._is_known(piece, sizes, pantry) for piece, question in pieces)
-
-    def _is_about_the_shelf(self, piece: str, sizes: Collection[Decimal], before: bool = False) -> bool:
-        """``before`` the price, an amount without a package is one of a recipe."""
-        words = self._bare(norm(piece))
-        if _HERS.search(words):
-            return False
-        named = [t.value for t in _read(piece) if t.kind == "size" and t.base == self.unit]
-        if _PACK.search(words) or (before and _LOWEST.search(words)):
-            return not named or not all(_covers(sizes, one) for one in named)
-        if before:
-            return bool(_CLOSED.search(words))
-        caught = _CATCH.search(_ONLY.sub(" ", words) + " ")
-        return bool(caught or _CLOSED.search(words) or _LOWEST.search(words)) or not all(_covers(sizes, one) for one in named)
-
-    def _is_known(self, piece: str, sizes: Collection[Decimal], pantry: bool) -> bool:
-        words = self._bare(norm(piece))
-        packed = _PACK.search(words)
-        wanted = (pantry or _HERS.search(words) or _WISHES.search(words)) and not packed and "menos" not in words.split()
-        caught = _CATCH.search((_ONLY.sub(" ", words) if wanted else words) + " ")
-        if caught or _CLOSED.search(words) or _UNSURE.search(words) or (packed and not sizes):
-            return False
-        known = _FINE | _AFTER | _BEFORE | _YES_FILLER | _KNOWN_BESIDE | self.mine_words | (_KNOWN_OF_SIZES if sizes else set())
-        tokens = _read(piece)
-        for at, token in enumerate(tokens):
-            if token.kind in ("price", "number"):
-                counted = token.kind == "number" and (
-                    pantry or _has_package(tokens[at + 1 : at + 2])
-                )  # "compro 2 pacotes de 200 g"
-                fine = token.value == self.price or counted
-            elif token.kind == "per":
-                fine = _is(token, (self.size, self.unit))
-            elif token.kind == "size":
-                fine = wanted or token.value == self.size or _covers(sizes, token.value)
-            else:
-                fine = token.text in known or not token.text.isalpha() or bool(_PACK.fullmatch(token.text))
-            if not fine:
-                return False
-        return True
 
     def _asks_of_it(self, sentences: list[tuple[str, bool]], at: int, strict: bool = False) -> bool:
         """The question is about this item, by its own words or by the sentences before it. ``strict``: it has no word that is not known."""
@@ -802,10 +712,6 @@ class _Item:
                 yield piece, question
 
 
-def _covers(sizes: Collection[Decimal], one: Decimal) -> bool:
-    return bool(sizes) and min(sizes) <= one <= max(sizes)
-
-
 def _of_the_pantry(sentences: list[tuple[str, bool]]) -> bool:
     """ "Quanto de parmesão você tem?": the answer is not on the shelf."""
     questions = [words for words, question in sentences if question]
@@ -984,6 +890,10 @@ def _ends(sizes: set[Decimal]) -> str:
 
 
 # ----------------------------------------------------------------- reading the text
+
+
+def _amounts_or_sizes(text: str) -> bool:
+    return any(t.kind in ("price", "size", "per") for m in _SENTENCES.finditer(_spelled(text)) for t in _read(m[1]))
 
 
 def _amounts(text: str) -> set[Decimal]:

@@ -1,5 +1,5 @@
-"""The rules read her sentences, and a language does not fit in rules. When the talk is not plain, a reader has to agree before a small purchase
-is saved. It can only stop one: nothing that the rules refuse gets to it, and a plain yes to the question never needs it."""
+"""The rules read her sentences, and a language does not fit in rules, so a reader also has to agree before a small purchase is saved. It can only
+stop one: nothing that the rules refuse gets to it."""
 
 import json
 from decimal import Decimal
@@ -40,10 +40,10 @@ def saved(table) -> dict:
 # ------------------------------------------------------------------ the reader
 
 
-def test_a_plain_yes_to_the_question_needs_no_reader(carbonara):  # noqa: F811
-    reader = read_by(carbonara, verifier.NO)
+def test_a_plain_yes_to_the_question_is_read_too(carbonara):  # noqa: F811
+    reader = read_by(carbonara)
     buy(carbonara, PRICE, (ASK, "dá sim"))
-    assert saved(carbonara) and reader.asked == []
+    assert saved(carbonara) and len(reader.asked) == 1
 
 
 @pytest.mark.parametrize("answer", [verifier.NO, verifier.UNSURE])
@@ -80,15 +80,16 @@ def test_the_reader_is_never_asked_about_what_the_rules_refuse(carbonara):  # no
     assert reader.asked == []
 
 
-def test_after_the_reader_says_no_the_plain_yes_still_gets_out(carbonara):  # noqa: F811
+def test_after_the_reader_says_no_and_she_says_yes_there_is_another_question(carbonara):  # noqa: F811
     read_by(carbonara, verifier.NO)
     with pytest.raises(SaborError):
         quote(carbonara)
     carbonara.asks(ASK)
     carbonara.says("sim")
     item = {"ingredient": CHEESE, "pack_quantity": 1, "pack_unit": "kg", "price": 100, "source": "maria", "quote": HER_WORDS}
-    carbonara.agent.purchase_quote("s1", [item | {"by_weight": True, "pack_sizes": [150, 300]}])
-    assert saved(carbonara)
+    with pytest.raises(SaborError) as refusal:
+        carbonara.agent.purchase_quote("s1", [item | {"by_weight": True, "pack_sizes": [150, 300]}])
+    assert "Quanto você paga" in refusal.value.payload["como_resolver"] and not saved(carbonara)
 
 
 @pytest.mark.parametrize(
