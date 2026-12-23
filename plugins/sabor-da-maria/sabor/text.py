@@ -30,8 +30,9 @@ _QUANTITY = re.compile(rf"(\d+)\s*(?:e\s+)?(\d+)/(\d+)|(\d+)/(\d+)|({_NUMBER})")
 
 def norm(text: str) -> str:
     """Lower case, no accents, words separated by one space."""
-    decomposed = unicodedata.normalize("NFKD", text or "")
-    plain = "".join(c for c in decomposed if not unicodedata.combining(c))
+    plain = text or ""
+    if not plain.isascii():  # plain letters have no accent to take out, and a long text is read many times
+        plain = "".join(c for c in unicodedata.normalize("NFKD", plain) if not unicodedata.combining(c))
     return " ".join(re.sub(r"[^a-z0-9]+", " ", plain.casefold()).split())
 
 
