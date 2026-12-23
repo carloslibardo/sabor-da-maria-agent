@@ -1,6 +1,7 @@
 """What people say about the agent itself: used in the next conversation, and kept for whoever maintains it."""
 
 import json
+import time
 
 import pytest
 
@@ -139,6 +140,24 @@ def test_a_request_changes_no_rule(accepted):
         ("fala curto", "jeito"),
         ("tá muito comprido", "jeito"),
         ("fala mais devagar", "jeito"),
+        ("já falei o preço do queijo", "repetiu"),
+        ("já disse o preço", "repetiu"),
+        ("já passei o preço", "repetiu"),
+        ("já respondi a pergunta", "repetiu"),
+        ("vc errou", "errou"),
+        ("vc não entendeu", "errou"),
+        ("você fala demais", "jeito"),
+        # the kitchen and her customers
+        ("tá muito longo o preparo", ""),
+        ("o cliente fez muitas perguntas", ""),
+        ("a cliente pergunta demais", ""),
+        ("já contei 12 ovos", ""),
+        ("já contei 3 vezes o preço", "repetiu"),
+        ("já passei o preço pro cliente", ""),
+        ("já falei o valor para a vizinha", ""),
+        ("já informei no app", ""),
+        ("ela perguntou de novo o preço", ""),
+        ("não entendi a receita", ""),
     ],
 )
 def test_complaints(words, kind):
@@ -219,7 +238,22 @@ def test_the_command_belongs_to_the_conversation_where_it_was_typed(plugin, tmp_
     assert (row["session"], row["ultima_mensagem"], row["resposta"]) == ("A", "fala A", "resposta A")
 
 
-@pytest.mark.parametrize("words", ("apagar F1", "apagar f1, f2", "apagar f1.", "Apaga f1", "remover f1", "tirar f1 e f2"))
+@pytest.mark.parametrize(
+    "words",
+    (
+        "apagar F1",
+        "apagar f1, f2",
+        "apagar f1.",
+        "Apaga f1",
+        "remover f1",
+        "tirar f1 e f2",
+        "tira o f1",
+        "tira f1 pra mim",
+        "excluir f1",
+        "deletar f1",
+        "apagar o f1",
+    ),
+)
 def test_ways_to_ask_for_a_removal(plugin, words):
     plugin.feedback("fala mais curto")
     plugin.feedback("me chama de Maria")
@@ -235,8 +269,35 @@ def test_a_removal_without_a_number_saves_nothing(plugin, tmp_path, words):
     assert len(log(tmp_path)) == 1
 
 
-def test_a_comment_that_starts_like_a_removal_is_a_comment(plugin):
-    assert "Anotei" in plugin.feedback("tirar foto do prato ajudaria muito na hora de vender")
+@pytest.mark.parametrize(
+    "words",
+    (
+        "tirar foto do prato ajudaria muito na hora de vender",
+        "remover ingrediente da despensa não funciona",
+        "apagar a lista de compras deu erro",
+        "apagar f1 deu erro",
+    ),
+)
+def test_a_comment_that_starts_like_a_removal_is_a_comment(plugin, words):
+    plugin.feedback("fala mais curto")
+    assert "Anotei" in plugin.feedback(words)
+    assert "f1: “fala mais curto”" in plugin.feedback("")
+
+
+def test_repeating_a_request_in_the_command_does_not_make_it_weaker(plugin):
+    turn(plugin, SHORTER)
+    plugin.handler("agent_feedback")({"quote": SHORTER}, session_id="s1")
+    plugin.feedback(SHORTER)
+    for i in range(feedback.KEPT):
+        plugin.feedback(f"gostei da receita {i}")
+    assert SHORTER in plugin.feedback("")
+
+
+def test_a_page_full_of_open_quotes_is_read_quickly():
+    page = "f1: “" * 20_000 + "a" * 100_000
+    start = time.perf_counter()
+    assert feedback.without(page) == page
+    assert time.perf_counter() - start < 2
 
 
 def test_comments_do_not_push_out_what_she_asked_in_the_conversation(plugin):
@@ -288,11 +349,12 @@ def test_tags_do_not_close_the_state_block(plugin):
 # ------------------------------------------------------------------- the report for a person
 
 
-def test_one_complaint_is_counted_once(plugin, tmp_path):
+@pytest.mark.parametrize("quote", ("pergunta demais", "voce pergunta demais", "demais, fala menos"))
+def test_one_complaint_is_counted_once(plugin, tmp_path, quote):
     from evals import refusals
 
-    turn(plugin, "você pergunta demais")
-    plugin.handler("agent_feedback")({"quote": "pergunta demais"}, session_id="s1")
+    turn(plugin, "Você pergunta demais, fala  menos")
+    plugin.handler("agent_feedback")({"quote": quote}, session_id="s1")
     text = refusals.render_feedback(refusals.load(tmp_path, refusals.FEEDBACK))
     assert "# 1 comentário sobre" in text and "jeito (1)" in text
 

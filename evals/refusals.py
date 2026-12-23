@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins" / "sabor-da-maria"))
 
 from sabor import catalog  # noqa: E402
+from sabor.text import norm  # noqa: E402
 
 PROFILE = Path(os.environ.get("SABOR_PROFILE", Path.home() / ".hermes" / "profiles" / "sabor"))
 FILE = "refusals.jsonl"
@@ -73,7 +74,11 @@ def render_repeats(rows: list[dict]) -> str:
 
 def _same_complaint(row: dict, noticed: dict) -> bool:
     """The code noticed the message, and the model also saved a part of it."""
-    return row.get("session") == noticed.get("session") and row["ela_disse"].casefold() in noticed["ela_disse"].casefold()
+    return row.get("session") == noticed.get("session") and _words(row) in _words(noticed)
+
+
+def _words(row: dict) -> str:
+    return f" {norm(row['ela_disse']) or row['ela_disse']} "
 
 
 def render_feedback(rows: list[dict]) -> str:

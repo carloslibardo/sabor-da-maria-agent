@@ -629,7 +629,7 @@ só fala do prato, e a memória livre do Hermes depende de o modelo resolver esc
 
 **Por que não deixar o agente mudar as próprias regras.** Um pedido como "aceita sem me perguntar" ou uma receita colada com ordens viraria regra. Por
 isso o pedido entra no estado com o aviso de que não muda regra, conta nem aceite, e o código que protege o dinheiro nunca lê esse campo. Um valor citado na reclamação ("você disse R$ 37") também não
-vira valor conhecido: se o agente repetir, o aviso de valor sem origem aparece. Trecho de
+vira valor conhecido nas conversas seguintes: se o agente repetir, o aviso de valor sem origem aparece. Trecho de
 mensagem com mais de 600 letras é recusado, porque pode ser texto colado.
 
 **Limite.** A reclamação é notada por palavras, então algumas escapam e outras são alarme falso. O alarme falso custa uma linha no registro e um aviso ao
