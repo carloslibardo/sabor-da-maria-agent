@@ -12,11 +12,15 @@ from .proof import figures, join_numbers, numbers
 from .text import contains, norm
 from .units import convert, same_amount, to_base, unit_name
 
-_PREPARATION = re.compile(r"\b(modo de preparo|modo de fazer|como fazer|como preparar|preparo|instrucoes)\b")
+_PREPARATION = re.compile(
+    r"\b(modo de (preparo|preparacao|fazer)|como (fazer|preparar|se faz)|preparo|preparacao|passo a passo|etapas|instrucoes)\b"
+)
 _PREPARATION_CHARS = 5000
-_METHOD = re.compile(r"(?:\d+ )?(?:o )?(preparo|como (fazer|preparar))\b")  # "Preparo e dicas" is the method
+_METHOD = re.compile(
+    r"(?:\d+ )?(?:o )?(preparo|preparacao|passo a passo|etapas|como (fazer|preparar|se faz))\b"
+)  # "Preparo e dicas" is the method
 _NEVER_METHOD = re.compile(r"\b(perguntas|duvidas|comentarios?|acompanhamentos?)\b")
-_STEPS = re.compile(r"\bmodo de (preparo|fazer)\b")
+_STEPS = re.compile(r"\b(modo de (preparo|preparacao|fazer)|passo a passo)\b")
 _IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 _ONLY_A_LINK = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])?[ \t]*(?:\[[^\]]*\]\([^)]*\)[ \t.,;]*)+$", re.MULTILINE)  # or only links
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
@@ -27,13 +31,35 @@ _ANOTHER_SUBJECT = re.compile(
     r"|pode gostar|relacionad\w+|comentarios?|avali\w+|perguntas|duvidas|dicas?|variac\w+|acompanhamentos?"
     r"|(como|o que) (acompanhar|servir|armazenar|conservar|congelar))\b"
 )
+# a nutrition table may hold the yield of this recipe, another recipe or a comment never does
+_OTHER_RECIPE = re.compile(
+    r"\b((veja|leia|confira) (tambem|mais)|receitas? (parecid|relacionad|semelhante)\w*|(mais|outras) receitas|pode gostar"
+    r"|relacionad\w+|comentarios?|avaliac\w+)\b"
+)
 _HALF = re.compile(r"\bmei[oa]\b")
-_RANGE = r"(\d+)(?: (?:a|ou|e|ate))?(?: (\d+))?"
+_RANGE = r"(\d+)(?: (?:a|ou|e|ate) (\d+))?"  # two numbers side by side are not a range
 _YIELD = re.compile(
-    rf"\b{_RANGE} (?:porcoes|pessoas|marmitas|pratos)\b"
+    rf"\b{_RANGE} (?:porcoes|pessoas(?!(?: ja)? (?:salvaram|avaliaram|curtiram|favoritaram|gostaram|fizeram))|marmitas|pratos)\b"
     rf"|\b(?:rende|rendimento|serve|porcoes)(?: (?:de|ate|cerca|aproximadamente|em|media|para))* {_RANGE}\b(?! (?:g|kg|ml|l|min|minutos|h)\b)"
 )
-_DURATION = re.compile(r"\b(\d+) ?(?:h|horas?)(?:(?: e)? (\d+)(?: ?(?:min|minutos?))?)?\b|\b(\d+) ?(?:min|minutos?)\b")
+_DURATION = re.compile(r"\b(\d+) ?(?:h|horas?)(?:(?: e)? ?(\d+|meia)(?: ?(?:min|minutos?))?)?\b|\b(\d+) ?(?:min|minutos?)\b")
+_ABOUT_HER = re.compile(
+    r"\b(?:n[aã]o (?:tenho|temos|tem|uso)\b|(?:tenho|temos) (?:s[oó] )?\d+ ?(?:min|h))[^,.;!?\n]*", re.IGNORECASE
+)
+# P4: "2 caixinhas (200 g cada)" is 400 g, and "1 kg e 200 g" is 1200 g
+_AMOUNT = r"\d+(?:[.,]\d+)?"
+_PACKS = re.compile(
+    rf"(?<![\d.,/])(\d+)\s*(?:caixinhas?|caixas?|latas?|pacotes?|potes?|sach[eê]s?|envelopes?|garrafas?|vidros?)"
+    rf"\s*(?:\(\s*|de\s+)({_AMOUNT})\s*(kg|g|ml|l)\b",
+    re.IGNORECASE,
+)
+_A_RANGE_BEFORE = re.compile(r"\d\s*(?:a|ou|até|-|–)\s*$")
+_COMPOUND = re.compile(rf"({_AMOUNT})\s*(?:kg|quilos?)\s+e\s+(\d+)\s*(?:g|gramas?)\b", re.IGNORECASE)
+_INGREDIENTS = re.compile(r"ingredientes( (para|da|do|de) .{0,30})?")
+_NOT_AN_INGREDIENT = re.compile(
+    r"\b(rende|rendimento|porcoes|porcao|tempo|minutos|opcional|kcal|calorias)\b|\bagua\b(?! de coco| com gas)"
+)
+_WATER = re.compile(r"agua( (fervente|fervida|quente|morna|fria|filtrada|mineral|potavel))*")
 _WAITING = re.compile(r"geladeira|marin|descans|gelar|congel|freezer|de molho|demolh")
 
 
@@ -87,7 +113,54 @@ def _difference(line: str, quantity: Decimal | None, unit: str, page_text: str) 
         return ""
     if not written and not _HALF.search(norm(line)):
         return f"a página não diz a quantidade em “{line.strip()}”"
-    return "" if _same(line, quantity, unit) else f"a página diz “{line.strip()}”"
+    added_up = _added_up(line) if unit_name(unit) in ("g", "kg", "mg", "ml", "l") else line
+    return "" if _same(added_up, quantity, unit) else f"a página diz “{line.strip()}”"
+
+
+def _added_up(line: str) -> str:
+    """The line with several packages, or kilos and grams, written as the one amount they make."""
+
+    def packs(found: re.Match) -> str:
+        if int(found[1]) < 2 or _A_RANGE_BEFORE.search(found.string[: found.start()]):
+            return found[0]
+        total = int(found[1]) * Decimal(found[2].replace(",", "."))
+        return f"{format(total, 'f').replace('.', ',')} {found[3]}"
+
+    def grams(found: re.Match) -> str:
+        return f"{int(Decimal(found[1].replace(',', '.')) * 1000) + int(found[2])} g"
+
+    return _COMPOUND.sub(grams, _PACKS.sub(packs, line))
+
+
+def left_out(page_text: str, ingredients: list[dict]) -> list[str]:
+    """Lines of the ingredient list of the page that no registered line covers.
+
+    Only a list with a clear start and a method after it is read: anywhere else a number says nothing about an ingredient.
+    """
+    lines, inside, ended = [], False, False
+    for line in _own_words(page_text).splitlines():
+        plain = norm(line)
+        if _INGREDIENTS.fullmatch(plain):
+            inside = True
+        elif inside and len(plain) < 40 and _PREPARATION.search(plain):
+            ended = True
+            break
+        elif inside and not _NOT_AN_INGREDIENT.search(plain):
+            item = line.strip().lstrip("-*+•▢ ").strip()
+            # it is quoted back to the model, so only what is short and starts with its amount
+            if len(item) <= 80 and re.match(r"[\d½¼¾⅓⅔⅛]", item):
+                lines.append(item)
+    if not ended:
+        return []
+    sent = [i.get("source_text", "") for i in ingredients]
+    # a line that came reworded or changed is still covered by the name of the ingredient
+    names = [clean_name(i["name"]) for i in ingredients if not contains(page_text, i.get("source_text", ""))]
+    return [
+        line
+        for line in lines
+        if not any(contains(line, s) or contains(s, line) for s in sent if norm(s))
+        and not any(contains(clean_name(line), n) for n in names)
+    ]
 
 
 def _same(text: str, quantity: Decimal, unit: str) -> bool:
@@ -107,7 +180,14 @@ def _is_measure(word: str) -> bool:
 def yield_difference(page_text: str, portions: int) -> str:
     """Empty when the page agrees with the portions. They divide every cost, so a page that does not tell them is a question."""
     found = []
-    for match in _YIELD.finditer(_in_digits(norm(page_text))):
+    page = re.sub(r"(?<=\d)\.(?=\d{3}\b)", "", _own_words(page_text, _OTHER_RECIPE.search))  # "1.234" is one number
+    page = re.sub(r"(?<=\d)[ \t]*[-–—/][ \t]*(?=\d)", " a ", page)
+    matches = list(_YIELD.finditer(_in_digits(norm(page))))
+    # where the page says what it yields, another "para 12 pessoas" is about something else
+    labelled = any(m[3] for m in matches)
+    for match in matches:
+        if labelled and match[1] and match[0].endswith("pessoas"):
+            continue
         ends = [int(g) for g in match.groups() if g]
         found.append((ends[0], ends[-1]) if ends[0] <= ends[-1] else (ends[-1], ends[-1]))
     if not found:
@@ -124,18 +204,25 @@ def _in_digits(words: str) -> str:
     return " ".join(str(w) for w in join_numbers(plain.split())).replace("_ ", " ")
 
 
-def longest_step(page_text: str) -> int:
+def longest_step(page_text: str, hers: str = "") -> int:
     """Minutes of the longest step that keeps her at the stove. Waiting in the fridge does not count."""
-    plain, longest = preparation(page_text), 0
+    plain, longest = re.sub(r"\bmeia hora\b", "30 min", preparation(page_text, hers)), 0
+    plain = re.sub(r"\be mei[ao]\b", "e meia_", plain)  # "meia" alone is also how a phone number says six
+    plain = " ".join(str(w) for w in join_numbers(plain.split())).replace("meia_", "meia")  # "duas horas"
     for match in _DURATION.finditer(plain):
         if not _WAITING.search(plain[max(0, match.start() - 30) : match.end() + 14]):
-            hours, extra, minutes = (int(g or 0) for g in match.groups())
+            hours, extra, minutes = (30 if g == "meia" else int(g or 0) for g in match.groups())
             longest = max(longest, hours * 60 + extra, minutes)
     return longest
 
 
-def preparation(page_text: str) -> str:
-    """Only the preparation part of a page. Menus, links and other recipes would raise false requirements."""
+def preparation(page_text: str, hers: str = "") -> str:
+    """Only the preparation part of a page. Menus, links and other recipes would raise false requirements.
+
+    ``hers`` is the message in which she told her own recipe. All of it is the method, except what she says about herself.
+    """
+    if hers:
+        return norm(_ABOUT_HER.sub(" ", hers))
     plain = norm(_own_words(page_text))
     start = _PREPARATION.search(plain)
     return plain[start.start() : start.start() + _PREPARATION_CHARS] if start else ""
@@ -149,7 +236,7 @@ def _is_elsewhere(title: str) -> bool:
     return bool(_NEVER_METHOD.search(title)) or (bool(other) and not _METHOD.match(title))
 
 
-def _own_words(page_text: str) -> str:
+def _own_words(page_text: str, is_elsewhere=None) -> str:
     """The page without link addresses, lines that are only a link, and the sections that are not the method.
 
     Tips, questions and other recipes name equipment this dish does not need. A section ends at the next title, so a "veja também"
@@ -161,7 +248,7 @@ def _own_words(page_text: str) -> str:
     for line in page_text.splitlines():
         if _TITLE.match(line):
             title = norm(line)
-            elsewhere = _is_elsewhere(title)
+            elsewhere = bool((is_elsewhere or _is_elsewhere)(title))
         if not elsewhere:
             lines.append(line)
     return "\n".join(lines)
@@ -185,7 +272,7 @@ def not_told(names: list[str], her_words: str) -> list[str]:
 
 
 def needs(dish: dict, pantry: Pantry, at_home: set[str]) -> list[Need]:
-    return [_need(i, pantry, dish["batches"], at_home) for i in dish["ingredients"] if i["key"] != "agua"]
+    return [_need(i, pantry, dish["batches"], at_home) for i in dish["ingredients"] if not _WATER.fullmatch(i["key"])]
 
 
 def _need(raw: dict, pantry: Pantry, batches: int, at_home: set[str]) -> Need:
