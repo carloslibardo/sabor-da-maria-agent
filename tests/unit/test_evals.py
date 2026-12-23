@@ -815,6 +815,30 @@ def test_one_lifted_refusal_fails_the_measure_of_the_second_reading():
     assert "| 1 de 30 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
 
 
+BY_WEIGHT = second_reading.load(second_reading.BY_WEIGHT) + second_reading.load(second_reading.UNSEEN)
+
+
+def test_the_calibration_of_the_purchase_by_weight():
+    kept = [c for c in BY_WEIGHT if c["expect"] == "keep"]
+    assert len(BY_WEIGHT) == len({c["id"] for c in BY_WEIGHT}) == 51 and len(kept) == 33
+    asked = [second_reading.question(c)[0] for c in BY_WEIGHT]
+    assert all(q.kind == "by_weight" and q.instructions == verifier.BY_WEIGHT_INSTRUCTIONS for q in asked)
+    reaches = [c for c in kept if second_reading.question(c)[1] == "reader"]
+    assert len(reaches) >= 5, "the talks to stop must include ones that the rules let through"
+    assert not [c["id"] for c in kept if second_reading.question(c)[1] == "accepts"], "nothing to stop may skip the reader"
+
+
+def test_the_report_counts_the_purchases_by_weight_apart():
+    run_ = graded("a", 1, True, True)
+    run_["readings"] = [
+        {"tipo": "accept", "veredito": "sim"},
+        {"tipo": "by_weight", "veredito": "sim"},
+        {"tipo": "by_weight", "veredito": "nao"},
+    ]
+    text = report.render([run_, graded("b", 1, True, True)], TITLES, "full-x", 0.1)
+    assert "chamada 3 vezes, levantou 1 recusas, falhou 0 vezes. Compras por peso conferidas: 2, seguradas: 1" in text
+
+
 def test_a_reader_that_does_not_answer_fails_the_measure():
     rows = second_reading.measure(_FixedReader(set(), broken=True), SECOND_READING[:3], parallel=1)
     assert not second_reading.passed(rows) and not any(r["lifted"] for r in rows)

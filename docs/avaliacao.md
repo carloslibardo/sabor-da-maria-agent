@@ -6,11 +6,12 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.524 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.577 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 17 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
+| Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 51 conversas | Sim, ou a assinatura | `python -m evals.second_reading --set by-weight` |
 
 As três primeiras são determinísticas. A de unidade roda a cada pull request e a cada push na `main`, em
 [`.github/workflows/tests.yml`](../.github/workflows/tests.yml), com `ruff` e Python 3.11 e 3.12. Contrato e ponta a ponta precisam do Hermes
@@ -21,7 +22,7 @@ instalado, e por isso rodam na máquina de quem desenvolve.
 | Arquivo | Casos | Assunto |
 |---|---|---|
 | `test_proof.py` | 687 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
-| `test_evals.py` | 182 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
+| `test_evals.py` | 184 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
 | `test_grounding.py` | 107 | Receita comparada com a página aberta |
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
 | `test_amount_guard.py` | 65 | Valor sem origem, link que não foi aberto, registro de recusas |
@@ -29,7 +30,7 @@ instalado, e por isso rodam na máquina de quem desenvolve.
 | `test_verifier.py` | 42 | A segunda leitura: o que ela levanta, o que nunca chega a ela, o que acontece quando falha |
 | `test_evidence.py` | 30 | O que conta como fala dela, incluindo resumo de compactação |
 | `test_pantry.py`, `test_pantry_tools.py` | 43 | Despensa e embalagens |
-| `test_price_by_weight.py`, `test_weighed_*.py` | 1.093 | Preço por quilo: a conversa que falhou, a compra no peso, os jeitos de esconder um pacote fechado e o que não serve de prova. 725 são as duas regras do “sim” e do “não” contra cada frase que já enganou a leitura |
+| `test_price_by_weight.py`, `test_weighed_*.py` | 1.144 | Preço por quilo: a conversa que falhou, a compra no peso, os jeitos de esconder um pacote fechado e o que não serve de prova. 725 são as duas regras do “sim” e do “não” contra cada frase que já enganou a leitura |
 | `test_repeats.py` | 26 | Preço perguntado de novo |
 | Outros 13 arquivos | 153 | Unidades, texto, preço, orçamento, saldo, estado, planilha, envio para o Langfuse |
 

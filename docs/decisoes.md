@@ -142,6 +142,14 @@ comprar menos de 1 kg" virava pacote de 1 kg). Por isso a garantia não está na
 
 O que ela responde a outra pergunta pode derrubar uma prova, e nunca criar uma.
 
+**O leitor segura, e nunca libera.** Quatro revisões seguidas acharam frases novas que enganavam as regras: "não, pedi 150 g e só tem o quilo", ou
+um "dá sim" sobre o queijo valendo para a linguiça. Regra de texto não fecha a língua. Por isso o que as regras aceitam só vale direto quando a
+última mensagem dela é um "sim" simples à pergunta exata e ela não contou um pacote menor antes. No resto, o leitor da
+[decisão 21](#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim) lê a conversa e precisa concordar. Se ele discorda ou não tem certeza,
+a ferramenta faz a pergunta de sim ou não. Se ele falha, valem as regras. Medido em 51 conversas, 33 que têm de parar: Opus 5.5 e Sonnet 5.5 não
+deixaram passar nenhuma, e as 16 que nunca ajustaram a instrução saíram todas certas
+([resultado](../evals/results/leitura-por-peso/LEIA-ME.md)). O custo é uma chamada pequena ao modelo quando a conversa não é óbvia.
+
 Sem prova, a ferramenta recusa e entrega essa pergunta pronta, de sim ou não. O custo é uma pergunta a mais quando ela diz só "100 reais o kg".
 Preço por 100 g dispensa a pergunta, porque é assim que o balcão vende. "O quilo" ainda precisa estar ligado àquele preço, e não ao de outro item.
 
@@ -401,7 +409,8 @@ fecham a lista: toda palavra nova que ela usa ao lado do sim é uma recusa nova.
 
 **O limite que não se negocia.** O modelo nunca inventa um sim. Negação, dúvida, pergunta dela, outro prato, problema contado, condição,
 resposta a outra pergunta e "ela disse o contrário depois" continuam recusa das regras, e o leitor nem é chamado. Um teste conta quantas
-recusas cautelosas existem em `proof.py`, para que uma terceira não entre sem decisão.
+recusas cautelosas existem em `proof.py`, para que uma terceira não entre sem decisão. A compra por peso, da [decisão 7](#7-custo-pelo-uso-orçamento-pela-embalagem), usa o mesmo leitor só para
+segurar.
 
 **Se o leitor falhar.** Erro, demora, resposta fora do formato, "não" ou "incerto": a recusa fica. O pior que um leitor ruim faz é nada.
 

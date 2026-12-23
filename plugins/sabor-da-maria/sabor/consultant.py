@@ -549,6 +549,8 @@ class Consultant:
             talk, at = self.evidence.exchanges(session), heard.index
             self._accept_proof(weighed.said_per(heard, price, *size, talk[at + 1 :], name, others))
             self._accept_proof(weighed.said_how_sold(talk, at, *size, sizes, name, others, price))
+            if not weighed.is_plain(talk, at, *size, sizes, name):
+                self._reader_agrees(verifier.by_weight(talk, at, name, price, size, sizes), weighed.the_question(*size, name))
         elif page:
             self._accept_proof(weighed.shown_by_weight(page, price, *size, sizes, name, others))
         kept = {"smallest": str(min(sizes)), "largest": str(max(sizes))} if sizes else {}
@@ -930,14 +932,27 @@ class Consultant:
             return result.short
         raise SaborError(result.problem, result.fix)
 
+    def _reader_agrees(self, reading: verifier.Question, question: str) -> None:
+        """A small purchase that hides what she spends is worse than one more question. Without a reader, or when it breaks, the rules decide."""
+        if not self.reader:
+            return
+        verdict = self._second_reading(reading)
+        if not verdict.lifts and not verdict.failed:
+            raise SaborError(
+                "pela conversa, não está claro que ela paga só pelo peso que levar",
+                "releia o que ela disse. Se o pacote é fechado ou tem preço próprio, guarde sem by_weight, com o preço dele; se ela contou o "
+                f"tamanho, envie pack_sizes; se não, pergunte só, com estas palavras, “{question}” e, com o sim, repita esta chamada",
+            )
+
     def _second_reading(self, question: verifier.Question) -> verifier.Verdict:
         """Ask the reader, and keep what it said. A reader that breaks is a reader that is not sure."""
         try:
             verdict = self.reader(question)
         except Exception as error:  # noqa: BLE001 - a model call can fail in any way, and the refusal must stand
-            verdict = verifier.Verdict(verifier.UNSURE, f"leitor falhou: {type(error).__name__}: {error}"[:300])
+            verdict = verifier.Verdict(verifier.UNSURE, f"leitor falhou: {type(error).__name__}: {error}"[:300], failed=True)
         record = {"tipo": question.kind, "anotacao": question.claim, "recusa": question.refused}
         record |= {"ela_disse": question.message, "pergunta": question.asked, "trecho": question.quote}
+        record |= {"conversa": question.talk} if question.talk else {}
         try:
             self.store.note(verifier.LOG, record | {"veredito": verdict.answer, "motivo": verdict.reason})
         except OSError:

@@ -55,7 +55,7 @@ def _reader(llm: object) -> verifier.Reader | None:
 
     def read(question: verifier.Question) -> verifier.Verdict:
         result = llm.complete_structured(
-            instructions=verifier.INSTRUCTIONS,
+            instructions=question.instructions,
             input=[{"type": "text", "text": question.text()}],
             json_schema=verifier.SCHEMA,
             schema_name="veredito",
