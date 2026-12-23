@@ -119,6 +119,8 @@ def save(costs: dict, raw: dict, hers: set[Decimal], portions: int) -> list[str]
     price, many = positive(raw["price"], f"preço de {_NAME[kind]}"), whole(raw.get("packs") or 1, "pacotes")
     paid = price / many if raw.get("total") else price
     before = costs[PACKAGING].get(norm(raw.get("name") or _NAME[kind]), {}) if kind == PACKAGING else costs.get(kind) or {}
+    if kind == PACKAGING and before and price not in hers and paid.quantize(CENT) == Decimal(before["price"]).quantize(CENT):
+        paid = Decimal(before["price"])  # one pack of "3 por 50" is shown to her as 16.67, and its price is a little less
     told = price in hers if raw.get("total") else any(paid * n in hers for n in (2, 3, many))
     _hers(paid, hers | ({paid} if told else set()), before, brl(price), "o preço")
     if kind == PACKAGING:
@@ -157,6 +159,9 @@ def _save_pack(costs: dict, raw: dict, paid: Decimal, many: int, hers: set[Decim
         costs[COUNT] = costs.get(COUNT, 0) + 1
         row = {"id": f"c{costs[COUNT]}", "pack": key, "name": name, "units": units, "packs": many, "price": str(paid)}
         costs[PAID].append(row | {"off_plan": off, "at": now()})
+    if status == HAD:  # she gave up what was left to buy, so no correction brings it back
+        for row in costs[PAID]:
+            row["off_plan"] = 0 if row["pack"] == key else row["off_plan"]
     enough = status == HAD or before.get("enough", False)
     costs[PACKAGING][key] = {"name": name, "price": str(paid), "units": units, "plan": plan, "enough": enough}
     if raw.get("total") and many > 1:
@@ -194,7 +199,7 @@ def undo(costs: dict, purchase: str) -> str:
         raise SaborError(f"não achei a compra “{purchase}”", f"compras guardadas: {'; '.join(purchases(costs)) or 'nenhuma'}")
     costs[PAID].remove(row)
     pack = costs[PACKAGING].get(row["pack"])
-    if pack and pack["units"] == row["units"] and not pack["enough"]:
+    if pack and pack["units"] == row["units"]:
         pack["plan"] += row["off_plan"]
     return f"sai do orçamento a compra de {_bought(row)}"
 

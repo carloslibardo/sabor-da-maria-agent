@@ -29,10 +29,11 @@ _YES_ALONE = {
     "esta",
     "com certeza",
     "confere",
+    "claro que sim",
 }
 _BESIDE_A_YES = set(
     "e eh ta esta tudo bem bom mesmo foi pode anotar anota guardar guarda salvar salva senhora senhor obrigada obrigado brigada querida ai"
-    " viu ne ah opa oi maria dona com certeza por favor muito que amor continuar".split()
+    " viu ne ah opa oi maria dona com certeza por favor muito amor continuar".split()
 )
 _OPENING = "Anotei assim:"
 _NUMBERED = re.compile(r"^\s*\d+[.)]\s+", re.MULTILINE)

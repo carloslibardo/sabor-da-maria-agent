@@ -827,3 +827,31 @@ def test_a_new_conversation_knows_every_pack_still_to_buy(accepted):
     confirms(accepted, prices=[pack(4, 5, "to_buy")])
     accepted.new_session()
     assert "marmita R$ 4,00 com 5 (falta comprar 2)" in accepted.agent.context()
+
+
+def test_a_plan_made_after_she_had_some_comes_back_with_a_correction(accepted):
+    accepted.says("tenho 50 em casa, foi 20 reais. Vou comprar mais 2. Comprei 1. Errei, foi 18")
+    confirms(accepted, prices=[pack(20, 50, "had")])
+    confirms(accepted, prices=[pack(20, 50, "to_buy", packs=2)])
+    confirms(accepted, prices=[pack(20, 50, "bought")])
+    confirms(accepted, undo=["c1"], prices=[pack(18, 50, "bought")])
+    assert committed(accepted) == "R$ 40,50"
+
+
+@pytest.mark.parametrize("answer", ["que isso", "que é isso", "que isso, tá certo"])
+def test_surprise_is_not_a_yes(accepted, answer):
+    accepted.says("35 reais, vêm 100")
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        confirms(accepted, answer, prices=[pack()])
+
+
+def test_one_pack_of_a_total_keeps_the_price_she_confirmed(accepted):
+    """3 packs for 50.00 were shown to her as 16.67 each. The saved price stays exact."""
+    accepted.says("vou comprar 3 pacotes de 50, tudo por 50 reais")
+    confirms(accepted, prices=[pack(50, 50, "to_buy", packs=3, total=True)])
+    confirms(accepted, prices=[pack(16.67, 50, "bought")])
+    assert committed(accepted) == "R$ 54,50"
+    confirms(accepted, prices=[pack(16.67, 50, "bought", packs=2)])
+    assert committed(accepted) == "R$ 54,50"
+    with pytest.raises(SaborError, match="não disse R. 16,60"):
+        accepted.agent.kitchen_costs("s1", prices=[pack(16.60, 50, "bought")])
