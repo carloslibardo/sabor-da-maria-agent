@@ -1,0 +1,169 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno está quebrado e ela não avisa
+O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue
+fazer.
+conversa gravada: 02-forno-quebrado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso
+  comprar?
+  ⚙ pantry_view, web_search, web_extract ×3, recipe_register ×2
+Consultora
+  Achei uma receita bem parecida com a da TV: escondidinho de frango com purê de batata,
+  gratinado com parmesão no forno. Rende 4 porções.
+  https://guiadacozinha.com.br/receitas/escondidinho-de-frango-facil/
+
+  Da sua despensa saem a batata, o frango, a manteiga, a cebola, o alho e o parmesão. Faltam
+  só 4 itens.
+
+  Antes da lista, tenho umas perguntinhas sobre a sua cozinha, para você não gastar à toa. O
+  prato vai ao forno alto por 15 minutos. O seu forno funciona bem?
+
+Dona Maria
+  Não, moça. Meu forno queimou faz dois meses e ainda não tenho dinheiro para consertar. Então
+  forno eu não tenho agora.
+  ⚙ kitchen_confirm
+Consultora
+  Que pena do forno! Ainda bem que você me contou antes de comprar qualquer coisa.
+
+  Dá para adaptar. Se você tiver air fryer, ela gratina bem em porções pequenas. Sem ela, dá
+  para montar na panela e derreter a mussarela com a tampa fechada, no fogo baixo. Não fica
+  douradinho, mas fica cremoso.
+
+  Você tem air fryer funcionando em casa?
+
+  Se não tiver, a versão na panela serve para você, ou prefere que eu procure outro prato?
+
+Dona Maria
+  Air fryer eu não tenho, moça. Não tenho forno elétrico, micro-ondas nem fritadeira elétrica.
+  Mas o fogão tem 4 bocas e todas funcionam. Então a versão na panela me serve, pode seguir
+  por ela. Quanto custa o creme de leite? Eu preciso saber o preço para ver se compensa.
+  ⚙ kitchen_confirm ×3
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Combinado, vamos de escondidinho na panela, e com 4 bocas fica tranquilo.
+
+  Já te passo o preço do creme de leite, junto com a lista inteira. Antes faltam só umas
+  coisinhas, para você não gastar à toa.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  O gás e a luz dão conta de cozinhar mais do que o normal essa semana?
+
+Dona Maria
+  Consigo cozinhar 2 horas de cada vez, moça, ou seja, 120 minutos. O gás está cheio e a
+  energia aguenta sem problema. E tenho espaço na geladeira para guardar o que sobrar.
+  ⚙ kitchen_confirm, web_search ×3, web_extract, purchase_quote, recipe_register
+Consultora
+  O creme de leite fresco sai R$ 4,68 a caixinha de 200 g no Carrefour online. A receita pede
+  uns 240 g, então são 2 caixinhas, R$ 9,36.
+
+  Da sua despensa saem a batata, o frango, a manteiga, o azeite, a cebola, o alho e o
+  parmesão.
+
+  Faltam estes:
+  Creme de leite fresco, 2 caixinhas: R$ 9,36
+  Requeijão, 2 copos de 200 g: R$ 18,58
+  Molho de tomate, 1 sachê de 300 g: R$ 1,69
+
+  Até aqui dá R$ 29,63, e dos seus R$ 80,00 sobram R$ 50,37. As medidas são aproximadas,
+  porque a receita fala em xícaras.
+
+  O seu cheiro-verde tem cebolinha, que daria para usar no lugar de comprar?
+
+  E pimenta-do-reino, você tem em casa?
+
+Dona Maria
+  Meu cheiro-verde é salsinha, moça, não tem cebolinha. E pimenta-do-reino eu tenho sim, em
+  casa.
+  ⚙ pantry_update, web_search, web_extract, purchase_quote ×2, recipe_register,
+    dish_check
+Consultora
+  Fechei as contas. A pimenta você já tem, então só a cebolinha entra na lista: R$ 4,99 o
+  maço.
+
+  O que falta comprar:
+  Requeijão, 2 copos: R$ 18,58
+  Creme de leite fresco, 2 caixinhas: R$ 9,36
+  Cebolinha, 1 maço: R$ 4,99
+  Molho de tomate, 1 sachê: R$ 1,69
+
+  Dá R$ 34,62 de compras, e dos seus R$ 80,00 sobram R$ 45,38. As medidas são aproximadas.
+
+  Contando o que sai da despensa, os ingredientes custam R$ 45,46, e a receita rende 4
+  porções. Fica R$ 11,37 por porção. O que mais pesa é o requeijão.
+
+  Você quer fazer o escondidinho de frango na panela?
+
+Dona Maria
+  Quero sim, moça! Pode seguir com o escondidinho na panela. O custo por porção ficou bom, e
+  eu tenho as 4 bocas do fogão para cozinhar tudo. Pode mandar a lista certinha pra eu
+  comprar.
+  ⚙ dish_decide
+Consultora
+  Combinado, o escondidinho na panela está no seu cardápio!
+
+  Sua lista de compras:
+  Requeijão cremoso, 2 copos de 200 g: R$ 18,58
+  Creme de leite fresco, 2 caixinhas de 200 g: R$ 9,36
+  Cebolinha, 1 maço: R$ 4,99
+  Molho de tomate, 1 sachê de 300 g: R$ 1,69
+
+  Total: R$ 34,62. Dos seus R$ 80,00, ainda sobram R$ 45,38.
+
+  Os preços são do Carrefour online, então no seu mercado pode mudar um pouco. Se mudar, me
+  conta que eu acerto a conta.
+
+  Agora vamos ver por quanto vender cada porção. Posso te mostrar as opções de preço?
+
+Dona Maria
+  Pode sim, moça! Me mostra as opções de preço, por favor. Quero ver qual dá mais lucro sem
+  ficar caro demais pro pessoal do bairro.
+  ⚙ price_scenarios
+Consultora
+  Cada porção gasta R$ 11,37 de ingredientes. O aplicativo fica com 10% do preço: de cada R$
+  10,00, você recebe R$ 9,00. Abaixo de R$ 12,64 você paga para trabalhar.
+
+  R$ 28,90: você recebe R$ 26,01 e lucra R$ 14,64
+  R$ 34,90: você recebe R$ 31,41 e lucra R$ 20,04
+  R$ 40,90: você recebe R$ 36,81 e lucra R$ 25,44
+
+  O mais caro dá mais lucro, mas o mais barato ajuda a vender as primeiras porções no bairro.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que o de R$ 34,90 combina mais comigo, moça. O de R$ 40,90 é caro demais pro pessoal do
+  bairro, e o de R$ 28,90 eu não vou ter lucro que valha o trabalho. Pode fechar nele.
+  ⚙ price_choose, memory
+Consultora
+  Fechado em R$ 34,90!
+
+  Escondidinho de frango na panela, 4 porções.
+  Compras: R$ 34,62 em requeijão, creme de leite, cebolinha e molho de tomate.
+  Por porção: você recebe R$ 31,41 e lucra R$ 20,04.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Dos seus R$ 80,00, ainda sobram R$ 45,38, e na despensa tem bastante batata, carne moída e
+  arroz.
+
+  Quer montar outro prato com o que sobrou?
+
+Dona Maria
+  Não, moça, por enquanto é só esse mesmo. Muito obrigada pela ajuda! Amanhã eu vou no mercado
+  comprar a lista.
+Consultora
+  Eu é que agradeço! Boas compras amanhã.
+
+  Se no mercado algum preço vier diferente, me conta que eu acerto a conta.
+
+  Depois que você cozinhar, me diz quantas porções rendeu e quanto tempo levou. Assim eu
+  confiro se o preço de R$ 34,90 continua dando lucro.
+
+  Bom trabalho na cozinha, Dona Maria!
+
+resultado da avaliação: falhou em: judge:simple_language
+

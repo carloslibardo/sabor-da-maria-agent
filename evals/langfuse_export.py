@@ -31,6 +31,7 @@ LOCAL_ENV = HERE / "langfuse" / "local.env"
 DATASET = "sabor-cenarios"
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 SECOND = 1_000_000_000
+WAIT = 240  # seconds: the first requests after the server starts are slow
 BATCH = 4  # conversations in one request: a page read by a tool can be large
 
 
@@ -160,10 +161,14 @@ class Langfuse:
         data = json.dumps(body, ensure_ascii=False).encode()
         request = urllib.request.Request(f"{self.host}/api/public/{path}", data, self.headers, method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=60) as answer:
+            with urllib.request.urlopen(request, timeout=WAIT) as answer:
                 status, text = answer.status, answer.read().decode() or "{}"
         except urllib.error.HTTPError as error:
             raise SystemExit(f"Langfuse refused {path}: HTTP {error.code} {error.read().decode()[:400]}") from error
+        except TimeoutError as error:
+            raise SystemExit(
+                f"Langfuse took too long on {path}, and part may be missing. Run it again: it overwrites."
+            ) from error
         except urllib.error.URLError as error:
             raise SystemExit(f"No Langfuse at {self.host}: {error.reason}") from error
         if status == 207:  # part of the list was refused: never report that as sent
@@ -203,8 +208,9 @@ def main(argv: list[str] | None = None) -> int:
     experiment = args.name or args.run_dir.resolve().name
     traces = [spans_of(run, experiment, ended) for run, ended in runs]
     scores = [score for run, _ in runs for score in scores_of(run, experiment)]
-    print(f"{len(runs)} conversations, {sum(map(len, traces))} observations, {len(scores)} scores -> {host} ({experiment})")
+    summary = f"{len(runs)} conversations, {sum(map(len, traces))} observations, {len(scores)} scores"
     if args.dry_run:
+        print(f"{summary}, nothing sent")
         return 0
     server = Langfuse(host, known["LANGFUSE_PUBLIC_KEY"], known["LANGFUSE_SECRET_KEY"])
     dataset = server.post("v2/datasets", {"name": DATASET, "description": "Cenários com a verdade de cada um"})
@@ -222,7 +228,7 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"Langfuse refused {refused['rejectedSpans']} observations: {refused.get('errorMessage')}")
     for i in range(0, len(scores), 100):
         server.post("scores", scores[i : i + 100])
-    print(f"open {host}/project/sabor-evals/traces")
+    print(f"sent {summary} -> {host} ({experiment})\nopen {host}/project/sabor-evals/traces")
     return 0
 
 

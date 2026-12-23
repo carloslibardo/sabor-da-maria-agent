@@ -17,7 +17,7 @@ O que mais poderia ter sido feito, o que cada opção compra, o que custa e quan
 | 8 | SQLite no lugar de JSON | Em aberto | Mais de um processo, ou mais de uma cozinha |
 | 9 | Modelo menor ou roteamento | Medida: Sonnet por 40% do preço, Haiku por 3% | Sonnet, se a entrevista dele melhorar. Haiku não |
 | 10 | Aceite por botão | Em aberto | Canal com botões, como WhatsApp ou Telegram |
-| 11 | Langfuse para a avaliação | Descartada por agora | Com uso real e alguém para rotular conversas |
+| 11 | Langfuse para a avaliação | Só como visor opcional, local | Rastrear produção: com uso real e alguém para rotular conversas |
 
 ## 1. Só prompt, sem plugin
 
@@ -187,13 +187,13 @@ resistência de cima" não cabe em botão.
 | Conversas de produção | Só o registro de recusas e de segunda leitura | **Melhor**: rastreio de tudo |
 | Rodar sem serviço externo | Sim, `pytest` e uma pasta | Não. Conta na nuvem ou servidor próprio |
 
-**Por que não agora.** O que dá valor a esta avaliação é o que o Langfuse não traz, e o que ele traz de melhor serve a um agente em uso, com
-conversas de verdade e alguém para olhar. Aqui não há uso real ainda, não há chave no ambiente para testar a integração, e código de
-integração que nunca rodou contra o serviço é pior do que não ter.
+**O que foi feito.** Só o visor. Em 22 de dezembro o Langfuse rodou na própria máquina, e `evals/langfuse_export.py` mandou para ele as 23
+conversas da última bateria, com ferramentas, custo e as duas famílias de nota. Quem dá nota continua sendo o programa do repositório. Como usar:
+[avaliacao.md](avaliacao.md#ver-as-conversas-no-langfuse).
 
-**Quando entra, e por onde.** O Hermes já tem o plugin de catálogo `langfuse`, ligado por três variáveis `HERMES_LANGFUSE_*`. O rastreio das
-conversas de produção sai daí, sem código nosso. As notas da avaliação iriam por um arquivo pequeno em `evals/`, sem efeito quando não há
-chave. Ver a [decisão 23](decisoes.md#23-langfuse-não-entra-agora).
+**O que falta, e quando.** Rastrear produção. O Hermes já tem o plugin de catálogo `langfuse`, ligado por três variáveis `HERMES_LANGFUSE_*`.
+Vale com uso real, com alguém para rotular e com a decisão do que mascarar. Ver a
+[decisão 23](decisoes.md#23-langfuse-é-um-visor-opcional-e-não-o-avaliador).
 
 ## O que eu faria a seguir, em ordem
 

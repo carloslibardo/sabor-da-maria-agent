@@ -45,7 +45,7 @@ perfil instalado ou rodando o código.
 | 18. Toda recusa fica guardada | Manter | É o melhor sinal de aprendizado do projeto |
 | 19. Gás e geladeira valem uma semana | Manter | É o que muda sozinho |
 | 21. Segunda leitura por modelo | Manter, com ressalva | Só levanta recusa cautelosa. Falta registrar quanto demora |
-| 23. Sem Langfuse | Manter | Registro local basta para uma pessoa |
+| 23. Sem Langfuse | Mudou depois | Entrou como visor opcional das avaliações, na própria máquina. A avaliação continua sendo do repositório |
 | `SOUL.md` curto, com o procedimento nas skills | Manter | 471 palavras. O guia do Hermes pede isso |
 | Versão do Hermes sem trava | **Mudou** | Ver a tabela acima |
 

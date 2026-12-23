@@ -119,3 +119,12 @@ def test_a_partly_refused_batch_is_an_error(monkeypatch):
     monkeypatch.setattr(export.urllib.request, "urlopen", lambda *_, **__: Answer())
     with pytest.raises(SystemExit, match="part of scores"):
         export.Langfuse("http://localhost:3000", "a", "b").post("scores", [])
+
+
+def test_a_server_that_takes_too_long_is_never_reported_as_sent(monkeypatch):
+    def slow(*_, **__):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(export.urllib.request, "urlopen", slow)
+    with pytest.raises(SystemExit, match="part may be missing"):
+        export.Langfuse("http://localhost:3000", "a", "b").post("scores", [])

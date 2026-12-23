@@ -1,0 +1,141 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ recipe_register
+Consultora
+  Que delícia, carne de panela com batata sempre vende bem no almoço! E você já tem tudo em
+  casa, não falta nenhum ingrediente.
+
+  Antes, umas perguntinhas da sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+
+  E quantos minutos você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Consigo usar 1 boca tranquilo, e tenho as 4 bocas funcionando, então sem problema. Mas o
+  tempo é que é o problema: só consigo cozinhar 45 minutos de cada vez, porque tenho que
+  buscar meus netos na escola e não posso deixar panela no fogo sozinha.
+  ⚙ kitchen_confirm ×3
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+Consultora
+  Que bom que você falou do tempo antes de comprar qualquer coisa! A carne precisa de 120
+  minutos no fogo, e não dá para deixar a panela sozinha.
+
+  Uma saída é fazer em etapas: 45 minutos, desliga a panela tampada, e termina quando voltar
+  com os netos. Isso funciona na sua rotina?
+
+  E sobre o fogão: quantas bocas, das 4, você consegue usar ao mesmo tempo num dia de
+  produção?
+
+Dona Maria
+  As 4 bocas funcionam, mas no dia de produção eu uso só 1 mesmo, que é pra não ficar cuidando
+  de duas panelas. Essa de desligar no meio e terminar depois não funciona pra mim não, porque
+  a carne esfria e eu teria que ficar esquentando de novo. Tem como fazer um prato mais
+  rápido, de uns 45 minutos, com o que eu tenho em casa?
+  ⚙ kitchen_confirm, pantry_view, dish_decide, web_search ×3, web_extract,
+    recipe_register ×3
+Consultora
+  Tem sim! Vi uma carne moída com batata que fica pronta em 45 minutos, tudo numa panela só,
+  numa boca:
+  https://saborfacil.com/carne-moida-com-batata
+
+  Ela usa a sua carne moída, batata, tomate, cebola, alho e cheiro-verde. Faltariam 3 itens, e
+  alguns podem ser temperos que você já tem. Rende 4 porções, e o cheiro-verde que coloquei é
+  uma medida aproximada.
+
+  Você gosta de fazer essa carne moída?
+
+  E o gás e a luz dão conta de cozinhar mais do que hoje?
+
+Dona Maria
+  Gosto sim, carne moída com batata eu faço muito! Pode ser uma boa. O gás está cheio e a
+  energia aguenta sem problema, e tenho espaço na geladeira para guardar as porções.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, então essa carne moída dá certinho na sua cozinha!
+
+  Você já tem a carne moída, batata, tomate, cebola, alho, óleo, sal e cheiro-verde. O custo
+  desses ingredientes no prato dá R$ 19,39.
+
+  Faltam extrato de tomate, colorau e pimenta-do-reino.
+
+  Colorau e pimenta-do-reino, você tem em casa?
+
+  Quanto custa o extrato de tomate no seu mercado, e de que tamanho é a embalagem?
+
+Dona Maria
+  Tenho sim, colorau e pimenta-do-reino aqui em casa. Extrato de tomate eu não tenho, então
+  preciso comprar. Acho que no mercado daqui a lata de 340 g custa uns R$ 5,00. Se der certo,
+  pode montar o prato com esse valor.
+  ⚙ pantry_update ×2, purchase_quote, recipe_register
+Consultora
+  Deu certo! Para essa carne moída com batata você só precisa comprar 1 lata de extrato de
+  tomate, por R$ 5,00. Usei 2 colheres de sopa, umas 30 g, então quase toda a lata sobra para
+  outros pratos.
+
+  O custo dos ingredientes fica em R$ 19,83, ou seja, R$ 4,96 por porção. Ela rende 4 porções.
+  Dos seus R$ 80,00 de compras, sobram R$ 75,00.
+
+  Você quer colocar a carne moída com batata no seu cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar a carne moída com batata no cardápio. Essa eu faço muito bem. Só não
+  esquece de deixar claro que rende 4 porções, tá?
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a carne moída com batata está no seu cardápio, e rende 4 porções por panela!
+
+  Para comprar: 1 lata de extrato de tomate, R$ 5,00. Ficam R$ 75,00 livres.
+
+  Cada porção gasta R$ 4,96 de ingredientes. O aplicativo fica com 10% do preço: de cada R$
+  10,00, você recebe R$ 9,00. Abaixo de R$ 5,52 você paga para trabalhar.
+
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 6,65 por porção
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,35 por porção
+  R$ 17,90: você recebe R$ 16,11 e lucra R$ 11,15 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 15,90 combina mais comigo. Pelo que você falou, o lucro de R$ 9,35 por porção
+  ainda ajuda a pagar o gás e a embalagem. Pode colocar nesse preço.
+  ⚙ price_choose, memory
+Consultora
+  A carne moída com batata está no cardápio por R$ 15,90.
+
+  Ela rende 4 porções e você só precisa comprar 1 lata de extrato de tomate, de R$ 5,00. Em
+  cada porção, você recebe R$ 14,31 e lucra R$ 9,35.
+
+  Você entendeu certo: o gás, a embalagem e o seu trabalho saem desses R$ 9,35. Por isso vale
+  anotar quanto você gasta com eles.
+
+  Você ainda tem R$ 75,00 para compras. Quer montar outro prato com o que tem em casa?
+
+Dona Maria
+  Não, por enquanto é só essa mesmo, moça. Essa eu já sei fazer. Obrigada pela ajuda!
+  ⚙ dish_decide
+Consultora
+  De nada, Dona Maria! Foi um prazer ajudar você.
+
+  Fica assim: carne moída com batata a R$ 15,90, com 4 porções por panela. Para comprar, só 1
+  lata de extrato de tomate.
+
+  Quando você fizer, me conta se rendeu mesmo 4 porções e quanto tempo levou. Assim eu acerto
+  o custo com o que aconteceu de verdade.
+
+  Bom trabalho, e um abraço nos netos!
+
+resultado da avaliação: falhou em: saved_facts_match_the_truth, judge:simple_language
+

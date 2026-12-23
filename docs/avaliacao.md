@@ -6,7 +6,7 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.360 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.396 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 16 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3` |
@@ -19,16 +19,16 @@ As três primeiras são determinísticas. A de unidade roda a cada push em [`.gi
 
 | Arquivo | Casos | Assunto |
 |---|---|---|
-| `test_proof.py` | 688 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
-| `test_evals.py` | 163 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
-| `test_grounding.py` | 73 | Receita comparada com a página aberta |
+| `test_proof.py` | 687 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
+| `test_evals.py` | 173 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
+| `test_grounding.py` | 107 | Receita comparada com a página aberta |
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
-| `test_amount_guard.py` | 49 | Valor sem origem, link que não foi aberto, registro de recusas |
-| `test_gate.py` | 52 | O que trava o aceite, incluindo validade de gás e geladeira e o parecido que ela já tem em casa |
+| `test_amount_guard.py` | 65 | Valor sem origem, link que não foi aberto, registro de recusas |
+| `test_gate.py` | 54 | O que trava o aceite, incluindo validade de gás e geladeira e o parecido que ela já tem em casa |
 | `test_verifier.py` | 42 | A segunda leitura: o que ela levanta, o que nunca chega a ela, o que acontece quando falha |
 | `test_evidence.py` | 30 | O que conta como fala dela, incluindo resumo de compactação |
-| `test_pantry.py`, `test_pantry_tools.py` | 40 | Despensa e embalagens |
-| Outros 11 arquivos | 110 | Unidades, texto, preço, orçamento, saldo, estado, planilha |
+| `test_pantry.py`, `test_pantry_tools.py` | 43 | Despensa e embalagens |
+| Outros 13 arquivos | 153 | Unidades, texto, preço, orçamento, saldo, estado, planilha, envio para o Langfuse |
 
 ## Como rodar
 
@@ -66,6 +66,28 @@ chamadas custariam na API, e serve para comparar versões. Todas as rodadas de d
 
 Não mexa no código do plugin enquanto uma bateria roda. O resumo final importa o código de novo, e uma versão diferente da que conversou derruba
 a conversa com um erro que não é do agente.
+
+## Ver as conversas no Langfuse
+
+Opcional. O Langfuse é aberto e roda na própria máquina, sem conta e sem mandar conversa para fora. Precisa do Docker e de uns 2 GB de memória.
+
+```bash
+docker compose -f evals/langfuse/compose.yml --env-file evals/langfuse/local.env up -d
+python -m evals.langfuse_export <pasta da rodada> --name minha-rodada
+# abra http://localhost:3000; o login de teste está em evals/langfuse/local.env
+docker compose -f evals/langfuse/compose.yml --env-file evals/langfuse/local.env down
+```
+
+| Aqui | No Langfuse |
+|---|---|
+| Conversa | Um rastro, com uma geração por resposta e uma observação por ferramenta chamada, com tokens e custo |
+| Checagem em código | Nota `codigo.*` |
+| Resposta do avaliador | Nota `juiz.*` |
+| Cenários e rodada | Conjunto de dados `sabor-cenarios`, e a rodada como experimento |
+
+O envio só lê o que a rodada gravou: não chama modelo e não muda nota. Mandar de novo sobrescreve, e um endereço fora da máquina é recusado sem
+`--allow-remote`. A rodada só mediu a duração de cada resposta, então os horários são reconstruídos e as ferramentas aparecem sem duração.
+A pasta precisa dos `.json` que `evals.run` grava; o repositório guarda as conversas em texto.
 
 ## Como a avaliação de conversas funciona
 
@@ -245,6 +267,7 @@ Uma conversa por cenário, em todas as checagens. Cada linha é um código difer
 | `3b5932a` | 9 de 14 | O agente somou de cabeça, e o aviso pegou |
 | `cd94701` | **12 de 14** | Versão publicada |
 | `d35d1f6` | 26 de 63 | Três conversas em 21 cenários. A linguagem simples reprovou 32 de 42, com o avaliador mais duro |
+| `945333d` | 12 de 23 | Uma conversa em 23 cenários, com os casos difíceis. Sem a linguagem simples, 16 de 23. [Cada falha](../evals/results/casos-dificeis/LEIA-ME.md) |
 | `0faa0b8` | 10 de 21 | Uma conversa em 21 cenários, depois das boas práticas. Sem a linguagem simples, 20 de 21 |
 
 O que cada bateria ensinou está em [decisoes.md](decisoes.md#13-avaliação-com-cliente-simulada).

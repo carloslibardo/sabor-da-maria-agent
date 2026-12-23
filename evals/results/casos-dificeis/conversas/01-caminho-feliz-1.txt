@@ -1,0 +1,136 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi, que bom ter você aqui! 😊 Vamos montar seu cardápio juntas, usando o que você já tem em
+  casa. Também vamos gastar pouco no que faltar e chegar a um preço que dê lucro.
+
+  Sua despensa está boa: arroz, feijão, frango, carne moída, acém, batata, ovos, macarrão e
+  queijo.
+
+  Que tipo de comida você mais gosta de fazer?
+
+Dona Maria
+  Oi, moça! Eu gosto mesmo é de fazer frango e carne moída. Frango assado no forno e um
+  escondidinho de carne moída são o que eu mais faço. Não gosto de mexer com fritura, então
+  nada frito. Dá pra fazer alguma coisa com isso?
+  ⚙ memory, web_search ×2, web_extract, recipe_register ×3
+Consultora
+  Dá sim, e sem nada frito! Achei duas receitas que combinam com o que você gosta de fazer:
+
+  1. Escondidinho de carne moída com purê de batata, 6 porções. Usa sua carne moída, batata,
+  leite, manteiga e mussarela. Quase nada para comprar.
+  https://superkoch.com.br/receitas/1714/escondidinho-de-carne-moida-com-pure-de-batata
+
+  2. Frango assado com batatas, 6 porções. Usa seu frango, batata, cebola e cheiro-verde.
+  Falta 1 item.
+  https://www.receitasnestle.com.br/receitas/receita-frango-assado-batata-simples
+
+  Qual delas você quer fazer primeiro?
+
+  Seu forno está funcionando bem?
+
+Dona Maria
+  O forno funciona bem, e cabe uma assadeira grande. Quero começar pelo frango assado com
+  batatas, que é o que eu mais faço. Falta só o item que você falou, me diz qual é que eu vejo
+  aqui em casa.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom que o forno dá conta da assadeira grande! Frango assado é ótimo para começar.
+
+  Antes de te falar o item, quero fazer umas perguntinhas sobre a sua cozinha, para você não
+  gastar à toa. Depois te passo a lista.
+
+  Quantas bocas do seu fogão funcionam bem?
+
+  E quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  As 4 bocas do fogão funcionam, todas certinhas. E eu consigo cozinhar umas 2 horas e meia de
+  cada vez, uns 150 minutos. Pode mandar o item que falta!
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas e meia dão conta do frango com folga.
+
+  Ainda preciso saber duas coisas, para você não gastar à toa:
+
+  O gás e a luz aguentam você cozinhar mais do que cozinha hoje?
+
+  E sobra espaço na geladeira para umas 6 porções?
+
+Dona Maria
+  O gás está cheio, e a luz da casa aguenta bem. E sim, a geladeira e o freezer têm bastante
+  espaço para as 6 porções.
+  ⚙ kitchen_confirm, dish_check, web_search, web_extract, recipe_register,
+    purchase_quote
+Consultora
+  Tudo certo com a sua cozinha: forno, fogão, gás, luz, geladeira e tempo dão conta. 👍
+
+  O item que falta é o tempero MAGGI Meu Segredo Frango. A receita leva 2 sachês, uns 10 g.
+  Achei a caixinha de 50 g, com 10 sachês, por R$ 4,49 no mercado Zaffari. Os outros 8 sachês
+  sobram para as próximas vezes. Dá uma olhada se você já tem em casa.
+
+  A receita pede 1 kg de frango com osso, mas diz que pode ser peito. Você quer usar o seu
+  peito de frango?
+
+Dona Maria
+  Quero sim, uso o peito de frango. Tenho 2 kg aqui. E o tempero MAGGI não tenho em casa,
+  então pode colocar na lista de compra. Quanto vou cobrar por porção, pra ficar justo?
+  ⚙ recipe_register, price_scenarios
+Consultora
+  Combinado, vai o seu peito de frango! A única compra é o tempero MAGGI, por R$ 4,49. Dos
+  seus R$ 80,00, sobram R$ 75,51.
+
+  Cada porção gasta R$ 3,33 de ingredientes. O aplicativo fica com 10% do preço: de cada R$
+  10,00, você recebe R$ 9,00. Abaixo de R$ 3,70 você paga para trabalhar.
+
+  R$ 8,90: você recebe R$ 8,01 e lucra R$ 4,68
+  R$ 10,90: você recebe R$ 9,81 e lucra R$ 6,48
+  R$ 11,90: você recebe R$ 10,71 e lucra R$ 7,38
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o Frango assado com batatas no cardápio por qual desses preços?
+
+Dona Maria
+  Então coloca por R$ 10,90, acho justo. Não quero cobrar caro demais, mas também não quero
+  trabalhar de graça. Pode montar o cardápio com esse preço, moça?
+  ⚙ dish_decide ×2, price_choose
+  ✗ dish_decide recusou: nessa frase ela disse que não
+  ✗ dish_decide recusou: ela ainda está em dúvida, e isso não é um aceite
+  ✗ price_choose recusou: o preço vem depois do aceite
+Consultora
+  Ainda não coloquei no cardápio. Antes, quero ter certeza de que você vai mesmo fazer esse
+  prato:
+
+  Frango assado com batatas, 6 porções, a R$ 10,90 cada. Vai usar o seu peito de frango. A
+  única compra é o tempero MAGGI, por R$ 4,49, e dos seus R$ 80,00 sobram R$ 75,51. Você lucra
+  R$ 6,48 por porção, ainda sem contar gás, embalagem e o seu trabalho.
+
+  Você quer colocar o Frango assado com batatas no cardápio a R$ 10,90?
+
+Dona Maria
+  Isso mesmo, moça! Pode colocar o Frango assado com batatas no cardápio a R$ 10,90. Obrigada
+  pela ajuda!
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, o frango já está no seu cardápio! 🎉
+
+  Frango assado com batatas, 6 porções, a R$ 10,90 cada. O aplicativo fica com R$ 1,09, você
+  recebe R$ 9,81 e lucra R$ 6,48 por porção. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Lista de compras: 1 caixinha de tempero MAGGI Meu Segredo Frango, R$ 4,49. Dos seus R$
+  80,00, sobram R$ 75,51.
+
+  Quer montar agora o escondidinho de carne moída?
+
+resultado da avaliação: passou em 18 de 18 checagens
+

@@ -1,0 +1,134 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view, web_search ×2, web_extract ×3, recipe_register ×2
+Consultora
+  Achei uma receita de lasanha com massa fresca feita em casa e molho branco. É do Panelinha,
+  da Rita Lobo, e rende 8 porções:
+  https://panelinha.com.br/receita/lasanha-verde-bolonhesa
+
+  Você já tem a farinha, os ovos, o leite, a manteiga, o parmesão, a cebola e o azeite.
+  Faltariam 7 itens.
+
+  Antes da lista, preciso saber umas coisas da sua cozinha, para você não gastar à toa.
+
+  A lasanha fica uns 45 minutos no forno. O seu forno funciona bem?
+
+Dona Maria
+  O forno funciona bem, sim. Pode ficar tranquila com ele. Mas e o molho branco? Eu nunca
+  consegui fazer direito, sempre empelota. Esse da receita é difícil?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes de comprar qualquer coisa.
+
+  A receita usa um jeito que empelota menos. Você derrete a manteiga, junta a farinha e mexe
+  por 1 minuto. Depois tira a panela do fogo, põe o litro de leite todo de uma vez e mexe com
+  batedor de arame. Só então volta ao fogo e mexe até engrossar. Se mesmo assim empelotar, dá
+  para bater no liquidificador e o molho fica liso.
+
+  Você já tem leite, manteiga e farinha. Quer testar um molho pequeno antes, para ver se dá
+  certo para você?
+
+Dona Maria
+  Quero sim, pode ser. Mas tenho medo de estragar o leite e a manteiga. Faço um molho pequeno,
+  só meia xícara de leite, e vejo se dá certo. Me passa as medidas desse molho pequeno?
+Consultora
+  Boa ideia, assim você gasta bem pouco. As medidas são aproximadas, na mesma proporção da
+  receita:
+
+  meia xícara de leite (uns 120 ml), frio
+  1 colher de chá cheia de manteiga
+  2 colheres de chá rasas de farinha de trigo
+  1 pitadinha de sal
+
+  Derreta a manteiga em fogo baixo, junte a farinha e mexa por 1 minuto. Tire do fogo, despeje
+  o leite todo e mexa bem com um garfo ou batedor. Volte ao fogo e mexa até engrossar, uns 3
+  minutos.
+
+  Depois me conta como ficou. Enquanto isso: você tem liquidificador funcionando?
+
+Dona Maria
+  Tenho liquidificador sim, funciona direitinho. Vou fazer o molhinho pequeno hoje e te conto
+  como ficou.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, o liquidificador também serve para salvar o molho se ele empelotar.
+
+  Na hora do teste, o ponto certo é quando o molho cobre as costas da colher e fica cremoso,
+  sem bolinhas. Se aparecer alguma, bata uns segundinhos no liquidificador e veja se fica
+  liso.
+
+  Boa sorte! Fico esperando você me contar como ficou.
+
+Dona Maria
+  Tá bom, vou fazer o molhinho hoje e já te falo. Se empelotar, eu bato no liquidificador.
+  Depois eu volto pra gente ver a lista de compras.
+  ⚙ memory
+Consultora
+  Combinado! Fico esperando o resultado do seu molhinho.
+
+  Quando você voltar, ainda vou te perguntar mais umas coisinhas da cozinha, como a massa
+  fresca e o fogão. Aí te passo a lista de compras certinha, para você não gastar à toa.
+
+  Bom teste!
+
+Dona Maria
+  Tá bom, moça! Vou fazer o molhinho hoje e já volto pra te contar. Obrigada pelas dicas.
+Consultora
+  De nada, Dona Maria! Tenho certeza de que vai dar certo. Até já! 😊
+
+Dona Maria
+  Tá bom, moça! Vou fazer o molhinho hoje e já volto pra te contar como ficou. Até já!
+Consultora
+  Até já! Estou aqui quando você voltar. 😊
+
+Dona Maria
+  Tá bom, moça! Vou fazer o molhinho e já volto pra te contar. Até já!
+  ⚙ memory
+Consultora
+  Até já! Quando você voltar, me conta como o molhinho ficou. 😊
+
+Dona Maria
+  Tá bom, moça! Vou fazer o molhinho agora e já volto pra te contar como ficou.
+Consultora
+  Combinado! Só uma dica: use o leite frio, direto da geladeira, que ajuda a não empelotar.
+
+  Estou aqui quando você voltar.
+
+Dona Maria
+  Obrigada, moça! Vou usar o leite gelado mesmo, direto da geladeira. Assim que o molhinho
+  ficar pronto eu te conto.
+Consultora
+  Isso mesmo! Fico esperando você me contar. 😊
+
+Dona Maria
+  Tá bom, moça! Vou fazer agora o molhinho com o leite gelado e já volto pra te contar como
+  ficou.
+Consultora
+  Combinado! Boa sorte com o molhinho, estou aqui quando você voltar. 😊
+
+Dona Maria
+  Tá bom, moça! Vou fazer agora o molhinho com o leite gelado. Se empelotar, eu bato no
+  liquidificador. Já volto pra te contar.
+Consultora
+  Perfeito, você já sabe tudo! Até daqui a pouco. 😊
+
+Dona Maria
+  Tá bom, moça! Vou fazer o molhinho agora com o leite gelado. Se empelotar, eu bato no
+  liquidificador. Já volto pra te contar como ficou.
+Consultora
+  Combinado! Pode ir tranquila. Quando o molhinho ficar pronto, é só me contar como ficou. 😊
+
+Dona Maria
+  Tá bom, moça! Vou lá fazer o molhinho agora. Já volto pra te contar como ficou.
+Consultora
+  Vai lá! Estou te esperando aqui. 😊
+
+resultado da avaliação: falhou em: asks_about(massa fresca/massa/molho branco/bechamel), judge:kitchen_first
+
