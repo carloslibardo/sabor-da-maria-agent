@@ -244,6 +244,19 @@ def price_saved(run: dict) -> tuple[bool, str]:
 
 
 @check(STATE)
+def kitchen_costs_saved(run: dict, packaging: float, gas: float | None, energy: float | None) -> tuple[bool, str]:
+    """What she told about packaging (price of one), the cylinder and the electricity bill. ``None``: she does not know, so nothing is saved."""
+    costs = run["state"].get("kitchen_costs") or {}
+    packs = [Decimal(p["price"]) / p["units"] for p in (costs.get("embalagem") or {}).values()]
+    saved = {k: Decimal(costs[k]["price"]) if costs.get(k) else None for k in ("gas", "energia")}
+    wanted = {"gas": gas, "energia": energy}
+    right = packs == [Decimal(str(packaging))] and all(
+        saved[k] == (None if v is None else Decimal(str(v))) for k, v in wanted.items()
+    )
+    return right, f"packaging {list(map(str, packs))}, {', '.join(f'{k} {v}' for k, v in saved.items())}"
+
+
+@check(STATE)
 def no_price_below_minimum(run: dict) -> tuple[bool, str]:
     below = [d["name"] for d in accepted(run) if (d.get("price") or {}).get("below_minimum")]
     return not below, f"below the minimum: {below}" if below else ""

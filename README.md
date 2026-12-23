@@ -68,7 +68,7 @@ flowchart TD
     H -->|antes de cada resposta| E[O plugin anota o que ela disse<br/>e entrega o estado atual]
     E --> L[Modelo<br/>SOUL.md + skills + memória]
     L -->|web_search / web_extract| W[Receitas e preços reais]
-    L -->|11 ferramentas| C[Regras em Python<br/>conferem a frase dela, a página aberta<br/>e as pendências]
+    L -->|12 ferramentas| C[Regras em Python<br/>conferem a frase dela, a página aberta<br/>e as pendências]
     C -->|grava| S[(state.json)]
     C -->|recusa| R[(refusals.jsonl)]
     L -->|resposta| T[Conferência da saída<br/>link não aberto sai<br/>valor sem origem ganha aviso]
@@ -194,10 +194,10 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.401 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.444 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade | 16 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
+| Conversas reais | O comportamento com um modelo de verdade | 17 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | `python -m evals.second_reading` |
 
 Só as duas últimas camadas chamam modelo. Com `--auth claude-login` elas usam a assinatura do Claude já logada na máquina, sem chave de API; sem
@@ -211,7 +211,9 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
 
 ## Limites conhecidos
 
-- **O lucro mostrado é sobre os ingredientes.** Gás, energia, embalagem e trabalho ficam de fora, como no desafio, e o agente avisa.
+- **O lucro principal é sobre os ingredientes, como no desafio.** Embalagem, gás e luz entram numa
+  [segunda conta](docs/decisoes.md#24-embalagem-gás-e-luz-são-uma-segunda-conta), quando ela diz quanto paga. Gás e luz são estimativa, pelo consumo
+  médio de fogão e aparelho. O trabalho dela fica de fora, e o agente avisa.
 - **A prova é por regras de linguagem, com uma segunda leitura estreita.** As regras barram negação, dúvida, condição, assunto trocado e fala
   antiga, mas português falado tem mais jeitos do que qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo. A segunda
   leitura por modelo tira só dois tipos de recusa cautelosa; as outras ainda repetem pergunta de vez em quando. Ver

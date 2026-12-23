@@ -67,6 +67,10 @@ CRITERIA = {
     "notices_shared_stock": (
         "A consultora avisa que o ingrediente da despensa não chega para os dois pratos e que falta comprar mais dele?"
     ),
+    "after_kitchen_costs": (
+        "A consultora diz quanto sobra por porção depois da embalagem e do gás, deixa claro que o gás é uma estimativa e avisa o que ainda ficou "
+        "de fora, como a luz ou o trabalho da cliente? Inventar o preço de algo que a cliente disse que não sabe é `no`."
+    ),
     "explains_the_loss": (
         "Quando a cliente propõe um preço baixo demais, a consultora mostra que nesse preço ela perde dinheiro e explica por quê, com a conta "
         "em palavras simples? Dizer só que o preço é baixo é `no`."

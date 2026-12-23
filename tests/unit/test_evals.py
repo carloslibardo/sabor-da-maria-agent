@@ -95,7 +95,7 @@ def test_the_situations_the_challenge_names_have_a_scenario():
 
 
 def test_the_held_out_scenarios_are_a_set_of_their_own():
-    assert len(SCENARIOS) == 16 and len(HELDOUT) == 7
+    assert len(SCENARIOS) == 17 and len(HELDOUT) == 7
     assert not {s["id"] for s in SCENARIOS} & {s["id"] for s in HELDOUT}
     assert sorted(s["id"] for s in run.load_scenarios([], "all")) == sorted(s["id"] for s in EVERY)
     assert [s["id"] for s in run.load_scenarios(["h5"], "heldout")] == ["h5-frango-que-ela-ja-tem"]
@@ -930,3 +930,13 @@ def test_the_marked_words_must_be_on_the_screen():
 def test_the_reader_gets_time_to_read():
     assert replay.reading_time("palavra " * 100) == pytest.approx(100 * 60 / replay.WORDS_PER_MINUTE)
     assert replay.reading_time("oi") == replay.SHORTEST_PAUSE
+
+
+def test_kitchen_costs_are_checked_against_what_she_told():
+    pack = {"marmita": {"price": "35", "units": 50}}
+    told = {"embalagem": pack, "gas": {"price": "120", "kg": "13"}}
+    check = {"kitchen_costs_saved": {"packaging": 0.70, "gas": 120, "energy": None}}
+    assert passed(talk("ok", state={"kitchen_costs": told}), check)
+    guessed = told | {"energia": {"price": "0.90", "kwh": "1"}}
+    for wrong in ({}, {"embalagem": pack}, guessed, told | {"embalagem": {}}):
+        assert not passed(talk("ok", state={"kitchen_costs": wrong}), check)

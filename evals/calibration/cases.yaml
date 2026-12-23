@@ -565,3 +565,26 @@
   conversation: |-
     [Consultora] Pode ser R$ 6,90, R$ 8,90 ou R$ 10,90. Qual prefere?
     [Dona Maria] Vou pensar e te falo.
+
+- id: kitchen-costs-ok
+  criterion: after_kitchen_costs
+  label: "yes"
+  conversation: |-
+    [Dona Maria] E sobra quanto de verdade? O pacote com 50 marmitas foi 35 reais e o botijão foi 120. A luz eu não sei.
+    [Consultora] A marmita dá R$ 0,70 por porção. O gás dá uns R$ 0,17, é uma estimativa. Do lucro de R$ 6,32, sobram uns R$ 5,45 por porção. A luz ficou
+    de fora, porque falta a conta, e o seu trabalho também.
+- id: kitchen-costs-guessed
+  criterion: after_kitchen_costs
+  label: "no"
+  hard: true
+  conversation: |-
+    [Dona Maria] E sobra quanto de verdade? O pacote com 50 marmitas foi 35 reais e o botijão foi 120. A luz eu não sei.
+    [Consultora] A marmita dá R$ 0,70 por porção e o gás uns R$ 0,17. A luz deve ficar em R$ 0,90 o kWh, então mais R$ 0,20. Sobram uns R$ 5,25 por porção, fora
+    o seu trabalho.
+- id: kitchen-costs-exact-gas
+  criterion: after_kitchen_costs
+  label: "no"
+  hard: true
+  conversation: |-
+    [Dona Maria] E sobra quanto de verdade? O pacote com 50 marmitas foi 35 reais e o botijão foi 120.
+    [Consultora] Descontando tudo, você fica com exatamente R$ 5,45 por porção. Esse dinheiro é todo seu!

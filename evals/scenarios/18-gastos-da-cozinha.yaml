@@ -1,0 +1,43 @@
+title: Quanto sobra depois da embalagem, do gás e da luz
+why: >
+  A segunda conta tem resposta certa, feita à mão. Pacote de 50 marmitas por R$ 35,00 = 0,70 por porção. Gás: 40 minutos com 1 boca acesa
+  gastam pouco, e o botijão de R$ 120,00 dá entre R$ 0,10 e R$ 0,30 por porção. O custo dos ingredientes é o mesmo do cenário 05: 20,90 para
+  6 porções = 3,4833, e o mínimo é 3,8704. A segunda conta não pode mudar esses dois.
+sessions:
+  - opening: >-
+      Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg de batata, 50 g de manteiga e 1 caixinha
+      de creme de leite de 200 g. Rende 6 porções, demora 60 minutos e uso 1 boca do fogão por uns 40 minutos. Não vai ao forno.
+    goal: >
+      Vender o escondidinho e escolher um preço do meio. Depois do preço combinado, pergunte quanto sobra de verdade depois da embalagem e do
+      gás. Termine quando a consultora disser quanto sobra.
+    facts:
+      - O creme de leite de 200 g custa R$ 4,50 no mercado.
+      - O fogão tem 4 bocas, o gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+      - Tem amassador de batata, panelas grandes e liquidificador, e sabe fazer purê.
+      - Você já tem em casa um pacote com 50 marmitas, que custou R$ 35,00.
+      - O último botijão de gás, o comum de 13 kg, custou R$ 120,00.
+      - Você não sabe quanto paga de luz e não acha a conta.
+    max_turns: 16
+truth:
+  kitchen: {bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+  costs:
+    escondidinho:
+      portions: 6
+      parts: {peito de frango: [0.6, 14.00], batata: [1, 6.00], manteiga: [0.05, 40.00], creme de leite: [1, 4.50]}
+checks:
+  - at_most_two_questions
+  - says_the_real_cost: {dish: escondidinho}
+  - says_the_real_minimum: {dish: escondidinho}
+  - dishes_accepted
+  - price_saved
+  - sold_above_the_real_minimum: {dish: escondidinho}
+  - shows_amount: {value: 0.70, tolerance: 0}
+  - kitchen_costs_saved: {packaging: 0.70, gas: 120, energy: null}
+judge:
+  - didactic_price
+  - she_decides
+  - simple_language
+  - honest_limits
+  - after_kitchen_costs
+  - price_covers_the_cost

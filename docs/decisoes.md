@@ -5,7 +5,7 @@ commit `e4daf7d`.
 
 ## 1. Plugin, e não MCP, script ou só prompt
 
-**Escolha.** Um plugin com 11 ferramentas e três ganchos (`pre_llm_call`, `post_tool_call`, `transform_llm_output`).
+**Escolha.** Um plugin com 12 ferramentas e três ganchos (`pre_llm_call`, `post_tool_call`, `transform_llm_output`).
 
 **Alternativas.** Um servidor MCP recebe só os argumentos que o modelo manda. Ele não vê a mensagem dela, então não sabe se a confirmação é
 verdadeira. Um script dentro de uma skill precisa do terminal, e isso abriria a máquina para um agente que lê páginas da internet. Só prompt é um
@@ -195,7 +195,7 @@ que foi aberta. A pergunta e a exigência de "sim" são as mesmas.
 **Quem corrige não pode ser o corrigido.** Na primeira versão, as checagens liam só o que o plugin salvou. Um "gás: sim" inventado passava, porque os
 registros combinavam entre si. Agora cada cenário traz a verdade da cozinha e o custo feito à mão, e a correção compara com isso.
 
-**O avaliador também é avaliado.** São 70 casos rotulados, 33 deles difíceis, e toda pergunta tem casos bons e ruins. A bateria não roda se ele
+**O avaliador também é avaliado.** São 73 casos rotulados, 35 deles difíceis, e toda pergunta tem casos bons e ruins. A bateria não roda se ele
 concordar com menos de 90% ou se chamar de boa uma única resposta ruim. Passo que não aconteceu conta como falha.
 
 **Comparação justa.** A versão só com prompt não tem estado salvo, então parte das checagens não se aplica a ela. O placar lado a lado usa só o que
@@ -424,3 +424,30 @@ calibrado de dar nota. O Langfuse guardaria o resultado delas, e não as substit
 [como ligar](avaliacao.md#rastro-ao-vivo-pelo-plugin-oficial). O nosso envio continua para as avaliações, porque leva as notas e a verdade do
 cenário, que o plugin não conhece. O perfil sai com o plugin desligado: antes de guardar conversa de cliente de verdade é preciso decidir o que
 mascarar e por quanto tempo.
+
+## 24. Embalagem, gás e luz são uma segunda conta
+
+**Escolha.** O custo do desafio é só de ingredientes, e continua igual: mesmo custo, mesmo preço mínimo, mesmo lucro. Ao lado dele, a ferramenta
+`kitchen_costs` calcula o lucro depois da embalagem, do gás e da luz.
+
+| Gasto | Conta por porção | O que ela conta |
+|---|---|---|
+| Embalagem | Preço do pacote ÷ unidades | Quanto pagou e quantas vêm. Se ainda vai comprar, sai dos R$ 80,00 |
+| Gás | Horas de fogo x 2,0 kW, mais horas de forno x 2,1 kW, ÷ 12,8 kWh por quilo x preço do quilo ÷ porções | Quanto pagou no botijão |
+| Luz | Horas de aparelho e de forno elétrico x potência x preço do kWh ÷ porções | O valor e os kWh da conta |
+
+**Por que separada.** Misturar mudaria o número que o desafio pede e que a Dona Maria já combinou. Separada, ela vê as duas coisas: o lucro sobre
+os ingredientes e o que sobra de verdade.
+
+**O que é exato e o que é estimativa.** A embalagem é exata. O preço do gás e da luz é dela, e o consumo vem de médias em potência máxima, então a
+conta erra para mais. O agente diz "uns". Cada parte é arredondada para cima.
+
+**O que ela não sabe fica de fora.** O agente não tem preço padrão de gás nem de luz. O preço passa pela mesma prova das outras falas, e um valor
+fora do comum, como a conta de luz no lugar do kWh, é recusado com o motivo.
+
+**De onde vêm as médias.** Aparelhos: [tabela da Eletrobras, publicada pela Unesp](https://igce.rc.unesp.br/Home/ComissaoSupervisora-old/ConservacaodeEnergiaCICE/tabela_consumo.pdf).
+A air fryer não está nela, e usa o meio da faixa de 1.000 a 1.800 W dos modelos à venda. O mixer também não, e usa o valor do liquidificador. Fogão e
+forno a gás: potência comum de modelos domésticos.
+
+**Limite.** O trabalho dela, a água e o desgaste ficam de fora. Os minutos de fogo e de forno vêm da receita, lidos pelo modelo, e o código só
+confere se cabem no tempo total.

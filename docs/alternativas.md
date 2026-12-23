@@ -33,7 +33,7 @@ preço mínimo em 2 de 7. Em uma conversa, deixou ela começar uma produção di
 
 ## 2. Servidor MCP
 
-As mesmas 11 ferramentas atrás de um servidor MCP, que serviria a qualquer agente.
+As mesmas 12 ferramentas atrás de um servidor MCP, que serviria a qualquer agente.
 
 **Compra.** Portabilidade. O pacote `sabor/` já não depende do Hermes, então a troca é só do adaptador.
 
@@ -181,7 +181,7 @@ para quando houver uso real.
 |---|---|---|
 | Cliente simulada com fatos escondidos | Sim, `evals/persona.py` | Não tem. Seria escrita do mesmo jeito |
 | Checagem em código contra a verdade do cenário e o estado salvo | Sim, `evals/graders.py` | Não tem. Recebe a nota pronta |
-| Avaliador por modelo, barrado se não passar na calibração | Sim, `evals/judge.py`, 70 casos | Tem avaliador por modelo. A trava de calibração seria nossa |
+| Avaliador por modelo, barrado se não passar na calibração | Sim, `evals/judge.py`, 73 casos | Tem avaliador por modelo. A trava de calibração seria nossa |
 | Comparação com a versão só com prompt | Sim, `--variant baseline` | Compara rodadas, se alguém mandar as duas |
 | Ver a conversa chamada por chamada | Arquivo JSON e `evals.replay` | **Melhor**: árvore de chamadas na tela |
 | Histórico de rodadas | Pastas em `evals/results/` | **Melhor**: gráfico ao longo do tempo |
