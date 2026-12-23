@@ -111,6 +111,11 @@ class Evidence:
         talk = self._talk(session_id)
         return "\n".join(talk.messages) if talk else ""
 
+    def exchanges(self, session_id: str | None) -> list[tuple[str, str]]:
+        """What the agent wrote before each message of hers, and the message."""
+        talk = self._talk(session_id)
+        return list(zip(talk.asked, talk.messages, strict=True)) if talk else []
+
     def _talk(self, session_id: str | None) -> Conversation | None:
         """A conversation without an id is nobody's: her words are never looked up there."""
         if not session_id:

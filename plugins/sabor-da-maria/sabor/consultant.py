@@ -485,7 +485,8 @@ class Consultant:
         if not size:
             raise SaborError(f"não entendi a embalagem de {name}", "use g, kg, ml, L ou un")
         heard = self._require_quote(session, item.get("quote", "")) if source == "maria" else None
-        if heard:
+        weighed_yes = heard and item.get("by_weight") and weighed.agreed(heard, price, size[0].quantity, size[1])
+        if heard and not weighed_yes:
             self._accept_proof(proof.said_price(heard, price))
         page = self._page(item.get("url", ""))["text"] if source == "web" else ""
         if source == "web" and price not in money_in(page):
@@ -530,9 +531,10 @@ class Consultant:
             raise SaborError("envie só o menor e o maior pacote", "pack_sizes tem um ou dois números")
         text = page
         if heard:
-            text = self.evidence.everything(session)  # the sizes may come in another message
-            self._accept_proof(weighed.said_by_weight(heard, price, *size, sizes, text, name, others))
-            text += "\n" + heard.asked
+            talk = self.evidence.exchanges(session)
+            self._accept_proof(weighed.said_per(heard, price, *size, talk[heard.index + 1 :]))
+            self._accept_proof(weighed.said_how_sold(talk, heard.index, *size, sizes, name, others))
+            text = "\n".join([*(said for _, said in talk), heard.asked])  # the sizes may come in another message
         elif page:
             self._accept_proof(weighed.shown_by_weight(page, price, *size, sizes))
         kept = {"smallest": str(min(sizes)), "largest": str(max(sizes))} if sizes else {}

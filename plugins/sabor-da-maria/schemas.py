@@ -172,7 +172,7 @@ TOOLS = [
                                 "type": "boolean",
                                 "description": (
                                     "True when the price is for each kilo or litre and she can buy less, e.g. '100 reais o kg' is price 100, "
-                                    "pack_quantity 1, pack_unit 'kg'. A closed package of 1 kg is not by weight."
+                                    "pack_quantity 1, pack_unit 'kg'. Needs pack_sizes, or her word that she can buy less. A closed package of 1 kg is not by weight."
                                 ),
                             },
                             "pack_sizes": {

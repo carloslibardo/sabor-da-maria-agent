@@ -15,10 +15,19 @@ from sabor.ledger import Ledger, Need, Offer
 from sabor.proof import Heard
 
 D = Decimal
+KILO = (D(1000), "g")
 
 
 def heard(words, asked=""):
     return Heard("s1", 0, words, words, asked)
+
+
+def refused(words, price, asked="", later=(), sizes=(), size=KILO, **names):
+    """The whole rule: the price is for a kilo, and she can buy less than that. ``later`` has her next messages, or (question, answer)."""
+    after = [m if isinstance(m, tuple) else ("", m) for m in later]
+    return weighed.said_per(heard(words, asked), D(price), *size, after) or weighed.said_how_sold(
+        [(asked, words), *after], 0, *size, [D(s) for s in sizes], **names
+    )
 
 
 HER_WORDS = "100 reais o kg, tem pacotes diversos de 150 a 300g"
@@ -113,7 +122,7 @@ def test_a_closed_package_over_the_budget_says_why(carbonara):
 
 def test_nothing_to_buy_is_told_before_the_kitchen_is_confirmed(table):
     table.escondidinho()
-    table.says("o creme de leite é 20 reais o quilo")
+    table.says("o creme de leite é 20 reais o quilo, vende por peso")
     item = {"ingredient": "creme de leite", "pack_quantity": 1, "pack_unit": "kg", "price": 20, "source": "maria"}
     result = table.agent.purchase_quote("s1", [{**item, "quote": "20 reais o quilo", "by_weight": True}])
     assert "compra" not in result["precos_guardados"][0]
@@ -188,7 +197,7 @@ def test_a_purchase_by_weight_stays_paid_when_she_counts_more_at_home(carbonara)
     ],
 )
 def test_her_words_give_a_price_by_weight(words, price, size):
-    assert weighed.said_by_weight(heard(words), D(price), D(size[0]), size[1]) is None
+    assert weighed.said_per(heard(words), D(price), D(size[0]), size[1]) is None
 
 
 @pytest.mark.parametrize(
@@ -207,18 +216,17 @@ def test_her_words_give_a_price_by_weight(words, price, size):
     ],
 )
 def test_other_prices_are_not_by_weight(words, price, size):
-    assert weighed.said_by_weight(heard(words), D(price), D(size[0]), size[1])
+    assert refused(words, price, size=(D(size[0]), size[1]))
 
 
 def test_the_sizes_she_told_are_asked_of_the_model_and_not_of_her():
-    refusal = weighed.said_by_weight(heard(HER_WORDS), D(100), D(1000), "g")
-    assert refusal.fix == "envie pack_sizes [150, 300]"
-    assert weighed.said_by_weight(heard(HER_WORDS), D(100), D(1000), "g", [D(150), D(300)]) is None
+    assert refused(HER_WORDS, 100).fix == "envie pack_sizes [150, 300]"
+    assert refused(HER_WORDS, 100, sizes=[150, 300]) is None
 
 
 def test_a_yes_to_the_price_per_kilo_counts():
     asked = "O parmesão custa R$ 100,00 o quilo. É isso?"
-    assert weighed.said_by_weight(heard("isso", asked), D(100), D(1000), "g") is None
+    assert weighed.said_per(heard("isso", asked), D(100), D(1000), "g") is None
 
 
 def test_the_tool_refuses_what_she_did_not_say(carbonara):
@@ -251,7 +259,7 @@ def test_a_page_must_show_the_price_per_kilo(carbonara):
     carbonara.opens("https://mercado.com/a", "Parmesão pacote R$ 89,90")
     with pytest.raises(SaborError, match="não mostra"):
         carbonara.agent.purchase_quote("s1", [{**item, "url": "https://mercado.com/a", "by_weight": True}])
-    carbonara.opens("https://mercado.com/b", "Frango inteiro R$ 12,90\nParmesão\nR$ 89,90/kg")
+    carbonara.opens("https://mercado.com/b", "Frango R$ 12,90\nParmesão fracionado\nR$ 89,90/kg")
     result = carbonara.agent.purchase_quote("s1", [{**item, "url": "https://mercado.com/b", "by_weight": True}])
     assert result["precos_guardados"][0]["preco"] == "R$ 89,90 o quilo"
 

@@ -114,13 +114,15 @@ o próximo prato.
 calcula a compra: o que falta, ou o menor pacote quando falta menos que isso. Sem tamanho informado, a compra mínima é de 50 g. O total é aproximado,
 porque o pacote pesado na loja nunca tem o peso exato.
 
-Ler um pacote fechado como preço por quilo esconderia gasto. Dois revisores independentes acharam mais de dez jeitos de isso acontecer na primeira
-versão, como "100 reais o kg. Só vende o pacote fechado". Hoje `weighed.py` lê a frase em ordem e, na dúvida, recusa:
+Ler um pacote fechado como preço por quilo esconderia gasto: "100 reais o kg. Só vende o pacote fechado" viraria R$ 15,00. As duas primeiras
+versões procuravam palavras como "fechado" e "inteiro", e cada revisão achou outras: "vem a peça toda", "menos que isso não vende". Essa lista não
+acaba, então `weighed.py` pede o contrário. A compra no peso só vale com uma prova:
 
-- "o quilo" precisa estar ligado àquele preço, e não ao de outro item;
-- se ela falou de pacote com tamanho, o tamanho tem de vir junto, em gramas ou ml;
-- se ela disse que só vende fechado, também em uma mensagem posterior, não é compra no peso;
-- em página, "R$ 89,90/kg" ao lado de um pacote de 5 kg só compara preços, e não vende 150 g.
+- os tamanhos dos pacotes, em gramas ou ml, que ela ou a página informou; ou
+- a palavra dela de que dá para comprar menos, como "pesa na hora" ou um "sim" para "Dá para comprar menos de 1 kg?".
+
+Sem prova, a ferramenta recusa e entrega essa pergunta pronta, de sim ou não. O custo é uma pergunta a mais quando ela diz só "100 reais o kg".
+Preço por 100 g dispensa a pergunta, porque é assim que o balcão vende. "O quilo" ainda precisa estar ligado àquele preço, e não ao de outro item.
 
 **Detalhe.** O custo por porção é arredondado para cima, para que "lucro zero" nunca esconda prejuízo.
 
