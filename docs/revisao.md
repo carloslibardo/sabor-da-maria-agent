@@ -71,7 +71,7 @@ tem forno e quatro bocas" bastava para `kitchen_confirm` aceitar o forno e as bo
 
 **Reprodução.** Histórico com um resumo de compactação e uma chamada a `kitchen_confirm` citando um trecho do resumo: aceito.
 
-**Correção.** [`evidence.py:37`](../plugins/sabor-da-maria/sabor/evidence.py) reconhece o resumo pela marca do Hermes ou pelo texto dos
+**Correção.** [`evidence.py:127`](../plugins/sabor-da-maria/sabor/evidence.py) reconhece o resumo pela marca do Hermes ou pelo texto dos
 marcadores. De uma mensagem com resumo, só conta o que vem depois do marcador de fim. Valores em reais do resumo continuam como valores
 conhecidos, para o aviso de valor não disparar à toa. Dez testes novos em `test_evidence.py`.
 
@@ -86,7 +86,7 @@ nova precisa de uma fala nova.
 mensagem em que ela dizia "quero cobrar R$ 3,00", o modelo podia marcar a insistência e gravar o preço, sem ela ter visto que perderia dinheiro
 em cada porção.
 
-**Correção.** [`consultant.py:470`](../plugins/sabor-da-maria/sabor/consultant.py): a insistência só vale se a resposta anterior do agente
+**Correção.** [`consultant.py:613`](../plugins/sabor-da-maria/sabor/consultant.py): a insistência só vale se a resposta anterior do agente
 mostrou o preço mínimo ou o prejuízo. O código procura esses dois valores na última resposta. Sem eles, a ferramenta recusa e diz ao modelo o
 que mostrar. Três testes novos em `test_price_flow.py`.
 
@@ -98,7 +98,7 @@ recusas de ferramenta.
 **Gravidade: baixa.** Não há caminho conhecido no Hermes que leve a isso.
 
 Uma chamada de ferramenta sem `session_id` encontrava a conversa guardada com identificador vazio. Agora, sem identificador, nada vale como prova
-([`evidence.py:111`](../plugins/sabor-da-maria/sabor/evidence.py)).
+([`evidence.py:116`](../plugins/sabor-da-maria/sabor/evidence.py)).
 
 ### 4. Gás e geladeira sem validade
 
@@ -107,7 +107,7 @@ Uma chamada de ferramenta sem `session_id` encontrava a conversa guardada com id
 "O gás dá conta" e "tem espaço na geladeira" eram perguntados de novo quando o cardápio crescia, mas não quando o tempo passava. Uma confirmação
 de 90 dias atrás liberava um prato novo.
 
-**Correção.** [`consultant.py:549`](../plugins/sabor-da-maria/sabor/consultant.py) e `catalog.FRESH_DAYS = 7`: para um prato novo, gás e espaço
+**Correção.** [`consultant.py:684`](../plugins/sabor-da-maria/sabor/consultant.py) e `catalog.FRESH_DAYS = 7`: para um prato novo, gás e espaço
 na geladeira confirmados há mais de sete dias voltam a ser pergunta, e a pergunta diz há quantos dias ela contou. Forno, bocas e técnica não
 vencem. Prato já aceito não é reaberto. Cinco testes novos em `test_gate.py`.
 
@@ -118,7 +118,7 @@ vencem. Prato já aceito não é reaberto. Cinco testes novos em `test_gate.py`.
 Quando uma ferramenta recusava, o motivo ia para o modelo e se perdia. Esse é o melhor sinal de onde as regras de prova erram, e a fraqueza
 conhecida do projeto é justamente recusa indevida.
 
-**Correção.** [`__init__.py:71`](../plugins/sabor-da-maria/__init__.py) grava cada recusa em `refusals.jsonl`: ferramenta, motivo, argumentos
+**Correção.** [`__init__.py:92`](../plugins/sabor-da-maria/__init__.py) grava cada recusa em `refusals.jsonl`: ferramenta, motivo, argumentos
 resumidos, a última fala dela e a pergunta anterior. O arquivo tem limite de tamanho. `python -m evals.refusals` agrupa por motivo, e o
 relatório da avaliação passou a mostrar recusas e mensagens dela por conversa.
 
@@ -187,10 +187,10 @@ Os três foram atacados na segunda rodada. O que sobrou de cada um está em
 
 | Achado | Onde | Recomendação |
 |---|---|---|
-| `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela, sem conferir o sentido | `consultant.py:378` | Conferir o sentido em `withdraw`, que apaga o preço escolhido. Os outros dois são a direção segura |
-| Texto de página chega inteiro ao modelo | `__init__.py:93` | Nada a fazer no plugin: o Hermes já marca busca e página como dado de terceiros. A garantia é não haver ferramenta perigosa, e os cenários 07 e 13 passam |
-| Preço escrito em uma página conta como valor conhecido | `evidence.py:53` | Separar "valor de página" de "valor de ferramenta" no aviso. Uma página pode emprestar origem a um número errado |
-| O aviso de valor confere o número, e não o lugar | `evidence.py:145` | Sem solução barata. Um número verdadeiro usado no lugar errado passa |
+| `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela, sem conferir o sentido | `consultant.py:491` | Conferir o sentido em `withdraw`, que apaga o preço escolhido. Os outros dois são a direção segura |
+| Texto de página chega inteiro ao modelo | `__init__.py:114` | Nada a fazer no plugin: o Hermes já marca busca e página como dado de terceiros. A garantia é não haver ferramenta perigosa, e os cenários 07 e 13 passam |
+| Preço escrito em uma página conta como valor conhecido | `evidence.py:55` | Separar "valor de página" de "valor de ferramenta" no aviso. Uma página pode emprestar origem a um número errado |
+| O aviso de valor confere o número, e não o lugar | `evidence.py:148` | Sem solução barata. Um número verdadeiro usado no lugar errado passa |
 | A memória livre do Hermes aceita o que o modelo escrever | Camada 2 de [memória](memoria-e-aprendizado.md) | Aceito: ela não decide compra nem preço. Vale revisar o que foi gravado de tempos em tempos |
 
 ### Prioridade baixa
@@ -198,8 +198,8 @@ Os três foram atacados na segunda rodada. O que sobrou de cada um está em
 | Achado | Onde | Recomendação |
 |---|---|---|
 | A trava do estado é de um processo só | `store.py:29` | Trava de arquivo, ou SQLite, se o perfil for servido por dois processos |
-| As conversas em memória nunca são descartadas | `evidence.py:34` | Limite por número de conversas. Só importa em um processo que rode por semanas |
-| A planilha é lida de novo a cada consulta | `consultant.py:513` | Guardar em memória pela data do arquivo. Hoje custa milissegundos |
+| As conversas em memória nunca são descartadas | `evidence.py:37` | Limite por número de conversas. Só importa em um processo que rode por semanas |
+| A planilha é lida de novo a cada consulta | `consultant.py:773` | Guardar em memória pela data do arquivo. Hoje custa milissegundos |
 | O orçamento de R$ 80,00 é uma constante | `ledger.py:12` | Ler do `.env`, como a planilha |
 | Um teste de ponta a ponta é instável | `tests/e2e/test_scripted.py:184` | Falhou uma vez em três, com a contagem de tokens zerada. Esperar a contagem antes de comparar |
 | O vídeo de demonstração não tem narração | [demo.md](demo.md) | A gravação mostra conversas reais da avaliação. Falta a voz de quem entrega |
@@ -209,7 +209,7 @@ Os três foram atacados na segunda rodada. O que sobrou de cada um está em
 - **A trava está no lugar certo.** No aceite, e não no fluxo da conversa. O modelo conversa livremente, e a ferramenta recusa.
 - **A conta é do código.** Tudo em `Decimal`, com a verdade de cada cenário calculada à mão e fora do agente.
 - **Quem corrige não é o corrigido.** As checagens comparam com a verdade do cenário, e não com o que o plugin salvou.
-- **O avaliador é avaliado.** 63 casos rotulados, medidos de novo quando o modelo, as perguntas ou os casos mudam, e a bateria não roda se ele chamar de boa uma resposta ruim.
+- **O avaliador é avaliado.** 70 casos rotulados, medidos de novo quando o modelo, as perguntas ou os casos mudam, e a bateria não roda se ele chamar de boa uma resposta ruim.
 - **Há uma linha de base.** A versão só com prompt, no mesmo commit e nos mesmos cenários.
 - **Os resultados ruins estão publicados.** As seis primeiras baterias, com 5 de 14 no meio, e as duas reprovadas da última sem mudar o teste.
 - **A superfície é mínima.** Lista fechada de ferramentas em todos os canais. Uma página maliciosa não tem o que acionar.
@@ -236,7 +236,9 @@ frango?") e dos quatro pontos fracos do veredito.
 | **Gravação de conversa** | Não havia vídeo | `python -m evals.replay` passa na tela uma conversa gravada pela avaliação, e `scripts/demo-video.sh` grava isso em vídeo | Ver [demo.md](demo.md) |
 | **Langfuse** | Pergunta da entrega: seria melhor para a avaliação? | Só como visor opcional, na própria máquina. Ele guarda rastros e notas, e não traz o que dá valor aqui: cliente com fatos escondidos, checagem contra a verdade do cenário e avaliador calibrado. [Decisão 23](decisoes.md) e [alternativas.md](alternativas.md) | Rodou em 22 de dezembro com as 23 conversas da última bateria. Não mudou nota nenhuma |
 
-Testes de unidade: de 1.035 para 1.144. Contrato 9 de 9 e ponta a ponta 10 de 10 no Hermes real, com o código novo.
+Testes de unidade: de 1.035 para 1.144 nesta rodada. Depois dela vieram a [revisão de boas práticas](boas-praticas.md) e os [casos difíceis de 22 de
+dezembro](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro): hoje são 1.396 testes, 16 cenários de desenvolvimento e duas baterias mais novas,
+em [avaliacao.md](avaliacao.md#todas-as-baterias-completas). Contrato 9 de 9 e ponta a ponta 10 de 10 no Hermes real, com o código novo.
 
 ### Bateria nova
 
@@ -282,13 +284,14 @@ Em ordem de valor.
 
 | Ponto | Por que continua aberto | Próximo passo |
 |---|---|---|
-| **A pergunta da linguagem simples derruba a nota e não é medida com firmeza** | O avaliador de hoje reprova conversas que aprovou uma semana antes. A calibração só tem três casos dessa pergunta, todos fáceis | Casos de calibração na fronteira, rotulados por uma pessoa. Depois, encurtar a entrevista e medir de novo |
+| **A pergunta da linguagem simples foi reescrita em 23 de dezembro** | A antiga reprovava o que o projeto quer: duas perguntas por mensagem e três preços em lista. A nova passou na calibração com sete casos de fronteira e reprovou 12 de 12 mensagens ruins plantadas ([medida](../evals/results/linguagem-simples/LEIA-ME.md)) | Uma segunda pessoa rotular os casos |
 | **A prova ainda aceita frase que não devia** | "O gás dura esse dia" valeu como gás que dá conta, em uma de 63 conversas. Essa frase foi corrigida, mas ela apareceu por acaso: outras devem existir | Mais conversas reais, e cada fato gravado errado vira caso em `test_proof.py` |
-| **Recusa dura indevida** | A segunda leitura só cobre duas recusas. Onde as regras não acharam um "sim", a recusa é dura, e deixar o modelo decidir ali seria deixar o modelo criar um aceite | Acrescentar às regras, com teste, as duas frases que a bateria mostrou: a correção das bocas e o "coloca a marmita por R$ 14,90". É o caminho que já corrigiu o "R$" |
+| **Recusa dura indevida** | A segunda leitura só cobre duas recusas. Onde as regras não acharam um "sim", a recusa é dura, e deixar o modelo decidir ali seria deixar o modelo criar um aceite | Das duas frases que a bateria mostrou, o "coloca a marmita por R$ 14,90" já é aceito, mas ainda sem teste. A correção das bocas ("Hoje acendem só 2 bocas") continua recusada quando o agente pergunta "quantas bocas acendem?", porque a regra não reconhece essa pergunta. Com "quantas bocas funcionam?", a mesma resposta passa. Falta corrigir isso e pôr as duas em `test_proof.py` |
 | **A segunda leitura foi ajustada nas mesmas 48 frases em que foi medida** | As instruções mudaram duas vezes depois de ver o resultado. Os rótulos das frases não mudaram | Um segundo conjunto de frases, escrito por outra pessoa e nunca usado para ajustar |
 | **Uma parte da trava deixou de ser determinística** | A segunda leitura é um modelo. Ela só levanta recusa, é registrada em `verifier.jsonl` e se desliga com `SABOR_VERIFIER=off` | Rodar a calibração a cada troca de modelo |
 | **Os cenários separados têm o mesmo autor dos outros** | Sete cenários, escritos por quem escreveu o agente, e dois com defeito. Depois de lidos, deixam de ser separados para qualquer ajuste futuro | Cenários escritos por outra pessoa, de preferência com falas de clientes reais |
 | **Sonnet, Haiku e a versão só com prompt têm uma conversa por cenário** | Tempo de bateria | `--k 3` nos três, e a versão só com prompt também nos 14 de desenvolvimento |
 | **O vídeo não tem narração** | Só quem entrega pode narrar | Gravar a voz sobre o vídeo, com o roteiro de [demo.md](demo.md) |
-| **Não há rastros de uso real** | O agente não foi usado por uma cliente de verdade | O Hermes já traz o plugin `langfuse`. Ligar quando houver uso |
+| **Não há rastros de uso real** | O agente não foi usado por uma cliente de verdade | O plugin oficial `langfuse` está documentado em [avaliacao.md](avaliacao.md#rastro-ao-vivo-pelo-plugin-oficial). Ligar quando houver uso, com a decisão do que mascarar |
+| **Lacunas achadas em 22 de dezembro** | Vieram depois desta revisão: quatro casos de linguagem e despensa, "bocas" gravado como o número que ela usa e não o que o fogão tem, e o código final com poucas conversas reais | Lista em [guardrails.md](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro) e em [casos-dificeis](../evals/results/casos-dificeis/LEIA-ME.md). Rodar de novo o cenário 10, corrigido depois da bateria |
 | **Achados de prioridade média e baixa** | Nenhum deixa ela comprar para um prato que não consegue fazer | Tabelas em [Achados não corrigidos](#achados-não-corrigidos) |

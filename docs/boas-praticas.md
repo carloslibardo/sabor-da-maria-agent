@@ -20,6 +20,7 @@ perfil instalado ou rodando o código.
 | **O aprendizado era o primeiro a ser cortado** | Com muitos pratos em conversa, o resumo passava do limite e perdia a cozinha, os recusados e os aprendizados | Os pratos em conversa vão para o fim |
 | **O tempo real se perdia** | "Levou 100 minutos" era gravado e não voltava na conversa seguinte | Entra em "Aprendizados" |
 | **Nome de ferramenta na conversa dela** | No Telegram e no WhatsApp, o padrão do Hermes mostra cada ferramenta e "Memory updated" | Desligado em `display` |
+| **Raciocínio do modelo no terminal** | O Hermes mostra por padrão o que o modelo pensa, em inglês, antes de cada resposta. Achado depois desta revisão | `display.show_reasoning: false` |
 | **Instalação de versão não testada** | O instalador traz a versão mais nova. Se o plugin não carregasse, a conversa abriria sem nenhuma trava | `hermes_requires`, e o README instala o commit testado |
 | **`scripts/contract.sh` falhava** | Procurava o Hermes numa pasta que o instalador não usa | Usa a pasta padrão |
 
@@ -54,7 +55,7 @@ perfil instalado ou rodando o código.
 | Sugestão | Por que não |
 |---|---|
 | Aprovar cada escrita de memória | O pedido de aprovação apareceria para a Dona Maria |
-| `/learn`, pacotes de skills, arquivos `references/` | Quatro roteiros de 370 a 680 palavras. Não há o que dividir |
+| `/learn`, pacotes de skills, arquivos `references/` | Quatro roteiros de 440 a 710 palavras. Não há o que dividir |
 | Time de agentes | Ver a decisão de um agente só |
 | Modelo mais barato para tarefas de apoio | São poucas chamadas, e um segundo fornecedor pediria outra chave |
 

@@ -29,8 +29,8 @@ Rodado com `python -m evals.second_reading --auth claude-login`, ou seja, pela a
 - Uma chamada por frase. Modelo não responde sempre igual, e uma frase que passou uma vez pode falhar em outra.
 - A medida usa `claude -p` com a mesma instrução e o mesmo formato de saída. No agente a chamada passa pelo `ctx.llm.complete_structured` do
   Hermes. O modelo e o texto são os mesmos, o caminho não.
-- Das 30 frases que têm de ficar recusadas, as regras de hoje mandam 12 ao leitor. As outras 18 as regras recusam sozinhas, e o leitor nem
-  é chamado. O risco real está nessas 12.
+- Das 30 frases que têm de ficar recusadas, as regras de hoje (22 de dezembro) mandam 11 ao leitor. As outras 19 as regras recusam sozinhas, e
+  o leitor nem é chamado. O risco real está nessas 11.
 - Dos 18 sins de verdade, as regras aceitam 4 sozinhas, mandam 11 ao leitor e recusam 3 sem chance de segunda leitura: "sim, combinado, é a
   cara do almoço de domingo aqui em casa", "Funciona sim, só que é a gás, não é elétrico" e "Tenho, ganhei no Natal, mas confesso que uso
   mais o forno. Funciona direitinho". Essas três continuam sendo recusa indevida.

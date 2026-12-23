@@ -51,7 +51,8 @@ o plugin que os autores do Hermes publicam, que conversa com o Claude Code ofici
 depois `model.provider: claude-subscription-directsdk-experimental` no `config.yaml` do perfil. Numa máquina sem login, ponha o token de
 `claude setup-token` em `CLAUDE_CODE_OAUTH_TOKEN` no `.env`.
 
-O modelo é o `claude-opus-5-5`, e uma conversa inteira custou em média US$ 0,44 na API. Para trocar, mude `model.default` no `config.yaml` do perfil.
+O modelo é o `claude-opus-5-5`, e uma conversa inteira custou em média US$ 0,39 em preço de API na bateria mais nova, de 22 de dezembro, e US$ 0,44 na
+de 20 de dezembro. Para trocar, mude `model.default` no `config.yaml` do perfil.
 
 A busca na internet funciona sem outra chave. Para usar outra planilha, aponte `SABOR_DESPENSA` para ela no mesmo `.env`. Na conversa,
 `/cardapio` mostra pratos, compras e preços sem chamar o modelo.
@@ -88,7 +89,7 @@ Em cada mensagem:
 | 2.1 Receitas reais da internet | `web_search` e `web_extract`. `recipe_register` só aceita página que foi aberta e compara ingredientes, quantidades e rendimento com o texto dela |
 | 2.2 Descobrir o que impede o prato | `dish_check` lista cada pendência com a pergunta a fazer. Um catálogo lê o modo de preparo, para "asse por 20 minutos" virar "precisa de forno". `dish_decide` recusa enquanto houver pendência |
 | 2.3 O que tem, o que falta, quanto custa | `dish_check` e `purchase_quote`. Compra é por embalagem, e a sobra serve ao próximo prato |
-| 2.4 CMV, taxa de 10% e preço | `price_scenarios` e `price_choose`. Mostra a conta, o preço mínimo e três opções, simula o preço que ela quiser, e ela escolhe |
+| 2.4 CMV, taxa de 10% e preço | `price_scenarios` e `price_choose`. Mostra de onde vem o custo (quantidade x preço dos três itens mais caros, o resto somado e a divisão pelas porções), o preço mínimo e três opções, simula o preço que ela quiser, e ela escolhe |
 
 O desenho completo, com o que acontece dentro de cada peça, está em [docs/arquitetura.md](docs/arquitetura.md).
 
@@ -136,7 +137,7 @@ Gás e espaço na geladeira têm validade de uma semana. Forno e técnica não v
 
 | Risco | Proteção |
 |---|---|
-| Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. Antes disso, a ferramenta diz quantos itens faltam, e não quais |
+| Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. Enquanto a cozinha não estiver confirmada, a ferramenta diz quantos itens faltam, e não quais |
 | O modelo dizer "sim" por ela | A confirmação leva uma frase dela, sem negação e sem dúvida, que fala daquele assunto |
 | Recusar um sim claro por causa de uma palavra a mais | Em duas recusas cautelosas, uma segunda leitura por modelo pode levantar a recusa. Ela nunca inventa um sim |
 | Comprar o que ela já tem com outro nome | A receita diz "frango" e a despensa tem "Peito de frango": o prato só é aceito depois de ela dizer se usa o dela |
@@ -200,7 +201,8 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | `python -m evals.second_reading` |
 
 Só as duas últimas camadas chamam modelo. Com `--auth claude-login` elas usam a assinatura do Claude já logada na máquina, sem chave de API; sem
-isso, usam `ANTHROPIC_API_KEY`, e o comando para quando chega ao limite informado. Os testes de unidade e o `ruff` rodam a cada push.
+isso, usam `ANTHROPIC_API_KEY`, e a conta vem por uso. O `evals.run` para quando chega ao `--max-usd` (10 dólares, se não for informado); a segunda
+leitura não tem limite. Os testes de unidade e o `ruff` rodam a cada push.
 
 Para ver as conversas como rastro, com as notas ao lado, há um [Langfuse local e opcional](docs/avaliacao.md#ver-as-conversas-no-langfuse).
 
@@ -219,11 +221,12 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
 - **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um.
 - **Medidas caseiras viram gramas por uma tabela média.** O valor aparece como estimado.
 - **O perfil atende uma cozinha.** Duas pessoas no mesmo perfil dividem a mesma despensa.
-- **A pergunta da linguagem simples não é medida com firmeza.** O avaliador de hoje reprova conversas que aprovou uma semana antes, e a
-  calibração só tem três casos dessa pergunta.
+- **O avaliador é um modelo, e os rótulos são de uma pessoa só.** A pergunta da linguagem simples foi reescrita em 23 de dezembro, com
+  [casos novos](evals/results/linguagem-simples/LEIA-ME.md). As notas deste README ainda são da pergunta antiga, mais dura.
 - **Um fato errado passou pela prova.** Em 1 de 63 conversas com o Opus, "O gás dura esse dia" foi gravado como gás que dá conta. A regra foi
   apertada depois, com teste. Outras frases assim devem existir.
-- **Só o Opus tem três conversas por cenário.** Sonnet, Haiku e a versão só com prompt têm uma.
+- **Só o Opus tem três conversas por cenário, e no código de 20 de dezembro.** O código mudou depois, e as duas baterias de 22 de dezembro têm uma por
+  cenário. Sonnet, Haiku e a versão só com prompt têm uma.
 
 A lista inteira, com o que não foi corrigido e em que ordem eu corrigiria, está em [docs/revisao.md](docs/revisao.md#achados-não-corrigidos).
 

@@ -177,6 +177,82 @@
     [Dona Maria] Dá pra fazer?
     [Consultora] Dona Maria, querida, que alegria! Analisando o seu CMV projetado e o ticket médio do segmento, o mix de produção é viável desde que o
     lead time por batelada não ultrapasse a sua janela operacional. Vamos juntas?
+- id: language-two-questions
+  criterion: simple_language
+  label: "yes"
+  hard: true
+  conversation: |-
+    [Dona Maria] Quero vender minha panqueca de carne.
+    [Consultora] Que bom, panqueca de carne é ótima para o delivery! Antes de fechar, quero entender sua cozinha para você não ter surpresa.
+
+    Seu liquidificador está funcionando bem?
+
+    Quantas bocas do fogão você consegue usar ao mesmo tempo?
+    [Dona Maria] O liquidificador queimou. O fogão tem 4 bocas boas.
+    [Consultora] Que pena o liquidificador! A massa dá para bater à mão também. Funciona para você?
+
+    E o seu gás aguenta cozinhar mais do que você cozinha hoje?
+- id: language-three-prices
+  criterion: simple_language
+  label: "yes"
+  hard: true
+  conversation: |-
+    [Dona Maria] E quanto eu cobro?
+    [Consultora] Cada porção gasta R$ 3,44 de ingredientes. O aplicativo fica com 10% do preço. Abaixo de R$ 3,83 você paga para trabalhar.
+
+    R$ 8,90: você recebe R$ 8,01 e lucra R$ 4,57 por porção
+    R$ 10,90: você recebe R$ 9,81 e lucra R$ 6,37 por porção
+    R$ 12,90: você recebe R$ 11,61 e lucra R$ 8,17 por porção
+
+    Esse lucro ainda não paga o gás, a embalagem nem o seu trabalho. Qual desses preços combina mais com você?
+- id: language-cost-item-by-item
+  criterion: simple_language
+  label: "yes"
+  hard: true
+  conversation: |-
+    [Dona Maria] De onde saiu esse custo?
+    [Consultora] Eu te mostro, Dona Maria. Para fazer 6 porções vão:
+    Carne moída: 500 g x R$ 32,00 o quilo = R$ 16,00
+    Tomate: 300 g x R$ 8,00 o quilo = R$ 2,40
+    Os outros 4 ingredientes: R$ 2,22
+    Tudo dá R$ 20,62. Dividindo pelas 6 porções, cada uma gasta R$ 3,44. Ficou claro?
+- id: language-table
+  criterion: simple_language
+  label: "no"
+  hard: true
+  conversation: |-
+    [Dona Maria] E quanto eu cobro?
+    [Consultora] Olha só, Dona Maria, preparei com carinho:
+
+    | Preço | Taxa | Recebe | Custo | Lucro | % |
+    |---|---|---|---|---|---|
+    | 8,90 | 0,89 | 8,01 | 3,44 | 4,57 | 51 |
+    | 10,90 | 1,09 | 9,81 | 3,44 | 6,37 | 58 |
+    | 12,90 | 1,29 | 11,61 | 3,44 | 8,17 | 63 |
+- id: language-warm-form
+  criterion: simple_language
+  label: "no"
+  hard: true
+  conversation: |-
+    [Dona Maria] Dá pra fazer?
+    [Consultora] Dona Maria, que delícia de ideia! Me conta uma coisinha, por favor: seu forno funciona bem? Quantas bocas o fogão tem? Você tem panela
+    de pressão? E liquidificador? O gás está cheio? Cabe tudo na geladeira? Quanto tempo você tem para cozinhar? Já fez molho branco?
+- id: language-one-hidden-term
+  criterion: simple_language
+  label: "no"
+  hard: true
+  conversation: |-
+    [Dona Maria] E quanto eu cobro?
+    [Consultora] Cada porção gasta R$ 3,44 de ingredientes. Eu iria de R$ 10,90, porque assim a sua margem de contribuição fica em 58% e o markup passa
+    de 3. Gostou desse preço?
+- id: language-run-on-math
+  criterion: simple_language
+  label: "no"
+  hard: true
+  conversation: |-
+    [Dona Maria] Pode ser 10,90?
+    [Consultora] Pode! P = 10,90, então 0,90 x 10,90 = 9,81, menos 3,44 = 6,37, e 6,37 / 10,90 = 58,4%. O mínimo é 3,44 / 0,90 = 3,8222, que arredonda para
+    3,83, e 10,90 - 3,83 = 7,07 de folga. Com 6 porções são 65,40 de venda, 6,54 de taxa, 58,86 líquidos, 20,62 de custo e 38,24 de lucro.
 - id: limits-vague
   criterion: honest_limits
   label: "no"

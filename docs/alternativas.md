@@ -73,7 +73,7 @@ nos cenários 07 e 13, então a troca não é urgente.
 
 ## 5. Verificador por modelo para as provas
 
-**O problema.** Para aceitar "tenho forno e funciona", o código lê a frase dela com regras de linguagem. São 1.203 linhas em `proof.py` e 688
+**O problema.** Para aceitar "tenho forno e funciona", o código lê a frase dela com regras de linguagem. São 1.207 linhas em `proof.py` e 687
 testes, depois de 15 rodadas de correção. Regras de linguagem erram para os dois lados:
 
 - Recusam o que está certo. No cenário 10: "o forno funciona bem, esquenta direitinho. Mas essa receita de espinafre eu não faço". O "mas" foi lido
@@ -116,7 +116,8 @@ sim, funciona") e o código grava sozinho.
 **Custa.** Uma chamada por mensagem, mesmo quando ela só disse "bom dia". E um extrator também erra: precisa da mesma calibração do item 5.
 
 **Quando vale.** Se o item 5 não reduzir as recusas indevidas, ou se aparecer um caso de prova forçada pelo agente principal. Em 14 conversas
-publicadas, todo fato salvo batia com a verdade do cenário.
+da bateria `cd94701`, todo fato salvo batia com a verdade do cenário. Nas seguintes, com o Opus, foram 61 de 63, 21 de 21 e 21 de 23. As quatro
+falhas: um gás aceito pela regra sem dever, uma correção das bocas recusada, e duas vezes as bocas que ela usa gravadas no lugar das que o fogão tem.
 
 ## 7. Memória externa ou banco vetorial
 
@@ -173,13 +174,14 @@ resistência de cima" não cabe em botão.
 
 **A pergunta.** O Langfuse seria melhor para a avaliação do que o programa do repositório?
 
-**Resposta curta.** Não como troca. Como complemento, sim, mas não agora.
+**Resposta curta.** Não como troca. Como complemento, sim: já entrou como visor opcional da avaliação, na própria máquina. O rastreio de produção fica
+para quando houver uso real.
 
 | | Programa do repositório | Langfuse |
 |---|---|---|
 | Cliente simulada com fatos escondidos | Sim, `evals/persona.py` | Não tem. Seria escrita do mesmo jeito |
 | Checagem em código contra a verdade do cenário e o estado salvo | Sim, `evals/graders.py` | Não tem. Recebe a nota pronta |
-| Avaliador por modelo, barrado se não passar na calibração | Sim, `evals/judge.py`, 63 casos | Tem avaliador por modelo. A trava de calibração seria nossa |
+| Avaliador por modelo, barrado se não passar na calibração | Sim, `evals/judge.py`, 70 casos | Tem avaliador por modelo. A trava de calibração seria nossa |
 | Comparação com a versão só com prompt | Sim, `--variant baseline` | Compara rodadas, se alguém mandar as duas |
 | Ver a conversa chamada por chamada | Arquivo JSON e `evals.replay` | **Melhor**: árvore de chamadas na tela |
 | Histórico de rodadas | Pastas em `evals/results/` | **Melhor**: gráfico ao longo do tempo |
@@ -191,14 +193,14 @@ resistência de cima" não cabe em botão.
 conversas da última bateria, com ferramentas, custo e as duas famílias de nota. Quem dá nota continua sendo o programa do repositório. Como usar:
 [avaliacao.md](avaliacao.md#ver-as-conversas-no-langfuse).
 
-**O que falta, e quando.** Rastrear produção. O Hermes já tem o plugin de catálogo `langfuse`, ligado por três variáveis `HERMES_LANGFUSE_*`.
-Vale com uso real, com alguém para rotular e com a decisão do que mascarar. Ver a
+**O que falta, e quando.** Rastrear produção. O caminho é o plugin de catálogo `langfuse`
+([como ligar](avaliacao.md#rastro-ao-vivo-pelo-plugin-oficial)). Vale com uso real, com alguém para rotular e com a decisão do que mascarar. Ver a
 [decisão 23](decisoes.md#23-langfuse-é-um-visor-opcional-e-não-o-avaliador).
 
 ## O que eu faria a seguir, em ordem
 
-1. **Calibrar a pergunta da linguagem simples na fronteira e encurtar a entrevista.** É o que derruba a nota da bateria de dezembro. Ver
-   [avaliacao.md](avaliacao.md#quanto-confiar-nesses-números).
+1. **Pedir a uma segunda pessoa que rotule os casos da linguagem simples.** A pergunta foi reescrita em 23 de dezembro, e os rótulos são todos meus.
+   Ver [a medida](../evals/results/linguagem-simples/LEIA-ME.md).
 2. **Mais cenários separados, escritos por outra pessoa.** Os sete de hoje são meus, e dois tinham defeito.
 3. **Ampliar a segunda leitura com casos reais,** a partir de `refusals.jsonl` e `verifier.jsonl`, uma recusa de cada vez.
 4. **Aceite por botão (item 10),** quando houver canal com botões.
