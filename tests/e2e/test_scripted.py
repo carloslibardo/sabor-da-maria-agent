@@ -43,6 +43,7 @@ CONSULTANT_TOOLS = {
     "dish_check",
     "kitchen_confirm",
     "purchase_quote",
+    "purchase_done",
     "dish_decide",
     "dish_feedback",
     "price_scenarios",

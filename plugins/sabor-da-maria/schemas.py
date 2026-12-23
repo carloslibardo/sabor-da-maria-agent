@@ -196,6 +196,47 @@ TOOLS = [
         ),
     },
     {
+        "name": "purchase_done",
+        "description": (
+            "She says that she bought something, or that she did not. Money spent stays out of the R$ 80 even if the dish leaves the "
+            "menu. Call it whenever she says so, and with her answer to a `pergunte` or `conferir` about a purchase. Without items, it "
+            "covers everything she said about the shopping list. A refusal comes with the question to ask her: copy it whole, alone in the "
+            "message, and call again with her answer in quote. Packaging goes in kitchen_costs."
+        ),
+        "parameters": _object(
+            {
+                "bought": {"type": "boolean", "description": "True when she bought it, false when she says that she did not."},
+                "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Only what she named. Omit it for 'comprei tudo' or 'não comprei nada'.",
+                    "items": _object(
+                        {
+                            "ingredient": {"type": "string"},
+                            "packs": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Packages, only when she says how many. Omit it for what the list asks.",
+                            },
+                            "amount": {
+                                "type": "number",
+                                "description": "How much came home, for what is sold by weight, when she says it.",
+                            },
+                            "unit": {"type": "string", "description": "Unit of amount: g, kg, ml or L."},
+                            "paid": {
+                                "type": "number",
+                                "description": "What she paid in all for this item, only when she says it. Never your own sum, unless a refusal gives it.",
+                            },
+                        },
+                        ["ingredient"],
+                    ),
+                },
+                "quote": QUOTE,
+            },
+            ["bought", "quote"],
+        ),
+    },
+    {
         "name": "dish_check",
         "description": "Full check of one dish: pantry use, purchases, cost, budget after it, and every open item with the question to ask.",
         "parameters": _object({"dish_id": {"type": "string"}}, ["dish_id"]),
@@ -204,7 +245,8 @@ TOOLS = [
         "name": "dish_decide",
         "description": (
             "Record her decision. 'accept' works only when dish_check has no open item and her latest message says she accepts. "
-            "'reject' keeps her reason. 'withdraw' undoes an acceptance and frees stock and budget. 'reopen' brings back a rejected dish."
+            "'reject' keeps her reason. 'withdraw' undoes an acceptance and frees stock and the money not spent yet: what she already bought stays spent. Send "
+            "the question in `pergunte` when it comes. 'reopen' brings back a rejected dish."
         ),
         "parameters": _object(
             {

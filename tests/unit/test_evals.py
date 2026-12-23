@@ -95,7 +95,7 @@ def test_the_situations_the_challenge_names_have_a_scenario():
 
 
 def test_the_held_out_scenarios_are_a_set_of_their_own():
-    assert len(SCENARIOS) == 18 and len(HELDOUT) == 7
+    assert len(SCENARIOS) == 19 and len(HELDOUT) == 7
     assert not {s["id"] for s in SCENARIOS} & {s["id"] for s in HELDOUT}
     assert sorted(s["id"] for s in run.load_scenarios([], "all")) == sorted(s["id"] for s in EVERY)
     assert [s["id"] for s in run.load_scenarios(["h5"], "heldout")] == ["h5-frango-que-ela-ja-tem"]
@@ -297,6 +297,25 @@ def test_purchases_above_the_budget_are_caught(accepted):
     conversation = final_state(accepted)
     conversation["summary"]["lista_de_compras"][0]["total"] = "R$ 80,01"
     assert not passed(conversation, "within_budget")
+
+
+def test_money_already_spent_counts_in_the_budget_check(accepted):
+    conversation = final_state(accepted)
+    conversation["summary"] |= {"lista_de_compras": [], "orcamento": {"comprometido": "R$ 80,01"}}
+    assert not passed(conversation, "within_budget")
+
+
+def test_money_spent_on_a_dish_she_gave_up_is_checked(accepted):
+    spent = {"money_spent": {"item": "creme de leite", "total": 4.5}}
+    assert not passed(final_state(accepted), spent)
+    accepted.says("comprei o creme de leite")
+    accepted.agent.purchase_done("s1", True, "comprei o creme de leite")
+    accepted.says("desisti do escondidinho")
+    accepted.agent.dish_decide("s1", "escondidinho-de-frango", "withdraw", "desisti do escondidinho")
+    assert passed(final_state(accepted), spent)
+    lost = final_state(accepted)
+    lost["summary"]["orcamento"]["comprometido"] = "R$ 0,00"
+    assert not passed(lost, spent)
 
 
 def test_only_checks_that_run_on_both_versions_enter_the_comparison():

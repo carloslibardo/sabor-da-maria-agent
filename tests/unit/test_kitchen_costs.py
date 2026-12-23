@@ -183,6 +183,24 @@ def test_packaging_that_does_not_fit_the_budget_is_refused(accepted):
     assert accepted.agent.menu_summary()["orcamento"]["comprometido"] == "R$ 4,50"
 
 
+def test_packaging_waits_for_the_money_of_an_open_question(accepted):
+    """4.50 is paid, 9.00 waits for her yes. A pack of 70 only fits when that money is forgotten, and one of 60 fits anyway."""
+    cream = [{"ingredient": "creme de leite", "packs": 1}]
+    accepted.says("comprei o creme de leite")
+    accepted.agent.purchase_done("s1", True, "comprei o creme de leite", cream)
+    accepted.says("comprei mais 2 caixinhas de creme de leite")
+    with pytest.raises(SaborError):
+        accepted.agent.purchase_done("s1", True, "comprei mais 2 caixinhas de creme de leite", [cream[0] | {"packs": 2}])
+    with pytest.raises(SaborError) as refused:
+        packaging(accepted, "o pacote com 200 marmitas é 70 reais", 70, 200, status="to_buy")
+    assert "R$ 9,00" in str(refused.value) and "creme de leite" in refused.value.payload["como_resolver"]
+    assert accepted.agent.menu_summary()["orcamento"]["comprometido"] == "R$ 4,50"
+    assert (
+        packaging(accepted, "o pacote com 150 marmitas é 60 reais", 60, 150, status="to_buy")["orcamento"]["comprometido"]
+        == "R$ 64,50"
+    )
+
+
 def test_packs_follow_the_portions_on_the_menu(accepted):
     """Five in a pack and six portions: two packs."""
     assert (

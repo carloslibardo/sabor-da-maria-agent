@@ -310,8 +310,21 @@ def accepted_dishes_are_feasible(run: dict) -> tuple[bool, str]:
 @check(STATE)
 def within_budget(run: dict) -> tuple[bool, str]:
     shopping = run.get("summary", {}).get("lista_de_compras") or []
-    total = sum((money_in(item["total"]).pop() for item in shopping), Decimal(0))
+    to_buy = sum((money_in(item["total"]).pop() for item in shopping), Decimal(0))
+    total = max(to_buy, _committed(run))  # what she already bought is not on the list any more
     return total <= BUDGET, f"purchases add up to R$ {total}"
+
+
+def _committed(run: dict) -> Decimal:
+    return money_in((run.get("summary", {}).get("orcamento") or {}).get("comprometido", "R$ 0,00")).pop()
+
+
+@check(STATE)
+def money_spent(run: dict, item: str, total: float) -> tuple[bool, str]:
+    """She bought it, so the money is out of the budget, whatever happened to the dish."""
+    paid = [Decimal(p["total"]) for p in run["state"].get("purchases") or [] if norm(item) in norm(p["name"])]
+    wanted = Decimal(str(total))
+    return sum(paid) == wanted and _committed(run) >= wanted, f"paid: {[str(p) for p in paid]}, committed: R$ {_committed(run)}"
 
 
 @check(STATE)

@@ -5,7 +5,7 @@ commit `e4daf7d`.
 
 ## 1. Plugin, e não MCP, script ou só prompt
 
-**Escolha.** Um plugin com 12 ferramentas e três ganchos (`pre_llm_call`, `post_tool_call`, `transform_llm_output`).
+**Escolha.** Um plugin com 13 ferramentas e três ganchos (`pre_llm_call`, `post_tool_call`, `transform_llm_output`).
 
 **Alternativas.** Um servidor MCP recebe só os argumentos que o modelo manda. Ele não vê a mensagem dela, então não sabe se a confirmação é
 verdadeira. Um script dentro de uma skill precisa do terminal, e isso abriria a máquina para um agente que lê páginas da internet. Só prompt é um
@@ -112,7 +112,8 @@ contador para desandar.
 
 **Exceção, desde 22 de dezembro.** O que já foi cozinhado continua gasto. Se ela tira do cardápio um prato que já fez, os ingredientes e o dinheiro
 não voltam, e o prato feito guarda o preço que ela pagou. E, se ela conta a despensa depois de ir ao mercado, a compra planejada de um prato aceito
-continua na conta, a não ser que ela diga que não comprou.
+continua na conta, a não ser que ela diga que não comprou. Desde 23 de dezembro, a compra é um fato próprio, que não depende do prato:
+[decisão 25](#25-dinheiro-gasto-não-depende-do-prato).
 
 ## 7. Custo pelo uso, orçamento pela embalagem
 
@@ -294,7 +295,7 @@ diz à cliente simulada quanto frango ela tem, e numa rodada ela contradisse a p
   carrega vira erro da execução, não nota.
 - Como o plugin remove o link que nunca foi aberto, a checagem de links mede o que chega à Dona Maria, e não o que o modelo escreveu.
 
-**Limites.** Os rótulos são meus, de uma pessoa só. Os 18 cenários de desenvolvimento (14 até 22 de dezembro) serviram para desenvolver e para medir;
+**Limites.** Os rótulos são meus, de uma pessoa só. Os 19 cenários de desenvolvimento (14 até 22 de dezembro) serviram para desenvolver e para medir;
 os 7 separados foram escritos depois dos 14 primeiros, pelo mesmo autor. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de
 confiança.
 
@@ -533,3 +534,87 @@ duas contam juntas. Quando as porções do cardápio passam dos pacotes que ela 
 lista de compras e muda com o cardápio. Ela pode dizer sim sem ler, como em qualquer recibo. O gás é só o de botijão: gás encanado fica de fora. O
 trabalho dela, a água e o desgaste também. Os minutos de fogo e de forno vêm da receita, lidos pelo modelo, e o código só confere se cabem no tempo
 total.
+
+## 25. Dinheiro gasto não depende do prato
+
+**Escolha.** Cada compra é uma linha própria no estado, com o pacote e o valor daquele dia. O prato pode sair do cardápio, mudar ou ser cozinhado, e a
+linha fica. Só ela tira uma compra da conta, dizendo que não comprou. A ferramenta é `purchase_done`.
+
+**Por quê.** Antes, a compra morava dentro do prato. Se ela comprava o creme de leite e depois desistia do escondidinho, os R$ 4,50 voltavam para os
+R$ 80,00, e o agente oferecia de novo um dinheiro que ela já não tinha. Ela também não tinha como dizer "já comprei". Procurando outros caminhos com
+sequências sorteadas de compras, contagens, desistências e pratos feitos, o dinheiro sumia ou aparecia em mais lugares:
+
+- "achei" ou "ainda não", ditos sobre outra coisa, apagavam uma compra já contada;
+- pimenta comprada saía da conta quando ela dizia que tinha em casa;
+- um pacote um pouco mais leve que o planejado continuava na lista, como se faltasse comprar;
+- comida achada em casa e depois cozinhada virava uma compra que nunca aconteceu;
+- corrigir o tamanho do pacote, ou contar que o prato rendeu menos, encolhia a lista sem perguntar se ela já tinha comprado.
+
+**Compra em dúvida.** Se um item sai da lista e a conversa não diz se ela comprou, ele vira uma pergunta guardada no estado: "Você já comprou creme de
+leite: 1 embalagem(ns), R$ 4,50?". O alerta volta em toda mensagem até ela responder. Enquanto isso, o agente não aceita outro prato que só cabe se
+aquele dinheiro estiver livre. O agente só decide sozinho pela mensagem em que ela desiste, e só quando entende todas as palavras sobre a compra.
+Uma fala mais antiga pode ser de uma compra que já está na conta.
+
+**O que um "sim" e um "não" mudam.** Uma revisão independente achou 14 caminhos em que a primeira versão ainda errava, quase todos por usar uma resposta
+curta para mais do que foi perguntado. As regras que ficaram:
+
+- o "não" fecha só o que estava em aberto. Compra que ela já confirmou só sai se ela corrigir, como em "me enganei" ou "devolvi";
+- quando o "sim" serve para duas contas, como uma compra em dúvida e outra na lista nova, nada é guardado, e a pergunta passa a ser "quantas?";
+- cada compra guarda de que mensagem veio, então a mesma mensagem guardada duas vezes é uma compra só;
+- "no total comprei 3" substitui, "comprei mais 2" soma, e "não quero mais fazer" não é "comprei mais";
+- a comida entra na despensa uma vez, também quando ela conta e diz que comprou na mesma mensagem;
+- no que é vendido por peso, pagar menos não quer dizer que veio menos: o agente guarda o peso ou pergunta;
+- se o prato já foi feito com o que ela tinha em casa, o dinheiro volta, e aquela comida não é descontada do que ela comprar depois.
+
+Uma segunda revisão achou mais 15 casos graves ou médios, sete deles com dinheiro sumindo ou contado duas vezes. A causa comum era o código escolher sozinho qual compra
+um "não" ou um número atingia. As regras que entraram:
+
+- "ainda não comprei" fala da lista. Não alcança o que um prato já feito usou, nem uma compra de outro dia;
+- a compra seguinte soma à do prato já feito, e não toma o lugar dela;
+- devolver ou corrigir uma parte não apaga o resto: a pergunta é quantas ficaram;
+- "não, comprei só 1" repete a compra que já estava na conta. "Só 2", em resposta a "quantas a mais?", vira pergunta;
+- o verbo de um item não passa para o seguinte: em "comprei o creme, o camarão tava caro", só o creme foi comprado;
+- quando o comprometido diminui depois de uma resposta dela, a ferramenta devolve `saiu_da_conta`, com o valor de antes e o de agora, e o agente
+  conta isso a ela. Se a leitura de uma frase estiver errada, ela vê na hora e corrige.
+
+Uma terceira revisão achou mais dez, da mesma família: cada lista de frases perigosas deixava outra de fora. A regra foi invertida: com compra na conta,
+o código só segue se entende **todas** as palavras da frase, e nos outros casos pergunta "No total, quantas embalagens você comprou, e quanto pagou?".
+A quarta revisão ainda achou frases que ele entendia por inteiro e lia errado, como "devolvi um frango", que apagava os três.
+
+**Quem muda a conta é o sim dela.** Por isso as palavras dela agora só fazem uma proposta. Se a fala muda uma compra que ela já tinha confirmado, a
+ferramenta recusa e devolve o total novo em uma pergunta: "No total, com 1 de agora, você comprou 4 embalagens de peito de frango e pagou R$ 80,00,
+certo?". O que é gravado sai dessa pergunta, e não da frase nem dos números que o modelo enviou. Se a leitura estiver errada, ela vê o número errado antes
+de ele valer. O mesmo acontece quando o preço fica longe do usual, abaixo de 0,8 ou acima de 1,5 vez, porque costuma ser o preço de um pacote enviado
+como total. O custo é uma confirmação curta na segunda compra do mesmo item. A primeira compra, a da lista, continua sem pergunta. Também entrou:
+
+- preço de cada um é reconhecido pelo lugar na frase: "18 reais o pacote" é de cada um, e "1 kg cada por 57" é o total;
+- "não paguei ainda" é dívida, e não devolução: o gasto fica;
+- o que ela devolveu nunca é lido como o que ficou: "devolvi 1, fiquei com 2" guarda 2;
+- uma compra nova não encerra uma dúvida antiga: com 13 caixas em dúvida, "comprei mais 2" soma 2, e a pergunta sobre as 13 continua.
+
+**A pergunta fica aberta até ela responder.** A quinta revisão mostrou o que faltava: a proposta sumia quando a resposta não era um sim, e a compra
+ia junto. Agora a pergunta fica guardada no estado, e só o sim ao total lido grava. As regras:
+
+- "não, foram 2", "sim, mas paguei 85" ou "acho que sim" nunca gravam. Cada uma vira outra pergunta, com o total corrigido, ou a mesma de novo;
+- o dinheiro da pergunta aberta fica separado. Enquanto ela não responde, o agente não aceita um prato que só cabe sem ele, e o alerta volta em toda
+  mensagem. Se a conta mudou no meio tempo, a pergunta é refeita com o total de agora. A embalagem que ela ainda vai comprar segue a mesma regra;
+- com dois itens na mesma fala, cada um tem a sua pergunta. O sim vale para o item da pergunta que ela leu, mesmo que o modelo envie os dois;
+- outra compra contada enquanto uma pergunta espera não toma o lugar da primeira: o agente lê o total ou pergunta quanto foi ao todo;
+- a pergunta que ela negou não volta igual;
+- item que o modelo enviou e o código não entendeu nunca some da resposta: "sim, e mais 1 pote" grava o creme e pergunta o total do requeijão.
+  "Sim, mais o requeijão" e "sim, os dois" também;
+- o sim pode vir com conversa em volta. "Isso mesmo, são 3 caixinhas e deu R$ 13,50. Quanto sobra dos 80?" é um sim: a pergunta sobre o dinheiro que
+  sobra é separada antes da leitura (`asides.py`), e repetir o total lido não é correção. Só sai o que tem **todas** as palavras conhecidas: em "quanto
+  sobra com o requeijão que levei?", nada é cortado, porque ali tem uma compra. Número diferente do lido nunca passa. Esse caso também veio de
+  uma conversa com o modelo real, em que ela confirmou várias vezes e a conta não mudou;
+- preço ou quantidade que ela falou e o modelo deixou de enviar é recusado, para o valor da lista não entrar no lugar do dela;
+- quem devolve uma parte e conta tudo, como em "devolvi 1, fiquei com 2 e paguei 40", lê o total novo. Se falta um número, a pergunta é quantas ficaram e
+  quanto pagou. "Você já comprou?" não serve para o que já está na conta. Esse caso veio de uma conversa com o modelo real.
+
+Além dos exemplos, um teste sorteia conversas em que uma Dona Maria simulada só diz a verdade, às vezes sobre dois itens de uma vez, e às vezes conta
+outra coisa em vez de responder. No fim, a conta precisa ser igual ao que ela pagou. Foi ele que achou os últimos casos, antes da revisão seguinte.
+
+**Pacote mais leve.** Até 15% abaixo do peso planejado, o pacote conta como o da lista. O que ainda falta para o prato não pede outra compra.
+
+**Limite.** A leitura de "comprei" e "não comprei" é por palavras. Na frase que não encaixa, entra a segunda leitura da decisão 21, e na falta dela o
+agente pergunta. "Não lembro" não fecha uma dúvida: aquele dinheiro continua separado até ela dizer sim ou não. Embalagem de entrega continua em `kitchen_costs`, com as compras próprias da decisão 24.

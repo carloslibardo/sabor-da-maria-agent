@@ -295,6 +295,16 @@ def _to_buy(costs: dict, key: str, portions: int) -> int:
     return max(pack["plan"], -(-max(0, portions - paid) // pack["units"]))
 
 
+def hold(costs: dict, before: int, after: int) -> bool:
+    """The menu shrank. Packs that were on the list may be bought already, so they stay there until she says something about them."""
+    held = False
+    for key, pack in costs.get(PACKAGING, {}).items():
+        was = _to_buy(costs, key, before)
+        if was > _to_buy(costs, key, after):
+            pack["plan"], held = was, True
+    return held
+
+
 def to_pay(costs: dict, portions: int) -> Decimal:
     """Packaging bought with the same money as the ingredients, already paid or not. 3 packs for 100.00 are 100.00, and not 99.99."""
     rows = [(r["packs"], r["price"]) for r in costs.get(PAID, [])]
