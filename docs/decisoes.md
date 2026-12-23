@@ -112,8 +112,15 @@ o próximo prato.
 
 **Preço por quilo.** "100 reais o kg, tem pacotes de 150 a 300g" não é uma embalagem de 1 kg. A ferramenta guarda o preço do quilo e os tamanhos, e
 calcula a compra: o que falta, ou o menor pacote quando falta menos que isso. Sem tamanho informado, a compra mínima é de 50 g. O total é aproximado,
-porque o pacote pesado na loja nunca tem o peso exato. Ler um pacote fechado como preço por quilo esconderia gasto, e por isso a regra só vale se ela
-disse "o quilo" ao lado daquele preço.
+porque o pacote pesado na loja nunca tem o peso exato.
+
+Ler um pacote fechado como preço por quilo esconderia gasto. Dois revisores independentes acharam mais de dez jeitos de isso acontecer na primeira
+versão, como "100 reais o kg. Só vende o pacote fechado". Hoje `weighed.py` lê a frase em ordem e, na dúvida, recusa:
+
+- "o quilo" precisa estar ligado àquele preço, e não ao de outro item;
+- se ela falou de pacote com tamanho, o tamanho tem de vir junto, em gramas ou ml;
+- se ela disse que só vende fechado, também em uma mensagem posterior, não é compra no peso;
+- em página, "R$ 89,90/kg" ao lado de um pacote de 5 kg só compara preços, e não vende 150 g.
 
 **Detalhe.** O custo por porção é arredondado para cima, para que "lucro zero" nunca esconda prejuízo.
 

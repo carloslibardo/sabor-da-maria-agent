@@ -36,15 +36,24 @@ class Offer:
     by_weight: bool = False  # ``price`` is for ``pack``, and she may buy less than that: "100 reais o quilo"
     smallest: Decimal = ZERO  # sizes on the shelf, when she told them
     largest: Decimal = ZERO
+    separate: bool = False  # two packages of fixed sizes, and nothing between them
 
     def purchase(self, missing: Decimal) -> tuple[int, Decimal, Decimal]:
         """Packages, quantity and total to pay for at least ``missing``."""
         if not self.by_weight:
             packs = int((missing / self.pack).to_integral_value(ROUND_CEILING))
             return packs, packs * self.pack, packs * self.price
-        packs = int((missing / self.largest).to_integral_value(ROUND_CEILING)) if self.largest else 1
-        quantity = max(missing, packs * (self.smallest or SMALLEST_WEIGHED))
+        most = int((missing / self.largest).to_integral_value(ROUND_CEILING)) if self.largest else 1
+        packs, quantity = most, max(missing, most * (self.smallest or SMALLEST_WEIGHED))
+        if self.separate:
+            quantity, packs = min(self._mix(missing, large) for large in range(most + 1))
         return packs, quantity, (quantity / self.pack * self.price).quantize(CENT, ROUND_HALF_UP)
+
+    def _mix(self, missing: Decimal, large: int) -> tuple[Decimal, int]:
+        """Quantity and packages with this many of the large size, and the rest in small ones."""
+        rest = max(ZERO, missing - large * self.largest)
+        small = int((rest / self.smallest).to_integral_value(ROUND_CEILING))
+        return large * self.largest + small * self.smallest, large + small
 
 
 @dataclass(frozen=True)

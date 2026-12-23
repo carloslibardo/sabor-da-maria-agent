@@ -53,6 +53,33 @@ def test_two_items_that_start_alike_are_not_mixed():
     assert asked_again("Quanto custa o creme de leite?", {"creme de leite"}, NAMES) == ["creme de leite"]
 
 
+@pytest.mark.parametrize(
+    "reply, known",
+    [
+        ("Agora só falta o parmesão. Quanto custa o pacote?", "queijo parmesão ralado"),
+        ("Quanto custa o parmesão?", "queijo parmesão ralado"),
+        ("Quanto custam os ovos?", "ovos"),
+        ("Qual é o valor do bacon?", "bacon"),
+    ],
+)
+def test_the_name_she_uses_is_shorter_than_the_saved_one(reply, known):
+    assert asked_again(reply, {known}, {known, "queijo mussarela", "peito de frango"}) == [known]
+
+
+@pytest.mark.parametrize(
+    "reply, known",
+    [
+        ("Anotei o creme de leite. Quanto custa a mussarela?", "creme de leite"),
+        ("Anotei o creme de leite. Quanto custa o frango?", "creme de leite"),
+        ("Anotei o creme de leite. Quanto custa o orégano?", "creme de leite"),  # not in the conversation yet
+        ("Com o preço do bacon a R$ 20,00, quer fazer o prato?", "bacon"),
+        ("Quanto custa o queijo?", "queijo parmesão ralado"),  # it could be the other cheese
+    ],
+)
+def test_the_question_is_about_another_thing(reply, known):
+    assert asked_again(reply, {known}, {known, "queijo mussarela", "peito de frango"}) == []
+
+
 def test_the_plugin_notes_it_and_changes_nothing_in_the_reply(plugin_at):
     plugin, folder = plugin_at
     plugin.pre_llm_call("s1", "o creme de leite de 200 g custa 4,50", [])

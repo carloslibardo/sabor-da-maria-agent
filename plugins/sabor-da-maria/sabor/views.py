@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import replace
 from decimal import ROUND_HALF_UP, Decimal
 from typing import TYPE_CHECKING
 
@@ -77,7 +78,8 @@ def offer(o: dict) -> dict:
         return {"item": o["name"], "embalagem": pack, "preco": price, "origem": origin}
     per = {"1 kg": "o quilo", "1 L": "o litro"}.get(pack, f"cada {pack}")
     sizes = list(dict.fromkeys(qty(Decimal(o[k]), o["unit"]) for k in ("smallest", "largest") if o.get(k)))
-    told = {"tamanhos": f"de {sizes[0]} a {sizes[1]}" if len(sizes) > 1 else sizes[0]} if sizes else {}
+    joined = " ou ".join(sizes) if o.get("separate") or len(sizes) < 2 else f"de {sizes[0]} a {sizes[1]}"
+    told = {"tamanhos": joined} if sizes else {}
     return {"item": o["name"], "preco": f"{price} {per}", **told, "origem": origin}
 
 
@@ -169,16 +171,28 @@ def _bought(item: Line) -> str:
 
 def purchases_of(key: str, plans: list[tuple[str, Plan, bool]]) -> dict[str, str]:
     """What each dish buys of one item, with the total already worked out."""
-    return {
-        name: f"{_bought(item)}: {brl(item.purchase_total)}"
-        for name, plan, _ in plans
-        for item in plan.lines
-        if item.need.key == key and item.packs
-    }
+    return {name: f"{_bought(item)}: {brl(item.purchase_total)}" for name, plan, _ in plans if (item := _by_item(plan).get(key))}
+
+
+def _by_item(plan: Plan) -> dict[str, Line]:
+    """One line for each thing to buy. A recipe may list the same one twice, for the sauce and for the top."""
+    found: dict[str, Line] = {}
+    for item in plan.lines:
+        if not item.packs:
+            continue
+        if same := found.get(item.need.key):
+            item = replace(
+                same,
+                packs=same.packs + item.packs,
+                bought=same.bought + item.bought,
+                purchase_total=same.purchase_total + item.purchase_total,
+            )
+        found[item.need.key] = item
+    return found
 
 
 def over_budget(name: str, plan: Plan, books: Books) -> str:
-    heaviest = max(plan.lines, key=lambda item: item.purchase_total)
+    heaviest = max(_by_item(plan).values(), key=lambda item: item.purchase_total)
     return (
         f"{name}: as compras somam {brl(plan.purchase_total)} e sobram {brl(books.free)}. "
         f"O que mais pesa é {heaviest.need.name}, {brl(heaviest.purchase_total)}"

@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from . import catalog, proof, recipe, repeats, verifier, views
+from . import catalog, proof, recipe, repeats, verifier, views, weighed
 from .checks import SaborError, positive, whole
 from .evidence import Evidence, canonical_url
 from .ledger import BUDGET, Ledger, Offer, Plan
@@ -134,8 +134,7 @@ class Consultant:
         with self.store.change("bought", {"item": item, "packs": gone}) as state:
             for key, packs in gone.items():
                 bought = state["dishes"][key].setdefault("bought", {})
-                total = Decimal(packs) + Decimal(bought.get(item, {}).get("packs", 0))
-                bought[item] = {**state["offers"][item], "packs": _count(total)}
+                bought[item] = [*_purchases(bought.get(item, [])), {**state["offers"][item], "packs": packs}]
         return gone
 
     def _pack(self, heard: proof.Heard, found: PantryItem, quantity: object, unit: str, before: dict) -> dict:
@@ -493,7 +492,9 @@ class Consultant:
             raise SaborError(
                 f"o preço {brl(price)} de {name} não aparece na página", "confira a página, ou pergunte o preço para ela"
             )
-        weighed = self._by_weight(session, item, price, (size[0].quantity, size[1]), heard, page)
+        others = {i["name"] for d in state["dishes"].values() for i in d["ingredients"] if i["key"] != key}
+        others |= {o["name"] for k, o in state["offers"].items() if k != key}
+        by_weight = self._by_weight(session, item, price, (size[0].quantity, size[1]), heard, page, others)
         origin = {k: item[k] for k in ("quote", "url") if item.get(k)}
         return key, {
             "name": name,
@@ -501,13 +502,20 @@ class Consultant:
             "unit": size[1],
             "price": str(price),
             "source": source,
-            **weighed,
+            **by_weight,
             **origin,
             "at": now(),
         }
 
     def _by_weight(
-        self, session: str | None, item: dict, price: Decimal, size: tuple[Decimal, str], heard: proof.Heard | None, page: str
+        self,
+        session: str | None,
+        item: dict,
+        price: Decimal,
+        size: tuple[Decimal, str],
+        heard: proof.Heard | None,
+        page: str,
+        others: set[str],
     ) -> dict:
         """What the offer keeps when the price is for a kilo or a litre and she can buy less than that."""
         name = item["ingredient"]
@@ -520,16 +528,15 @@ class Consultant:
             raise SaborError(f"o preço de {name} não é por peso ou volume", "guarde sem by_weight")
         if len(sizes) > 2:
             raise SaborError("envie só o menor e o maior pacote", "pack_sizes tem um ou dois números")
+        text = page
         if heard:
-            self._accept_proof(proof.said_by_weight(heard, price, *size))
-            told = replace(heard, message=self.evidence.everything(session))  # the sizes may come in another message
-            for one in sizes:
-                self._accept_proof(proof.said_quantity(told, one, size[1]))
-        if page and not proof.per_weight(page, price, *size):
-            raise SaborError(
-                f"a página não mostra {brl(price)} como preço de {views.qty(*size)} no peso", "guarde o pacote que a página vende"
-            )
-        return {"by_weight": True} | ({"smallest": str(min(sizes)), "largest": str(max(sizes))} if sizes else {})
+            text = self.evidence.everything(session)  # the sizes may come in another message
+            self._accept_proof(weighed.said_by_weight(heard, price, *size, sizes, text, name, others))
+            text += "\n" + heard.asked
+        elif page:
+            self._accept_proof(weighed.shown_by_weight(page, price, *size, sizes))
+        kept = {"smallest": str(min(sizes)), "largest": str(max(sizes))} if sizes else {}
+        return {"by_weight": True, **kept, **({"separate": True} if weighed.separate(text, sizes, size[1]) else {})}
 
     @staticmethod
     def _keep_the_better_price(state: dict, key: str, source: str) -> None:
@@ -713,7 +720,8 @@ class Consultant:
         runs += [("", run) for run in state.get("spent", [])]  # cooked, then taken off the menu: still eaten and paid
         for _, run in runs:
             for item, got in run.get("bought", {}).items():
-                ledger.bought(item, Decimal(got["packs"]), _offers({item: got})[item])
+                for one in _purchases(got):
+                    ledger.bought(item, Decimal(one["packs"]), _offers({item: one})[item])
         for key, run in sorted(runs, key=lambda r: (r[1].get("cooked", math.inf), r[1]["sequence"])):
             while counts and counts[0][0] < run.get("cooked", math.inf):
                 ledger.count(*counts.pop(0)[1:])
@@ -963,9 +971,15 @@ def _offers(saved: dict) -> dict[str, Offer]:
             o.get("by_weight", False),
             Decimal(o.get("smallest", 0)),
             Decimal(o.get("largest", 0)),
+            o.get("separate", False),
         )
         for k, o in saved.items()
     }
+
+
+def _purchases(saved: dict | list) -> list[dict]:
+    """Each purchase with the price that was paid. Older files have only one, outside a list."""
+    return [saved] if isinstance(saved, dict) else saved
 
 
 def _count(packs: Decimal) -> int | str:

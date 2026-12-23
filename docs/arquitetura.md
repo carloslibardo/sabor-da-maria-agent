@@ -49,6 +49,7 @@ flowchart TD
 | `catalog.py` | O que uma receita pode exigir: equipamento, técnica e os cinco fatos operacionais |
 | `evidence.py` | O que ela escreveu em cada conversa, e os valores em reais que têm origem conhecida |
 | `proof.py` | Diz se a frase citada prova o que o modelo quer gravar |
+| `weighed.py` | Diz se o preço é do quilo ou de um pacote fechado, e em que tamanhos se vende |
 | `ledger.py` | Lotes de estoque, compra por embalagem ou por peso, sobra e custo do prato |
 | `repeats.py` | Acha na resposta um preço perguntado de novo |
 | `pricing.py` | Taxa de 10%, preço mínimo, lucro e as opções de preço |

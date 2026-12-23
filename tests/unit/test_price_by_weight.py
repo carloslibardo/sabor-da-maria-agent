@@ -9,7 +9,7 @@ from decimal import Decimal
 
 import pytest
 
-from sabor import proof
+from sabor import weighed
 from sabor.consultant import SaborError
 from sabor.ledger import Ledger, Need, Offer
 from sabor.proof import Heard
@@ -175,7 +175,6 @@ def test_a_purchase_by_weight_stays_paid_when_she_counts_more_at_home(carbonara)
 @pytest.mark.parametrize(
     "words, price, size",
     [
-        (HER_WORDS, "100", (1000, "g")),
         ("o quilo tá 100", "100", (1000, "g")),
         ("Quilo a 99,90", "99.90", (1000, "g")),
         ("R$ 99,90/kg", "99.90", (1000, "g")),
@@ -189,7 +188,7 @@ def test_a_purchase_by_weight_stays_paid_when_she_counts_more_at_home(carbonara)
     ],
 )
 def test_her_words_give_a_price_by_weight(words, price, size):
-    assert proof.said_by_weight(heard(words), D(price), D(size[0]), size[1]) is None
+    assert weighed.said_by_weight(heard(words), D(price), D(size[0]), size[1]) is None
 
 
 @pytest.mark.parametrize(
@@ -203,22 +202,29 @@ def test_her_words_give_a_price_by_weight(words, price, size):
         ("9,90 cada 100g", "9.90", (1000, "g")),  # ten times cheaper than it is
         ("8 reais o litro", "8", (1000, "g")),
         ("100 reais o kg, mas só vende o quilo inteiro", "100", (1000, "g")),
+        ("10 reais 100g", "10", (100, "g")),  # a package of 100 g, in doubt
         ("100 reais o kg fechado", "100", (1000, "g")),
     ],
 )
 def test_other_prices_are_not_by_weight(words, price, size):
-    assert proof.said_by_weight(heard(words), D(price), D(size[0]), size[1])
+    assert weighed.said_by_weight(heard(words), D(price), D(size[0]), size[1])
+
+
+def test_the_sizes_she_told_are_asked_of_the_model_and_not_of_her():
+    refusal = weighed.said_by_weight(heard(HER_WORDS), D(100), D(1000), "g")
+    assert refusal.fix == "envie pack_sizes [150, 300]"
+    assert weighed.said_by_weight(heard(HER_WORDS), D(100), D(1000), "g", [D(150), D(300)]) is None
 
 
 def test_a_yes_to_the_price_per_kilo_counts():
     asked = "O parmesão custa R$ 100,00 o quilo. É isso?"
-    assert proof.said_by_weight(heard("isso", asked), D(100), D(1000), "g") is None
+    assert weighed.said_by_weight(heard("isso", asked), D(100), D(1000), "g") is None
 
 
 def test_the_tool_refuses_what_she_did_not_say(carbonara):
     with pytest.raises(SaborError, match="não disse que R\\$ 100,00 é o preço de 1 kg"):
         quote(carbonara, "o pacote de 1 kg custa 100 reais", pack_sizes=None)
-    with pytest.raises(SaborError, match="ela não disse 20 g"):
+    with pytest.raises(SaborError, match="ela não falou de pacote de 20 g"):
         quote(carbonara, pack_sizes=[20, 300])
     with pytest.raises(SaborError, match="só vale com by_weight"):
         quote(carbonara, by_weight=None)

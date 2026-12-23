@@ -180,8 +180,9 @@ TOOLS = [
                                 "items": {"type": "number"},
                                 "maxItems": 2,
                                 "description": (
-                                    "Only with by_weight, in g or ml, when she told them: smallest and largest package, e.g. [150, 300] for "
-                                    "'pacotes de 150 a 300g', or the only size, e.g. [340]."
+                                    "Only with by_weight, and required when she or the page told a package size. Always in g or ml, never in kilos: "
+                                    "smallest and largest package, e.g. [150, 300] for 'pacotes de 150 a 300g', or the only size, e.g. [1000] "
+                                    "for 'pacote de 1 kg'."
                                 ),
                             },
                             "quote": QUOTE,
