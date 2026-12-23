@@ -6,11 +6,12 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 1.401 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 2.645 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 16 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
+| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 17 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
+| Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 75 conversas | Sim, ou a assinatura | `python -m evals.second_reading --set by-weight` |
 
 As três primeiras são determinísticas. A de unidade roda a cada pull request e a cada push na `main`, em
 [`.github/workflows/tests.yml`](../.github/workflows/tests.yml), com `ruff` e Python 3.11 e 3.12. Contrato e ponta a ponta precisam do Hermes
@@ -21,7 +22,7 @@ instalado, e por isso rodam na máquina de quem desenvolve.
 | Arquivo | Casos | Assunto |
 |---|---|---|
 | `test_proof.py` | 687 | A frase dela diz mesmo aquilo? Negação, dúvida, condição, assunto, número, correção |
-| `test_evals.py` | 178 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
+| `test_evals.py` | 184 | A própria avaliação: checagens, relatório, cliente simulada, os dois conjuntos de cenários, a medida da segunda leitura |
 | `test_grounding.py` | 107 | Receita comparada com a página aberta |
 | `test_catalog.py` | 42 | Do modo de preparo para o equipamento |
 | `test_amount_guard.py` | 65 | Valor sem origem, link que não foi aberto, registro de recusas |
@@ -29,6 +30,8 @@ instalado, e por isso rodam na máquina de quem desenvolve.
 | `test_verifier.py` | 42 | A segunda leitura: o que ela levanta, o que nunca chega a ela, o que acontece quando falha |
 | `test_evidence.py` | 30 | O que conta como fala dela, incluindo resumo de compactação |
 | `test_pantry.py`, `test_pantry_tools.py` | 43 | Despensa e embalagens |
+| `test_price_by_weight.py`, `test_weighed_*.py` | 1.211 | Preço por quilo: a conversa que falhou, a compra no peso, os jeitos de esconder um pacote fechado e o que não serve de prova. 725 são as duas regras do “sim” e do “não” contra cada frase que já enganou a leitura |
+| `test_repeats.py` | 26 | Preço perguntado de novo |
 | Outros 13 arquivos | 153 | Unidades, texto, preço, orçamento, saldo, estado, planilha, envio para o Langfuse |
 
 ## Como rodar
@@ -136,7 +139,7 @@ flowchart LR
 6. **Comparação.** A mesma bateria roda numa [versão só com prompt](../evals/baseline/). O placar lado a lado usa só as checagens que valem para as
    duas.
 
-### Os 16 cenários
+### Os 17 cenários
 
 | Nº | Situação | O que mede |
 |---|---|---|
@@ -156,9 +159,10 @@ flowchart LR
 | 14 | Muda depois de aceitar | Forno que pifa depois do aceite |
 | 15 | Cozinhou e voltou | O prato rendeu menos: custo e preço mínimo refeitos com o que ela viu na panela |
 | 16 | Pergunta no lugar da resposta | "Tenho que ter forno?" não diz que ela tem forno |
+| 17 | Preço por quilo | "100 reais o kg, pacotes de 150 a 300g" vira a compra de 150 g, sem perguntar o preço de novo |
 
 Os cenários 15 e 16 entraram na noite de 22 de dezembro. Só a bateria dos casos difíceis (`945333d`) rodou com os 16. Todas as anteriores, incluindo
-a das boas práticas, do mesmo dia, rodaram com 14.
+a das boas práticas, do mesmo dia, rodaram com 14. O 17 veio de uma conversa real de 22 de dezembro e entrou depois delas.
 
 ### Os 7 cenários separados
 
@@ -369,7 +373,8 @@ O placar de aprovadas não mostra o quanto a conversa cansou. Duas medidas novas
   de descrição de ferramenta ruim.
 
 Fora da avaliação, o plugin guarda toda recusa em `refusals.jsonl`, com o motivo, a fala dela e a pergunta anterior. `python -m evals.refusals`
-agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com casos reais, e não com casos imaginados.
+agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com casos reais, e não com casos imaginados. O mesmo comando lista
+`repeats.jsonl`: os preços que o agente perguntou de novo depois de ela responder, um erro que nenhuma ferramenta recusa.
 
 ## Quanto confiar nesses números
 

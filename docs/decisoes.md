@@ -119,6 +119,43 @@ continua na conta, a não ser que ela diga que não comprou.
 **Escolha.** O CMV conta o que a receita usa. O orçamento conta a embalagem inteira, porque é o que ela paga no caixa. A sobra entra na despensa para
 o próximo prato.
 
+**Preço por quilo.** "100 reais o kg, tem pacotes de 150 a 300g" não é uma embalagem de 1 kg. A ferramenta guarda o preço do quilo e os tamanhos, e
+calcula a compra: o que falta, ou o menor pacote quando falta menos que isso. Sem tamanho informado, a compra mínima é de 50 g. O total é aproximado,
+porque o pacote pesado na loja nunca tem o peso exato.
+
+Ler um pacote fechado como preço por quilo esconderia gasto: "100 reais o kg. Só vende o pacote fechado" viraria R$ 15,00. As duas primeiras
+versões procuravam palavras como "fechado" e "inteiro", e cada revisão achou outras: "vem a peça toda", "menos que isso não vende". Essa lista não
+acaba, então `weighed.py` pede o contrário. A compra no peso só vale com uma prova:
+
+- os tamanhos dos pacotes, em gramas ou ml, que ela ou a página informou; ou
+- a palavra dela de que dá para comprar menos, como "pesa na hora" ou um "sim" para "Dá para comprar menos de 1 kg de parmesão?".
+
+O "sim" só vale para essa pergunta, sobre esse item. Um número solto, como os 150 g que faltam, não é tamanho de pacote. Se ela volta atrás
+("na verdade não"), a prova anterior cai.
+
+Três rodadas de revisão acharam frases novas dos dois lados: gasto escondido ("não vende 150 g" virava pacote de 150 g) e pergunta sem saída ("dá pra
+comprar menos de 1 kg" virava pacote de 1 kg). Por isso a garantia não está na lista de frases, e sim em duas regras, testadas contra todas elas:
+
+- as regras sempre aceitam um "sim" simples a essa pergunta, seja qual for a conversa antes dele. Um "sim" comprido, com palavras que a leitura não conhece,
+  volta para a pergunta uma vez, e na segunda vale;
+- depois de um "não", nenhuma compra pequena passa até ela dizer outra coisa.
+
+O que ela responde a outra pergunta pode derrubar uma prova, e nunca criar uma.
+
+**O leitor segura, e nunca libera.** Seis revisões seguidas acharam frases novas que enganavam as regras: "não, pedi 150 g e só tem o quilo", ou
+um "dá sim" sobre o queijo valendo para a linguiça. Regra de texto não fecha a língua. Por isso o que as regras aceitam ainda passa pelo leitor da
+[decisão 21](#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim), que lê a conversa e precisa concordar. Duas versões tentaram pular o
+leitor quando o "sim" parecia óbvio, e cada uma abriu um buraco novo: o "sim" responde à quantidade, e não a uma taxa ou a um pacote que ela contou
+antes. Então ele lê sempre, e o custo é uma chamada pequena ao modelo por preço de quilo.
+
+Se ele discorda ou não tem certeza, a ferramenta faz a pergunta de sim ou não. Se ela já respondeu, repetir a pergunta não resolve: a saída é "Quanto
+você paga por 150 g?", e essa quantidade é guardada com o preço dela, sem conta por quilo. Se o leitor falha, valem as regras. Medido em 75 conversas,
+48 que têm de parar: Opus 5.5 e Sonnet 5.5 não deixaram passar nenhuma, e as 21 que nunca ajustaram a instrução saíram todas certas
+([resultado](../evals/results/leitura-por-peso/LEIA-ME.md)).
+
+Sem prova, a ferramenta recusa e entrega essa pergunta pronta, de sim ou não. O custo é uma pergunta a mais quando ela diz só "100 reais o kg".
+Preço por 100 g dispensa a pergunta, porque é assim que o balcão vende. "O quilo" ainda precisa estar ligado àquele preço, e não ao de outro item.
+
 **Detalhe.** O custo por porção é arredondado para cima, para que "lucro zero" nunca esconda prejuízo.
 
 ## 8. Três opções de preço: custo em 40%, 33% e 28% do preço
@@ -375,7 +412,8 @@ fecham a lista: toda palavra nova que ela usa ao lado do sim é uma recusa nova.
 
 **O limite que não se negocia.** O modelo nunca inventa um sim. Negação, dúvida, pergunta dela, outro prato, problema contado, condição,
 resposta a outra pergunta e "ela disse o contrário depois" continuam recusa das regras, e o leitor nem é chamado. Um teste conta quantas
-recusas cautelosas existem em `proof.py`, para que uma terceira não entre sem decisão.
+recusas cautelosas existem em `proof.py`, para que uma terceira não entre sem decisão. A compra por peso, da [decisão 7](#7-custo-pelo-uso-orçamento-pela-embalagem), usa o mesmo leitor só para
+segurar.
 
 **Se o leitor falhar.** Erro, demora, resposta fora do formato, "não" ou "incerto": a recusa fica. O pior que um leitor ruim faz é nada.
 

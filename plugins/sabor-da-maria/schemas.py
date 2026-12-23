@@ -152,7 +152,9 @@ TOOLS = [
         "description": (
             "Save the price of something she must buy. source 'maria' needs her words; 'web' needs an opened page that shows "
             "the price; 'estimate' is allowed only to show her a number, and blocks acceptance until she confirms it. "
-            "A weaker source never replaces a better one."
+            "A weaker source never replaces a better one. "
+            "For a price per kilo or litre, send that price with by_weight: the tool works out what she pays, so never ask her for the "
+            "price of the package, unless a refusal tells you to."
         ),
         "parameters": _object(
             {
@@ -166,6 +168,23 @@ TOOLS = [
                             "pack_unit": {"type": "string"},
                             "price": {"type": "number"},
                             "source": {"type": "string", "enum": ["maria", "web", "estimate"]},
+                            "by_weight": {
+                                "type": "boolean",
+                                "description": (
+                                    "True when the price is for each kilo or litre and she can buy less, e.g. '100 reais o kg' is price 100, "
+                                    "pack_quantity 1, pack_unit 'kg'. Needs pack_sizes, or her word that she can buy less. A closed package of 1 kg is not by weight."
+                                ),
+                            },
+                            "pack_sizes": {
+                                "type": "array",
+                                "items": {"type": "number"},
+                                "maxItems": 2,
+                                "description": (
+                                    "Only with by_weight, and required when she or the page told a package size. Always in g or ml, never in kilos: "
+                                    "smallest and largest package, e.g. [150, 300] for 'pacotes de 150 a 300g', or the only size, e.g. [1000] "
+                                    "for 'pacote de 1 kg'."
+                                ),
+                            },
                             "quote": QUOTE,
                             "url": {"type": "string"},
                         },

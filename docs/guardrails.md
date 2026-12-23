@@ -65,6 +65,8 @@ dela, outro prato, problema contado, condição e correção posterior nunca che
 regra já achou o "sim" e recusou por cautela: "sim, fechado, a freguesia do bairro vai adorar" ou "tenho forno sim, é velhinho mas assa que é
 uma beleza". O modelo recebe a pergunta do agente, a mensagem dela, o trecho citado e o que se quer anotar, e responde `sim`, `nao` ou
 `incerto`. As mensagens vão marcadas como dado, e a instrução manda ignorar ordens dentro delas. Cada veredito fica em `verifier.jsonl`.
+Na compra por peso ele trabalha ao contrário: as regras já aceitaram, ele lê sempre, e só pode segurar a compra. Ver a
+[decisão 7](decisoes.md#7-custo-pelo-uso-orçamento-pela-embalagem).
 `SABOR_VERIFIER=off` desliga. O porquê e a medida estão na [decisão 21](decisoes.md#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim).
 
 **O custo dessa escolha.** Regra de linguagem erra para os dois lados. Aqui ela erra para o lado de perguntar outra vez: no cenário 10 da rodada

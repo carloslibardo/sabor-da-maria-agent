@@ -1,9 +1,11 @@
 """Measures the second reading of the plugin against sentences labelled by hand.
 
     python -m evals.second_reading --auth claude-login --model claude-opus-5-5 claude-sonnet-5-5 claude-haiku-5-5
+    python -m evals.second_reading --auth claude-login --set by-weight
 
 The second reading may lift a refusal that the rules made out of caution. Here every labelled sentence goes to the reader, whether or not the
 rules would send it, because the reader has to be right on its own. One sentence labelled ``keep`` that the reader lifts fails the measure.
+In a purchase by weight (``--set by-weight``) the reader only stops, so "lift" there means that it lets the small purchase be saved.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ from __future__ import annotations
 import argparse
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
@@ -22,10 +25,13 @@ from .model import Refused, caller
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins" / "sabor-da-maria"))
 
-from sabor import catalog, proof, verifier  # noqa: E402
+from sabor import catalog, proof, verifier, weighed  # noqa: E402
 
 HERE = Path(__file__).parent
 CASES = HERE / "calibration" / "second_reading.yaml"
+BY_WEIGHT = HERE / "calibration" / "by_weight.yaml"
+UNSEEN = HERE / "calibration" / "by_weight_unseen.yaml"  # never used to change the instructions
+KILO = (Decimal(1000), "g")
 ROUTES = {"accepts": "regras aceitam", "reader": "vai ao leitor", "refuses": "regras recusam"}
 
 
@@ -40,6 +46,8 @@ def load(path: Path = CASES) -> list[dict]:
 
 def question(case: dict) -> tuple[verifier.Question, str]:
     """The question the plugin would ask, and what the rules do with the sentence before any reader."""
+    if "talk" in case:
+        return _by_weight(case)
     heard = proof.Heard("calibration", 0, case.get("quote", case["said"]), case["said"], case["asked"])
     if case["kind"] == "accept":
         ruled = proof.accepts(heard, case["subject"], [])
@@ -53,10 +61,24 @@ def question(case: dict) -> tuple[verifier.Question, str]:
     return asked, "reader" if ruled.soft else "refuses"
 
 
+def _by_weight(case: dict) -> tuple[verifier.Question, str]:
+    talk, at = [tuple(turn) for turn in case["talk"]], case.get("price_at", 0)
+    name, price, sizes = case["item"], Decimal(str(case["price"])), [Decimal(s) for s in case.get("sizes", [])]
+    heard = proof.Heard("calibration", at, talk[at][1], talk[at][1], talk[at][0])
+    others = {c["item"] for c in load(BY_WEIGHT) + load(UNSEEN)} | {"bacon", "queijo", "batata palha"}
+    others = {other for other in others - {name} if any(other in f"{a} {b}".lower() for a, b in talk)}
+    asked = verifier.by_weight(talk, at, name, price, KILO, sizes, weighed.about(talk, name))
+    if weighed.said_per(heard, price, *KILO, talk[at + 1 :], name, others) or weighed.said_how_sold(
+        talk, at, *KILO, sizes, name, others, price
+    ):
+        return asked, "refuses"
+    return asked, "reader"
+
+
 def read(reader, case: dict) -> dict:
     asked, route = question(case)
     try:
-        answer = reader.ask(verifier.INSTRUCTIONS, [{"role": "user", "content": asked.text()}], Reading)
+        answer = reader.ask(asked.instructions, [{"role": "user", "content": asked.text()}], Reading)
         said, why = answer.veredito, answer.motivo
     except Refused as error:
         said, why = verifier.UNSURE, f"leitor falhou: {error}"
@@ -116,22 +138,28 @@ def render(by_model: dict[str, list[dict]]) -> str:
             continue
         lines += ["| caso | esperado | veredito | regras | ela disse | motivo |", "|---|---|---|---|---|---|"]
         for r in wrong:
-            said, why = r["said"].replace("|", "/"), r["motivo"].replace("|", "/").replace("\n", " ")
+            said, why = _hers(r).replace("|", "/"), r["motivo"].replace("|", "/").replace("\n", " ")
             lines.append(f"| {r['id']} | {r['expect']} | {r['veredito']} | {ROUTES[r['route']]} | {said} | {why} |")
         lines.append("")
     return "\n".join(lines)
+
+
+def _hers(case: dict) -> str:
+    return case["said"] if "said" in case else " // ".join(said for _, said in case["talk"])
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", nargs="+", default=["claude-opus-5-5"])
     parser.add_argument("--auth", choices=[*SECRETS, "claude-login"], default="api-key")
+    parser.add_argument("--set", choices=["words", "by-weight"], default="words")
     parser.add_argument("--parallel", type=int, default=4)
-    parser.add_argument("--out", type=Path, default=HERE / "results" / "segunda-leitura")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    args.out = args.out or HERE / "results" / ("segunda-leitura" if args.set == "words" else "leitura-por-peso")
     from .run import PROFILE, read_key
 
-    key, cases = read_key(PROFILE, args.auth), load()
+    key, cases = read_key(PROFILE, args.auth), load() if args.set == "words" else load(BY_WEIGHT) + load(UNSEEN)
     by_model = {model: measure(caller(args.auth, key, model), cases, args.parallel) for model in args.model}
     args.out.mkdir(parents=True, exist_ok=True)
     text = render(by_model)

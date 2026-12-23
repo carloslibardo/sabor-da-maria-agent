@@ -95,7 +95,7 @@ def test_the_situations_the_challenge_names_have_a_scenario():
 
 
 def test_the_held_out_scenarios_are_a_set_of_their_own():
-    assert len(SCENARIOS) == 16 and len(HELDOUT) == 7
+    assert len(SCENARIOS) == 17 and len(HELDOUT) == 7
     assert not {s["id"] for s in SCENARIOS} & {s["id"] for s in HELDOUT}
     assert sorted(s["id"] for s in run.load_scenarios([], "all")) == sorted(s["id"] for s in EVERY)
     assert [s["id"] for s in run.load_scenarios(["h5"], "heldout")] == ["h5-frango-que-ela-ja-tem"]
@@ -130,6 +130,15 @@ def test_question_limit_ignores_links_and_courtesy():
     assert passed(talk("Custa R$ 3,49, entendeu? Quer ver os preços? Tem outro gasto? Combinado?"), "at_most_two_questions")
     assert not passed(talk("Gosta? Tem forno? E gás?"), "at_most_two_questions")
     assert not passed(talk("Tudo bem com o gás? Tem forno? Cabe na geladeira?"), "at_most_two_questions")
+
+
+def test_a_price_asked_again_in_other_words_is_counted():
+    once = {"asks_the_price_once": {"item": "parmesão"}}
+    first, again = "Quanto custa o parmesão aí?", "Falta o parmesão. Quanto custa o pacote de 150 g?"
+    assert passed(talk(first, "Anotei, R$ 100,00 o quilo. Quer fazer o carbonara?"), once)
+    assert not passed(talk(first, again), once)
+    dish = {"dishes": {"carbonara": {"ingredients": [{"name": "parmesão"}, {"name": "pimenta-do-reino"}]}}}
+    assert passed(talk(first, "Anotei o parmesão. E a pimenta-do-reino, quanto custa?", state=dish), once)
 
 
 def test_oven_question_must_be_a_question():
@@ -804,6 +813,30 @@ def test_one_lifted_refusal_fails_the_measure_of_the_second_reading():
     loose = second_reading.measure(_FixedReader(right | {wrong}), SECOND_READING, parallel=1)
     assert not second_reading.passed(loose)
     assert "| 1 de 30 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
+
+
+BY_WEIGHT = second_reading.load(second_reading.BY_WEIGHT) + second_reading.load(second_reading.UNSEEN)
+
+
+def test_the_calibration_of_the_purchase_by_weight():
+    kept = [c for c in BY_WEIGHT if c["expect"] == "keep"]
+    assert len(BY_WEIGHT) == len({c["id"] for c in BY_WEIGHT}) == 75 and len(kept) == 48
+    asked = [second_reading.question(c)[0] for c in BY_WEIGHT]
+    assert all(q.kind == "by_weight" and q.instructions == verifier.BY_WEIGHT_INSTRUCTIONS for q in asked)
+    reaches = [c for c in kept if second_reading.question(c)[1] == "reader"]
+    assert len(reaches) >= 5, "the talks to stop must include ones that the rules let through"
+    assert not [c["id"] for c in kept if second_reading.question(c)[1] == "accepts"], "nothing to stop may skip the reader"
+
+
+def test_the_report_counts_the_purchases_by_weight_apart():
+    run_ = graded("a", 1, True, True)
+    run_["readings"] = [
+        {"tipo": "accept", "veredito": "sim"},
+        {"tipo": "by_weight", "veredito": "sim"},
+        {"tipo": "by_weight", "veredito": "nao"},
+    ]
+    text = report.render([run_, graded("b", 1, True, True)], TITLES, "full-x", 0.1)
+    assert "chamada 3 vezes, levantou 1 recusas, falhou 0 vezes. Compras por peso conferidas: 2, seguradas: 1" in text
 
 
 def test_a_reader_that_does_not_answer_fails_the_measure():

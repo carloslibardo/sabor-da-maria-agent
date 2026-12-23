@@ -89,6 +89,18 @@ class Evidence:
                 return Heard(session_id or "", index, quote, talk.messages[index], talk.asked[index], later)
         return None
 
+    def find_all(self, session_id: str | None, quote: str) -> list[Heard]:
+        """Every message of hers with these words, the newest first. A short one counts in an older message only when it is all of it."""
+        talk, quote = self._talk(session_id), spoken(quote or "")
+        if not talk or not norm(quote):
+            return []
+        short = len(norm(quote)) < SHORT_QUOTE
+        return [
+            Heard(session_id or "", i, quote, said, talk.asked[i], tuple(talk.messages[i + 1 :]))
+            for i, said in reversed(list(enumerate(talk.messages)))
+            if (norm(said) == norm(quote) if short and i < len(talk.messages) - 1 else contains(said, quote))
+        ]
+
     def latest(self, session_id: str | None) -> tuple[str, str]:
         """Her latest message and what the agent had written just before it."""
         talk = self._talk(session_id)
@@ -110,6 +122,11 @@ class Evidence:
     def everything(self, session_id: str | None) -> str:
         talk = self._talk(session_id)
         return "\n".join(talk.messages) if talk else ""
+
+    def exchanges(self, session_id: str | None) -> list[tuple[str, str]]:
+        """What the agent wrote before each message of hers, and the message."""
+        talk = self._talk(session_id)
+        return list(zip(talk.asked, talk.messages, strict=True)) if talk else []
 
     def _talk(self, session_id: str | None) -> Conversation | None:
         """A conversation without an id is nobody's: her words are never looked up there."""

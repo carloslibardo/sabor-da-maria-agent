@@ -168,7 +168,11 @@ nem assunto trocado. Tira do caminho as duas decisões que mexem com dinheiro.
 **Custa.** Depende do canal ter botões, e muda o jeito da conversa. Os fatos da cozinha continuariam por frase, porque "meu forno só tem a
 resistência de cima" não cabe em botão.
 
-**Quando vale.** Assim que o canal for WhatsApp ou Telegram. É a mudança mais barata para as duas decisões mais caras.
+**Limite.** Pelo código do Hermes instalado, `ctx.ask_choice` só mostra opções dentro de um comando com barra; em um gancho, no meio da
+conversa, devolve `None`. Os dois caminhos são um comando como `/aceitar`, ou ligar a ferramenta `clarify` e guardar a pergunta e a resposta
+como prova. Nenhum dos dois foi testado.
+
+**Quando vale.** Assim que o canal for WhatsApp ou Telegram, para as duas decisões que mexem com dinheiro.
 
 ## 11. Langfuse para a avaliação
 

@@ -14,7 +14,8 @@ Se ela quiser saber o preço antes de aceitar, mostre na hora, com a cozinha e a
 1. **Custo, com a conta**: na primeira vez que falar do preço de um prato, copie as linhas de `de_onde_vem_o_custo`, uma por linha, como vieram.
    Elas já trazem quantidade, preço e a divisão pelas porções. Depois disso, basta "Cada porção gasta R$ X".
 2. **Taxa**: "O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00."
-3. **Mínimo**: "Abaixo de R$ Y você paga para trabalhar." Mostre a conta de `preco_minimo` entre parênteses, como "(R$ 3,49 ÷ 0,90)".
+3. **Mínimo**: "Abaixo de R$ Y você paga para trabalhar." Depois, a `conta` de `preco_minimo` como veio: "De R$ 3,88 você recebe R$ 3,49, que só
+   paga os ingredientes." Não escreva a divisão.
 4. **Opções**: uma linha para cada, com preço, quanto ela recebe e quanto lucra.
 5. **O que falta**: o lucro ainda não paga gás, embalagem nem o trabalho dela. Diga sempre.
 
