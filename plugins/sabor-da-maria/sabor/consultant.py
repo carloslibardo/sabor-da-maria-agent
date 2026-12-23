@@ -91,11 +91,29 @@ class Consultant:
             if stock_quantity is not None:
                 update["after_cooked"] = _last_cooked(state)
             state["pantry_updates"][found.key] = {**update, "quote": quote, "at": now()}
+        if stock_quantity is not None:
+            self._keep_purchases(books, found.key)
         books = self.books()
         result = {"ok": True, "item": views.pantry_item(books.pantry.items[found.key], books.ledger)}
         if stock_quantity is not None:
             result |= views.counted(Decimal(update["stock"]), books.pantry.items[found.key], books.ledger)
         return {**result, "alertas": self.alerts(books)}
+
+    def _keep_purchases(self, before: Books, item: str) -> None:
+        """A higher count must not erase a purchase of an accepted dish: the packages it no longer asks for are at home, paid."""
+        after = self.books()
+        gone = {}
+        for key, plan in before.plans.items():
+            packs = [sum(x.packs for x in p.lines if x.need.key == item) for p in (plan, after.plans[key])]
+            if packs[0] > packs[1] and "cooked" not in after.state["dishes"][key]:
+                gone[key] = packs[0] - packs[1]
+        if not gone:
+            return
+        with self.store.change("bought", {"item": item, "packs": gone}) as state:
+            for key, packs in gone.items():
+                bought = state["dishes"][key].setdefault("bought", {})
+                packs += bought.get(item, {}).get("packs", 0)
+                bought[item] = {**state["offers"][item], "packs": packs}
 
     def _pack(self, heard: proof.Heard, found: PantryItem, quantity: object, unit: str, before: dict) -> dict:
         if found.unit != "un":
@@ -188,6 +206,8 @@ class Consultant:
             "at": now(),
         }
         dish["workarounds"] = _still_valid(before, dish)
+        if learned := _still_learned(before, dish):
+            dish["feedback"] = learned
         with self.store.change("recipe_register", {"dish": key, "source": source}) as state:
             state["dishes"][key] = dish
         result = {**self.dish_check(session, key), "ingredientes_registrados": [views.registered(i) for i in dish["ingredients"]]}
@@ -287,9 +307,21 @@ class Consultant:
                 f"a resposta “{before['quote']}” é mais recente que “{fact['quote']}”",
                 "vale a última palavra dela; pergunte de novo",
             )
+        if status == "yes" and before:
+            self._require_newer(session, key, before, changed, heard)
         answer = f"{heard.session}:{heard.index}" if short else ""
         saved = {"label": label, "status": status, "value": value, "quote": fact["quote"], "answer": answer}
+        saved["heard"] = {"session": heard.session, "index": heard.index, "message": heard.message}
         return key, {**saved, "sequence": self._menu_she_knew(state, heard), "at": now()}
+
+    def _require_newer(self, session: str | None, key: str, before: dict, changed: bool, heard: proof.Heard) -> None:
+        """Old words neither renew an answer that expired nor undo one that she gave in another conversation."""
+        mark = before.get("heard")
+        expired = _days_old(key, before) > catalog.FRESH_DAYS and self.evidence.already_said(heard, mark)
+        elsewhere = changed and heard.later and self.evidence.position(session, before["quote"]) < 0
+        elsewhere = elsewhere and (not mark or mark["session"] != heard.session)
+        if expired or elsewhere:
+            raise SaborError(f"“{heard.quote}” é uma resposta antiga", "pergunte de novo e guarde o que ela responder agora")
 
     def _menu_she_knew(self, state: dict, heard: proof.Heard) -> int:
         """Her words count for the dishes accepted before them, so an old "o gás dá conta" does not cover a bigger menu."""
@@ -336,6 +368,7 @@ class Consultant:
         pantry = self._pantry(state)
         offers = dict(self._offer(session, state, pantry, item) for item in items)
         with self.store.change("purchase_quote", offers) as state:
+            _keep_what_was_paid(state, offers)
             state["offers"].update(offers)
         used = {i["key"] for d in state["dishes"].values() for i in d["ingredients"]}
         books = self.books()
@@ -421,7 +454,11 @@ class Consultant:
                 dish["accepted_in"] = {"session": heard.session, "index": heard.index, "message": heard.message}
             if decision == "withdraw":
                 dish.pop("price", None)
-                dish.pop("cooked", None)
+                if "cooked" in dish:
+                    run = {k: dish[k] for k in ("ingredients", "batches", "cooked", "sequence", "paid", "bought") if k in dish}
+                    state.setdefault("spent", []).append(run)
+                for field in ("cooked", "paid", "bought"):
+                    dish.pop(field, None)
         books = self.books()
         result = {
             "ok": True,
@@ -443,9 +480,14 @@ class Consultant:
         before = self._portion(books, key)
         feedback = dict(dish.get("feedback", {}))
         told = {k: whole(v, k) for k, v in (("portions", portions), ("minutes", minutes)) if v is not None}
-        for value in told.values():
-            self._accept_proof(proof.said_number(heard, value))
+        others = [d["name"] for k, d in books.state["dishes"].items() if k != key]
+        if "portions" in told:
+            self._accept_proof(proof.yielded(heard, told["portions"], dish["name"], others, dish["batches"]))
+        if "minutes" in told:
+            self._accept_proof(proof.took(heard, told["minutes"], dish["name"], others))
         feedback |= told
+        if "portions" in told:
+            feedback["batches"] = dish["batches"]
         feedback |= {"quote": quote, "at": now()} | ({"note": note} if note else {})
         with self.store.change("dish_feedback", {"dish": key, **feedback}) as state:
             state["dishes"][key]["feedback"] = feedback
@@ -508,7 +550,13 @@ class Consultant:
                     preco_minimo=brl(lowest),
                 )
         with self.store.change("price_choose", {"dish": key, "price": str(value), "quote": quote}) as state:
-            state["dishes"][key]["price"] = {"value": str(value), "quote": quote, "below_minimum": value < lowest, "at": now()}
+            state["dishes"][key]["price"] = {
+                "value": str(value),
+                "quote": quote,
+                "below_minimum": value < lowest,
+                "minimum": str(lowest),
+                "at": now(),
+            }
         return {"ok": True, "prato": dish["name"], "preco_escolhido": views.breakdown_view(result), "aviso": views.PROFIT_NOTE}
 
     # ---------------------------------------------------------------- overview
@@ -529,23 +577,23 @@ class Consultant:
     def books(self, state: dict | None = None) -> Books:
         state = state or self.store.read()
         pantry = self._pantry(state)
-        offers = {
-            k: Offer(o["name"], Decimal(o["pack"]), o["unit"], Decimal(o["price"]), o["source"])
-            for k, o in state["offers"].items()
-        }
-        ledger, plans = Ledger(pantry, offers), {}
+        ledger, plans = Ledger(pantry, _offers(state["offers"])), {}
         counts = sorted(
             (update.get("after_cooked", 0), key, Decimal(update["stock"]))
             for key, update in state["pantry_updates"].items()
             if update.get("stock") is not None and key in pantry.items
         )
-        accepted = [
-            (d.get("cooked", math.inf), d["sequence"], k) for k, d in state["dishes"].items() if d["status"] == "accepted"
-        ]
-        for cooked, _, key in sorted(accepted):
-            while counts and counts[0][0] < cooked:
+        runs = [(k, d) for k, d in state["dishes"].items() if d["status"] == "accepted"]
+        runs += [("", run) for run in state.get("spent", [])]  # cooked, then taken off the menu: still eaten and paid
+        for _, run in runs:
+            for item, got in run.get("bought", {}).items():
+                ledger.bought(item, got["packs"], _offers({item: got})[item])
+        for key, run in sorted(runs, key=lambda r: (r[1].get("cooked", math.inf), r[1]["sequence"])):
+            while counts and counts[0][0] < run.get("cooked", math.inf):
                 ledger.count(*counts.pop(0)[1:])
-            plans[key] = ledger.commit(recipe.needs(state["dishes"][key], pantry, _at_home(state)))
+            plan = ledger.commit(recipe.needs(run, pantry, _at_home(state)), _offers(run.get("paid", {})))
+            if key:
+                plans[key] = plan
         for _, key, quantity in counts:
             ledger.count(key, quantity)
         return Books(state, pantry, ledger, plans)
@@ -558,9 +606,13 @@ class Consultant:
         facts |= {k: (r.label, r.question) for k, r in catalog.OPERATIONAL.items()}
         for name, (label, question) in facts.items():
             fact = kitchen.get(name)
-            if name in dish["workarounds"]:
+            way = dish["workarounds"].get(name)
+            stale = way and key not in books.plans and _days_old(name, {"status": "yes", **way}) > catalog.FRESH_DAYS
+            if way and not stale:
                 continue
-            if fact and self._menu_grew(books, key, name, fact):
+            if stale and not (fact and fact.get("at", "") > way.get("at", "")):
+                fact, question = None, f"Faz {_days_old(name, {'status': 'yes', **way})} dias que você me contou. {question}"
+            elif fact and self._menu_grew(books, key, name, fact):
                 fact, question = None, f"Com mais {_servings(dish)} porções além do que já está no cardápio: {question}"
             elif fact and key not in books.plans and (days := _days_old(name, fact)) > catalog.FRESH_DAYS:
                 fact, question = None, f"Faz {days} dias que você me contou. {question}"
@@ -577,11 +629,14 @@ class Consultant:
         limits = (("bocas", "burners", "bocas"), ("tempo_por_sessao", "minutes", "minutos"))
         for name, field, unit in limits:
             has = (kitchen.get(name) or {}).get("value")
-            if has and dish[field] > has and name not in dish["workarounds"]:
+            uses = dish[field]
+            if field == "minutes" and key not in books.plans:  # what she measured counts more than what the page says
+                uses = dish.get("feedback", {}).get("minutes", uses)
+            if has and uses > has and name not in dish["workarounds"]:
                 found.append(
                     {
                         "tipo": "nao_cabe",
-                        "detalhe": f"a receita usa {dish[field]} {unit} e ela tem {has}",
+                        "detalhe": f"a receita usa {uses} {unit} e ela tem {has}",
                         "pergunta": "Dá para dividir o preparo em etapas, ou prefere outro prato?",
                     }
                 )
@@ -632,6 +687,14 @@ class Consultant:
                 found.append(
                     f"{dish['name']}: o preço {brl(Decimal(price['value']))} ficou abaixo do mínimo {brl(min_price(self._portion(books, key)))}."
                 )
+            elif price and price["below_minimum"] and price.get("minimum"):
+                lowest, value = min_price(self._portion(books, key)), Decimal(price["value"])
+                if lowest > Decimal(price["minimum"]):
+                    loss = -breakdown(value, self._portion(books, key)).profit
+                    found.append(
+                        f"{dish['name']}: ela aceitou {brl(value)} quando o mínimo era {brl(Decimal(price['minimum']))}, "
+                        f"e agora o mínimo é {brl(lowest)}" + (f", com prejuízo de {brl(loss)} por porção." if loss > 0 else ".")
+                    )
             limit, real = (
                 (books.state["kitchen"].get("tempo_por_sessao") or {}).get("value"),
                 dish.get("feedback", {}).get("minutes"),
@@ -739,11 +802,41 @@ class Consultant:
 
 def _still_valid(before: dict, dish: dict) -> dict:
     """Ways around that she accepted for this same recipe. Another recipe, or one that asks for more, needs another answer."""
-    if not before or any(before["source"].get(k) != dish["source"].get(k) for k in ("type", "url")):
+    if not before or not _same_source(before, dish):
         return {}
     grew = {"bocas": dish["burners"] > before["burners"], "tempo_por_sessao": dish["minutes"] > before["minutes"]}
     needed = {*dish["requirements"], *catalog.OPERATIONAL}
     return {need: way for need, way in before["workarounds"].items() if need in needed and not grew.get(need)}
+
+
+def _still_learned(before: dict, dish: dict) -> dict:
+    """The real yield and time of the same source survive a new registration. A changed recipe never gets a cheaper portion."""
+    if not before or not _same_source(before, dish):
+        return {}
+    learned = dict(before.get("feedback", {}))
+    amounts = [[(i["key"], str(i.get("quantity")), i.get("unit")) for i in d["ingredients"]] for d in (before, dish)]
+    if "portions" in learned:
+        learned.setdefault("batches", before["batches"])
+        if amounts[0] != amounts[1] and _servings({**dish, "feedback": learned}) > dish["portions"] * dish["batches"]:
+            del learned["portions"], learned["batches"]
+    return learned
+
+
+def _same_source(before: dict, dish: dict) -> bool:
+    return all(before["source"].get(k) == dish["source"].get(k) for k in ("type", "url"))
+
+
+def _offers(saved: dict) -> dict[str, Offer]:
+    return {k: Offer(o["name"], Decimal(o["pack"]), o["unit"], Decimal(o["price"]), o["source"]) for k, o in saved.items()}
+
+
+def _keep_what_was_paid(state: dict, new: dict) -> None:
+    """A new quote is for the next purchase. What a cooked dish used keeps the price it had."""
+    for run in [*state["dishes"].values(), *state.get("spent", [])]:
+        if "cooked" not in run:
+            continue
+        for item in {i["key"] for i in run["ingredients"]} & set(new) & set(state["offers"]):
+            run.setdefault("paid", {}).setdefault(item, state["offers"][item])
 
 
 def _days_old(name: str, fact: dict) -> int:
@@ -768,7 +861,11 @@ def _find(state: dict, dish_id: str) -> tuple[str, dict]:
 
 
 def _servings(dish: dict) -> int:
-    return dish.get("feedback", {}).get("portions", dish["portions"]) * dish["batches"]
+    """Portions she gets in all. What she reported is already the total of the batches she made then."""
+    feedback = dish.get("feedback", {})
+    if "portions" not in feedback:
+        return dish["portions"] * dish["batches"]
+    return max(1, feedback["portions"] * dish["batches"] // feedback.get("batches", dish["batches"]))
 
 
 def _at_home(state: dict) -> set[str]:
@@ -776,7 +873,7 @@ def _at_home(state: dict) -> set[str]:
 
 
 def _last_cooked(state: dict) -> int:
-    return max((d.get("cooked", 0) for d in state["dishes"].values()), default=0)
+    return max((d.get("cooked", 0) for d in [*state["dishes"].values(), *state.get("spent", [])]), default=0)
 
 
 def _mark_cooked(state: dict, key: str) -> None:

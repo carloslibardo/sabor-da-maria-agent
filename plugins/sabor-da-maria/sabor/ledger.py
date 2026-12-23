@@ -83,10 +83,18 @@ class Ledger:
         """What a dish takes from the pantry, what it buys and what it costs. Changes nothing."""
         return copy.deepcopy(self).commit(needs)
 
-    def commit(self, needs: list[Need]) -> Plan:
-        plan = Plan()
+    def bought(self, key: str, packs: int, offer: Offer) -> None:
+        """Packages she already brought home: paid once, at that price, whatever is quoted later."""
+        self._lots.setdefault(key, []).append(Lot(packs * offer.pack, offer.unit, offer.price / offer.pack))
+        self.spent += packs * offer.price
+
+    def commit(self, needs: list[Need], paid: dict[str, Offer] | None = None) -> Plan:
+        """``paid`` holds the prices of a dish already cooked."""
+        plan, current = Plan(), self._offers
+        self._offers = current | (paid or {})
         for need in needs:
             plan.lines.append(self._take(need, plan.problems))
+        self._offers = current
         self.spent += plan.purchase_total
         return plan
 
