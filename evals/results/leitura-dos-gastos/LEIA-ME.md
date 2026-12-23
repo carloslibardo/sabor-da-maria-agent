@@ -20,3 +20,5 @@ Medida em 23 de dezembro de 2026 com `python -m evals.second_reading --auth clau
    A pergunta agora diz "apago a compra de..., porque ela não aconteceu". As 14 respostas desse achado foram para a primeira lista.
 3. Com as frases novas, o Opus acertou todas, e o Sonnet aceitou 2 de 80 sem dever. A instrução ganhou uma regra para linhas que apagam, e a resposta da
    segunda lista que ele errou passou para a primeira.
+4. A pergunta ficou mais curta, sem "e esse dinheiro volta", que a linha seguinte já conta. As duas rodadas da tabela são com ela. As duas anteriores
+   também não aceitaram nada sem dever.
