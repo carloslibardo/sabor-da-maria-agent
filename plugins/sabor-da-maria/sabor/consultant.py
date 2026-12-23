@@ -209,6 +209,8 @@ class Consultant:
         return purchases.on_the_list(books.plans.values(), books.state["offers"])
 
     def _doubts_to_ask(self, books: Books, key: str = "") -> dict:
+        if ask := agreement.still_open(books.state, key):
+            return {"pergunte": ask}
         in_doubt = purchases.doubts(books.state, key)
         return {"pergunte": purchases.question(books.state, self._to_buy(books), key)} if in_doubt else {}
 
@@ -685,40 +687,71 @@ class Consultant:
         books = self.books()
         planned = self._to_buy(books)
         packaging = ", ".join(p["item"] for p in overheads.shopping(books.state["kitchen_costs"], books.portions))
-        raw = {recipe.item_key(i["ingredient"], books.pantry): i for i in items or []}
+        raw, unsaved = {recipe.item_key(i["ingredient"], books.pantry): i for i in items or []}, []
+        returned: set[str] = set()  # she speaks of giving it back, and it is not clear what stayed
         if len(raw) < len(items or []):
             raise SaborError("o mesmo item veio duas vezes", "envie cada item uma vez, com o total que ela disse")
         others = self._names(books.state) | {i["ingredient"] for i in raw.values()}
         if raw:
             names = {k: books.state["offers"].get(k, {}).get("name") or i["ingredient"] for k, i in raw.items()}
             self._not_packaging(books.state, names, bought)
-            self._she_says(heard, names, others, wanted)
+            answers = {k: n for k, n in names.items() if agreement.asked(heard, n, others)}
+            for key, name in names.items():
+                sale = receipts.Sale(
+                    key, name, books.state["offers"].get(key, {}), None, raw[key], heard, others, self._accept_proof
+                )
+                if (
+                    key not in answers
+                    and receipts.returned(books.state, sale)
+                    and self._verdict(heard, name, others, wanted) != wanted
+                ):
+                    returned.add(key)
+            try:
+                self._she_says(heard, {k: n for k, n in names.items() if k not in answers and k not in returned}, others, wanted)
+            except SaborError as refused:
+                for key, name in names.items():
+                    receipts.still_open(books.state, key, name) if key not in answers and key not in returned else None
+                names, unsaved = {k: n for k, n in names.items() if k in answers or k in returned}, [refused]
+                if not names:
+                    raise
             packaging = ""
         else:
             on_offer = {k: o["name"] for k, o in books.state["offers"].items()}
-            agreed = {k: n for k, n in on_offer.items() if agreement.agreed(heard, n, others)}
-            names = agreed or self._still_open(books.state, planned, heard, bought)
+            answers = {k: n for k, n in on_offer.items() if agreement.asked(heard, n, others)}
+            names = answers or self._still_open(books.state, planned, heard, bought)
             if not names and packaging:
                 raise SaborError(f"na lista só falta embalagem: {packaging}", _packaging_status(bought))
             if not names:
                 raise SaborError("não há nada em aberto na lista de compras", "envie em items o que ela comprou ou não comprou")
-            clear = {k: n for k, n in names.items() if self._verdict(heard, n, others, wanted) == wanted}
-            if bought:
+            clear = answers or {k: n for k, n in names.items() if self._verdict(heard, n, others, wanted) == wanted}
+            if bought and not answers:
                 clear = {k: n for k, n in clear.items() if shopping_talk.listed(heard, n, others)} or clear
             if not clear:
                 self._she_says(heard, names, others, wanted)
             names = clear or names
-        saved, unsaved = [], []
-        with self.store.change("purchase_done", {"bought": bought, "items": raw or list(names), "quote": quote}) as state:
-            purchases.adopt(state)
-            for key, name in names.items():
-                try:
-                    self._save_purchase(state, heard, key, name, raw.get(key, {}), planned.get(key), others, bought)
-                    saved.append(name)
-                except SaborError as refused:  # the others are clear, and are not lost with this one
-                    unsaved.append(refused)
-            if not saved:
-                raise unsaved[0]
+        saved = []
+        try:
+            with self.store.change("purchase_done", {"bought": bought, "items": raw or list(names), "quote": quote}) as state:
+                purchases.adopt(state)
+                for key, name in names.items():
+                    as_it_was = copy.deepcopy(state)
+                    try:
+                        self._save_purchase(
+                            state, heard, key, name, raw.get(key, {}), planned.get(key), others, bought, key in returned
+                        )
+                        saved.append(name)
+                    except SaborError as refused:  # the others are clear, and are not lost with this one
+                        state.clear()
+                        state.update(as_it_was)
+                        receipts.keep_question(state, refused)
+                        unsaved.append(refused)
+                if not saved:
+                    raise unsaved[0]
+        except SaborError as refused:
+            self._keep_questions(unsaved)
+            if others_too := [r.payload for r in unsaved if r is not refused]:
+                refused.payload["nao_guardei"] = others_too
+            raise
         before, books = books, self.books()
         return {
             "ok": True,
@@ -731,6 +764,14 @@ class Consultant:
             **self._doubts_to_ask(books),
             "alertas": self.alerts(books),
         }
+
+    def _keep_questions(self, unsaved: list[SaborError]) -> None:
+        """Nothing was saved, and what she still has to answer is asked again until she does."""
+        if any(isinstance(r, receipts.Unanswered) for r in unsaved):
+            with self.store.change("purchase_question", [r.payload for r in unsaved]) as state:
+                purchases.adopt(state)
+                for refused in unsaved:
+                    receipts.keep_question(state, refused)
 
     @staticmethod
     def _still_open(state: dict, planned: dict[str, dict], heard: proof.Heard, bought: bool) -> dict[str, str]:
@@ -783,6 +824,8 @@ class Consultant:
             and shopping_talk.nothing_more(heard)
         ):
             return wanted
+        if wanted == shopping_talk.BOUGHT and shopping_talk.only_some(heard, name, others):
+            return wanted  # "Você já comprou 3?" "Não, só um"
         return wanted if verdict and shopping_talk.only_those(heard, name, others) else verdict
 
     def _save_purchase(
@@ -795,11 +838,14 @@ class Consultant:
         planned: dict | None,
         others: set[str],
         bought: bool,
+        returned: bool,
     ) -> None:
         offer = state["offers"].get(key)
         if bought and not offer:
             raise SaborError(f"não sei o preço de {name}", "guarde o preço que ela pagou com purchase_quote e chame de novo")
         sale = receipts.Sale(key, name, offer or {}, planned, raw, heard, others, self._accept_proof)
+        if returned and offer:
+            raise receipts.what_stayed(state, sale)
         if not bought:
             receipts.take_back(state, sale)
             self._was_at_home(state, key)
@@ -1215,11 +1261,13 @@ class Consultant:
                     "pergunta": "Quer trocar um ingrediente, fazer menos, ou escolher outro prato?",
                 }
             )
-        elif key not in books.plans and (open_ones := purchases.doubts(books.state)):
+        elif key not in books.plans and (purchases.doubts(books.state) or purchases.held(books.state)):
+            open_ones = purchases.doubts(books.state)
             unsure = purchases.at_risk([d for d in open_ones if d not in purchases.covered(open_ones, plan.lines)])
+            unsure += purchases.held(books.state)
             if unsure and plan.purchase_total + packaging > max(books.free - unsure, Decimal(0)):
                 ask, detail = (
-                    purchases.question(books.state, self._to_buy(books)),
+                    self._doubts_to_ask(books)["pergunte"],
                     f"se ela já comprou, sobram só {brl(books.free - unsure)}",
                 )
                 found.append({"tipo": "compra_em_duvida", "detalhe": detail, "pergunta": ask})
@@ -1249,7 +1297,7 @@ class Consultant:
         found = []
         if books.ledger.spent > BUDGET:
             found.append(f"As compras somam {brl(books.ledger.spent)} e passam do orçamento de {brl(BUDGET)}.")
-        found += purchases.alerts(books.state, self._to_buy(books))
+        found += agreement.alerts(books.state) + purchases.alerts(books.state, self._to_buy(books))
         for key in books.plans:
             dish = books.state["dishes"][key]
             found += [f"{dish['name']}: {b['detalhe']} ({views.BLOCKER[b['tipo']]})." for b in self.blockers(books, key)]

@@ -58,6 +58,9 @@ _MORE = re.compile(
     r"\b(mais(?! (ou menos|que|do que|barat\w+|car[oa]s?|cedo|tarde|nada))|outr[oa]s?(?! (mercad\w+|loja|lugar|dia|feira))|de novo)\b"
 )
 _MORE_COUNT = re.compile(r"\b(?:mais (\w+)|(outr[oa])\b)")
+_MORE_OF = re.compile(
+    r"\bmais (\w+) (?:pacot|pct|caix|lat|vidr|embalage|unidade|pote|sac|garraf|bandej|barr)\w* (?:d[eoa]s? )?(\w+)"
+)
 BESIDE_COOKED = "fora o que você já usou nos pratos que fez"
 _MORE_ASKED = re.compile(r"\b(alem d[oae]\w*|comprou mais)\b")
 _TOTAL = re.compile(r"\b(no total|ao todo|no todo|tudo junto|somando)\b")
@@ -67,6 +70,8 @@ _CORRECTS = re.compile(
     r"|e nao (so )?(\d+|uma?|dois|duas|tres|quatro|cinco|seis))\b"
 )
 _GAVE_BACK = re.compile(r"\b(devolvi|devolvemos)\b")
+_RETURNED = re.compile(r"\b(devolv(i|emos|eu|eram)|troquei|trocamos)\b")  # "me devolveram 3 reais" tells it too
+_KEPT = re.compile(r"\b(?:fiquei|ficamos|ficou|ficaram|sobrou|sobraram) (?:(?:so|apenas|somente|com|comigo|aqui) )*(\w+)")
 _ONLY_NOW = re.compile(r"\b(hoje|agora|desta vez|dessa vez)\b(?! (tenho|sao|ficou|ficaram|fiquei))")
 _AGAIN = re.compile(r"\bafinal\b")  # the agent asks once more about something that she had already told
 _ONLY = re.compile(r"\b(so|somente|apenas)\b")
@@ -87,6 +92,15 @@ _SIZE_EACH = re.compile(
     r"\b(\d+ ?(kg|g|ml|l)|quilos?|gramas?|litros?) cada( uma?)?\b|\bcada( uma?)? (de|com|tem|pesa) \d+ ?(kg|g|ml|l)\b"
 )
 _EACH = re.compile(rf"\bcada\b|\b([oa]|por|n[oa]|pel[oa]) ({PACKAGE}|quilo|kilo|kg|litro)\b")
+_AT_PRICE = re.compile(r"\ba (r )?\d|\d (?:(?:reais|real|contos?) )?(a|por) (peca|cabeca)\b")
+_PAID = re.compile(
+    r"\b(?:paguei|pagamos|por|deu|gastei|custou|custaram)\s+(?:R\$\s*)?(\d+(?:[.,]\d{1,2})?)(?![\d.,]*\s*(?:kg|g|ml|l|pacot|caix)\w*\b)"
+    r"|R\$\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?|\w+)\s+(?:reais|real|contos?)\b",
+    re.IGNORECASE,
+)
+_NOT_PAID = re.compile(
+    r"\b(sobr\w+|troco|tenho|temos|falta\w*|tinha|resta\w*|custa|custam|desconto|economiz\w+|barat\w+|car[oa])\b"
+)
 _NEXT_ITEM = re.compile(rf"\s+e\s+(?=\w+\s+(?:d[oa]s\s+)?{PACKAGE})", re.IGNORECASE)
 _BY_SIZE = re.compile(r"\b(cada|o|por|no|pelo) (quilo|kilo|kg|litro)\b")
 _BESIDE = set(
@@ -151,7 +165,9 @@ def more(heard: proof.Heard, name: str, others: Collection[str], packs: int | No
     """
     if _pieces_with_more(heard, BOUGHT, name, others):
         return packs is None or packs != in_total(heard) or packs == one_more(heard, name, others)
-    if asked_total(heard) and _adds(heard):
+    if adds_up(heard, packs):
+        return False
+    if asked_total(heard) and (_adds(heard) or only_now(heard)):
         return True  # "No total, quantas?" "Mais 2"
     return asked_for_more(heard, name, others) and not in_all(heard, name, others) and not corrects(heard)
 
@@ -161,6 +177,43 @@ def one_more(heard: proof.Heard, name: str, others: Collection[str]) -> int | No
     pieces = _pieces_with_more(heard, BOUGHT, name, others) or (_now(heard.message) if asked_total(heard) else [])
     counts = [_more_count(words) for words in pieces]
     return next((n for n in counts if n is not None), None)
+
+
+def more_of(heard: proof.Heard, name: str) -> int | None:
+    """The 1 of "mais 1 pote de manteiga", beside whatever she says of other items."""
+    words = norm(plain_speech(heard.message))
+    if _TOTAL.search(words) or _CORRECTS.search(words) or _HAVE.search(words) or asked_total(heard):
+        return None
+    found = {proof.number_word(count) for count, what in _MORE_OF.findall(words) if _stems(what) & _stems(name)}
+    return found.pop() if len(found) == 1 else None
+
+
+def only_now(heard: proof.Heard) -> bool:
+    """The number is of today: "agora comprei 2". In "agora tenho 3" it is not."""
+    return bool(_ONLY_NOW.search(norm(plain_speech(heard.message))))
+
+
+def adds_up(heard: proof.Heard, packs: int | None) -> bool:
+    """ "No total, quantas?" "3 da primeira vez e mais 2 agora": the total is the sum."""
+    words = _PRICE.sub(" ", " ".join(_now(heard.message))).split()
+    counts = [n for w in words if (n := proof.number_word(w)) is not None]
+    return asked_total(heard) and len(counts) > 1 and packs == sum(counts)
+
+
+def says_total(heard: proof.Heard) -> bool:
+    return bool(_TOTAL.search(norm(plain_speech(heard.message))))
+
+
+def says_no(heard: proof.Heard) -> bool:
+    return _negates(norm(plain_speech(heard.message)))
+
+
+def adds(heard: proof.Heard) -> bool:
+    return _adds(heard)
+
+
+def says_what_stayed(heard: proof.Heard) -> bool:
+    return bool(re.search(r"\b(fiquei|ficou|ficaram|sobrou|sobraram)\b", norm(plain_speech(heard.message))))
 
 
 def in_total(heard: proof.Heard) -> int | None:
@@ -173,7 +226,7 @@ def in_total(heard: proof.Heard) -> int | None:
 
 def stayed(heard: proof.Heard, paid: object = None) -> int | None:
     """Her answer to "no total, quantas?". What she gave back is not it: in "devolvi 1, fiquei com 2" it is 2."""
-    if not asked_total(heard) or _adds(heard) or _ONLY_NOW.search(norm(heard.message)):
+    if not asked_total(heard) or _adds(heard) or only_now(heard):
         return None
     words = " ".join(w for w in _now(heard.message) if _verb(w) != NOT_BOUGHT)
     if paid is not None:  # in "fiquei com 2, 40 reais" the 2 is not the reais of 40 cents
@@ -184,7 +237,7 @@ def stayed(heard: proof.Heard, paid: object = None) -> int | None:
 def stayed_weight(heard: proof.Heard) -> bool:
     """The same answer for what is sold by weight: "fiquei com 800 g"."""
     pieces = [w for w in _now(heard.message) if _verb(w) != NOT_BOUGHT]
-    return asked_total(heard) and not _adds(heard) and any(_AMOUNT.search(w) for w in pieces)
+    return asked_total(heard) and not (_adds(heard) or only_now(heard)) and any(_AMOUNT.search(w) for w in pieces)
 
 
 def none_left(heard: proof.Heard) -> bool:
@@ -195,6 +248,18 @@ def gives_back(heard: proof.Heard) -> bool:
     return bool(_GAVE_BACK.search(norm(plain_speech(heard.message))))
 
 
+def returned(heard: proof.Heard, name: str, others: Collection[str]) -> bool:
+    """A package or its money went back to the shop, and she names nothing else that it could be."""
+    words = norm(plain_speech(heard.message))
+    return bool(_RETURNED.search(words)) and not _names(words, [o for o in others if not _stems(o) & _stems(name)])
+
+
+def kept(heard: proof.Heard) -> int | None:
+    """The 2 of "devolvi 1, então fiquei com 2"."""
+    counts = {proof.number_word(word) for word in _KEPT.findall(norm(plain_speech(heard.message)))}
+    return counts.pop() if len(counts) == 1 else None
+
+
 def gives_another_back(heard: proof.Heard) -> bool:
     return gives_back(heard) and _adds(heard)
 
@@ -203,6 +268,24 @@ def not_these(heard: proof.Heard, name: str, others: Collection[str]) -> set[int
     """The numbers of what she did not buy or gave back: the 1 of "devolvi um frango"."""
     others = [o for o in others if not _stems(o) & _stems(name)]
     pieces = [w for w in _now(heard.message) if _verb(w) == NOT_BOUGHT and (_is_named(w, name, others) or not _names(w, others))]
+    return _counts(pieces)
+
+
+def only_some(heard: proof.Heard, name: str, others: Collection[str]) -> set[int]:
+    """ "Você já comprou 3?" "Não, só um": how many she did buy. The short answer has no verb of its own."""
+    asked, words = _question(heard.asked), norm(plain_speech(heard.message))
+    if (
+        not answers(heard, name, [o for o in others if norm(o) != norm(name)])
+        or _TOTAL.search(asked)
+        or _MORE_ASKED.search(asked)
+    ):
+        return set()
+    if _UNSURE.search(words) or any(_verb(w) == NOT_BOUGHT for w in _now(heard.message)):
+        return set()
+    return _counts(_now(heard.message)) - {0} if _ONLY.search(words) or says_no(heard) else set()
+
+
+def _counts(pieces: list[str]) -> set[int]:
     words = " ".join(_AMOUNT.sub(" ", _PRICE.sub(" ", w)) for w in pieces).split()
     return {value for w in words if (value := proof.number_word(w)) is not None}
 
@@ -257,7 +340,7 @@ def sure(heard: proof.Heard, name: str, others: Collection[str], known_too: Coll
         sentences.setdefault(clause.sentence, []).append(clause.words)
     marked, elsewhere = False, False
     for words in (" ".join(clauses) for clauses in sentences.values()):
-        plain = _without_verb(words)
+        plain = _TODAY.sub(" ", _without_verb(words))
         for marker in (_CORRECTS, _TOTAL, _MORE, _ONLY):
             plain, found = marker.subn(" ", plain)
             marked = marked or bool(found)
@@ -297,7 +380,7 @@ def beside_the_cooked(heard: proof.Heard) -> bool:
 def in_all(heard: proof.Heard, name: str, others: Collection[str]) -> bool:
     """She counts every package she bought: "no total comprei 3"."""
     said = any(_TOTAL.search(words) and not _MONEY.search(words) for words in _now(heard.message))
-    return said or only_those(heard, name, others) or (asked_total(heard) and not _adds(heard))
+    return said or only_those(heard, name, others) or (asked_total(heard) and not (_adds(heard) or only_now(heard)))
 
 
 def paid_in_all(heard: proof.Heard, name: str, others: Collection[str]) -> bool:
@@ -322,6 +405,40 @@ def each_price(heard: proof.Heard, name: str, others: Collection[str]) -> list[t
         if _EACH.search(text) and (_is_named(text, name, others) or not _names(text, others)):
             found += [(price, bool(_BY_SIZE.search(text))) for price in proof.prices(part)]
     return found
+
+
+def maybe_each(heard: proof.Heard, name: str, others: Collection[str]) -> set[Decimal]:
+    """ "2 pacotes a 25 reais", "25 o frango": most likely the price of each one, and she is asked when it was saved as the total."""
+    others, found = [o for o in others if not _stems(o) & _stems(name)], set()
+    for part in (part for clause in proof.clauses(heard.message) for part in _NEXT_ITEM.split(clause.raw)):
+        text = norm(part)
+        named = any(_stems(w) & _stems(name) for w in re.findall(r"\d (?:(?:reais|real|contos?) )?[oa] (\w+)", text))
+        if (_AT_PRICE.search(text) or named) and not _names(text, others):
+            found |= proof.prices(part)
+    return found
+
+
+def told_prices(heard: proof.Heard, name: str, others: Collection[str]) -> set[Decimal]:
+    """Money that she says this cost, also when the model left it out."""
+    others, found = [o for o in others if not _stems(o) & _stems(name)], set()
+    for part in (part for clause in proof.clauses(heard.message) for part in _NEXT_ITEM.split(clause.raw)):
+        text = norm(part)
+        if _names(text, others) or _NOT_PAID.search(text) or _NOT_NOW.search(text):
+            continue
+        for match in _PAID.finditer(part):
+            word = next(g for g in match.groups() if g)
+            value = Decimal(word.replace(",", ".")) if word[0].isdigit() else proof.number_word(norm(word))
+            found |= {Decimal(value)} if value else set()
+    return found
+
+
+def pieces_of(heard: proof.Heard, name: str) -> int | None:
+    """The 2 of "comprei 2 frangos". They may be packages, or the 3 potatoes of one package."""
+    for words in _brought(heard.message):
+        for count, what in re.findall(r"\b(\w+) (?=(\w+))", words):
+            if (value := proof.number_word(count)) is not None and _stems(what) & _stems(name):
+                return value
+    return None
 
 
 def only_pays(heard: proof.Heard) -> bool:

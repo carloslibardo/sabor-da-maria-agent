@@ -11,7 +11,7 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from decimal import Decimal
 
-from . import confirm, proof, shopping_talk
+from . import confirm, proof, purchases, shopping_talk
 from .text import brl, money_in, norm, plain_speech
 from .units import to_base
 
@@ -32,6 +32,7 @@ _BOUGHT = re.compile(r"\b(?:comprou|ficou com|ficaram)\b", re.IGNORECASE)
 _COUNT = re.compile(rf"\b(\w+) {shopping_talk.PACKAGE}")
 _NONE = re.compile(r"\bnenhuma?\b")
 _NOT_ONLY_YES = re.compile(r"\b(nao|nem|mas|so|mais|menos|outr[oa]s?|acho|devolvi|talvez)\b")
+_SAYS_AGAIN = {"comprei", "paguei", "foram", "sao"}  # "sim, comprei"
 
 
 def question(name: str, after: Total, unit: str, now: Total | None = None, beside_cooked: bool = False) -> str:
@@ -51,8 +52,53 @@ def agreed(heard: proof.Heard, name: str, others: Collection[str]) -> Total | No
     return _read(mine[0])
 
 
-def was_asked(heard: proof.Heard, name: str, others: Collection[str]) -> bool:
-    return any(_read(q) and shopping_talk.named(q, name, others) for q in _questions(heard.asked))
+def asked(heard: proof.Heard, name: str, others: Collection[str]) -> Total | None:
+    """The total that she had just read, whatever she answered."""
+    return next((total for q in _questions(heard.asked) if (total := _read(q)) and shopping_talk.named(q, name, others)), None)
+
+
+def of_rows(rows: list[dict]) -> Total:
+    by_weight = any(r.get("by_weight") for r in rows)
+    quantity = sum((Decimal(r["quantity"]) for r in rows), Decimal(0))
+    return Total(
+        sum(r["packs"] for r in rows), quantity if by_weight else None, sum((Decimal(r["total"] or 0) for r in rows), Decimal(0))
+    )
+
+
+def open_total(name: str, by_weight: bool, beside_cooked: bool = False, stays: bool = False) -> str:
+    """The question for when nobody knows the total."""
+    opening = f"No total, {shopping_talk.BESIDE_COOKED}," if beside_cooked else "No total,"
+    if by_weight:
+        return f"{opening} quanto de {name} {'ficou com você' if stays else 'você comprou'}, no peso, e quanto pagou?"
+    return f"{opening} quantas embalagens de {name} {'ficaram com você' if stays else 'você comprou'}, e quanto pagou?"
+
+
+def base(state: dict, item: str) -> list:
+    """What the account had when the question was made."""
+    rows = purchases.open_rows(state, item)
+    return [len(purchases.of_item(state, item)), len(rows), str(of_rows(rows).total)]
+
+
+def still_open(state: dict, item: str = "") -> str:
+    """The first question that she has not answered. When the account changed after it, the question is made again."""
+    for key, one in purchases.waiting(state).items():
+        if item and key != item:
+            continue
+        if one["base"] == base(state, key):
+            return one["ask"]
+        rows, cooked = purchases.open_rows(state, key), len(purchases.open_rows(state, key)) < len(purchases.of_item(state, key))
+        if not one.get("new"):
+            return open_total(one["name"], one["by_weight"], cooked)
+        now = of_rows([one["new"]]) if rows else None
+        return question(one["name"], of_rows([*rows, one["new"]]), one["unit"], now, cooked)
+    return ""
+
+
+def alerts(state: dict) -> list[str]:
+    return [
+        f"Falta a resposta dela sobre {one['name']}, e a conta ainda não mudou. Pergunte “{still_open(state, item)}” e guarde com purchase_done."
+        for item, one in purchases.waiting(state).items()
+    ]
 
 
 def _amount(part: Total, unit: str) -> tuple[str, ...]:
@@ -97,6 +143,13 @@ def _yes(heard: proof.Heard) -> bool:
     if confirm.only_yes(heard.message):
         return True
     words = norm(plain_speech(heard.message))
+    if (now := _NOW.search(heard.asked)) and (more := re.search(r"\bmais (\w+)", words)) and _same_count(more[1], now[0]):
+        words = words.replace(more[0], " ")  # "isso, comprei mais 1"
     if _NOT_ONLY_YES.search(words) or "?" in heard.message or not confirm.may_be_yes(heard.message, heard.asked):
         return False
-    return not shopping_talk.unknown_beside(words, confirm.YES_WORDS)
+    return not shopping_talk.unknown_beside(words, confirm.YES_WORDS | _SAYS_AGAIN)
+
+
+def _same_count(said: str, now: str) -> bool:
+    counts = {value for word in norm(now).split() if (value := proof.number_word(word)) is not None}
+    return proof.number_word(said) in counts

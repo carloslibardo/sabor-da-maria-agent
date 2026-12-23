@@ -84,7 +84,9 @@ def test_anything_but_a_yes_changes_nothing(told, no, yes, ask):  # noqa: F811
 
 def test_no_with_the_right_number_is_the_answer(told):  # noqa: F811
     told.asks(FOUR)
-    tells(told, "não, 5", CHICKEN, packs=5)
+    assert "você comprou 5 embalagens" in refuses(told, "não, 5", CHICKEN, packs=5)
+    told.asks(FOUR)
+    bought(told, "não, 5", CHICKEN, packs=5)
     assert money(told) == "R$ 100,00"
 
 

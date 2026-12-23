@@ -15,7 +15,15 @@ from .checks import SaborError, positive, whole
 from .text import CENT, brl, norm, qty
 from .units import to_base
 
-USUAL = Decimal("0.6"), Decimal("1.7")  # a price outside this part of the usual one is read back to her
+USUAL = Decimal("0.8"), Decimal("1.5")  # a price outside this part of the usual one is read back to her
+
+
+class Unanswered(SaborError):
+    """Nothing was written, and the question stays open until she answers it."""
+
+    def __init__(self, problem: str, fix: str, item: str, question: dict) -> None:
+        super().__init__(problem, fix)
+        self.item, self.question = item, question
 
 
 @dataclass(frozen=True)
@@ -39,10 +47,16 @@ class Sale:
 def save(state: dict, sale: Sale) -> Decimal:
     """She bought it. Returns how much came home now."""
     mine = purchases.of_item(state, sale.item)
-    again = [r for r in mine if r.get("from") == purchases.source(sale.heard)]
+    source = purchases.source(sale.heard)
+    if any(r.get("first") == source for r in mine):
+        return Decimal(0)  # she already said yes to the total that this message made
+    again = [r for r in mine if r.get("from") == source]
     if total := agreement.agreed(sale.heard, sale.name, sale.others):
         return _write(state, sale, mine, total)
-    _not_a_yes(sale, mine)
+    if asked := agreement.asked(sale.heard, sale.name, sale.others):
+        raise _corrected(state, sale, mine, asked)
+    if not again and returned(state, sale) and not shopping_talk.asked_total(sale.heard):
+        raise _ask_in_all(state, sale, mine)
     paid = positive(sale.raw["paid"], f"quanto pagou em {sale.name}") if sale.raw.get("paid") else None
     if paid is not None:
         _check_paid(sale, paid, [r for r in mine if not r.get("cooked")] or _waiting(state, sale))
@@ -52,22 +66,61 @@ def save(state: dict, sale: Sale) -> Decimal:
         old, new, closes = [], [], False
     else:
         old, new, closes = _by_the_list(state, sale, mine)
-    _read_back(sale, mine, old, new, paid, same_message=bool(again))
+    if paid is None:
+        _price_left_out(sale, new or again or [r for r in mine if not r.get("cooked")])
+    _read_back(state, sale, mine, old, new, paid, same_message=bool(again))
+    if not (new or closes or again):
+        still_open(state, sale.item, sale.name)
     purchases.replace(state, old, new, sale.heard)
     if closes or new:
         purchases.settled(state, sale.item, unpriced_only=not closes)
+        another = purchases.waiting(state).get(sale.item, {}).get("new") and mine  # one more, and she has not agreed with it yet
+        if old or not another or shopping_talk.in_all(sale.heard, sale.name, sale.others):
+            purchases.answered(state, sale.item)
     return max(_quantity(new) - _quantity(old), Decimal(0))
+
+
+def returned(state: dict, sale: Sale) -> bool:
+    """She speaks of giving back something that the account has, so "você já comprou?" is not the question."""
+    return bool(purchases.told(purchases.of_item(state, sale.item))) and shopping_talk.returned(
+        sale.heard, sale.name, sale.others
+    )
+
+
+def what_stayed(state: dict, sale: Sale) -> SaborError:
+    return _ask_in_all(state, sale, purchases.of_item(state, sale.item), stays=True)
+
+
+def still_open(state: dict, item: str, name: str) -> None:
+    """What she said changes nothing, so a question that waits for her is still not answered."""
+    if ask := agreement.still_open(state, item):
+        fix = f"pergunte “{ask}” e envie a resposta com purchase_done"
+        raise Unanswered(f"a conta de {name} ainda espera uma resposta dela", fix, item, purchases.waiting(state)[item])
+
+
+def _price_left_out(sale: Sale, rows: list[dict]) -> None:
+    """She said what it cost, and the account would have another number."""
+    said, total, packs = (
+        shopping_talk.told_prices(sale.heard, sale.name, sale.others),
+        _money(rows),
+        sum(r["packs"] for r in rows),
+    )
+    if said and rows and not any(total in (price, price * packs) for price in said):
+        raise SaborError(f"ela disse quanto pagou em {sale.name}", "envie em paid o total que ela pagou, com packs ou amount")
+
+
+def keep_question(state: dict, refused: SaborError) -> None:
+    if isinstance(refused, Unanswered):
+        purchases.wait(state, refused.item, refused.question)
 
 
 def _write(state: dict, sale: Sale, mine: list[dict], agreed: agreement.Total) -> Decimal:
     """The account becomes what she read and agreed with. What a cooked dish used stays out, unless there is nothing else."""
-    rows = [r for r in mine if not r.get("cooked")]
-    cooked = not rows and not shopping_talk.beside_the_cooked(sale.heard)
-    rows = mine if cooked else rows
-    pack, had, money = Decimal(sale.offer["pack"]), _quantity(rows), _money(rows)
-    if not sale.by_weight:
-        had = sum(r["packs"] for r in rows) * pack
+    rows, cooked, had = _in_account(sale, mine)
+    pack, money = Decimal(sale.offer["pack"]), _money(rows)
     quantity = agreed.packs * pack if agreed.quantity is None else agreed.quantity
+    first = purchases.waiting(state).get(sale.item, {}).get("source")
+    purchases.answered(state, sale.item)
     same = quantity == had and agreed.total == money
     if same and any(r.get("from") == purchases.source(sale.heard) for r in rows):
         return Decimal(0)  # this yes was already written
@@ -85,56 +138,147 @@ def _write(state: dict, sale: Sale, mine: list[dict], agreed: agreement.Total) -
     count = state["pantry_updates"].get(sale.item, {}).get("from") or []
     if list(count[:2]) == [sale.heard.session, sale.heard.index - 1]:  # the message before her yes also told how much she has
         new["in_count"] = True
-    purchases.replace(state, old, [new], sale.heard)
+    purchases.replace(state, old, [new | ({"first": first} if first else {})], sale.heard)
     return max(came, Decimal(0))
 
 
-def _not_a_yes(sale: Sale, mine: list[dict]) -> None:
-    """She read a total and did not agree. Without the right number, nothing is known."""
-    heard = sale.heard
-    if (
-        agreement.was_asked(heard, sale.name, sale.others)
-        and not proof.numbers(heard.message)
-        and not shopping_talk.none_left(heard)
-    ):
-        raise _ask_in_all(sale, mine)
+def _in_account(sale: Sale, mine: list[dict]) -> tuple[list[dict], bool, Decimal]:
+    """The rows that a total is about, whether a cooked dish used them, and how much they are."""
+    rows = [r for r in mine if not r.get("cooked")]
+    cooked = not rows and not shopping_talk.beside_the_cooked(sale.heard)
+    rows = mine if cooked else rows
+    had = _quantity(rows) if sale.by_weight else sum(r["packs"] for r in rows) * Decimal(sale.offer["pack"])
+    return rows, cooked, had
 
 
-def _read_back(sale: Sale, mine: list[dict], old: list[dict], new: list[dict], paid: Decimal | None, same_message: bool) -> None:
+def _corrected(state: dict, sale: Sale, mine: list[dict], asked: agreement.Total) -> SaborError:
+    """She read a total and did not say only yes. Whatever she said makes another question, and never a purchase."""
+    heard, (rows, cooked, had) = sale.heard, _in_account(sale, mine)
+    pack, money = Decimal(sale.offer["pack"]), _money(rows)
+    count, paid = _her_numbers(sale)
+    if count is None and paid is None:
+        if proof.numbers(heard.message) - proof.numbers(heard.asked) - {Decimal(0)}:
+            return SaborError(
+                f"ela corrigiu a conta de {sale.name}", "envie em packs, amount ou paid os números que ela disse agora"
+            )
+        if shopping_talk.says_no(heard) or not (ask := agreement.still_open(state, sale.item)):
+            return _ask_in_all(state, sale, mine)
+        return _again(state, sale, ask)
+    if shopping_talk.gives_back(heard) or (not asked.packs and not shopping_talk.says_what_stayed(heard)):
+        return _ask_in_all(state, sale, mine, stays=True)
+    size = asked.packs * pack if asked.quantity is None else asked.quantity
+    came = size - had if asked.now else None  # nothing when the question was only about the total
+    after = count
+    if came is not None and not shopping_talk.says_total(heard):
+        today = shopping_talk.only_now(heard) or shopping_talk.adds(heard)
+        if count is None:
+            whole = _near(paid, asked.total) and paid > money and not today
+            if not whole and not (today or paid <= money or _near(paid, asked.total - money)):
+                return _ask_in_all(state, sale, mine)
+            return _proposed(state, sale, mine, rows, [], _built(sale, came, paid - money if whole else paid, []))
+        if today or count <= had or count == came or (count == size and shopping_talk.says_no(heard)):
+            if count == came and paid is None and not today:
+                return _ask_in_all(state, sale, mine)  # "Não, só 1": the new one, or all that she has
+            if paid is not None and paid > money and _near(paid, money + _usual(sale, count)):
+                paid -= money
+            return _proposed(state, sale, mine, rows, [], _built(sale, count, paid, []))
+    if after is None:
+        after = size
+    new = _built(sale, after, paid, rows) | ({"cooked": True} if cooked and rows else {})
+    return _proposed(state, sale, mine, rows, rows, new)
+
+
+def _her_numbers(sale: Sale) -> tuple[Decimal | None, Decimal | None]:
+    """How much and how much money, when she said them in this message."""
+    raw, heard = sale.raw, sale.heard
+    paid = positive(raw["paid"], f"quanto pagou em {sale.name}") if raw.get("paid") else None
+    if paid is not None:
+        _check_paid(sale, paid, [])
+    elif shopping_talk.told_prices(heard, sale.name, sale.others) - proof.prices(heard.asked):
+        raise SaborError(
+            f"ela disse quanto pagou em {sale.name}", "envie em paid o valor que ela disse, com packs ou amount se ela disse"
+        )
+    if raw.get("packs") and not sale.by_weight:
+        packs = whole(raw["packs"], f"pacotes de {sale.name}")
+        if not shopping_talk.adds_up(heard, packs):
+            sale.accept(proof.said_number(heard, packs))
+        return packs * Decimal(sale.offer["pack"]), paid
+    return _size(sale, [], []) if raw.get("amount") else None, paid
+
+
+def _near(paid: Decimal, usual: Decimal) -> bool:
+    return usual > 0 and USUAL[0] <= paid / usual <= USUAL[1]
+
+
+def _usual(sale: Sale, quantity: Decimal) -> Decimal:
+    return quantity / Decimal(sale.offer["pack"]) * Decimal(sale.offer["price"])
+
+
+def _read_back(
+    state: dict, sale: Sale, mine: list[dict], old: list[dict], new: list[dict], paid: Decimal | None, same_message: bool
+) -> None:
     """She reads the new total before it is written, when she had confirmed another one, or when the price is far from the usual."""
     if not new:
         return
     heard, rows = sale.heard, [r for r in mine if not r.get("cooked")]
     cooked = bool(old) and all(r.get("cooked") for r in old)
     rows = mine if cooked else rows
-    after = [r for r in rows if r not in old] + new
-    usual = _quantity(new) / Decimal(sale.offer["pack"]) * Decimal(sale.offer["price"])
-    odd = paid is not None and usual and not USUAL[0] <= paid / usual <= USUAL[1]
+    after, usual = [r for r in rows if r not in old] + new, _usual(sale, _quantity(new))
+    each = paid in shopping_talk.maybe_each(heard, sale.name, sale.others) and _quantity(new) != Decimal(sale.offer["pack"])
+    odd = paid is not None and ((usual and not _near(paid, usual)) or each)
     answered = same_message or shopping_talk.asked_for_more(heard, sale.name, sale.others) or _is_total(sale)
     only_price = bool(old) and shopping_talk.only_pays(heard) and _quantity(old) == _quantity(new)
     if not odd and (answered or only_price or not purchases.told(rows)):
         return
     if (_quantity(after), _money(after)) == (_quantity(rows), _money(rows)):
         return
-    now = _total(sale, new) if rows and not old else None
-    beside = not cooked and any(r.get("cooked") for r in mine)
-    raise _agree(sale, agreement.question(sale.name, _total(sale, after), sale.offer["unit"], now, beside), bought=True)
+    raise _proposed(state, sale, mine, rows, old, new[0])
 
 
-def _nothing_left(sale: Sale, mine: list[dict], gone: list[dict]) -> None:
+def _proposed(state: dict, sale: Sale, mine: list[dict], rows: list[dict], old: list[dict], new: dict) -> SaborError:
+    """The question with the total that the account will have after her yes."""
+    after = [r for r in rows if r not in old] + [new]
+    now = _total(sale, [new]) if rows and not old else None
+    beside = any(r.get("cooked") for r in mine) and not any(r.get("cooked") for r in rows)
+    ask = agreement.question(sale.name, _total(sale, after), sale.offer["unit"], now, beside)
+    more = max(_money(after) - _money(rows), Decimal(0))
+    return _agree(state, sale, ask, True, more, None if old else new)
+
+
+def _nothing_left(state: dict, sale: Sale, mine: list[dict], gone: list[dict]) -> None:
     """The same before money that she had confirmed leaves the account."""
     if not purchases.told(gone):
         return
     beside = any(r.get("cooked") for r in mine) and not any(r.get("cooked") for r in gone)
     ask = agreement.question(sale.name, agreement.Total(0, None, _money(gone)), sale.offer["unit"], beside_cooked=beside)
-    raise _agree(sale, ask, bought=False)
+    raise _agree(state, sale, ask, False)
 
 
-def _agree(sale: Sale, ask: str, bought: bool) -> SaborError:
-    return SaborError(
+def _agree(state: dict, sale: Sale, ask: str, bought: bool, more: Decimal = Decimal(0), new: dict | None = None) -> Unanswered:
+    return Unanswered(
         f"a conta de {sale.name} só muda com o sim dela",
         f"pergunte “{ask}” e, com a resposta em quote, chame purchase_done de novo com bought {'true' if bought else 'false'}",
+        sale.item,
+        _question(state, sale, ask, more, new),
     )
+
+
+def _again(state: dict, sale: Sale, ask: str) -> Unanswered:
+    fix = f"ela não disse sim. Pergunte de novo “{ask}” e envie a resposta com purchase_done"
+    return Unanswered(f"a conta de {sale.name} só muda com o sim dela", fix, sale.item, purchases.waiting(state)[sale.item])
+
+
+def _question(state: dict, sale: Sale, ask: str, more: Decimal | None = None, new: dict | None = None) -> dict:
+    return {
+        "name": sale.name,
+        "ask": ask,
+        "money": "" if more is None else str(more),
+        "new": new,
+        "unit": sale.offer.get("unit", ""),
+        "by_weight": sale.by_weight,
+        "base": agreement.base(state, sale.item),
+        "source": purchases.source(sale.heard),
+    }
 
 
 def _total(sale: Sale, rows: list[dict]) -> agreement.Total:
@@ -161,7 +305,10 @@ def _check_paid(sale: Sale, paid: Decimal, mine: list[dict]) -> None:
         times = base and (base / 1000 if by_size else Decimal(int(packs)) if packs else base / Decimal(sale.offer["pack"]))
         if times and times != 1:
             prices.append((each, times))
-    if any(paid == each * times for each, times in prices):
+    maybe = [
+        (each, base / Decimal(sale.offer["pack"])) for each in shopping_talk.maybe_each(heard, sale.name, sale.others) if base
+    ]
+    if any(paid == each * times for each, times in [*prices, *maybe]):
         return
     for each, times in prices:
         if paid == each:
@@ -183,11 +330,14 @@ def _with_numbers(
         return ([], [], False) if again else _by_the_list(state, sale, mine)
     if again:
         return again, [_built(sale, size, paid, again)], not more
-    if mine and not _sure(sale, mine, more, in_all):
-        raise _ask_in_all(sale, mine)
+    summed = shopping_talk.adds_up(heard, sale.raw.get("packs"))
+    in_all = in_all or summed
+    plain = more and sale.raw.get("packs") and shopping_talk.more_of(heard, sale.name) == int(sale.raw["packs"])
+    if mine and not (summed or plain or _sure(sale, mine, more, in_all)):
+        raise _ask_in_all(state, sale, mine)
     if more:
         if paid is not None and known and shopping_talk.paid_in_all(heard, sale.name, sale.others):
-            raise _ask_in_all(sale, mine)  # the price of the new ones, or of all of them
+            raise _ask_in_all(state, sale, mine)  # the price of the new ones, or of all of them
         if size is None:
             waiting = _one_reading(state, sale, waiting)
         new = _built(sale, size, paid, waiting) if size or waiting else None
@@ -204,25 +354,25 @@ def _with_numbers(
         return old, [_built(sale, size, paid, old or waiting) | ({} if waiting else _used(old))], True
     if shopping_talk.corrects(heard) and known:
         if len(open_known) > 1:
-            raise _ask_in_all(sale, mine)
+            raise _ask_in_all(state, sale, mine)
         old = open_known or known[-1:]
         return old, [_built(sale, size, paid, old) | _used(old)], size is not None
     if not known:
         if size is None:
             waiting = _one_reading(state, sale, waiting)
         if waiting and len(guesses) < len(purchases.guessed(mine)) and shopping_talk.only_pays(heard):
-            raise _ask_in_all(sale, mine)  # the one that a cooked dish used, or the one of the list
+            raise _ask_in_all(state, sale, mine)  # the one that a cooked dish used, or the one of the list
         return guesses, [_built(sale, size, paid, guesses + waiting) | _used(guesses)], True
     if size is None:
         if not waiting and not shopping_talk.only_pays(heard) and not shopping_talk.corrects(heard):
             raise (
-                _ask_how_many(state, sale) if not open_known else _ask_in_all(sale, mine)
+                _ask_how_many(state, sale) if not open_known else _ask_in_all(state, sale, mine)
             )  # the price of the first, or a new one
         if waiting and not shopping_talk.only_pays(heard):
             return [], [_built(sale, None, paid, _one_reading(state, sale, waiting))], True
         old = open_known or known[-1:]
         if waiting or len(old) > 1:
-            raise _ask_in_all(sale, mine)
+            raise _ask_in_all(state, sale, mine)
         return old, [_built(sale, None, paid, old) | _used(old)], False
     if paid is not None and shopping_talk.only_pays(heard) and size == _quantity(open_known):
         return open_known, [_built(sale, size, paid, open_known)], False  # what the same packages cost
@@ -236,7 +386,7 @@ def _by_the_list(state: dict, sale: Sale, mine: list[dict]) -> tuple[list[dict],
     waiting, more = _waiting(state, sale), _more(sale)
     known, guesses = purchases.told(mine), _guesses(mine, waiting)
     if known and (shopping_talk.only_those(sale.heard, sale.name, sale.others) or shopping_talk.asked_again(sale.heard)):
-        _repeats(sale, [r for r in known if not r.get("cooked")] or known[-1:])
+        _repeats(state, sale, [r for r in known if not r.get("cooked")] or known[-1:])
         return [], [], True
     if waiting:
         _one_reading(state, sale, waiting)
@@ -254,6 +404,8 @@ def _by_the_list(state: dict, sale: Sale, mine: list[dict]) -> tuple[list[dict],
     if more or not open_known:
         raise _ask_how_many(state, sale)
     _same_as_she_said(sale, open_known)
+    if shopping_talk.only_now(sale.heard) and not shopping_talk.answers(sale.heard, sale.name, sale.others):
+        raise _ask_in_all(state, sale, mine)  # "Agora comprei 3", with 3 in the account: the same, or 3 more
     return [], [], False
 
 
@@ -262,10 +414,14 @@ def take_back(state: dict, sale: Sale) -> None:
     mine, heard = purchases.of_item(state, sale.item), sale.heard
     known, guesses = purchases.told(mine), purchases.guessed(mine)
     open_known = [r for r in known if not r.get("cooked")]
-    if agreement.agreed(heard, sale.name, sale.others):
-        _write(state, sale, mine, agreement.agreed(heard, sale.name, sale.others))
+    if total := agreement.agreed(heard, sale.name, sale.others):
+        _write(state, sale, mine, total)
         return
-    _not_a_yes(sale, mine)
+    asked = agreement.asked(heard, sale.name, sale.others)
+    if asked and shopping_talk.none_left(heard) and asked.packs and not shopping_talk.says_not_bought(heard):
+        _nothing_left(state, sale, mine, _in_account(sale, mine)[0])
+    if asked and not shopping_talk.none_left(heard) and not shopping_talk.no_more(heard, sale.name, sale.others):
+        raise _corrected(state, sale, mine, asked)
     speaks = shopping_talk.speaks_of(heard, sale.name, sale.others)
     open_guesses = [r for r in guesses if not r.get("cooked")] if speaks else []
     in_doubt = purchases.doubts(state, sale.item) if speaks or not shopping_talk.about_today(heard) else []
@@ -273,44 +429,47 @@ def take_back(state: dict, sale: Sale) -> None:
     had = shopping_talk.had_at_home(heard) and shopping_talk.sure(heard, sale.name, sale.others, ("primeira", "primeiro"))
     if shopping_talk.no_more(heard, sale.name, sale.others):
         if open_known and shopping_talk.only_those(heard, sale.name, sale.others):
-            _repeats(sale, open_known)
+            _repeats(state, sale, open_known)
         purchases.settled(state, sale.item)
+        purchases.answered(state, sale.item)
         return
     if shopping_talk.asked_for_more(heard, sale.name, sale.others) and known and not shopping_talk.says_not_bought(heard):
-        raise _ask_in_all(sale, mine)  # "Não, me enganei": about the new one, or about the first
+        raise _ask_in_all(state, sale, mine)  # "Não, me enganei": about the new one, or about the first
     if shopping_talk.in_all(heard, sale.name, sale.others):  # "No total, quantas?" "Nenhuma"
         if proof.numbers(heard.message) - {Decimal(0)}:
-            raise _ask_in_all(sale, mine, stays=True)
+            raise _ask_in_all(state, sale, mine, stays=True)
         old = [r for r in mine if not r.get("cooked")]
         old = old if old or shopping_talk.beside_the_cooked(heard) else known[-1:]
         if not shopping_talk.none_left(heard):
-            _nothing_left(sale, mine, old)
+            _nothing_left(state, sale, mine, old)
         purchases.settled(state, sale.item)
         purchases.forget(state, old)
+        purchases.answered(state, sale.item)
         return
     if had and (cooked := [r for r in guesses if r.get("cooked")]):
         purchases.forget(state, cooked)
         return
     if in_doubt or open_guesses:
-        _all_of_them(sale, open_guesses + [r for r in in_doubt if r["total"]], sure=not open_guesses)
+        _all_of_them(state, sale, open_guesses + [r for r in in_doubt if r["total"]], sure=not open_guesses)
         if corrects and open_known:
-            raise _ask_in_all(sale, mine, stays=True)
+            raise _ask_in_all(state, sale, mine, stays=True)
         purchases.settled(state, sale.item)
         purchases.forget(state, open_guesses)
         if not corrects:
             return
     if open_known:
         if not corrects and (sale.planned or not shopping_talk.denies_by_herself(heard, sale.name, sale.others)):
+            still_open(state, sale.item, sale.name)
             return
         if len(open_known) > 1:
-            raise _ask_in_all(sale, mine, stays=True)
-        _all_of_them(sale, open_known)
-        _nothing_left(sale, mine, open_known)
+            raise _ask_in_all(state, sale, mine, stays=True)
+        _all_of_them(state, sale, open_known)
+        _nothing_left(state, sale, mine, open_known)
     elif not (in_doubt or open_guesses or sale.planned) and mine:  # only a cooked dish used it
         if corrects or (guesses and speaks and not shopping_talk.about_today(heard)):
             gone = guesses or known[-1:]
-            _all_of_them(sale, gone)
-            _nothing_left(sale, mine, gone)
+            _all_of_them(state, sale, gone)
+            _nothing_left(state, sale, mine, gone)
             purchases.forget(state, gone)
             return
         raise SaborError(
@@ -351,7 +510,7 @@ def _size(sale: Sale, expected: list[dict], known: list[dict]) -> Decimal | None
         return None
     if sale.by_weight:
         raise SaborError(f"{sale.name} é vendido por peso", "pergunte o peso e quanto ela pagou, e envie amount e paid")
-    if packs not in (said, one_more):
+    if packs not in (said, one_more) and not shopping_talk.adds_up(sale.heard, packs):
         sale.accept(proof.said_number(sale.heard, packs))
     return packs * pack
 
@@ -377,11 +536,11 @@ def _built(sale: Sale, size: Decimal | None, paid: Decimal | None, base: list[di
     return {k: v for k, v in new.items() if k not in ("cooked", "from", "id")} | in_count
 
 
-def _repeats(sale: Sale, rows: list[dict]) -> None:
+def _repeats(state: dict, sale: Sale, rows: list[dict]) -> None:
     """She says again what the account has. "Comprei 1 só", when it has 3, is not that."""
     counts = {proof.number_word(w) for w in norm(sale.heard.message).split()} - {None}
     if counts and not sale.by_weight and sum(r["packs"] for r in rows) not in counts:
-        raise _ask_in_all(sale, rows)
+        raise _ask_in_all(state, sale, rows)
     _same_as_she_said(sale, rows)
 
 
@@ -391,6 +550,12 @@ def _same_as_she_said(sale: Sale, base: list[dict], paid: Decimal | None = None)
     packs, said = sum(r["packs"] for r in base), shopping_talk.packages(heard, sale.name, sale.others, paid)
     if not sale.by_weight and said is not None and said != packs:
         raise SaborError(f"ela disse {said} embalagem(ns) de {sale.name}, e não {packs}", f"envie packs {said}")
+    pieces = None if sale.by_weight or said is not None else shopping_talk.pieces_of(heard, sale.name)
+    if pieces and pieces != packs:
+        raise SaborError(
+            f"ela disse {pieces} de {sale.name}, e a lista pede {packs} embalagem(ns)",
+            f"envie packs {pieces} se são embalagens. Se não souber, pergunte “Quantas embalagens de {sale.name} você comprou?”",
+        )
     weight = shopping_talk.weighs(heard, sale.name, sale.others)
     if weight and said is None:
         sizes = {quantity} if sale.by_weight else {quantity, Decimal(sale.offer["pack"])}
@@ -450,7 +615,7 @@ def _more(sale: Sale) -> bool:
     return shopping_talk.more(sale.heard, sale.name, sale.others, int(packs) if packs else None)
 
 
-def _all_of_them(sale: Sale, rows: list[dict], sure: bool = False) -> None:
+def _all_of_them(state: dict, sale: Sale, rows: list[dict], sure: bool = False) -> None:
     """She gave back, or did not buy, only a part, or it is not clear that it was all: what stays is hers to say."""
     if not rows:
         return
@@ -460,11 +625,11 @@ def _all_of_them(sale: Sale, rows: list[dict], sure: bool = False) -> None:
     part = (count and int(count) < have) or (
         not sale.by_weight and shopping_talk.not_these(heard, sale.name, sale.others) - {have}
     )
-    part = part or shopping_talk.gives_another_back(heard)
+    part = part or shopping_talk.gives_another_back(heard) or bool(shopping_talk.only_some(heard, sale.name, sale.others))
     if sale.by_weight or not (count or part):
         part = shopping_talk.weighs(heard, sale.name, sale.others) and proof.said_quantity(heard, quantity, sale.offer["unit"])
     if part or not (sure or shopping_talk.sure(heard, sale.name, sale.others)):
-        raise _ask_in_all(sale, rows, stays=True)
+        raise _ask_in_all(state, sale, rows, stays=True)
 
 
 def _mixed(waiting: list[dict]) -> bool:
@@ -498,16 +663,31 @@ def _used(old: list[dict]) -> dict:
 def _ask_how_many(state: dict, sale: Sale) -> SaborError:
     ask = purchases.how_many(state, {**sale.offer, "item": sale.item, "name": sale.name})
     field = "amount e paid" if sale.by_weight else "packs"
-    return SaborError(f"não sei quantas compras de {sale.name} são, nem de quanto", f"pergunte “{ask}” e envie {field}")
+    problem = f"não sei quantas compras de {sale.name} são, nem de quanto"
+    return Unanswered(problem, f"pergunte “{ask}” e envie {field}", sale.item, _question(state, sale, ask))
 
 
-def _ask_in_all(sale: Sale, mine: list[dict] = (), stays: bool = False) -> SaborError:
-    total = "No total, fora o que você já usou nos pratos que fez," if any(r.get("cooked") for r in mine) else "No total,"
-    stays = stays or shopping_talk.gives_back(sale.heard) or shopping_talk.asked_what_stayed(sale.heard)
-    if sale.by_weight:
-        ask = f"{total} quanto de {sale.name} {'ficou com você' if stays else 'você comprou'}, no peso, e quanto pagou?"
-    else:
-        ask = f"{total} quantas embalagens de {sale.name} {'ficaram com você' if stays else 'você comprou'}, e quanto pagou?"
-    return SaborError(
-        f"não sei de qual compra de {sale.name} ela está falando", f"pergunte “{ask}” e envie o total em packs ou amount, e paid"
+def _what_she_kept(state: dict, sale: Sale) -> SaborError | None:
+    """ "Devolvi 1, fiquei com 2 e paguei 40": she already answered what would be asked, so she only reads the new total."""
+    packs, paid, heard = sale.raw.get("packs"), sale.raw.get("paid"), sale.heard
+    if sale.by_weight or not packs or not paid or shopping_talk.kept(heard) != int(packs):
+        return None
+    if proof.said_price(heard, positive(paid, f"quanto pagou em {sale.name}")):
+        return None
+    mine = purchases.of_item(state, sale.item)
+    rows, cooked, _ = _in_account(sale, mine)
+    new = _built(sale, int(packs) * Decimal(sale.offer["pack"]), positive(paid, "paid"), rows)
+    return _proposed(state, sale, mine, rows, rows, new | ({"cooked": True} if cooked and rows else {}))
+
+
+def _ask_in_all(state: dict, sale: Sale, mine: list[dict] = (), stays: bool = False) -> SaborError:
+    if returned(state, sale) and (all_said := _what_she_kept(state, sale)):
+        return all_said
+    stays = stays or returned(state, sale) or shopping_talk.gives_back(sale.heard) or shopping_talk.asked_what_stayed(sale.heard)
+    ask = agreement.open_total(sale.name, sale.by_weight, any(r.get("cooked") for r in mine), stays)
+    return Unanswered(
+        f"não sei de qual compra de {sale.name} ela está falando",
+        f"pergunte “{ask}” e envie o total em packs ou amount, e paid",
+        sale.item,
+        _question(state, sale, ask),
     )

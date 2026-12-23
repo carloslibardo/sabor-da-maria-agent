@@ -571,13 +571,27 @@ A quarta revisão ainda achou frases que ele entendia por inteiro e lia errado, 
 **Quem muda a conta é o sim dela.** Por isso as palavras dela agora só fazem uma proposta. Se a fala muda uma compra que ela já tinha confirmado, a
 ferramenta recusa e devolve o total novo em uma pergunta: "No total, com 1 de agora, você comprou 4 embalagens de peito de frango e pagou R$ 80,00,
 certo?". O que é gravado sai dessa pergunta, e não da frase nem dos números que o modelo enviou. Se a leitura estiver errada, ela vê o número errado antes
-de ele valer. O mesmo acontece quando o preço fica longe do usual, abaixo de 0,6 ou acima de 1,7 vez, porque costuma ser o preço de um pacote enviado
+de ele valer. O mesmo acontece quando o preço fica longe do usual, abaixo de 0,8 ou acima de 1,5 vez, porque costuma ser o preço de um pacote enviado
 como total. O custo é uma confirmação curta na segunda compra do mesmo item. A primeira compra, a da lista, continua sem pergunta. Também entrou:
 
 - preço de cada um é reconhecido pelo lugar na frase: "18 reais o pacote" é de cada um, e "1 kg cada por 57" é o total;
 - "não paguei ainda" é dívida, e não devolução: o gasto fica;
 - o que ela devolveu nunca é lido como o que ficou: "devolvi 1, fiquei com 2" guarda 2;
 - uma compra nova não encerra uma dúvida antiga: com 13 caixas em dúvida, "comprei mais 2" soma 2, e a pergunta sobre as 13 continua.
+
+**A pergunta fica aberta até ela responder.** A quinta revisão mostrou o que faltava: a proposta sumia quando a resposta não era um sim, e a compra
+ia junto. Agora a pergunta fica guardada no estado, e só o sim ao total lido grava. As regras:
+
+- "não, foram 2", "sim, mas paguei 85" ou "acho que sim" nunca gravam. Cada uma vira outra pergunta, com o total corrigido, ou a mesma de novo;
+- o dinheiro da pergunta aberta fica separado. Enquanto ela não responde, o agente não aceita um prato que só cabe sem ele, e o alerta volta em toda
+  mensagem. Se a conta mudou no meio tempo, a pergunta é refeita com o total de agora;
+- com dois itens na mesma fala, cada um tem a sua pergunta, e o que está claro é guardado;
+- preço ou quantidade que ela falou e o modelo deixou de enviar é recusado, para o valor da lista não entrar no lugar do dela;
+- quem devolve uma parte e conta tudo, como em "devolvi 1, fiquei com 2 e paguei 40", lê o total novo. Se falta um número, a pergunta é quantas ficaram e
+  quanto pagou. "Você já comprou?" não serve para o que já está na conta. Esse caso veio de uma conversa com o modelo real.
+
+Além dos exemplos, um teste sorteia conversas em que uma Dona Maria simulada só diz a verdade e responde a cada pergunta. No fim, a conta precisa ser
+igual ao que ela pagou.
 
 **Pacote mais leve.** Até 15% abaixo do peso planejado, o pacote conta como o da lista. O que ainda falta para o prato não pede outra compra.
 

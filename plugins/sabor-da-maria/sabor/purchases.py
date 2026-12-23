@@ -15,6 +15,7 @@ from .store import now
 from .text import CENT, brl, qty
 
 PAID, DOUBT, COUNT = "purchases", "maybe_bought", "purchase_count"
+OPEN = "to_confirm"  # questions about a purchase that she has not answered
 LIGHT = Decimal("0.15")  # a package may weigh this much less than planned and still be the one of the list
 
 # ------------------------------------------------------------------- the rows
@@ -172,6 +173,29 @@ def used_in(state: dict, items: Collection[str]) -> None:
 def packages(rise: Decimal, pack: Decimal) -> int:
     """How many closed packages explain that much more at home, when each may weigh a little less."""
     return max(1, int((rise / pack - LIGHT).to_integral_value(ROUND_CEILING)))
+
+
+# ------------------------------------------------------------------- the questions without an answer
+
+
+def waiting(state: dict) -> dict[str, dict]:
+    """What she told and is not in the account yet, by item, with the question that she still has to answer."""
+    return state.get(OPEN, {})
+
+
+def wait(state: dict, item: str, question: dict) -> None:
+    """Keep the question. One without its own money keeps the money that was already waiting."""
+    held = waiting(state).get(item, {}).get("money", "0")
+    state.setdefault(OPEN, {})[item] = {**question, "money": question["money"] or held}
+
+
+def answered(state: dict, item: str) -> None:
+    waiting(state).pop(item, None)
+
+
+def held(state: dict) -> Decimal:
+    """Money that she may have spent, by the questions that are open."""
+    return sum((Decimal(q["money"]) for q in waiting(state).values()), Decimal(0))
 
 
 # ------------------------------------------------------------------- the doubts
