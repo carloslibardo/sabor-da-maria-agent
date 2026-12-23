@@ -225,7 +225,7 @@ def test_natural_answers_to_the_question(answer):
     assert told((LESS, answer)) is None
 
 
-@pytest.mark.parametrize("words", ["dá pra comprar menos", "vende por peso", ("Você tem forno?", "tenho. e lá pesa na hora")])
+@pytest.mark.parametrize("words", ["dá pra comprar menos", "vende por peso", ("Anotei.", "e lá pesa na hora")])
 def test_what_she_adds_right_after_the_price_is_heard(words):
     assert told(words) is None
 

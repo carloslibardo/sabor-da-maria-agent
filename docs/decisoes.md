@@ -133,6 +133,15 @@ acaba, então `weighed.py` pede o contrário. A compra no peso só vale com uma 
 O "sim" só vale para essa pergunta, sobre esse item. Um número solto, como os 150 g que faltam, não é tamanho de pacote. Se ela volta atrás
 ("na verdade não"), a prova anterior cai.
 
+Três rodadas de revisão acharam frases novas dos dois lados: gasto escondido ("não vende 150 g" virava pacote de 150 g) e pergunta sem saída ("dá pra
+comprar menos de 1 kg" virava pacote de 1 kg). Por isso a garantia não está na lista de frases, e sim em duas regras, testadas contra todas elas:
+
+- um "sim" simples a essa pergunta sempre resolve, seja qual for a conversa antes dele. Um "sim" comprido, com palavras que a leitura não conhece,
+  volta para a pergunta uma vez, e na segunda vale;
+- depois de um "não", nenhuma compra pequena passa até ela dizer outra coisa.
+
+O que ela responde a outra pergunta pode derrubar uma prova, e nunca criar uma.
+
 Sem prova, a ferramenta recusa e entrega essa pergunta pronta, de sim ou não. O custo é uma pergunta a mais quando ela diz só "100 reais o kg".
 Preço por 100 g dispensa a pergunta, porque é assim que o balcão vende. "O quilo" ainda precisa estar ligado àquele preço, e não ao de outro item.
 

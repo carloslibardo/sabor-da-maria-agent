@@ -118,7 +118,7 @@ class Ledger:
         plan, current = Plan(), self._offers
         self._offers = current | (paid or {})
         for need in needs:
-            plan.lines.append(self._take(need, plan.problems))
+            plan.lines.append(self._take(need, plan))
         self._offers = current
         self.spent += plan.purchase_total
         return plan
@@ -136,8 +136,8 @@ class Ledger:
             lot.quantity -= lost
             extra += lost
 
-    def _take(self, need: Need, problems: list[Problem]) -> Line:
-        line = Line(need)
+    def _take(self, need: Need, plan: Plan) -> Line:
+        line, problems = Line(need), plan.problems
         if need.at_home:
             return line
         if need.problem:
@@ -146,7 +146,7 @@ class Ledger:
         lots = self._lots.setdefault(need.key, [])
         if need.to_taste and need.quantity is None:
             if not any(lot.quantity for lot in lots):
-                self._buy(need, line, Decimal(1), problems)
+                self._buy(need, line, Decimal(1), plan)
                 line.to_buy = line.cost = ZERO
             return line
         missing = need.quantity
@@ -160,11 +160,11 @@ class Ledger:
             line.from_stock += used
             line.cost += used * lot.unit_cost
         if missing > 0:
-            self._buy(need, line, missing, problems)
+            self._buy(need, line, missing, plan)
         return line
 
-    def _buy(self, need: Need, line: Line, missing: Decimal, problems: list[Problem]) -> None:
-        line.to_buy = missing
+    def _buy(self, need: Need, line: Line, missing: Decimal, plan: Plan) -> None:
+        line.to_buy, problems = missing, plan.problems
         offer = self._offers.get(need.key)
         if offer is None:
             problems.append(Problem("price_missing", need.name))
@@ -175,7 +175,12 @@ class Ledger:
         if offer.source == "estimate":
             problems.append(Problem("price_estimated", need.name))
         line.offer = offer
-        line.packs, line.bought, line.purchase_total = offer.purchase(missing)
+        # By weight, an item listed twice in the dish is one larger purchase, and not a second smallest package.
+        first = next((x for x in plan.lines if offer.by_weight and x.need.key == need.key and x.bought), line)
+        before = first.bought
+        if first is not line:
+            first.to_buy, line.to_buy = first.to_buy + missing, ZERO
+        first.packs, first.bought, first.purchase_total = offer.purchase(before + missing)
         unit_cost = offer.price / offer.pack
         line.cost += missing * unit_cost
-        self._lots[need.key].append(Lot(line.bought - missing, offer.unit, unit_cost))
+        self._lots[need.key].append(Lot(first.bought - before - missing, offer.unit, unit_cost))

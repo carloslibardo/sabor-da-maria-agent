@@ -104,7 +104,7 @@ class Plugin:
             for repeat in self.consultant.prices_asked_again(reply):
                 said, _ = self.evidence.latest(session_id)
                 self.store.note(repeats.LOG, {"session": session_id, **repeat, "ela_disse": said, "resposta": reply})
-        except (OSError, StateError, ValueError, KeyError) as error:
+        except Exception as error:  # a note for a person must never cost her the reply
             logger.warning("sabor-da-maria: a repeated question could not be noted: %s", error)
 
     def pre_llm_call(

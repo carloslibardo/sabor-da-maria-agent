@@ -107,6 +107,12 @@ def test_a_broken_state_never_stops_the_reply(plugin_at):
     assert plugin.transform_llm_output("Quanto custa o creme de leite?", "s1") is None
 
 
+def test_a_fault_in_the_note_never_stops_the_reply(plugin_at, monkeypatch):
+    plugin, _ = plugin_at
+    monkeypatch.setattr(plugin.consultant, "prices_asked_again", lambda reply: 1 / None)
+    assert plugin.transform_llm_output("Quanto custa o creme de leite?", "s1") is None
+
+
 def test_the_report_shows_the_repeated_questions(tmp_path):
     from evals import refusals
 

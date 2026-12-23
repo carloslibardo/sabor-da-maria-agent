@@ -439,9 +439,7 @@ class Consultant:
         books = self.books()
         plans = self._plans_to_buy(books)
         over = [
-            views.over_budget(name, plan, books)
-            for name, plan, accepted in plans
-            if not accepted and plan.purchase_total > books.free
+            views.over_budget(name, plan, books) for name, plan, accepted in plans if not accepted and _is_too_much(plan, books)
         ]
         return {
             "ok": True,
@@ -457,9 +455,11 @@ class Consultant:
         }
 
     def _plans_to_buy(self, books: Books) -> list[tuple[str, Plan, bool]]:
-        """Dishes whose purchases may be shown. While a question about the kitchen is open, what to buy waits."""
+        """Dishes whose purchases may be shown. While a question about the kitchen is open, what to buy waits, and a cooked dish buys nothing."""
         shown = []
         for key, dish in books.state["dishes"].items():
+            if "cooked" in dish:
+                continue
             accepted = key in books.plans
             if accepted or (dish["status"] == "candidate" and not views.kitchen_is_open(self.blockers(books, key))):
                 shown.append((dish["name"], self._plan(books, key), accepted))
@@ -484,8 +484,15 @@ class Consultant:
         size = to_base(positive(item["pack_quantity"], f"embalagem de {name}"), item["pack_unit"])
         if not size:
             raise SaborError(f"não entendi a embalagem de {name}", "use g, kg, ml, L ou un")
-        heard = self._require_quote(session, item.get("quote", "")) if source == "maria" else None
-        weighed_yes = heard and item.get("by_weight") and weighed.agreed(heard, price, size[0].quantity, size[1])
+        others = {i["name"] for d in state["dishes"].values() for i in d["ingredients"] if i["key"] != key}
+        others |= {o["name"] for k, o in state["offers"].items() if k != key}
+        heard = None
+        if source == "maria":
+            heard = item.get("by_weight") and self._where_she_said_the_price(
+                session, item, price, (size[0].quantity, size[1]), others
+            )
+            heard = heard or self._require_quote(session, item.get("quote", ""))
+        weighed_yes = heard and item.get("by_weight") and weighed.agreed(heard, price, size[0].quantity, size[1], name, others)
         if heard and not weighed_yes:
             self._accept_proof(proof.said_price(heard, price))
         page = self._page(item.get("url", ""))["text"] if source == "web" else ""
@@ -493,8 +500,6 @@ class Consultant:
             raise SaborError(
                 f"o preço {brl(price)} de {name} não aparece na página", "confira a página, ou pergunte o preço para ela"
             )
-        others = {i["name"] for d in state["dishes"].values() for i in d["ingredients"] if i["key"] != key}
-        others |= {o["name"] for k, o in state["offers"].items() if k != key}
         by_weight = self._by_weight(session, item, price, (size[0].quantity, size[1]), heard, page, others)
         origin = {k: item[k] for k in ("quote", "url") if item.get(k)}
         return key, {
@@ -507,6 +512,16 @@ class Consultant:
             **origin,
             "at": now(),
         }
+
+    def _where_she_said_the_price(
+        self, session: str | None, item: dict, price: Decimal, size: tuple[Decimal, str], others: set[str]
+    ) -> proof.Heard | None:
+        """The price and "I can buy less" take two questions, so a short answer to the first, such as "isso", is no longer the latest."""
+        talk = self.evidence.exchanges(session)
+        for heard in self.evidence.find_all(session, item.get("quote", "")):
+            if not weighed.said_per(heard, price, *size, talk[heard.index + 1 :], item["ingredient"], others):
+                return heard
+        return None
 
     def _by_weight(
         self,
@@ -529,16 +544,19 @@ class Consultant:
             raise SaborError(f"o preço de {name} não é por peso ou volume", "guarde sem by_weight")
         if len(sizes) > 2:
             raise SaborError("envie só o menor e o maior pacote", "pack_sizes tem um ou dois números")
-        text = page
+        talk, at = [("", page)], 0
         if heard:
-            talk = self.evidence.exchanges(session)
-            self._accept_proof(weighed.said_per(heard, price, *size, talk[heard.index + 1 :]))
-            self._accept_proof(weighed.said_how_sold(talk, heard.index, *size, sizes, name, others, price))
-            text = "\n".join([*(said for _, said in talk), heard.asked])  # the sizes may come in another message
+            talk, at = self.evidence.exchanges(session), heard.index
+            self._accept_proof(weighed.said_per(heard, price, *size, talk[at + 1 :], name, others))
+            self._accept_proof(weighed.said_how_sold(talk, at, *size, sizes, name, others, price))
         elif page:
             self._accept_proof(weighed.shown_by_weight(page, price, *size, sizes, name, others))
         kept = {"smallest": str(min(sizes)), "largest": str(max(sizes))} if sizes else {}
-        return {"by_weight": True, **kept, **({"separate": True} if weighed.separate(text, sizes, size[1]) else {})}
+        return {
+            "by_weight": True,
+            **kept,
+            **({"separate": True} if weighed.separate(talk, at, sizes, size[1], name, others) else {}),
+        }
 
     @staticmethod
     def _keep_the_better_price(state: dict, key: str, source: str) -> None:
@@ -781,7 +799,7 @@ class Consultant:
             found += self._kinds_at_home(books, dish)
         plan = self._plan(books, key)
         found += [views.purchase_blocker(p) for p in plan.problems]
-        if key not in books.plans and plan.purchase_total > books.free:
+        if key not in books.plans and _is_too_much(plan, books):
             found.append(
                 {
                     "tipo": "passa_do_orcamento",
@@ -977,6 +995,11 @@ def _offers(saved: dict) -> dict[str, Offer]:
         )
         for k, o in saved.items()
     }
+
+
+def _is_too_much(plan: Plan, books: Books) -> bool:
+    """A dish that buys nothing never passes the budget, even when the other dishes already did."""
+    return plan.purchase_total > max(books.free, Decimal(0))
 
 
 def _purchases(saved: dict | list) -> list[dict]:
