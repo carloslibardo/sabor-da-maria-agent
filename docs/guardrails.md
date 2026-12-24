@@ -17,7 +17,7 @@ reforça.
 | Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. A lista de compras só existe depois do aceite | `consultant.blockers` | `test_gate.py` |
 | Comprar o que ela já tem com outro nome | A receita diz "frango" e a despensa tem "Peito de frango": o prato não é aceito até ela dizer se usa o dela ou prefere comprar | `pantry.kinds`, `consultant._kinds_at_home` | `test_gate.py` |
 | Um sim que espera alguma coisa | "quero, se o Zé deixar" e "quero, depois que consertar o forno" não são aceite | `proof._CONDITION` | `test_proof.py` |
-| O modelo levantar uma recusa que devia ficar | A segunda leitura só é chamada em duas recusas cautelosas, e só um "sim" levanta. Erro ou dúvida mantém a recusa | `verifier.py`, `consultant._second_reading` | `test_verifier.py` (42 casos), calibração de 48 frases |
+| O modelo levantar uma recusa que devia ficar | A segunda leitura só é chamada em duas recusas cautelosas, e só um "sim" levanta. Erro ou dúvida mantém a recusa | `verifier.py`, `consultant._second_reading` | `test_verifier.py` (42 casos), calibração de 69 frases |
 | O modelo dizer "sim" por ela | A confirmação leva um trecho literal de uma mensagem dela | `evidence.find` | `test_evidence.py` |
 | O trecho existir, mas dizer o contrário | A frase inteira é lida: negação, dúvida, outro assunto, número, correção posterior | `proof.py` | `test_proof.py` (687 casos) |
 | Um "sim" curto valer para tudo | Só responde à última pergunta, e a no máximo dois fatos | `consultant._limit_short_answers` | `test_proof.py` |
@@ -142,8 +142,8 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 
 **Ainda em aberto:**
 
-- Um plano de comprar comida, dito depois de "o gás dá conta?", só é separado do plano de trocar o gás por uma lista de palavras ("mercado", "frango",
-  "lista"). Uma comida fora da lista custa uma pergunta a mais. Na dúvida a regra recusa, para um plano não virar gás que ela tem.
+- Um plano de comprar comida, dito depois de "o gás dá conta?", só é separado do plano de trocar o gás por uma lista de palavras ("mercado",
+  "lista", os nomes da despensa e comidas comuns). Uma comida fora da lista custa uma pergunta a mais. Na dúvida a regra recusa, para um plano não virar gás que ela tem.
 - "Tem um espacinho" conta como espaço na geladeira, e "acho que é uns 7,50" é gravado como preço.
 - O tamanho da embalagem que ela informou não é comparado com a frase dela.
 - Aumentar o número de levas não faz o agente perguntar de novo do gás e da geladeira.

@@ -444,8 +444,8 @@ desliga, e as regras voltam a decidir sozinhas.
 **Alternativas.** Trocar as regras inteiras pelo modelo tiraria da trava a única parte que não depende de modelo. Usar um modelo separado e
 menor pede outra chave e outra configuração; o `ctx.llm` do Hermes usa o modelo e a conta que a conversa já usa.
 
-**Limites.** A instrução foi ajustada nas mesmas 48 frases, e a medida é de uma chamada por frase. A trava ganhou uma parte que não é
-determinística. Três sins de verdade do conjunto ainda são recusados pelas regras sem chance de segunda leitura.
+**Limites.** A instrução foi ajustada nas mesmas frases em que foi medida (48 no começo, 69 hoje), e a medida é de uma chamada por frase.
+A trava ganhou uma parte que não é determinística. Três sins de verdade do conjunto ainda são recusados pelas regras sem chance de segunda leitura.
 
 ## 22. Cenários separados, congelados antes de rodar
 

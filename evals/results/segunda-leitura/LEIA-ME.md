@@ -32,6 +32,9 @@ intermediárias passaram. Depois entraram mais quatro frases, duas de cada lado,
 |---|---|---|---|---|---|
 | [5](rodada-5.md) | a mesma da rodada 4 | 1 de 39 levantadas, 26 de 26 sim | 1 de 39, 26 de 26 | 3 de 39, 24 de 26 | **não** |
 | [6](rodada-6.md) | regras para plano e dúvida | 0 de 41, 27 de 28 | 0 de 41, 28 de 28 | 0 de 41, 26 de 28 | sim |
+| [7](rodada-7.md) | a mesma da rodada 6 | 0 de 41, 27 de 28 | 0 de 41, 28 de 28 | 0 de 41, 25 de 28 | sim |
+
+A rodada 7 repete a 6 depois de ajustes nas regras. A instrução é a mesma: o sim a menos do Haiku é variação do modelo entre uma rodada e outra.
 
 Como nas rodadas anteriores, a instrução foi ajustada olhando para as mesmas frases. A medida é otimista.
 

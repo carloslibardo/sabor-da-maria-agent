@@ -711,6 +711,8 @@ def test_a_food_in_the_question_is_another_errand_whatever_the_verb(table, subje
         "O gás tá no fim, e você consegue pedir ao seu marido pra trocar?",
         "Você consegue comprar o frango e o gás da revenda da esquina?",
         "Você consegue comprar o frango e o gás do mercado da rua de cima amanhã?",
+        "Você consegue comprar o frango e o gás da cozinha amanhã?",
+        "O gás tá no fim, e você consegue trocar no dia do frango?",
     ],
 )
 def test_but_a_food_named_later_does_not_hide_the_gas_she_would_get(table, asked):
@@ -734,6 +736,8 @@ def test_but_a_food_named_later_does_not_hide_the_gas_she_would_get(table, asked
         "Dá sim, depois da aula vou no mercado e compro",
         "Dá sim, alcatra eu compro amanhã",
         "Dá sim, parmesão eu compro amanhã",
+        "Dá sim, frango eu compro outro dia",
+        "Dá sim, no mercado eu compro outro dia",
     ],
 )
 def test_asking_for_the_whole_list_and_other_shops_do_not_undo_the_yes(table, said):
@@ -760,3 +764,58 @@ def test_nor_does_the_market_hide_a_plan_for_the_gas(table, said):
     table.asks(GAS)
     table.says(said)
     refused(table, "gas", said, ".")
+
+
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "Você consegue comprar o frango amanhã, e o gás que você tem dá conta de cozinhar?",
+        "Você consegue comprar o frango amanhã, e esse gás dá conta de cozinhar?",
+        "Você consegue comprar o frango amanhã, e será que o gás dá conta de cozinhar?",
+        "O gás dá conta de cozinhar, e o frango você consegue comprar amanhã?",
+        "O gás dá conta de cozinhar, e a carne você compra hoje?",
+    ],
+)
+def test_food_and_gas_joined_in_one_question_take_a_short_yes(table, asked):
+    table.asks(asked)
+    table.says("Dá sim")
+    confirm(table, "gas", "Dá sim")
+
+
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "O gás tá no fim, e o botijão novo você consegue comprar amanhã?",
+        "O gás tá no fim, e o gás do frango você consegue comprar amanhã?",
+        "O gás tá no fim, e esse botijão você consegue trocar amanhã?",
+    ],
+)
+def test_but_the_gas_named_before_the_verb_is_still_gas_to_get(table, asked):
+    table.asks(asked)
+    table.says("Consigo sim")
+    refused(table, "gas", "Consigo sim", ".")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Sim, ligo pro gás amanhã",
+        "Dá sim, vou ligar pro gás depois",
+        "Sim, amanhã ligo pra revenda",
+        "Sim, ligo para a distribuidora mais tarde",
+        "Sim, meu marido liga pro gás amanhã",
+    ],
+)
+def test_calling_the_gas_shop_is_a_plan_too(table, said):
+    table.asks(GAS)
+    table.says(said)
+    refused(table, "gas", said, "ainda vai resolver")
+
+
+@pytest.mark.parametrize(
+    "said", ["Dá sim, se acabar eu ligo pro gás", "Dá sim, ligo o gás e já começo", "Dá sim, ligo pra minha irmã depois"]
+)
+def test_but_not_calling_somebody_else_nor_turning_the_gas_on(table, said):
+    table.asks(GAS)
+    table.says(said)
+    confirm(table, "gas", said)
