@@ -13,7 +13,7 @@ from dataclasses import dataclass, replace
 from decimal import Decimal
 from itertools import pairwise
 
-from . import catalog
+from . import catalog, pantry
 from .catalog import Subject
 from .text import brl, money_in, norm, numbers_in, plain_speech
 
@@ -200,7 +200,7 @@ _AS_USUAL = re.compile(
 )
 _ORDERED = re.compile(r"\b(?:pedi|encomendei)\b")
 _DELIVERED = re.compile(
-    r"\b(?:(?:chegou|trouxeram|veio|entregaram)(?! (?:[oa] )?(?:errad|vazi)[oa]| e volta)|instalei|ja colocaram|(?:ta|esta) cheio"
+    r"\b(?:(?:chegou|trouxeram|veio|entregaram)(?! (?:(?:[oa]|uma?) )?(?:errad|vazi)[oa]| e volta)|instalei|ja colocaram(?! n[oa] (?:caminhao|rota|moto|carro))|(?:ta|esta) cheio"
     r"|botij\w+ (?:ta|esta) cheia|(?:ta|esta) cheia [oa] botij\w+|(?:tenho|temos)(?: \w+)? reserva|(?:semana|mes) passad[oa])\b"
 )
 # "O frango chega amanhã", "me passa a lista que eu compro": what comes before the verb is not gas. It takes a sign of something else, because
@@ -209,12 +209,30 @@ _SOMEBODY_OR_SOMETHING = re.compile(  # "o João", "o frango"
     r"\b(?:o|a|os|as) (?!(?:gas|botijao|bujao|recarga|pedido|entrega|caminhao|dinheiro|novo|outro|gente|marido|filh[oa]|menin[oa]|moc[oa]|rapaz"
     r"|homem|cara|entregador|vizinh[oa]|revenda|distribuidora|segunda|terca|quarta|quinta|sexta|tarde|noite|minha|meu|seu|dona|que)\b)\w+"
 )
+# One test for "names a food", for the question and for the answer. The names that the pantry knows, and what is not in the spreadsheet.
+_PANTRY_FOODS = {norm(name).split()[0] for item, names in pantry.ALIASES.items() for name in (item, *names)} - {
+    "cheiro"
+}  # "cheiro de gás"
+_A_FOOD = (
+    r"(?:requeijao|catupiry|milho|cenoura|coentro|cebolinha|pimentao|abobora|frango|mandioca|macaxeira|farinha|creme|ovo|manteiga|tomate|cebola|alho"
+    r"|tempero|massa|molho|legume|verdura|linguica|calabresa|bacon|peixe|camarao|presunto|chocolate|cheiro verde|"
+    + "|".join(sorted(_PANTRY_FOODS))
+    + r")s?"
+)
+_SHOPPING = r"(?:lista|coisas|ingredientes?|compras|embalage\w+|marmitinhas|potinhos|potes)"
 _TO_COOK_WITH = re.compile(
-    r"\b(?:lista|coisas|ingredientes?|compras|resto|tudo(?: isso)?(?: eu)?$|(?:o que|quanto|quantos|quantas) (?:(?:voce |for )?precis\w+|falta|de)"
-    r"|(?:me|so) (?:fala|diz)|mercado|mercadinho|feira|acougue|sacolao|padaria|mussarela|mucarela|requeijao|catupiry|macarrao|milho|cenouras?"
-    r"|coentro|salsinha|cebolinha|pimentao|abobora|potinhos|potes"
-    r"|frango|carnes?|queijos?|batatas?|mandioca|macaxeira|arroz|feijao|farinha|leite|creme|ovos?|manteiga|oleo|tomates?|cebolas?|alho|temperos?"
-    r"|massas?|molho|legumes|verduras?|linguica|calabresa|bacon|peixe|camarao|presunto|chocolate|acucar|embalage\w+|marmitinhas)\b"
+    rf"\b(?:{_A_FOOD}|{_SHOPPING}|resto|(?:o que|quanto|quantos|quantas) (?:(?:voce |for )?precis\w+|falta|de)|(?:me|so) (?:fala|diz)"
+    r"|(?:super|hiper|mini)?mercado|mercadinho|mercearia|atacad\w+|feira|acougue|sacolao|padaria"
+    r"|tudo(?: isso)?(?: eu)?$|^tudo (?:o )?meu \w+$|^tudo (?:a )?minha \w+$|tudo (?:o )?que (?:voce |for )?precis\w+"
+    r"|(?:me (?:passa|manda)|pode (?:me )?(?:passar|mandar)) tudo)\b"
+)
+_AFTER_OR_FOR_SALE = re.compile(
+    r"\b(?:depois d[aeo]s?|vendo(?: n[ao])?) \w+"
+)  # "depois do mercado eu compro" does not say what she buys
+# What she would buy or swap is a food: "comprar só o frango", "trocar o creme por requeijão". Not "trocar antes de cozinhar o frango".
+_GETS_A_FOOD = re.compile(
+    r"^ ?(?:(?!(?:outr[oa]|nov[oa]|antes|depois|ate|para|pra|pro|com|sem|se|que|quando|enquanto|e|ou|ele|ela|isso|tempo|cozinhar|fazer|assar)\b)\w+ )"
+    rf"{{0,6}}(?:{_A_FOOD}|{_SHOPPING})\b"
 )
 _NOT_WHO = {"eu", "ele", "ela"}  # "o frango ele traz": somebody else is already the one who brings it
 _ON_ITS_WAY = re.compile(r"\b(?:chega|vem)\b")
@@ -247,11 +265,12 @@ _OBJECT_ENDS = re.compile(
     r"|esse|segunda|terca|quarta|quinta|sexta|sabado|domingo|e|ou)\b"
 )
 _THE_SAME = re.compile(
-    r"\b(?:gas|botijao|bujao|recarga|refil|outr[oa]|nov[oa]|cheio|el[ea]|isso)\b|^(?:mais )?uma?(?: (?:emprestad[oa]|p ?\d+|cheia))?$"
+    r"\b(?:gas|botijao|bujao|cilindro|recarga|refil|outr[oa]|nov(?:inh)?[oa]|cheio|el[ea]|isso|algum|fiado|marido|filh[oa]|vizinh[oa])\b|^emprestado|^(?:mais )?uma?(?: (?:emprestad[oa]|p ?\d+|cheia))?$"
 )
 _MENDING = re.compile(r"\b(?:arrumar|consertar)$")
 _SECOND_QUESTION = re.compile(
-    r"\be (?=(?:(?:voce|vc|[oa] \w+) )?(?:consegue|conseguiria|pode|poderia|precisa|vai|quer|tem|da|aguenta|funciona|ta|esta)\b)"
+    r"\be (?=(?:(?:voce|vc|(?:o|a|seu|sua)(?: (?!(?:e|ou|que|se|amanha)\b)\w+){1,4}?) )?(?:consegue|conseguiria|pode|poderia|precisa|vai|quer|tem"
+    r"|da(?! (?:esquina|rua|revenda|distribuidora|loja|vizinha|sua|minha)\b)|aguenta|funciona|ta|esta)\b)"
 )
 _ASKS_IF_SHE_HAS = re.compile(
     r"\b(?:da(?! (?:pra|para) (?:esperar|trocar|comprar|ser))|(?:tem|sobra)(?! (?:que|de|como)\b)|aguenta\w*|funciona\w*|chei[oa])\b"
@@ -946,7 +965,9 @@ def _gas_is_a_plan(subject: Subject, touched: list[_Clause], clauses: list[_Clau
         thing = _SOMEBODY_OR_SOMETHING.search(before)
         if thing and (_FROM_THE_SHOP.search(before) or _is_who(before[thing.end() :], plan[0])):
             thing = None
-        food = _TO_COOK_WITH.search(before) and not plan[0].startswith("troc")  # food is bought, never swapped
+        food = _TO_COOK_WITH.search(_AFTER_OR_FOR_SALE.sub(" ", before))
+        if plan[0].startswith("troc") or re.search(r"\boutr[oa]\b", plan["what"]):  # "vou no mercado e troco", "e compro outro"
+            food = None
         about_nothing = set(plan["what"].split()) <= _PLAN_FILLER and not thing and not food
         return subject.in_speech(clause.words) or (clause in touched and about_nothing)
 
@@ -977,10 +998,14 @@ def _asks_beyond_today(subject: Subject, asked: str) -> bool:
 def _another_errand(subject: Subject, question: str) -> bool:
     """What she would buy decides it: "comprar frango" is another errand; "trocar o botijão", "comprar outro" and "trocar até as 18h" are not."""
     asks = _ASKS_TO_GET.search(question)
-    if not asks or _MENDING.search(asks[0]) or (subject.key == "gas" and asks[0].endswith("trocar")):
+    if not asks or _MENDING.search(asks[0]):
         return False
     rest = question[asks.end() :]
-    if subject.in_question(rest):  # "comprar frango e gás"
+    if subject.in_speech(rest):  # "comprar frango e gás"
+        return False
+    if _GETS_A_FOOD.search(rest):
+        return True
+    if subject.in_question(rest) or (subject.key == "gas" and asks[0].endswith("trocar")):
         return False
     bought = _OBJECT_ENDS.split(rest, maxsplit=1)[0].strip()
     return bool(bought) and not _THE_SAME.search(bought)

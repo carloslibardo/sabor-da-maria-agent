@@ -667,3 +667,96 @@ def test_nor_do_words_about_everything_hide_a_plan_for_the_gas(table, said):
     table.asks(GAS)
     table.says(said)
     refused(table, "gas", said, ".")
+
+
+# ------------------------------------------------- one test for "names a food", in the question and in the answer
+
+
+@pytest.mark.parametrize(
+    ("subject", "asked", "said"),
+    [
+        ("gas", "O gás dá conta de cozinhar mais do que hoje, e você quer trocar o frango por carne?", "Dá sim"),
+        ("gas", "O gás dá conta de cozinhar mais do que hoje, e você consegue trocar o creme de leite por requeijão?", "Dá sim"),
+        ("gas", "O gás dá conta de cozinhar mais do que hoje, e você consegue comprar só o frango amanhã?", "Dá sim"),
+        ("gas", "O gás dá conta de cozinhar mais do que hoje, e você consegue comprar pelo menos o frango amanhã?", "Tenho sim"),
+        ("gas", "O gás dá conta de cozinhar mais do que hoje, e você consegue comprar hoje o frango?", "Dá sim"),
+        ("gas", "O gás dá conta de cozinhar mais do que hoje, e você consegue comprar no mercado o frango?", "Dá sim"),
+        ("gas", "O gás dá conta de cozinhar mais do que hoje, e você consegue comprar a alcatra amanhã?", "Dá sim"),
+        ("gas", "Você consegue comprar o frango amanhã, e o seu gás dá conta de cozinhar mais do que hoje?", "Dá sim"),
+        ("gas", "Você consegue comprar o frango amanhã, e seu gás dá pra mais do que hoje?", "Dá sim"),
+        ("gas", "Você consegue comprar o frango amanhã, e o gás do botijão dá conta de mais do que hoje?", "Dá sim"),
+        ("gas", "Você consegue comprar o frango amanhã, e o botijão ainda dá conta dos dois dias?", "Dá sim"),
+        ("forno", "Você tem forno que funcione bem, e consegue comprar frango para assar amanhã?", "Tenho sim"),
+        ("forno", "Você consegue comprar frango, e o seu forno funciona bem?", "Funciona sim"),
+    ],
+)
+def test_a_food_in_the_question_is_another_errand_whatever_the_verb(table, subject, asked, said):
+    table.asks(asked)
+    table.says(said)
+    confirm(table, subject, said)
+
+
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "O gás tá no fim, e você consegue trocar antes de cozinhar o frango?",
+        "O gás tá no fim, e você consegue trocar a tempo de fazer o frango?",
+        "O gás tá no fim, e você consegue comprar outro antes do frango?",
+        "O gás tá no fim, e você consegue comprar um pra fazer o frango?",
+        "O gás tá no fim, e você consegue comprar um cilindro?",
+        "O gás tá no fim, e você consegue comprar algum?",
+        "O gás tá no fim, e você consegue comprar um novinho?",
+        "O gás tá no fim, e você consegue comprar fiado?",
+        "O gás tá no fim, e você consegue pegar emprestado com a vizinha?",
+        "O gás tá no fim, e você consegue pedir ao seu marido pra trocar?",
+        "Você consegue comprar o frango e o gás da revenda da esquina?",
+        "Você consegue comprar o frango e o gás do mercado da rua de cima amanhã?",
+    ],
+)
+def test_but_a_food_named_later_does_not_hide_the_gas_she_would_get(table, asked):
+    table.asks(asked)
+    table.says("Consigo sim")
+    refused(table, "gas", "Consigo sim", ".")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Dá sim, me passa tudo que eu compro",
+        "Dá sim, me passa tudo que eu compro amanhã",
+        "Dá sim, me manda tudo que eu compro",
+        "Dá sim, tudo que precisar eu compro amanhã",
+        "Dá sim, tudo meu marido compra amanhã",
+        "Dá sim, vou no supermercado amanhã e compro",
+        "Dá sim, a entrega do supermercado chega amanhã",
+        "Dá sim, vou no atacadão amanhã e compro",
+        "Dá sim, passo na mercearia e compro",
+        "Dá sim, depois da aula vou no mercado e compro",
+        "Dá sim, alcatra eu compro amanhã",
+        "Dá sim, parmesão eu compro amanhã",
+    ],
+)
+def test_asking_for_the_whole_list_and_other_shops_do_not_undo_the_yes(table, said):
+    table.asks(GAS)
+    table.says(said)
+    confirm(table, "gas", said)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Sim, depois do mercado eu compro",
+        "Sim, depois da feira eu compro",
+        "Sim, passo no mercado e compro outro",
+        "Sim, vou no mercado e compro outro amanhã",
+        "Sim, vendo na feira e compro amanhã",
+        "Sim, pode deixar tudo que eu compro amanhã",
+        "Sim, pedi o gás, já colocaram no caminhão",
+        "Sim, pedi o gás, já colocaram na rota",
+        "Sim, pedi o gás, veio um vazio",
+    ],
+)
+def test_nor_does_the_market_hide_a_plan_for_the_gas(table, said):
+    table.asks(GAS)
+    table.says(said)
+    refused(table, "gas", said, ".")
