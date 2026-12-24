@@ -36,8 +36,11 @@ mais lenta levou 206 s, na `h7`. A segunda leitura foi chamada 7 vezes, levantou
 regra não o reconhece como opinião sobre o preço, sobra o "acho", e a recusa é definitiva. Sem essa frase, a mesma fala é aceita na hora.
 
 **A causa da 19.** O registro do Hermes diz, às 10:50:35, `Failed to load plugin 'sabor-da-maria': load timed out after 10s`. É a única falha dessas no
-dia da bateria, e cai entre o fim da conversa 17 (10:49) e o da 19 (10:53). A 19 é também a única das 27 sem nenhuma ferramenta do plugin: só usou
-seis do próprio Hermes.
+dia da bateria. O perfil temporário aberto logo depois, às 10:50:41, aparece no registro até 10:53:42, e a conversa 19 terminou às 10:53:50. A 19 é
+também a única das 27 sem nenhuma ferramenta do plugin: só fez seis chamadas, a ferramentas do próprio Hermes.
+
+Uma falha só explica as 13 mensagens. O Hermes deixa um processo no ar, o gateway, que carrega os plugins uma vez por perfil e guarda o resultado. Por
+isso a segunda conversa da 19 também ficou sem o plugin: abrir outra conversa não o traz de volta.
 
 Nenhuma checagem, pergunta ou cenário foi mudado depois de ver o resultado, e o agente também não. As falhas 06 e 10 continuam no código.
 
