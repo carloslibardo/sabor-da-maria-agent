@@ -1031,6 +1031,14 @@ def test_another_cheese_is_not_another_cylinder(table, who):
         "Dá sim, chamei o gás ontem e comprei uma botija",
         "Dá sim, chamei o gás ontem e ele trouxe o meu botijão",
         "Dá sim, chamei o gás, já trocou, o mercado entrega amanhã",
+        "Dá sim, chamei o gás ontem e ele trouxe uma hora depois",
+        "Dá sim, chamei o gás ontem e ele trocou uma hora depois",
+        "Dá sim, pedi o gás ontem e ele entregou uma hora depois",
+        "Dá sim, pedi o gás e ele trocou um dia depois",
+        "Dá sim, chamei o gás e ele trocou pra amanhã não faltar",
+        "Dá sim, chamei o gás e ele já trocou pra segunda não faltar",
+        "Dá sim, chamei o gás ontem, eu tava fazendo o arroz quando ele chegou",
+        "Dá sim, chamei o gás ontem, já fiz o feijão e chegou rapidinho",
     ],
 )
 def test_gas_that_came_stays_hers_whatever_else_she_tells(table, said):
@@ -1048,6 +1056,9 @@ def test_gas_that_came_stays_hers_whatever_else_she_tells(table, said):
         "Sim, já liguei pro gás e ele trouxe só amanhã",
         "Sim, já pedi o gás e ele entregou o botijão vazio",
         "Sim, já pedi o gás, já chegou o frango",
+        "Sim, já liguei pro gás e ele trocou o dia da entrega",
+        "Sim, já liguei pro gás e ele trocou a hora",
+        "Sim, já pedi o gás, já fiz o arroz e chegou o frango",
     ],
 )
 def test_a_swap_of_the_day_is_not_a_swap_of_the_gas(table, said):

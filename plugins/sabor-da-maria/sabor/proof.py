@@ -213,9 +213,9 @@ _DONE = (  # "comprei" and "recebi" are also for food and money, so they take no
 # "Ele trocou na hora", "troquei de manhã": swapping and bringing are about the gas, unless another thing or a later day comes after.
 _ANOTHER_THING = (
     rf"(?! (?:{_WHEN} )?(?:[oa]s?|uns|umas|uma?|outr[oa]|nov[oa]) "
-    rf"(?!(?:(?:meu|minha) )?(?:{_THE_GAS}|{_ANOTHER}|vazi[oa])\b|(?:semana|mes|hora|dia) (?:atras|passad[oa])))"
+    rf"(?!(?:(?:meu|minha) )?(?:{_THE_GAS}|{_ANOTHER}|vazi[oa])\b|(?:semana|mes|hora|dia) (?:atras|depois|passad[oa])))"
     r"(?! (?:mensagem|mensagens|ideia|zap|contato)\b)(?! de (?!manha|tarde|noite|novo)\w)"
-    r"(?! (?:(?:so|para|pra|pro) )+(?:amanha|depois|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b)"
+    r"(?! (?:(?:so|para|pra|pro) )+(?:amanha|depois|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b(?! nao\b))"
 )
 _THE_WRONG_ONE = rf"(?! (?:(?:[oa]|uma?) )?(?:{_THE_GAS} )?(?:errad|vazi)[oa])"
 _SWAPPED = (
@@ -991,7 +991,9 @@ def _has_arrived(said: str) -> bool:
         return False
     names_the_gas = re.search(rf"\b{_THE_GAS}\b", said)
     for came in (*_SWAPPED.finditer(said), *_DELIVERED.finditer(said)):
-        food_first = not names_the_gas and re.search(rf"\b{_A_FOOD}\b", said[: came.start()])
+        before = said[: came.start()]
+        cooking = re.search(r"\b(?:fiz|faz\w+|botei|cozinh\w+)\b", before)
+        food_first = not names_the_gas and not cooking and re.search(rf"\b{_A_FOOD}\b", before)
         if not food_first and not _GETS_A_FOOD.search(said[came.end() :]):
             return True
     return False
