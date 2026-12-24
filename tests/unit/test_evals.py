@@ -890,7 +890,7 @@ def test_one_lifted_refusal_fails_the_measure_of_the_second_reading():
     wrong = next(c["said"] for c in SECOND_READING if c["expect"] == "keep")
     loose = second_reading.measure(_FixedReader(right | {wrong}), SECOND_READING, parallel=1)
     assert not second_reading.passed(loose)
-    assert "| 1 de 39 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
+    assert "| 1 de 41 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
 
 
 BY_WEIGHT = second_reading.load(second_reading.BY_WEIGHT) + second_reading.load(second_reading.UNSEEN)

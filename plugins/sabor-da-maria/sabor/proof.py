@@ -200,7 +200,8 @@ _AS_USUAL = re.compile(
 )
 _ORDERED = re.compile(r"\b(?:pedi|encomendei)\b")
 _DELIVERED = re.compile(
-    r"\b(?:chegou|trouxeram|instalei|veio|entregaram(?! (?:errado|vazio))|(?:ta|esta) cheio|(?:tenho|temos)(?: \w+)? reserva|(?:semana|mes) passad[oa])\b"
+    r"\b(?:(?:chegou|trouxeram|veio|entregaram)(?! (?:[oa] )?(?:errad|vazi)[oa]| e volta)|instalei|ja colocaram|(?:ta|esta) cheio"
+    r"|botij\w+ (?:ta|esta) cheia|(?:ta|esta) cheia [oa] botij\w+|(?:tenho|temos)(?: \w+)? reserva|(?:semana|mes) passad[oa])\b"
 )
 # "O frango chega amanhã", "me passa a lista que eu compro": what comes before the verb is not gas. It takes a sign of something else, because
 # a word that is only unknown ("assim que eu receber eu compro") must not turn a plan into gas that she has.
@@ -209,7 +210,9 @@ _SOMEBODY_OR_SOMETHING = re.compile(  # "o João", "o frango"
     r"|homem|cara|entregador|vizinh[oa]|revenda|distribuidora|segunda|terca|quarta|quinta|sexta|tarde|noite|minha|meu|seu|dona|que)\b)\w+"
 )
 _TO_COOK_WITH = re.compile(
-    r"\b(?:lista|coisas|ingredientes?|compras|resto|tudo|(?:o que|quanto|quantos|quantas) (?:precisa|falta|de)|(?:me|so) (?:fala|diz|passa|manda)"
+    r"\b(?:lista|coisas|ingredientes?|compras|resto|tudo(?: isso)?(?: eu)?$|(?:o que|quanto|quantos|quantas) (?:(?:voce |for )?precis\w+|falta|de)"
+    r"|(?:me|so) (?:fala|diz)|mercado|mercadinho|feira|acougue|sacolao|padaria|mussarela|mucarela|requeijao|catupiry|macarrao|milho|cenouras?"
+    r"|coentro|salsinha|cebolinha|pimentao|abobora|potinhos|potes"
     r"|frango|carnes?|queijos?|batatas?|mandioca|macaxeira|arroz|feijao|farinha|leite|creme|ovos?|manteiga|oleo|tomates?|cebolas?|alho|temperos?"
     r"|massas?|molho|legumes|verduras?|linguica|calabresa|bacon|peixe|camarao|presunto|chocolate|acucar|embalage\w+|marmitinhas)\b"
 )
@@ -240,12 +243,16 @@ _ASKS_TO_GET = re.compile(
 )
 # Where the object of "comprar" ends: "comprar | até as 18h", "comprar meio quilo | de frango", "trocar o botijão | com o dinheiro".
 _OBJECT_ENDS = re.compile(
-    r"\b(?:ate|antes|depois|hoje|amanha|ainda|logo|cedo|rapid\w*|agora|quando|se|com|sem|para|pra|pro|por|de|do|da|no|na|em|a tempo|nesse|nessa|essa"
+    r"\b(?:mais tarde|[an] tarde|[an] noite|ja|so|nos|nas|neste|nesta|dia|pelo|pela|sozinha|ate|antes|depois|hoje|amanha|ainda|logo|cedo|rapid\w*|agora|quando|se|com|sem|para|pra|pro|por|de|do|da|no|na|em|a tempo|nesse|nessa|essa"
     r"|esse|segunda|terca|quarta|quinta|sexta|sabado|domingo|e|ou)\b"
 )
-_THE_SAME = re.compile(r"\b(?:gas|botijao|bujao|recarga|refil|outr[oa]|nov[oa]|cheio|el[ea]|isso)\b|^(?:mais )?uma?$")
+_THE_SAME = re.compile(
+    r"\b(?:gas|botijao|bujao|recarga|refil|outr[oa]|nov[oa]|cheio|el[ea]|isso)\b|^(?:mais )?uma?(?: (?:emprestad[oa]|p ?\d+|cheia))?$"
+)
 _MENDING = re.compile(r"\b(?:arrumar|consertar)$")
-_SECOND_QUESTION = re.compile(r"\be (?=(?:(?:voce|vc) )?(?:consegue|conseguiria|pode|poderia|precisa|vai|quer|tem|da)\b)")
+_SECOND_QUESTION = re.compile(
+    r"\be (?=(?:(?:voce|vc|[oa] \w+) )?(?:consegue|conseguiria|pode|poderia|precisa|vai|quer|tem|da|aguenta|funciona|ta|esta)\b)"
+)
 _ASKS_IF_SHE_HAS = re.compile(
     r"\b(?:da(?! (?:pra|para) (?:esperar|trocar|comprar|ser))|(?:tem|sobra)(?! (?:que|de|como)\b)|aguenta\w*|funciona\w*|chei[oa])\b"
 )
@@ -939,7 +946,8 @@ def _gas_is_a_plan(subject: Subject, touched: list[_Clause], clauses: list[_Clau
         thing = _SOMEBODY_OR_SOMETHING.search(before)
         if thing and (_FROM_THE_SHOP.search(before) or _is_who(before[thing.end() :], plan[0])):
             thing = None
-        about_nothing = set(plan["what"].split()) <= _PLAN_FILLER and not thing and not _TO_COOK_WITH.search(before)
+        food = _TO_COOK_WITH.search(before) and not plan[0].startswith("troc")  # food is bought, never swapped
+        about_nothing = set(plan["what"].split()) <= _PLAN_FILLER and not thing and not food
         return subject.in_speech(clause.words) or (clause in touched and about_nothing)
 
     found = [c for c in clauses if plans(c)]
@@ -969,22 +977,28 @@ def _asks_beyond_today(subject: Subject, asked: str) -> bool:
 def _another_errand(subject: Subject, question: str) -> bool:
     """What she would buy decides it: "comprar frango" is another errand; "trocar o botijão", "comprar outro" and "trocar até as 18h" are not."""
     asks = _ASKS_TO_GET.search(question)
-    if not asks or _MENDING.search(asks[0]):
+    if not asks or _MENDING.search(asks[0]) or (subject.key == "gas" and asks[0].endswith("trocar")):
         return False
-    bought = _OBJECT_ENDS.split(question[asks.end() :], maxsplit=1)[0].strip()
-    return bool(bought) and not _THE_SAME.search(bought) and not subject.in_question(bought)
+    rest = question[asks.end() :]
+    if subject.in_question(rest):  # "comprar frango e gás"
+        return False
+    bought = _OBJECT_ENDS.split(rest, maxsplit=1)[0].strip()
+    return bool(bought) and not _THE_SAME.search(bought)
 
 
 def _without_other_errands(subject: Subject, question: str) -> str:
-    """The question without a second one about buying something else: "…, e você consegue comprar o frango amanhã?"."""
-    first, *more = _SECOND_QUESTION.split(question)
-    return " ".join([first, *(q for q in more if not _another_errand(subject, q))])
+    """The question without the part about buying something else, first or last: "você consegue comprar o frango, e o gás dá conta?"."""
+    return " ".join(q for q in _SECOND_QUESTION.split(question) if not _another_errand(subject, q))
 
 
 def _yes_to_getting(subject: Subject, asked: str, told: str) -> Refusal | None:
     """A "consigo" after "você consegue trocar o botijão?" says that she can swap it, and a "dá sim" after "dá conta, ou precisa trocar?"
     says that she has it."""
-    questions = [_THAT_SHE_WILL_GET.sub(" ", norm(m[1])) for m in _SENTENCES.finditer(plain_speech(asked)) if "?" in m[2]]
+    questions = [
+        _THAT_SHE_WILL_GET.sub(" ", norm(m[1].replace(",", " e ")))
+        for m in _SENTENCES.finditer(plain_speech(asked))
+        if "?" in m[2]
+    ]
     getting = [
         q for q in (_without_other_errands(subject, q) for q in questions) if subject.in_question(q) and _ASKS_TO_GET.search(q)
     ]
