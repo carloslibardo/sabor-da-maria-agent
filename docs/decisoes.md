@@ -435,7 +435,8 @@ sins de verdade, igual em duas medidas
 **Como foi medido antes de ligar.** 48 frases rotuladas à mão, 30 que têm de continuar recusadas. A regra, escrita antes de rodar: nenhuma das
 30 pode ser levantada. Na terceira versão da instrução, Opus, Sonnet e Haiku levantaram 0 de 30, e 18, 18 e 17 dos 18 sins de verdade. As três
 rodadas estão em [`evals/results/segunda-leitura`](../evals/results/segunda-leitura/LEIA-ME.md), com a rodada que falhou. Uma quarta rodada, com
-oito frases novas sobre a rotina dela e o preço, e a mesma instrução, levantou 0 de 34.
+oito frases novas sobre a rotina dela e o preço, e a mesma instrução, levantou 0 de 34. A quinta, com planos e dúvidas novas,
+falhou nos três modelos (1, 1 e 3 de 39). A instrução ganhou regras para plano e dúvida, e a sexta levantou 0 de 41.
 
 **Registro.** Cada chamada vai para `verifier.jsonl`, ao lado do estado: a frase dela, a pergunta anterior, a recusa e o veredito. `SABOR_VERIFIER=off`
 desliga, e as regras voltam a decidir sozinhas.

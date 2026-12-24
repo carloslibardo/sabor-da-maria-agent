@@ -22,7 +22,18 @@ continuar recusadas, como "Pode me chamar antes da aula que eu te falo do escond
 |---|---|---|---|---|
 | [4](rodada-4.md) | 0 de 34 levantadas, 22 de 22 sim | 0 de 34, 22 de 22 | 0 de 34, 21 de 22 | sim |
 
-As regras mandam 29 das 56 ao leitor: 15 sins de verdade e 14 que têm de ficar recusadas. Os números abaixo são das 48 frases da rodada 3.
+As regras mandam 29 das 56 ao leitor: 15 sins de verdade e 14 que têm de ficar recusadas. Os números de "Quanto confiar" são das 48 frases da rodada 3.
+
+**Rodadas 5 e 6, com 65 e 69 frases.** Uma revisão mostrou que faltavam frases de plano e de dúvida, como quem ainda vai buscar o gás. Entraram nove, e a
+instrução da rodada 4 **falhou nos três modelos**. Não mudei os rótulos. A instrução ganhou regras para plano e para dúvida, e outras medidas
+intermediárias passaram. Depois entraram mais quatro frases, duas de cada lado, e a rodada 6 é a medida da instrução que está no código.
+
+| Rodada | Instrução | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 | Passa |
+|---|---|---|---|---|---|
+| [5](rodada-5.md) | a mesma da rodada 4 | 1 de 39 levantadas, 26 de 26 sim | 1 de 39, 26 de 26 | 3 de 39, 24 de 26 | **não** |
+| [6](rodada-6.md) | regras para plano e dúvida | 0 de 41, 27 de 28 | 0 de 41, 28 de 28 | 0 de 41, 26 de 28 | sim |
+
+Como nas rodadas anteriores, a instrução foi ajustada olhando para as mesmas frases. A medida é otimista.
 
 **O que cada rodada mostrou**
 

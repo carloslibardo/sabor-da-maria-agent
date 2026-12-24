@@ -142,6 +142,8 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 
 **Ainda em aberto:**
 
+- Um plano de comprar comida, dito depois de "o gás dá conta?", só é separado do plano de trocar o gás por uma lista de palavras ("mercado", "frango",
+  "lista"). Uma comida fora da lista custa uma pergunta a mais. Na dúvida a regra recusa, para um plano não virar gás que ela tem.
 - "Tem um espacinho" conta como espaço na geladeira, e "acho que é uns 7,50" é gravado como preço.
 - O tamanho da embalagem que ela informou não é comparado com a frase dela.
 - Aumentar o número de levas não faz o agente perguntar de novo do gás e da geladeira.
@@ -151,7 +153,7 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 ## Limites conhecidos
 
 - **A trava tem uma parte que não é determinística.** A segunda leitura é um modelo. Ela só pode levantar duas recusas e aceitar um sim aos gastos da
-  cozinha que veio com mais texto. Foi medida em 56 frases e 130 respostas. Nas duas últimas medidas não aceitou nada que devia ficar, mas já errou antes: uma revisão achou
+  cozinha que veio com mais texto. Foi medida em 69 frases e 130 respostas. Nas duas últimas medidas não aceitou nada que devia ficar, mas já errou antes: uma revisão achou
   respostas a "sai do orçamento a compra" que ela entendia ao contrário, e as frases da pergunta mudaram por isso. Pode errar de novo em outra frase.
 
 - **Todas as travas em código dependem de o plugin carregar.** O Hermes espera 10 segundos e, se passar disso, abre a conversa sem ele e só avisa no
