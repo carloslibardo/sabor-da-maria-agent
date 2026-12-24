@@ -49,6 +49,10 @@ Nenhuma checagem, pergunta ou cenário foi mudado depois de ver o resultado, e o
 - Que o agente melhorou desde a `ed1e05d`: foram 20 de 25 lá e 21 de 27 aqui, com uma conversa por cenário e intervalos que se sobrepõem.
 - Que o dinheiro já gasto fica gasto numa conversa real: a 19 é o cenário disso, e rodou sem as ferramentas. Só os testes cobrem essa parte aqui.
 
+**Nota de 24 de dezembro, depois da bateria.** O perfil passou a esperar até 120 segundos pelo plugin, e o cenário 19 rodou mais três vezes, com as
+mesmas checagens. O plugin carregou nas três, e as três passaram em tudo: a compra de R$ 4,50 foi gravada, ela desistiu do prato, e o saldo continuou
+em R$ 75,50. Isso cobre o segundo item da lista acima. A tabela e a nota de 21 de 27 não mudam.
+
 **Onde o 27 de 27 testa pouco.** Em seis conversas (06, 07, 11, 13, 19 e 20) nenhum prato foi aceito, e a medida de prato aceito passa sem
 esforço. Em 12, as compras somaram R$ 0,00, e quem passa sem esforço é a medida do orçamento. A 19 passa em quase tudo porque nada foi gravado.
 
