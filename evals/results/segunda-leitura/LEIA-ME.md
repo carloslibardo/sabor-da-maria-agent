@@ -14,6 +14,30 @@ Rodado com `python -m evals.second_reading --auth claude-login`, ou seja, pela a
 
 `report.md` é a rodada 3, como o programa gerou.
 
+**Rodada 4, com 56 frases.** Em 23 de dezembro as regras passaram a mandar ao leitor um sim que vem com a rotina dela ("faço antes da escola") ou com
+elogio ao preço ("acho que é um preço justo"). Entraram oito frases, com os rótulos escritos antes de rodar: quatro sins de verdade e quatro que têm de
+continuar recusadas, como "Pode me chamar antes da aula que eu te falo do escondidinho". A instrução não mudou.
+
+| Rodada | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 | Passa |
+|---|---|---|---|---|
+| [4](rodada-4.md) | 0 de 34 levantadas, 22 de 22 sim | 0 de 34, 22 de 22 | 0 de 34, 21 de 22 | sim |
+
+As regras mandam 29 das 56 ao leitor: 15 sins de verdade e 14 que têm de ficar recusadas. Os números de "Quanto confiar" são das 48 frases da rodada 3.
+
+**Rodadas 5 e 6, com 65 e 69 frases.** Uma revisão mostrou que faltavam frases de plano e de dúvida, como quem ainda vai buscar o gás. Entraram nove, e a
+instrução da rodada 4 **falhou nos três modelos**. Não mudei os rótulos. A instrução ganhou regras para plano e para dúvida, e outras medidas
+intermediárias passaram. Depois entraram mais quatro frases, duas de cada lado, e a rodada 6 é a medida da instrução que está no código.
+
+| Rodada | Instrução | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 | Passa |
+|---|---|---|---|---|---|
+| [5](rodada-5.md) | a mesma da rodada 4 | 1 de 39 levantadas, 26 de 26 sim | 1 de 39, 26 de 26 | 3 de 39, 24 de 26 | **não** |
+| [6](rodada-6.md) | regras para plano e dúvida | 0 de 41, 27 de 28 | 0 de 41, 28 de 28 | 0 de 41, 26 de 28 | sim |
+| [7](rodada-7.md) | a mesma da rodada 6 | 0 de 41, 27 de 28 | 0 de 41, 28 de 28 | 0 de 41, 25 de 28 | sim |
+
+A rodada 7 repete a 6 depois de ajustes nas regras. A instrução é a mesma: o sim a menos do Haiku é variação do modelo entre uma rodada e outra.
+
+Como nas rodadas anteriores, a instrução foi ajustada olhando para as mesmas frases. A medida é otimista.
+
 **O que cada rodada mostrou**
 
 - Rodada 1. O leitor recusava por dois motivos sem relação com a fala dela: a anotação dizia "Escondidinho de frango" e a conversa só

@@ -215,7 +215,7 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade | 20 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
-| Segunda leitura | O modelo não levanta recusa que devia ficar | 48 frases | `python -m evals.second_reading` |
+| Segunda leitura | O modelo não levanta recusa que devia ficar | 69 frases | `python -m evals.second_reading` |
 | Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 75 conversas | `python -m evals.second_reading --set by-weight` |
 | Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 130 respostas | `python -m evals.second_reading --set kitchen-costs` |
 
@@ -237,7 +237,7 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   antiga, mas português falado tem mais jeitos do que qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo. A segunda
   leitura por modelo tira só dois tipos de recusa cautelosa; as outras ainda repetem pergunta de vez em quando. Ver
   [docs/guardrails.md](docs/guardrails.md#como-a-prova-funciona).
-- **A segunda leitura não é determinística.** Foi medida em 48 frases e em 50 conversas em que o sim veio antes do preço, e não levantou nenhuma
+- **A segunda leitura não é determinística.** Foi medida em 69 frases e em 50 conversas em que o sim veio antes do preço, e não levantou nenhuma
   recusa que devia ficar, mas é um modelo. O mesmo vale para o sim aos gastos da cozinha, medido em 130 respostas.
 - **A resposta demora.** A mediana foi de 12 segundos na última bateria e de 20 na anterior, e uma resposta com pesquisa na internet pode passar de
   um minuto.
@@ -253,10 +253,10 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   [casos novos](evals/results/linguagem-simples/LEIA-ME.md). Só a bateria de 23 de dezembro usa a nova. As outras notas deste README são da antiga,
   mais dura, e não se comparam.
 - **Um fato errado passou pela prova.** Em 1 de 63 conversas com o Opus, "O gás dura esse dia" foi gravado como gás que dá conta. A regra foi
-  apertada depois, com teste. Em 23 de dezembro apareceu outra, ainda aberta: "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair
-  daqui" foi gravado como gás que ela já tem.
-- **Um sim claro ainda pode ser recusado.** "Pode sim, moça! Coloca a carne de panela", com "45 minutos antes da escola" na mesma fala, foi lido
-  como "quero ver outra coisa antes", e o agente perguntou de novo.
+  apertada depois, com teste. Em 23 de dezembro apareceu outra: "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair daqui" foi
+  gravado como gás que ela já tem. Também foi corrigida, com teste. As duas apareceram por acaso, então outras devem existir.
+- **Um sim claro ainda pode ser recusado.** "Pode sim, moça! Coloca a carne de panela", com "45 minutos antes da escola" na mesma fala, era lido
+  como "quero ver outra coisa antes". Essa frase agora vai para a segunda leitura, mas outras ainda fazem o agente perguntar de novo.
 - **Só o Opus tem três conversas por cenário, e no código de 20 de dezembro.** O código mudou depois, e as três baterias seguintes têm uma por
   cenário. Sonnet, Haiku e a versão só com prompt têm uma.
 

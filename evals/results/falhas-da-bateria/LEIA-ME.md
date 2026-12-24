@@ -32,6 +32,8 @@ então a nota não caiu. Nada errado foi gravado, mas ela teve de repetir. Tamb�
 `conversas-da-primeira-rodada/h2-pouco-tempo-2.txt`. A terceira `h2` da rodada que vale repetiu o "Acho que é um preço justo", e ela teve de
 confirmar mais uma vez.
 
+Os dois defeitos foram corrigidos depois desta medida, com teste em `tests/unit/test_plans_and_before.py`.
+
 ## A primeira rodada caiu por causa da máquina
 
 Horas antes, os mesmos quatro cenários rodaram no commit `1fc6b21`, com o computador sobrecarregado. Das 12 conversas, 5 terminaram e as 5 passaram
