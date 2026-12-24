@@ -204,13 +204,22 @@ _AS_USUAL = re.compile(
     r"\b(?:sempre|tod[oa] (?:mes|semana)|(?:mes|semana) que vem|de \w+ em \w+ (?:mes|meses|semanas)|por mes|a cada)\b"
 )
 _ORDERED = re.compile(rf"\b(?:pedi|encomendei|{_CALLED})\b")
-_DONE = (  # with nothing after it, or with the gas: "ele trocou", "comprei um cheio"; not "comprei o frango"
-    r"(?:troquei|trocou|trocaram|trouxe|entregou|comprei|recebi|instalou|instalaram)"
-    r"(?= (?:(?:ontem|hoje|agora|ja|cedo)(?! (?:[oa]s?|uma?) )|(?:(?:[oa]|uma?|outr[oa]) )?(?:gas|botijao|bujao|cheio|cheia|novo|nova|outro))\b| ?$)"
+_THE_GAS = r"(?:gas|botijao|bujao|cheio|cheia)"
+_ANOTHER = rf"(?:outr[oa]|nov[oa])(?= ?$| (?:{_THE_GAS}|ontem|hoje|agora|ja)\b)"
+_WHEN = r"(?:ontem|hoje|agora|ja|cedo|anteontem|na hora|rapid\w+)"
+_DONE = (  # "comprei" and "recebi" are also for food and money, so they take nothing after them, or the gas
+    rf"(?:comprei|recebi)(?= (?:{_WHEN}(?! (?:[oa]s?|uma?) )|(?:(?:[oa]|uma?|outr[oa]) )?(?:{_THE_GAS}|{_ANOTHER}))| ?$)"
+)
+# "Ele trocou na hora", "troquei de manhã": swapping and bringing are about the gas, unless another thing comes after.
+_SWAPPED = re.compile(
+    r"\b(?:troquei|trocou|trocaram|trouxe|entregou|instalou|instalaram)\b"
+    rf"(?! (?:{_WHEN} )?(?:[oa]s?|uns|umas|uma?|outr[oa]|nov[oa]) (?!(?:{_THE_GAS}|{_ANOTHER}|semana|mes|hora|dia)))"
+    rf"(?! (?:(?:[oa]|uma?) )?(?:{_THE_GAS} )?(?:errad|vazi)[oa])(?! de (?!manha|tarde|noite|novo)\w)(?! (?:mensagem|mensagens|ideia|zap|contato)\b)"
 )
 _DELIVERED = re.compile(
-    rf"\b(?:{_DONE}|(?:chegou|trouxeram|veio|entregaram)(?! (?:(?:[oa]|uma?) )?(?:errad|vazi)[oa]| e volta)|instalei|ja colocaram(?! n[oa] (?:caminhao|rota|moto|carro))|(?:ta|esta) cheio"
+    rf"\b(?:{_DONE}|(?:chegou|trouxeram|veio|entregaram)(?! (?:(?:[oa]|uma?) )?(?:errad|vazi)[oa]| e volta)|instalei|ja colocaram(?! n[oa] (?:caminhao|rota|moto|carro))|(?:ta|esta) chei(?:nh)?o"
     r"|botij\w+ (?:ta|esta) cheia|(?:ta|esta) cheia [oa] botij\w+|(?:tenho|temos)(?: \w+)? reserva|(?:semana|mes) passad[oa])\b"
+    r"|(?:^(?:sim |da sim )?e|\b(?:tenho|temos)) (?:um )?botij\w+ nov[oa]\b"
 )
 # "O frango chega amanhã", "me passa a lista que eu compro": what comes before the verb is not gas. It takes a sign of something else, because
 # a word that is only unknown ("assim que eu receber eu compro") must not turn a plan into gas that she has.
@@ -240,10 +249,10 @@ _AFTER_OR_FOR_SALE = re.compile(
 )  # "depois do mercado eu compro" does not say what she buys
 # What she would buy or swap is a food: "comprar só o frango", "trocar o creme por requeijão". Not "trocar antes de cozinhar o frango".
 _GETS_A_FOOD = re.compile(
-    r"^ ?(?:(?!(?:outr[oa]|nov[oa]|antes|depois|ate|para|pra|pro|com|sem|se|que|quando|enquanto|e|ou|ele|ela|isso|tempo|dia|cozinhar|fazer|assar)\b)\w+ )"
+    rf"^ ?(?:(?!(?:(?:outr[oa]|nov[oa])(?! {_A_FOOD}\b)|antes|depois|ate|para|pra|pro|com|sem|se|que|quando|enquanto|e|ou|ele|ela|isso|tempo|dia|cozinhar|fazer|assar)\b)\w+ )"
     rf"{{0,6}}(?:{_A_FOOD}|{_SHOPPING})\b"
 )
-_HER_PEOPLE = r"(?:seu|sua) (?:marido|filh[oa]|irma|irmao|mae|pai|vizinh[oa]|genro|nora|net[oa]|espos[oa]|sobrinh[oa]|cunhad[oa])"
+_HER_PEOPLE = r"(?:seu|sua) (?:marido|filh[oa]|irma|irmao|mae|pai|vizinh[oa]|genro|nora|net[oa]|espos[oa]|sobrinh[oa]|cunhad[oa]|namorad[oa]|companheir[oa]|sogr[oa]|menin[oa]|ti[oa]|prim[oa]|amig[oa])"
 _A_FOOD_FIRST = re.compile(
     rf"(?:e )*(?:(?:[oa]s? )?(?:{_A_FOOD}|{_SHOPPING})(?: d[eo] \w+)?|o (?:que (?:falta|faltar)|resto))(?: (?:voce|vc|a senhora|{_HER_PEOPLE}))?"
 )  # "e o frango você consegue comprar amanhã?"
@@ -252,7 +261,7 @@ _FOOD_AND_THEN_YOU = re.compile(
 )  # "e o frango, você consegue comprar?"
 _ONLY_A_NAME = re.compile(r"(?:[oa] )?\w+(?: d[eo] \w+)?(?: e)*")
 _NOT_WHO = {"eu", "ele", "ela"}  # "o frango ele traz": somebody else is already the one who brings it
-_ON_ITS_WAY = re.compile(r"\b(?:chega|vem)\b")
+_ON_ITS_WAY = re.compile(r"\b(?:chega|vem|entregam? (?:so )?amanha)\b")
 _BRINGS = re.compile(r"(?:traz|troca|compra|busca|pega|vai)\b")
 _FROM_THE_SHOP = re.compile(r"\bd[ao] (?:revenda|distribuidora|gas)\b")
 _GAS_NOW = re.compile(
@@ -969,6 +978,18 @@ def _plans_to_get(subject: Subject, words: list[str]) -> bool:
     return False
 
 
+def _has_arrived(said: str) -> bool:
+    """The gas is already at her place. What names a food and no gas is the food that arrived: "o frango já comprei"."""
+    if _negative(said) or re.search(r"\bninguem\b", said):
+        return False
+    food = re.search(rf"\b{_A_FOOD}\b", said)
+    if food and not re.search(rf"\b{_THE_GAS}\b", said):
+        return False
+    swapped = _SWAPPED.search(said)
+    brought_food = swapped and re.search(rf"\b{_A_FOOD}\b", said[swapped.end() :])
+    return bool((swapped and not brought_food) or _DELIVERED.search(said))
+
+
 def _gas_is_a_plan(subject: Subject, touched: list[_Clause], clauses: list[_Clause]) -> bool:
     """She will get gas, in the quote or beside it. A refill for later does not undo the gas that she says she has."""
 
@@ -994,7 +1015,7 @@ def _gas_is_a_plan(subject: Subject, touched: list[_Clause], clauses: list[_Clau
     ordered = all(_ORDERED.search(c.words) for c in found) and not any(
         _ON_ITS_WAY.search(c.words) for c in clauses if not _AS_USUAL.search(c.words)
     )
-    if not found or (ordered and any(_DELIVERED.search(c.words) and not _negative(c.words) for c in clauses)):
+    if not found or (ordered and any(_has_arrived(c.words) for c in clauses)):
         return False
     in_case = {c.sentence for c in clauses if _JUST_IN_CASE.search(c.words)}
     later = all(c.sentence in in_case or _AS_USUAL.search(c.words) for c in found)

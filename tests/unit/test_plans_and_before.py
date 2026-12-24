@@ -956,3 +956,62 @@ def test_an_oven_that_lights_is_not_a_question_about_getting_one(table):
     table.asks("Seu forno pega?")
     table.says("Pega sim")
     confirm(table, "forno", "Pega sim")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Dá sim, liguei pro gás ontem e ele trocou na hora",
+        "Dá sim, liguei pro gás ontem e trouxe na hora",
+        "Dá sim, liguei pro gás ontem e ele trocou rapidinho",
+        "Dá sim, liguei pro gás ontem e ele trocou pra mim",
+        "Dá sim, chamei o gás e troquei de manhã",
+        "Dá sim, chamei o gás e troquei no sábado",
+        "Dá sim, chamei o gás e ele trouxe o cheio e levou o vazio",
+        "Dá sim, é botijão novo, chamei o gás ontem",
+        "Dá sim, tá cheinho, chamei o gás ontem",
+        "Dá sim, chamei o gás e troquei uma semana atrás",
+    ],
+)
+def test_a_swap_told_in_everyday_words_is_gas_that_she_has(table, said):
+    table.asks(GAS)
+    table.says(said)
+    confirm(table, "gas", said)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Sim, já liguei pro gás, o frango já comprei",
+        "Sim, já pedi o gás, o frango minha irmã trouxe",
+        "Sim, já liguei pro gás, comprei outro frango",
+        "Sim, já liguei pro gás, comprei outro fogão",
+        "Sim, já liguei pro gás e minha irmã trouxe na hora o queijo",
+        "Sim, já liguei pro gás e minha irmã trouxe queijo",
+        "Sim, já pedi o gás e ele trouxe o botijão vazio",
+        "Sim, já pedi o gás e ele trouxe o gás errado",
+        "Sim, já pedi o gás, ninguém trouxe",
+        "Sim, liguei pro gás, comprei um cheio, entrega amanhã",
+        "Sim, já liguei pro gás, quero botijão novo",
+        "Sim, já liguei pro gás e ele trocou de telefone",
+        "Sim, já liguei pro gás e troquei mensagem com ele",
+    ],
+)
+def test_something_else_that_arrived_does_not_prove_the_gas(table, said):
+    table.asks(GAS)
+    table.says(said)
+    refused(table, "gas", said, ".")
+
+
+@pytest.mark.parametrize("who", ["seu namorado", "seu companheiro", "sua sogra", "seu menino", "sua tia", "sua amiga"])
+def test_more_people_who_may_swap_it_only_have_a_plan(table, who):
+    table.asks(f"O gás tá no fim, e {who} troca amanhã?")
+    table.says("Consigo sim")
+    refused(table, "gas", "Consigo sim", ".")
+
+
+@pytest.mark.parametrize("who", ["a senhora", "seu marido", "você"])
+def test_another_cheese_is_not_another_cylinder(table, who):
+    table.asks(f"O gás dá conta, e {who} compra outro queijo?")
+    table.says("Dá sim")
+    confirm(table, "gas", "Dá sim")
