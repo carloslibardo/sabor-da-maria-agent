@@ -6,7 +6,7 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 4.388 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 4.390 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 20 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
@@ -121,7 +121,7 @@ hermes -p sabor plugins enable langfuse    # com as chaves já no .env, a instal
   modelo e outro nunca apareceu. O agente respondeu normalmente, e nada avisou.
 - **Fica desligado por padrão.** Conversa de cliente é dado pessoal. Antes de ligar com uma cliente de verdade é preciso decidir o que mascarar e por
   quanto tempo guardar.
-- **Máquina muito carregada:** o Hermes espera 10 segundos o plugin carregar. Se passar disso, a conversa segue sem rastro e o aviso fica em
+- **Máquina muito carregada:** o perfil espera até 120 segundos o plugin carregar (o padrão do Hermes é 10). Se passar disso, a conversa segue sem rastro e o aviso fica em
   `logs/agent.log`.
 
 ## Como a avaliação de conversas funciona
@@ -208,10 +208,14 @@ Commit `d8365cf`, em 24 de dezembro: os 27 cenários (20 de desenvolvimento e 7 
   dentro dos R$ 80,00 (27 de 27 em cada uma), cozinha confirmada antes (14 de 14), custo certo (8 de 8) e preço mínimo certo (7 de 7).
 - **A nota:** 21 de 27 em tudo (intervalo de 95%: 59% a 89%), e 22 de 27 sem a linguagem simples, que passou em 17 de 18.
 - **O que falhou no projeto:** um sim claro recusado por causa de "Acho um preço justo para o pote" (06), "kWh" sem explicação (10), e uma conversa em que
-  o plugin não carregou em 10 segundos (19). As três continuam abertas.
+  o plugin não carregou em 10 segundos (19). A 06 e a 10 continuam abertas.
+- **O que rodou depois:** a 19 mais três vezes, com o plugin no ar, e as 3 passaram em tudo. Elas não testam a espera nova de 120 segundos, porque o
+  plugin carregou rápido. No mesmo dia a 01, a 06, a 10, a 18 e a 20 rodaram uma vez cada e passaram. A 06 e a 10 seguem abertas porque o código delas
+  não mudou, e uma conversa boa não prova conserto. Nada disso entra na nota acima:
+  [depois-da-espera-do-plugin](../evals/results/depois-da-espera-do-plugin/LEIA-ME.md).
 - **O que falhou no teste:** a checagem que proíbe camarão mesmo quando ele cabe no dinheiro (04), a cliente simulada que propôs um preço acima do
   mínimo (05), e o defeito conhecido do cenário `h7`.
-- **O que ela não prova:** que o agente melhorou desde a `ed1e05d`, nem o cenário 19, que rodou sem as ferramentas.
+- **O que ela não prova:** que o agente melhorou desde a `ed1e05d`, nem o cenário 19, que nela rodou sem as ferramentas.
 
 Cada falha, relatório e conversas: [evals/results/bateria-no-codigo-final](../evals/results/bateria-no-codigo-final/LEIA-ME.md).
 
@@ -462,7 +466,7 @@ agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com ca
 O que fazer a respeito, em ordem de valor:
 
 1. Corrigir o que a [bateria no código final](#bateria-no-código-final) mostrou: "Acho um preço justo para o pote" lido como dúvida, "kWh" pedido sem
-   explicação, e a conversa que segue quando o plugin não está no ar. Depois, rodar o cenário 19 de novo.
+   explicação, e a conversa que segue quando o plugin não está no ar. O perfil agora espera mais pelo plugin, mas a conversa ainda segue sem ele se der erro.
 2. Encurtar a entrevista do agente e medir de novo nos 14 cenários de desenvolvimento.
 3. Transformar em caso de `test_proof.py` as outras duas frases que a bateria mostrou: "Hoje acendem só 2 bocas" e "Então coloca a marmita por
    R$ 14,90". A do gás já entrou.

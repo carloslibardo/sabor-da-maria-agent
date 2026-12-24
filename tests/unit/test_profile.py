@@ -45,3 +45,8 @@ def test_channels_show_neither_tools_nor_memory_notices():
 
 def test_the_terminal_does_not_show_the_model_thinking_in_english():
     assert CONFIG["display"]["show_reasoning"] is False
+
+
+def test_a_busy_computer_gets_time_to_load_the_plugin():
+    """Past this deadline Hermes opens the conversation without the plugin, so without any of the rules in code."""
+    assert CONFIG["plugins"]["load_timeout_seconds"] == 120

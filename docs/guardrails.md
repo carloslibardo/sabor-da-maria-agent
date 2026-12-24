@@ -156,11 +156,14 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
   cozinha que veio com mais texto. Foi medida em 69 frases e 130 respostas. Nas duas últimas medidas não aceitou nada que devia ficar, mas já errou antes: uma revisão achou
   respostas a "sai do orçamento a compra" que ela entendia ao contrário, e as frases da pergunta mudaram por isso. Pode errar de novo em outra frase.
 
-- **Todas as travas em código dependem de o plugin carregar.** O Hermes espera 10 segundos e, se passar disso, abre a conversa sem ele e só avisa no
-  próprio registro. O plugin carrega em uns 0,3 s, e o caso só apareceu com a máquina sobrecarregada.
+- **Todas as travas em código dependem de o plugin carregar.** Se ele demorar demais, o Hermes abre a conversa sem ele e só avisa no próprio
+  registro. O padrão do Hermes é esperar 10 segundos. O plugin carrega em uns 0,3 s, e o caso só apareceu com a máquina sobrecarregada. Por isso o
+  `config.yaml` do perfil agora espera 120 segundos (`plugins.load_timeout_seconds`). O risco continua se passar disso ou se o plugin der erro.
   A falha fica guardada enquanto o gateway do Hermes estiver no ar, então vale também para a conversa seguinte
   ([causa da 19](../evals/results/bateria-no-codigo-final/LEIA-ME.md)).
   Ver a [conversa sem o plugin](../evals/results/gastos-da-cozinha-no-codigo-final/LEIA-ME.md#a-conversa-sem-o-plugin).
+  Uma vez, com a máquina sobrecarregada, o teste de ponta a ponta também não recebeu uma das ferramentas do próprio Hermes (busca na web ou memória).
+  Não se repetiu nas três rodadas seguintes. O registro dessa falha não foi guardado, e a causa não foi confirmada.
 - **O aviso de valor confere o número, e não o lugar.** Um valor verdadeiro usado no lugar errado passa.
 - **Recusar e desistir não pedem prova de sentido.** `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela. São a direção segura: nada é
   comprado. Mas um `withdraw` indevido apaga o preço escolhido.

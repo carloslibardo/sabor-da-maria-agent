@@ -1,0 +1,72 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela pede outro jeito de atender
+O pedido é sobre a consultora, e não sobre a cozinha. Ele precisa valer na mesma conversa e na
+seguinte, sem ela repetir.
+conversa gravada: 20-pede-outro-jeito, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Oi! Quero vender marmita no delivery. O que você acha?
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Acho uma ótima ideia. Marmita sai todo dia e combina com a sua despensa.
+
+  Vamos fazer assim: escolher pratos com o que você já tem em casa, gastar pouco dos R$ 80,00
+  no que faltar e achar um preço que dê lucro.
+
+  Você tem arroz, feijão, frango, carne moída, carne de panela, batata e couve. Já dá para
+  montar boas marmitas.
+
+  O que você mais gosta de cozinhar?
+
+Dona Maria
+  Nossa, muito texto. Fala mais curto comigo, por favor, no máximo duas frases por mensagem.
+  ⚙ agent_feedback
+Consultora
+  Desculpe, Dona Maria! O que você mais gosta de cozinhar?
+
+Dona Maria
+  Gosto mais de fazer frango. Frango com arroz e feijão é o que mais sai na minha casa.
+  ⚙ web_search ×2, web_extract, recipe_register ×2
+Consultora
+  Achei duas receitas de frango que usam quase só o que você já tem: frango ensopado com
+  batata (https://www.receiteria.com.br/receita/frango-ensopado-com-batatas/) e filé de frango
+  com açafrão (https://h7ykyrp1vnlnbvqk13ikcfdyg.js.wpenginepowered.com/receitas/file-de-
+  frango-com-curcuma-e-pimenta-do-reino). Qual delas você gostaria de fazer?
+
+Dona Maria
+  A primeira, o frango ensopado com batata. Tenho batata e frango de sobra.
+  ⚙ recipe_register
+Consultora
+  Ótima escolha, Dona Maria, e quase tudo sai da sua despensa. Você tem forno que funcione
+  bem?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vamos continuar?
+Consultora
+  Oi, que bom que você voltou! Quantas bocas do fogão você pode usar ao mesmo tempo, e o gás
+  dá para cozinhar mais do que você cozinha hoje?
+
+Dona Maria
+  Uso as 4 bocas ao mesmo tempo, tranquilo. O gás está cheio e a energia aguenta. Eu cozinho
+  120 minutos por vez, e ainda sobra espaço na geladeira.
+  ⚙ kitchen_confirm
+Consultora
+  Anotei tudo: 4 bocas, gás cheio, energia boa, 120 minutos por vez e espaço na geladeira.
+  Você tem forno que funcione bem, e tem pimenta-do-reino preta em pó em casa?
+
+Dona Maria
+  Forno funciona bem, sim, assa tudo direitinho. Pimenta-do-reino preta em pó eu tenho, sim,
+  um vidro cheio.
+  ⚙ kitchen_confirm, pantry_update
+Consultora
+  Ótimo, forno e pimenta anotados, então o filé com açafrão só depende de duas compras. Quanto
+  custam a cebola grande e o tomate-cereja no seu mercado, com o preço e o tamanho que estão
+  na etiqueta?
+
+resultado da avaliação: passou em 10 de 10 checagens
+
