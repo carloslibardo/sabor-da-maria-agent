@@ -137,7 +137,7 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 | "2 caixinhas (200 g cada)" na receita | Eram lidos 200 g | São 400 g |
 | A receita tem linha que o agente não trouxe | Passava em silêncio | O agente é avisado e pergunta. Não bloqueia |
 | Contorno para gás ou geladeira combinado há semanas | Valia para sempre | Vale 7 dias, como a resposta sobre o gás |
-| "Consigo trocar o botijão sim. Passo na revenda depois" | Era gravado como gás que ela já tem | É um plano. Não confirma, nem um "sim" para "você consegue trocar o botijão?" |
+| "Consigo trocar o botijão sim. Passo na revenda depois", "Sim, já liguei pro gás" | Era gravado como gás que ela já tem | É um plano. Não confirma, nem um "sim" para "você consegue trocar o botijão?" |
 | "Quero sim, faço antes da escola", "Quero, acho que é um preço justo" | Recusado, sem chance de segunda leitura | Vai para a segunda leitura. "Quero ver a lista antes" continua recusado pelas regras |
 
 **Ainda em aberto:**

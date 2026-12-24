@@ -6,7 +6,7 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 4.263 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 4.311 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 20 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
@@ -35,7 +35,7 @@ instalado, e por isso rodam na máquina de quem desenvolve.
 | `test_pantry.py`, `test_pantry_tools.py` | 43 | Despensa e embalagens |
 | `test_price_by_weight.py`, `test_weighed_*.py` | 1.211 | Preço por quilo: a conversa que falhou, a compra no peso, os jeitos de esconder um pacote fechado e o que não serve de prova. 725 são as duas regras do “sim” e do “não” contra cada frase que já enganou a leitura |
 | `test_purchases*.py` | 765 | Dinheiro já gasto: desistir depois de comprar, compra em dúvida, pacote mais leve, prato feito, cada achado das revisões, o sim com conversa em volta, e sequências sorteadas em que nada pode sumir nem ser cobrado duas vezes |
-| `test_plans_and_before.py` | 365 | Plano de trocar o botijão não é gás que ela tem, e um sim com "antes da escola" ou elogio ao preço vai para a segunda leitura |
+| `test_plans_and_before.py` | 413 | Plano de trocar o botijão não é gás que ela tem, e um sim com "antes da escola" ou elogio ao preço vai para a segunda leitura |
 | `test_early_answers.py` | 90 | O que a bateria final errou: perguntas demais, preços demais, embalagem fora do aviso, e o sim dado antes do preço |
 | `test_agent_feedback.py` | 105 | O que as pessoas dizem do agente: guardar, usar na conversa seguinte, notar uma reclamação, o comando e o relatório |
 | `test_repeats.py` | 26 | Preço perguntado de novo |

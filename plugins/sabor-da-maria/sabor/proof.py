@@ -188,9 +188,13 @@ _PLAN_FILLER = set(
     " tarde manha noite dia segundo mais agora rapido rapidinho facil tranquilo e que eu tambem segunda terca quarta quinta sexta feira sabado"
     " domingo semana vem revenda distribuidora cheio cheia".split()
 )
-_GAS_SHOP = re.compile(
-    r"\b(passo|passar|vou|ir|dou um pulo) (la )?(na|no|em) (revenda|distribuidora(?! d[eo] (?!gas\b))|deposito (de|do) gas)\b"
-    r"|\b(ligo|ligar|liga|ligamos) (pro|pra|para o|para a|na) (gas|moco do gas|rapaz do gas|homem do gas|revenda|distribuidora(?! d[eo] (?!gas\b))|deposito (de|do) gas)\b"
+_SHOP = r"(?:revenda|distribuidora(?! d[eo] (?!gas\b))|deposito d[eo] gas)"
+_WHO_SELLS = rf"(?:(?:(?:moco|rapaz|homem|cara|pessoal|menino) d[aeo] )?(?:gas|{_SHOP})|dis[kq]\w* gas)"
+_CALLED = r"(?:liguei|ligou|chamei|chamou|mandei|mandou)"
+_GAS_SHOP = re.compile(  # going there or calling: "passo na revenda", "ligo pro gás", "chamo o moço do gás", "mando um zap pra revenda"
+    rf"\b(?:(?:passo|passar|vou|ir|dou um pulo) (?:la )?(?:na|no|em) {_SHOP}"
+    rf"|(?:lig(?:o|ar|a|amos|uei|ou)|mand(?:o|ar|a|amos|ei|ou) (?:um |uma )?(?:mensagem|zap|whats\w*|recado)) (?:la )?(?:pro|pra|para [oa]|na) {_WHO_SELLS}"
+    rf"|cham(?:o|ar|a|amos|ei|ou) (?:la )?[oa] {_WHO_SELLS})\b"
 )
 # Gas for now and a refill for later: "dá sim, se acabar passo na revenda", "vou na revenda só mês que vem", "troco todo mês".
 _JUST_IN_CASE = re.compile(
@@ -199,7 +203,7 @@ _JUST_IN_CASE = re.compile(
 _AS_USUAL = re.compile(
     r"\b(?:sempre|tod[oa] (?:mes|semana)|(?:mes|semana) que vem|de \w+ em \w+ (?:mes|meses|semanas)|por mes|a cada)\b"
 )
-_ORDERED = re.compile(r"\b(?:pedi|encomendei)\b")
+_ORDERED = re.compile(rf"\b(?:pedi|encomendei|{_CALLED})\b")
 _DELIVERED = re.compile(
     r"\b(?:(?:chegou|trouxeram|veio|entregaram)(?! (?:(?:[oa]|uma?) )?(?:errad|vazi)[oa]| e volta)|instalei|ja colocaram(?! n[oa] (?:caminhao|rota|moto|carro))|(?:ta|esta) cheio"
     r"|botij\w+ (?:ta|esta) cheia|(?:ta|esta) cheia [oa] botij\w+|(?:tenho|temos)(?: \w+)? reserva|(?:semana|mes) passad[oa])\b"
@@ -236,8 +240,12 @@ _GETS_A_FOOD = re.compile(
     rf"{{0,6}}(?:{_A_FOOD}|{_SHOPPING})\b"
 )
 _A_FOOD_FIRST = re.compile(
-    rf"(?:e )?(?:[oa]s? )?{_A_FOOD}(?: d[eo] \w+)?(?: (?:voce|vc))?"
+    rf"(?:e )*(?:(?:[oa]s? )?(?:{_A_FOOD}|{_SHOPPING})(?: d[eo] \w+)?|o (?:que (?:falta|faltar)|resto))(?: (?:voce|vc|a senhora))?"
 )  # "e o frango você consegue comprar amanhã?"
+_FOOD_AND_THEN_YOU = re.compile(
+    rf"\b(e (?:[oa]s? )?(?:{_A_FOOD}|{_SHOPPING})) e (?=(?:voce|vc|a senhora)\b)"
+)  # "e o frango, você consegue comprar?"
+_ONLY_A_NAME = re.compile(r"(?:[oa] )?\w+(?: d[eo] \w+)?(?: e)*")
 _NOT_WHO = {"eu", "ele", "ela"}  # "o frango ele traz": somebody else is already the one who brings it
 _ON_ITS_WAY = re.compile(r"\b(?:chega|vem)\b")
 _BRINGS = re.compile(r"(?:traz|troca|compra|busca|pega|vai)\b")
@@ -261,7 +269,7 @@ _THAT_SHE_WILL_GET = re.compile(
 )  # "o frango que você vai comprar"
 _ASKS_TO_GET = re.compile(
     rf"\b(?:consegue|conseguiria|pode|poderia|precisa|precisaria|precisar|vai|quer|(?:tem|teria) (?:que|como)|da (?:pra|para)|tempo de)(?: \w+){{0,3}} {_GETTING}\b"
-    r"|\bvoce (?:ja )?(?:troca|compra|busca|pega)\b"
+    r"|\b(?:voce|(?:seu|sua) \w+) (?:ja )?(?:troca|compra|busca|pega)\b(?: la\b)?"
 )
 # Where the object of "comprar" ends: "comprar | até as 18h", "comprar meio quilo | de frango", "trocar o botijão | com o dinheiro".
 _OBJECT_ENDS = re.compile(
@@ -273,7 +281,7 @@ _THE_SAME = re.compile(
 )
 _MENDING = re.compile(r"\b(?:arrumar|consertar)$")
 _SECOND_QUESTION = re.compile(
-    r"\be (?=(?:sera que )?(?:(?:voce|vc|(?:o|a|seu|sua|esse|essa)(?: (?!(?:e|ou|que|se|amanha)\b)\w+){1,4}?(?: que (?:voce|vc) tem)?) )?(?:consegue|conseguiria|pode|poderia|precisa|vai|quer|tem"
+    r"\be (?=(?:sera que )?(?:(?:voce|vc|o que falta(?:r)?(?: (?:voce|vc|a senhora))?|(?:[oa]s?|seu|sua|esse|essa)(?: (?!(?:e|ou|que|se|amanha)\b)\w+){1,4}?(?: que (?:(?:voce|vc) )?tem(?: agora| ai)?)?) )?(?:consegue|conseguiria|pode|poderia|precisa|vai|quer|tem"
     r"|da(?! (?:esquina|rua|revenda|distribuidora|loja|vizinha|cozinha|casa|sua|minha)\b)|aguenta|funciona|ta|esta|troca|compra|busca|pega)\b)"
 )
 _ASKS_IF_SHE_HAS = re.compile(
@@ -1011,7 +1019,7 @@ def _another_errand(subject: Subject, question: str) -> bool:
         return False
     if _GETS_A_FOOD.search(rest) or _A_FOOD_FIRST.fullmatch(question[: asks.start()].strip()):
         return True
-    if subject.in_question(rest) or (subject.key == "gas" and asks[0].endswith("trocar")):
+    if subject.in_question(rest) or (subject.key == "gas" and re.search(r"\btroca", asks[0])):
         return False
     bought = _OBJECT_ENDS.split(rest, maxsplit=1)[0].strip()
     return bool(bought) and not _THE_SAME.search(bought)
@@ -1019,7 +1027,9 @@ def _another_errand(subject: Subject, question: str) -> bool:
 
 def _without_other_errands(subject: Subject, question: str) -> str:
     """The question without the part about buying something else, first or last: "você consegue comprar o frango, e o gás dá conta?"."""
-    return " ".join(q for q in _SECOND_QUESTION.split(question) if not _another_errand(subject, q))
+    question = _FOOD_AND_THEN_YOU.sub(r"\1 ", question)
+    left = " ".join(q for q in _SECOND_QUESTION.split(question) if not _another_errand(subject, q))
+    return question if _ONLY_A_NAME.fullmatch(left.strip()) else left  # "o gás e o frango você consegue comprar?" is one errand
 
 
 def _yes_to_getting(subject: Subject, asked: str, told: str) -> Refusal | None:

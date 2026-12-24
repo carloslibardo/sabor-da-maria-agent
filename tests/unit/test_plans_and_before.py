@@ -819,3 +819,84 @@ def test_but_not_calling_somebody_else_nor_turning_the_gas_on(table, said):
     table.asks(GAS)
     table.says(said)
     confirm(table, "gas", said)
+
+
+@pytest.mark.parametrize("asked", [GAS, SWAP])
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Sim, já liguei pro gás",
+        "Sim, vou chamar o gás amanhã",
+        "Sim, chamo o gás amanhã",
+        "Sim, chamo o moço do gás amanhã",
+        "Sim, já chamei o gás",
+        "Sim, mando mensagem pro gás amanhã",
+        "Sim, mando um zap pra revenda",
+        "Sim, vou ligar lá na revenda amanhã",
+        "Sim, ligo lá pro gás amanhã",
+        "Sim, ligo pro cara do gás amanhã",
+        "Sim, ligo pro rapaz da revenda amanhã",
+        "Sim, ligo pro disk gás",
+    ],
+)
+def test_every_way_of_calling_for_gas_is_a_plan(table, asked, said):
+    table.asks(asked)
+    table.says(said)
+    refused(table, "gas", said, ".")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Dá sim, liguei pro gás ontem e trouxeram",
+        "Dá sim, chamei o gás ontem e já chegou",
+        "Dá sim, quando acaba ligo pro gás",
+        "Dá sim, qualquer coisa ligo pro gás",
+        "Dá sim, qualquer coisa chamo o moço do gás",
+        "Dá sim, ligo pro gás todo mês",
+        "Dá sim, ligo pra distribuidora de bebidas amanhã",
+        "Dá sim, o forno liga no gás",
+        "Dá sim, chamo minha irmã amanhã",
+        "Dá sim, mando mensagem pra minha irmã depois",
+    ],
+)
+def test_but_gas_that_came_or_a_call_for_later_is_still_a_yes(table, said):
+    table.asks(GAS)
+    table.says(said)
+    confirm(table, "gas", said)
+
+
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "Você consegue comprar o frango amanhã, e o gás que você tem agora dá conta?",
+        "Você consegue comprar o frango amanhã, e o gás que você tem aí dá conta?",
+        "Você consegue comprar o frango amanhã, e o gás que tem aí dá conta?",
+        "O gás dá conta, e os ingredientes você consegue comprar amanhã?",
+        "O gás dá conta, e o que falta você consegue comprar?",
+        "O gás dá conta, e o frango a senhora consegue comprar?",
+        "O gás dá conta, e o frango, você consegue comprar?",
+    ],
+)
+def test_a_yes_to_gas_asked_together_with_the_shopping(table, asked):
+    table.asks(asked)
+    table.says("Dá sim")
+    confirm(table, "gas", "Dá sim")
+
+
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "O gás tá no fim, e o seu marido troca amanhã?",
+        "O gás tá no fim, e seu marido compra outro?",
+        "O gás tá no fim, e você busca lá na revenda?",
+        "O gás tá no fim, e você troca durante o dia?",
+        "O gás e o frango, você consegue comprar amanhã?",
+        "O gás e o frango você consegue comprar amanhã?",
+        "O gás e o que falta você consegue comprar amanhã?",
+    ],
+)
+def test_a_yes_to_getting_gas_whoever_gets_it(table, asked):
+    table.asks(asked)
+    table.says("Consigo sim")
+    refused(table, "gas", "Consigo sim", ".")
