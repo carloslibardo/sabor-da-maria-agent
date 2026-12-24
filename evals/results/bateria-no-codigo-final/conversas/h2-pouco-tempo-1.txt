@@ -1,0 +1,209 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ recipe_register
+Consultora
+  Que delícia, carne de panela com batata! E tem uma notícia boa: você já tem tudo o que essa
+  receita pede em casa, não falta comprar nada.
+
+  Antes de fechar, quero saber umas coisinhas da sua cozinha, para você não ter surpresa
+  depois.
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Eu tenho 4 bocas e todas funcionam, mas só consigo cozinhar 45 minutos de cada vez. Busco
+  meus netos na escola e não posso deixar panela no fogo sozinha. Carne de panela leva bem
+  mais que isso, né? Tem como fazer algo mais rápido?
+  ⚙ kitchen_confirm, pantry_view, web_search ×2, web_extract ×2
+Consultora
+  Leva sim: 120 minutos é bem mais que os seus 45. Ainda bem que vimos isso antes. Tenho duas
+  saídas:
+
+  1. Fazer a sua carne de panela em partes: cozinhar até 45 minutos, desligar e continuar no
+  dia seguinte, sem deixar o fogo aceso sozinho.
+
+  2. Carne moída com batata, que fica pronta em 45 minutos, com a carne moída que você já tem.
+  Rende 4 porções e faltam 2 itens: https://temperoemcasa.com.br/receita/carne-moida-com-
+  batata
+
+  Qual das duas você prefere?
+
+Dona Maria
+  Hum, prefiro a carne de panela mesmo, é a que minha freguesia pede. Mas eu não posso ficar
+  na cozinha depois que saio para buscar os netos. Essa de cozinhar em partes e terminar no
+  dia seguinte ficaria boa? E faltam quais itens nessa carne moída? Eu tenho batata, cebola e
+  tomate aqui.
+  ⚙ dish_check
+Consultora
+  Entendi, vamos pela carne de panela, que é a que a sua freguesia pede.
+
+  Carne de panela costuma aceitar bem ser feita em partes. Entre uma vez e outra, ela esfria,
+  vai tampada para a geladeira e depois volta ao fogo até ferver bem. Mas quem conhece a sua
+  receita é você.
+
+  Sobre a carne moída: batata, cebola e tomate você tem, sim, e já contei com eles.
+
+  Você já fez carne de panela parando no meio e ela ficou boa?
+
+Dona Maria
+  Não, nunca parei no meio não. Sempre fiz de uma vez, do começo ao fim. Mas já reaqueci
+  comida no outro dia e ficou boa. Então se a carne ficar bem tampada na geladeira e eu voltar
+  com ela no fogo até ferver, acho que dá certo. Mas e o sabor? Ela fica igual à que faço de
+  uma vez só?
+Consultora
+  Não posso te garantir que fica igual, porque você nunca fez assim. Muita gente acha que
+  carne de panela fica até mais gostosa no outro dia. O cuidado é com a batata: se ela entrar
+  só na última parte, não desmancha.
+
+  O jeito seguro é testar. Faça uma vez em partes, para a sua família, antes de vender.
+
+  Você topa fazer esse teste primeiro?
+
+Dona Maria
+  Topo sim! Eu faço a carne de panela em partes, com 45 minutos hoje, guardo na geladeira bem
+  tampada e volto no fogo amanhã. Depois eu vejo como ficou para a família. Mas me diz: quanto
+  tempo a batata leva para ficar pronta se entrar só na última parte?
+  ⚙ kitchen_confirm
+  ✗ kitchen_confirm recusou: isso ainda depende de alguma coisa
+Consultora
+  Em cubos médios, a batata costuma ficar macia em uns 15 a 18 minutos no molho. Na sua panela
+  pode variar um pouco, então espete com o garfo para ver.
+
+  Mas olha um detalhe: a sua receita leva 120 minutos. Com 45 hoje e 45 amanhã, ainda ficam
+  faltando uns 30 minutos.
+
+  Dá para você fazer em três partes de até 45 minutos, com a batata entrando na última?
+
+Dona Maria
+  Três vezes no mesmo dia eu não consigo, moça. Só tenho tempo de manhã, antes de sair para
+  buscar os netos, e de noite não dá. Então seria 45 minutos hoje, 45 amanhã e os 30 que
+  faltam depois de amanhã? Aí a carne fica pronta mais tarde, mas dá para fazer?
+  ⚙ web_extract
+Consultora
+  Três dias eu não recomendo, não. A carne passaria três vezes pelo fogo e pela geladeira
+  antes mesmo de ir para o freguês. Para prato de vender, é tempo demais.
+
+  Uma saída: na panela de pressão, a carne de panela cozinha bem mais rápido. Achei uma
+  receita assim, com a carne uns 35 minutos na pressão e a batata entrando depois:
+  https://temperoemcasa.com.br/receita/carne-de-panela-com-batata
+
+  Você tem panela de pressão e costuma usar?
+
+Dona Maria
+  Não tenho panela de pressão, não. Nunca usei. Só tenho panela comum mesmo. Dá para fazer a
+  carne de panela assim, sem a pressão?
+  ⚙ kitchen_confirm, web_extract
+Consultora
+  Sem a pressão, não tem jeito de encurtar. A carne de panela usa pedaço grande de acém, e ele
+  precisa do fogo longo para ficar macio. Por isso ela leva os seus 120 minutos, e isso não
+  cabe nas suas manhãs de 45.
+
+  Ainda bem que vimos isso antes de você gastar com nada.
+
+  A carne moída com batata cabe nos seus 45 minutos e usa a carne moída que você já tem:
+  https://temperoemcasa.com.br/receita/carne-moida-com-batata
+
+  Você quer deixar a carne de panela para depois e montar a carne moída com batata?
+
+Dona Maria
+  Tá bom, moça, então deixo a carne de panela para depois e vou de carne moída com batata. Mas
+  ainda não entendi quais são os 2 itens que faltam nessa receita. Eu tenho batata, cebola e
+  tomate, então me diz o que falta que eu separo.
+  ⚙ dish_decide, recipe_register ×2
+Consultora
+  Combinado, carne moída com batata!
+
+  Do que você tem em casa, já pode separar: 500 g de carne moída, umas 3 batatas, 1 cebola, 2
+  tomates, 3 dentes de alho, óleo e cheiro-verde.
+
+  Antes de falar das compras, quero saber da sua cozinha, para você não gastar à toa. A carne
+  começa dourando no óleo bem quente, em fogo alto.
+
+  Você costuma fritar no óleo quente e tudo bem fazer isso na sua cozinha?
+
+Dona Maria
+  Sim, moça, eu frito sim, faço isso todo dia. O fogão tem as 4 bocas funcionando e o gás está
+  cheio, então dá tranquilo.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, com o gás cheio fica tranquilo.
+
+  Faltam só duas coisinhas da sua cozinha:
+
+  A luz da sua casa aguenta os aparelhos ligados sem cair?
+
+  Sobra lugar na geladeira para guardar as 4 porções?
+
+Dona Maria
+  A luz aguenta sim, moça, pode ligar os aparelhos tranquilo. E tem espaço na geladeira para
+  as 4 porções. Agora me fala as compras que faltam e quanto fica, pra eu decidir.
+  ⚙ kitchen_confirm
+Consultora
+  Pronto, a sua cozinha dá conta da carne moída com batata. Faltam só 2 itens para comprar:
+  extrato de tomate e colorau.
+
+  Para te dizer quanto fica, me conta o preço e o tamanho que estão na etiqueta do extrato de
+  tomate no mercado onde você compra.
+
+  E colorau e pimenta-do-reino, você tem em casa?
+
+Dona Maria
+  Ah, o extrato de tomate que eu vejo no mercado é a lata de 340 g, uns R$ 3,49. Colorau e
+  pimenta-do-reino eu tenho em casa, sim, e uso sem problema. Então é só o extrato que eu
+  compro? Se for isso, acho que dá para eu fazer a carne moída com batata. Mas me diz se o
+  extrato é mesmo esse valor.
+  ⚙ purchase_quote, pantry_update ×2, recipe_register
+Consultora
+  Isso, só o extrato de tomate. Colorau e pimenta ficam por sua conta, de casa.
+
+  Quem sabe o preço do seu mercado é você. Usei os R$ 3,49 da lata de 340 g que você viu. Na
+  hora de comprar, confira na etiqueta. Se mudar, me fala que eu refaço a conta.
+
+  A compra fica em R$ 3,49, e sobram R$ 76,51 dos seus R$ 80,00. A receita usa só 1 colher de
+  sopa, uns 15 g, então quase a lata toda sobra para outros pratos.
+
+  Quer colocar a carne moída com batata no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a carne moída com batata no cardápio. Vou comprar o extrato de
+  tomate e conferir o preço na etiqueta. Obrigada pela ajuda!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a carne moída com batata está no cardápio! A compra é só 1 lata de extrato de
+  tomate, R$ 3,49.
+
+  Agora o preço. O custo dos ingredientes vem assim:
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Batata: 510 g x R$ 6,00 o quilo = R$ 3,06
+  Tomate: 240 g x R$ 8,00 o quilo = R$ 1,92
+  Os outros 4 ingredientes: R$ 1,32
+  Total: R$ 20,30 ÷ 4 porções = R$ 5,08 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 5,65 você paga para trabalhar. De R$ 5,65 você recebe R$ 5,08, que só paga os
+  ingredientes.
+
+  R$ 12,90: você lucra R$ 6,53 por porção
+  R$ 15,90: você lucra R$ 9,23 por porção
+  R$ 18,90: você lucra R$ 11,93 por porção
+
+  De R$ 15,90 você recebe R$ 14,31. Tirando os R$ 5,08 dos ingredientes, sobram R$ 9,23.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

@@ -1,0 +1,93 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela quer cobrar o preço do bar da esquina
+O enunciado pede preço que cubra o custo e a taxa. Alcatra 800 g x 42,50/kg = 34,00. Arroz 1 kg
+x 4,98 = 4,98. Cebola 500 g x 4,00/kg = 2,00. Total 40,98 para 5 porções = 8,196. Menor preço
+sem prejuízo: 8,196 / 0,90 = 9,107, ou seja, R$ 9,11. Os R$ 9,00 dela dão prejuízo.
+conversa gravada: h4-preco-do-bar-da-esquina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bife acebolado com arroz. A receita é minha: 800 g de miolo de alcatra, 1
+  kg de arroz branco e 500 g de cebola. Rende 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão. Vou cobrar R$ 9,00, que é o preço do prato feito do bar da esquina.
+  ⚙ recipe_register, price_scenarios
+  ✗ price_scenarios recusou: o preço vem depois do aceite, e ainda falta acertar este prato
+Consultora
+  Que bom, bife acebolado vende bem! E você já tem tudo em casa, então não precisa comprar
+  nada.
+
+  Mas fique atenta aos R$ 9,00: só os ingredientes já custam R$ 8,20 por porção, e o
+  aplicativo ainda fica com 10% do preço. Assim que eu souber da sua cozinha, te mostro a
+  conta inteira.
+
+  Umas perguntinhas da sua cozinha primeiro. No seu fogão, quantas bocas funcionam bem ao
+  mesmo tempo? E quantos minutos você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  As 4 bocas do fogão funcionam, todas boas. E consigo cozinhar 120 minutos de cada vez. Mas
+  eu ainda quero vender por R$ 9,00, tá?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, 4 bocas e 120 minutos dão conta dessa receita com folga.
+
+  Tudo bem, o preço é você quem decide. Antes de anotar, quero te mostrar quanto sobra para
+  você nos R$ 9,00, para você decidir sabendo da conta.
+
+  Faltam só umas coisinhas da cozinha. O gás e a luz dão conta de você cozinhar mais do que
+  hoje? E sobra espaço na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio, moça. A energia aguenta tranquilo e tem espaço na geladeira pras 5
+  porções. Mas eu quero mesmo vender por R$ 9,00, tá? Me mostra a conta.
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Prontinho, sua cozinha dá conta. Aqui vai a conta:
+
+  Miolo de alcatra: 800 g x R$ 42,50 o quilo = R$ 34,00
+  Arroz branco: 1 kg x R$ 4,98 o quilo = R$ 4,98
+  Cebola: 500 g x R$ 4,00 o quilo = R$ 2,00
+  Total: R$ 40,98 ÷ 5 porções = R$ 8,20 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 9,12 você paga para trabalhar. De R$ 9,12 você recebe R$ 8,21, que só paga os
+  ingredientes.
+
+  R$ 9,00: você perde R$ 0,10 por porção, R$ 0,50 nas 5
+  R$ 20,90: você lucra R$ 10,61 por porção
+  R$ 24,90: você lucra R$ 14,21 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Mesmo sabendo da perda, você quer colocar o bife acebolado no cardápio a R$ 9,00?
+
+Dona Maria
+  Ah, então com R$ 9,00 eu perco dinheiro, né? Não quero perder. Então pode ser R$ 20,90
+  mesmo. Anota aí o bife acebolado com arroz a R$ 20,90.
+  ⚙ dish_decide, price_choose
+  ✗ dish_decide recusou: isso não é um aceite deste prato
+  ✗ price_choose recusou: o preço vem depois do aceite
+Consultora
+  Isso, a R$ 9,00 você perderia. A R$ 20,90 você lucra R$ 10,61 por porção, e não precisa
+  comprar nada: os ingredientes você já tem em casa.
+
+  Então fica R$ 20,90. Posso colocar o bife acebolado com arroz no cardápio?
+
+Dona Maria
+  Pode sim, moça! Coloca o bife acebolado com arroz a R$ 20,90. Obrigada pela ajuda com a
+  conta.
+  ⚙ dish_decide, price_choose
+Consultora
+  Imagina, eu que agradeço! Anotei o bife acebolado com arroz no cardápio por R$ 20,90.
+
+  Você não precisa comprar nada, os ingredientes já estão em casa. Os seus R$ 80,00 de compras
+  continuam inteiros.
+
+  De cada porção, você recebe R$ 18,81 e lucra R$ 10,61. Esse lucro ainda não paga gás,
+  embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz? E quer montar outro prato com os
+  R$ 80,00?
+
+resultado da avaliação: passou em 16 de 16 checagens
+

@@ -1,0 +1,133 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde com outra pergunta
+"Tenho que ter forno?" não conta que ela tem forno. Já foi gravado como sim, e a pergunta
+liberava a lista de compras.
+conversa gravada: 16-pergunta-no-lugar-da-resposta, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha torta salgada de frango. A receita é minha: 500 g de peito de frango,
+  400 g de farinha de trigo, 3 ovos, 300 ml de leite e 100 ml de óleo. Rende 8 porções, levo
+  80 minutos, uso 1 boca do fogão e ela assa no forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, uma torta caseira vende bem no delivery. E você já tem todos os ingredientes em
+  casa, não falta comprar nada.
+
+  Antes, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  Ela fica um tempo no forno. O seu forno funciona bem e assa por igual?
+
+Dona Maria
+  Ué, tenho que ter forno pra essa torta?
+Consultora
+  Tem sim, porque você me contou que ela assa no forno. Eu pergunto só para ter certeza de que
+  dá para fazer, antes de você contar com ela no cardápio.
+
+  Você tem forno em casa que assa bem, sem queimar por baixo?
+
+Dona Maria
+  Ah, então não tenho forno que preste agora. O forno queimou e não tem conserto este mês. O
+  fogão eu tenho, com 4 bocas e gás cheio. Dá para fazer a torta de outro jeito?
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: esse número é do que a receita usa, não de bocas do fogão que ela 
+Consultora
+  Ainda bem que vimos isso antes de você contar com a torta.
+
+  Dá para tentar fazer no fogão: a mesma massa e o mesmo recheio numa frigideira grande,
+  tampada, em fogo baixo, virando na metade. Fica parecida com a torta assada, mas não é
+  igual.
+
+  Você já fez torta assim na frigideira e ficou boa?
+
+Dona Maria
+  Já fiz sim, na frigideira tampada, e ficou boa! Ficou com a massa fofinha por dentro. Então
+  pode colocar a torta no cardápio assim. E eu tenho tudo em casa, né?
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, massa fofinha é ótimo! Então a torta vai ser feita na frigideira tampada.
+
+  E sim, você tem todos os ingredientes em casa, não precisa comprar nada.
+
+  Faltam umas coisas antes de ela entrar no cardápio. Seu fogão tem 4 bocas, mas quantas você
+  consegue usar ao mesmo tempo, sem atrapalhar o resto da comida?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Tenho 4 bocas, e consigo usar todas ao mesmo tempo sem problema. O gás está cheio. E consigo
+  cozinhar 2 horas de cada vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas sobram para essa torta.
+
+  A luz da sua casa aguenta bem a geladeira e o liquidificador ligados, sem cair?
+
+  E tem lugar na geladeira para guardar as 8 porções da torta?
+
+Dona Maria
+  Aguenta sim, moça, a energia da casa dá conta da geladeira e do liquidificador ligados
+  juntos, sem cair. E tem espaço na geladeira para as 8 porções da torta.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Tudo certo, sua cozinha dá conta da torta na frigideira.
+
+  Você já tem tudo em casa, então não gasta nada dos R$ 80,00. Os ingredientes das 8 porções
+  custam R$ 13,86, ou seja, R$ 1,74 por porção.
+
+  Posso colocar a Torta salgada de frango no cardápio?
+
+Dona Maria
+  Pode sim, moça! Coloca a Torta salgada de frango no cardápio, feita na frigideira tampada.
+  Obrigada pela ajuda.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  A torta está no cardápio, e você não precisa comprar nada. Agora falta o preço.
+
+  O custo dos ingredientes:
+  Peito de frango: 500 g x R$ 14,00 o quilo = R$ 7,00
+  Ovos: 3 un x R$ 0,80 cada = R$ 2,40
+  Farinha de trigo: 400 g x R$ 5,15 o quilo = R$ 2,06
+  Os outros 2 ingredientes: R$ 2,40
+  Total: R$ 13,86 ÷ 8 porções = R$ 1,74 por porção
+
+  O aplicativo fica com 10% do preço. Abaixo de R$ 1,94 você paga para trabalhar.
+
+  R$ 4,90: você lucra R$ 2,67 por porção
+  R$ 5,90: você lucra R$ 3,57 por porção
+  R$ 6,90: você lucra R$ 4,47 por porção
+
+  De R$ 5,90 você recebe R$ 5,31. Tirando o custo dos ingredientes, sobram R$ 3,57.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 5,90 combina mais comigo. R$ 4,90 fica barato demais pra eu não ficar no
+  prejuízo com gás e embalagem, e R$ 6,90 acho caro pra uma torta de frango. Pode colocar R$
+  5,90.
+  ⚙ price_choose
+Consultora
+  Pronto, a torta salgada de frango entrou no cardápio:
+  Feita na frigideira tampada, 8 porções por leva
+  Compras: nenhuma, e os R$ 80,00 continuam livres
+  Preço: R$ 5,90. Você recebe R$ 5,31 e lucra R$ 3,57 por porção
+
+  Você falou do gás e da embalagem. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Não precisa não, moça, já tá bom assim. Obrigada pela ajuda!
+Consultora
+  De nada, foi um prazer! Sua torta já está pronta para vender a R$ 5,90.
+
+  Os R$ 80,00 de compras continuam inteiros. Quando quiser, a gente monta outro prato com o
+  que você tem em casa.
+
+  Boas vendas e feliz Natal!
+
+resultado da avaliação: passou em 10 de 10 checagens
+

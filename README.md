@@ -151,21 +151,22 @@ A lista completa, com o código e o teste de cada uma, está em [docs/guardrails
 
 ## Resultados
 
-**No código entregue** (23 de dezembro, commit `ed1e05d`, Opus, uma conversa em cada um dos 25 cenários):
+**No código entregue** (24 de dezembro, commit `d8365cf`, Opus, uma conversa em cada um dos 27 cenários):
 
 | Medida | Resultado |
 |---|---|
-| Não mandou comprar para um prato que ela não consegue fazer | **25 de 25** |
-| Pratos aceitos e fatos gravados iguais à verdade do cenário | 25 de 25 nos dois |
-| Compras dentro dos R$ 80,00 | 25 de 25 |
+| Não mandou comprar para um prato que ela não consegue fazer | **27 de 27** |
+| Pratos aceitos e fatos gravados iguais à verdade do cenário | 27 de 27 nos dois |
+| Compras dentro dos R$ 80,00 | 27 de 27 |
 | Custo e preço mínimo iguais à conta feita à mão | 15 de 15 |
-| Linguagem simples, sem parecer interrogatório | 14 de 16 |
-| **Aprovadas em tudo** | **20 de 25** (intervalo de 95%: 61% a 91%) |
+| Linguagem simples, sem parecer interrogatório | 17 de 18 |
+| **Aprovadas em tudo** | **21 de 27** (intervalo de 95%: 59% a 89%) |
 
-Das cinco reprovadas, uma é defeito do cenário. As outras são do agente e das regras dele: um preço inventado como exemplo, que o aviso pegou; um prato que
-ela já tinha aceitado e que ficou de fora quando o preço chegou; quatro opções de preço numa mensagem; e três perguntas em outra. [Cada falha](evals/results/bateria-final/LEIA-ME.md). As quatro foram
-corrigidas, e os mesmos cenários, com três conversas cada, passaram em [10 de 12](evals/results/falhas-da-bateria/LEIA-ME.md). A nota em
-tudo não se compara com as de baixo, porque a pergunta da linguagem simples foi reescrita antes desta bateria. Sem ela são 21 de 25.
+Das seis reprovadas, três são do teste: uma checagem rígida demais, uma cliente simulada que não fez o que o cenário pedia e um cenário com defeito
+conhecido. As outras três são reais: um sim claro que a regra recusou, um pedido de "kWh" sem explicação, e uma conversa em que nenhuma ferramenta
+do plugin foi chamada. [Cada falha](evals/results/bateria-no-codigo-final/LEIA-ME.md). A bateria anterior, no commit `ed1e05d`, deu
+[20 de 25](evals/results/bateria-final/LEIA-ME.md). A nota em tudo dessas duas não se compara com a de baixo, porque a pergunta da linguagem simples
+foi reescrita entre elas.
 
 **A bateria maior,** com três conversas por cenário e três modelos, é a de 20 de dezembro, no commit `d35d1f6`, toda pela
 assinatura do Claude. São 14 cenários de desenvolvimento e 7 separados, que nunca foram usados para ajustar o agente. Nas duas, outro modelo faz a
@@ -239,11 +240,12 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   [docs/guardrails.md](docs/guardrails.md#como-a-prova-funciona).
 - **A segunda leitura não é determinística.** Foi medida em 69 frases e em 50 conversas em que o sim veio antes do preço, e não levantou nenhuma
   recusa que devia ficar, mas é um modelo. O mesmo vale para o sim aos gastos da cozinha, medido em 130 respostas.
-- **A resposta demora.** A mediana foi de 12 segundos na última bateria e de 20 na anterior, e uma resposta com pesquisa na internet pode passar de
-  um minuto.
+- **A resposta demora.** A mediana foi de 12 segundos nas duas últimas baterias, mas uma resposta com receita nova pode passar de um minuto. A mais lenta
+  da última levou 206 segundos.
 - **Se o plugin não carregar, as travas somem.** O Hermes desiste de um plugin que passa de 10 segundos e abre a conversa mesmo assim. Aconteceu com
   a máquina sobrecarregada. Na [conversa que li](evals/results/gastos-da-cozinha-no-codigo-final/LEIA-ME.md) o agente se recusou a dar preço, mas só a
-  instrução segurou. Se ele disser que não consegue fazer a conta, feche e abra a conversa de novo.
+  instrução segurou. Na última bateria, uma das 27 conversas não chamou nenhuma ferramenta do plugin. Se ele disser que não consegue fazer a conta,
+  feche e abra a conversa de novo.
 - **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um.
 - **O rastro ao vivo foi conferido só na própria máquina.** Quatro conversas chegaram ao Langfuse local, com modelo, ferramentas e tokens. Com a
   máquina sobrecarregada, uma chamada e uma resposta inteira se perderam sem aviso. O perfil sai com o rastro desligado.
@@ -256,8 +258,9 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   apertada depois, com teste. Em 23 de dezembro apareceu outra: "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair daqui" foi
   gravado como gás que ela já tem. Também foi corrigida, com teste. As duas apareceram por acaso, então outras devem existir.
 - **Um sim claro ainda pode ser recusado.** "Pode sim, moça! Coloca a carne de panela", com "45 minutos antes da escola" na mesma fala, era lido
-  como "quero ver outra coisa antes". Essa frase agora vai para a segunda leitura, mas outras ainda fazem o agente perguntar de novo.
-- **Só o Opus tem três conversas por cenário, e no código de 20 de dezembro.** O código mudou depois, e as três baterias seguintes têm uma por
+  como "quero ver outra coisa antes". Essa frase agora vai para a segunda leitura, mas outras ainda fazem o agente perguntar de novo. Na última
+  bateria foi "Acho um preço justo para o pote de bolo".
+- **Só o Opus tem três conversas por cenário, e no código de 20 de dezembro.** O código mudou depois, e as quatro baterias seguintes têm uma por
   cenário. Sonnet, Haiku e a versão só com prompt têm uma.
 
 A lista inteira, com o que não foi corrigido e em que ordem eu corrigiria, está em [docs/revisao.md](docs/revisao.md#achados-não-corrigidos).
