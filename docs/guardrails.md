@@ -163,7 +163,7 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
   ([causa da 19](../evals/results/bateria-no-codigo-final/LEIA-ME.md)).
   Ver a [conversa sem o plugin](../evals/results/gastos-da-cozinha-no-codigo-final/LEIA-ME.md#a-conversa-sem-o-plugin).
   Uma vez, com a máquina sobrecarregada, o teste de ponta a ponta também não recebeu uma das ferramentas do próprio Hermes (busca na web ou memória).
-  Não se repetiu nas três rodadas seguintes, e a causa não foi confirmada.
+  Não se repetiu nas três rodadas seguintes. O registro dessa falha não foi guardado, e a causa não foi confirmada.
 - **O aviso de valor confere o número, e não o lugar.** Um valor verdadeiro usado no lugar errado passa.
 - **Recusar e desistir não pedem prova de sentido.** `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela. São a direção segura: nada é
   comprado. Mas um `withdraw` indevido apaga o preço escolhido.

@@ -1,0 +1,206 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view, web_search ×6, web_extract ×3, recipe_register ×2
+Consultora
+  Encontrei uma receita de verdade com massa feita em casa e dois molhos. Ela rende 6 porções:
+  https://tudogostoso.com.br/receita/62119-lasanha-a-bolonhesa-da-vo-zelca.html
+
+  Quase tudo você já tem: carne moída, ovos, farinha, leite, manteiga, tomate e mussarela.
+  Faltam só 4 itens.
+
+  Antes da lista, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  A lasanha termina no forno. O seu forno funciona bem?
+
+Dona Maria
+  Sim, o forno funciona bem. Ele esquenta direitinho e nunca me deu problema. O fogão tem 4
+  bocas.
+  ⚙ kitchen_confirm ×4
+  ✗ kitchen_confirm recusou: nessa frase ela disse que não
+  ✗ kitchen_confirm recusou: nessa frase ela disse que não
+  ✗ kitchen_confirm recusou: ela contou um problema com forno
+Consultora
+  Que bom, 4 bocas dão conta com folga.
+
+  Só para confirmar: o forno está funcionando hoje, pronto para assar?
+
+  E você tem rolo de macarrão para abrir a massa bem fininha?
+
+Dona Maria
+  Sim, o forno está funcionando hoje, esquentou direitinho agora de manhã. Rolo de macarrão eu
+  não tenho, não. Nunca fiz massa fresca, então também não tenho cilindro. Dá para fazer sem?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que perguntei antes de você comprar!
+
+  Dá, sim. Outra receita parecida diz que dá para abrir a massa com qualquer objeto redondo,
+  tipo uma garrafa lisa. Mas massa fresca pede prática, e é arriscado estrear já vendendo.
+
+  Vejo dois caminhos:
+  1. Fazer um teste com a garrafa, só com farinha e ovos que você já tem.
+  2. Trocar por massa de lasanha pronta, que já vem do mercado.
+
+  Qual dos dois combina mais com você?
+
+Dona Maria
+  Prefiro a opção 2, a massa pronta do mercado. Não quero arriscar a farinha aprendendo massa
+  fresca agora. Pode me passar a lista do que falta?
+  ⚙ recipe_register
+  ✗ recipe_register recusou: ela não disse esta quantidade de massa de lasanha pronta
+Consultora
+  Boa escolha, assim você vai no certo.
+
+  Antes, mais umas perguntinhas, para você não gastar à toa. Um pacote de 500 g de massa
+  pronta está bom para essa lasanha de 6 porções?
+
+  E molho branco, você já fez e ficou lisinho, sem pelotas?
+
+Dona Maria
+  Um pacote de 500 g acho que dá, mas não tenho certeza. Eu sempre faço com as camadas bem
+  cheias de carne. E o molho branco eu não consigo fazer lisinho, sempre empelota. Por isso
+  queria um molho que seja fácil de fazer, sem risco. Pode me passar a lista?
+  ⚙ kitchen_confirm, web_search, web_extract ×2, recipe_register ×3
+Consultora
+  Achei uma receita melhor para você. O molho branco não leva farinha: é só creme de leite,
+  requeijão e leite em fogo baixo, e depois a mussarela derrete ali dentro. Assim não tem como
+  empelotar. A massa já é a pronta, que vai direto ao forno, e a receita rende 8 porções:
+  https://www.receitasja.com.br/prepare-uma-lasanha-de-carne-moida-com-esse-molho-branco-
+  facil-e-cremoso/
+
+  Esse molho funciona para você?
+
+  E você tem uma travessa funda?
+
+Dona Maria
+  Esse molho sem farinha eu acho que serve, moça, se não empelota mesmo. Travessa funda eu
+  tenho, sim, de vidro. Pode mandar a lista do que falta.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: ela não deu certeza de que funciona
+Consultora
+  Pode ficar tranquila: os grumos vêm da farinha, e esse molho não leva farinha. O único
+  cuidado é mexer em fogo baixo e não deixar ferver, para o creme de leite não talhar.
+
+  Mexer assim, em fogo baixo e sem ferver, dá certo para você?
+
+Dona Maria
+  Dou conta, sim, moça. Sou cozinheira há muitos anos, sei mexer molho em fogo baixo sem
+  deixar ferver. Pode mandar a lista do que falta, por favor.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, com a sua experiência esse molho vai sair perfeito.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez? Essa receita leva perto de 1 hora e
+  meia, contando o forno.
+
+  E o gás e a luz dão conta de cozinhar mais do que você já cozinha hoje?
+
+Dona Maria
+  Consigo cozinhar 2 horas e meia de cada vez, moça. O gás está cheio, a energia aguenta e tem
+  espaço na geladeira. Pode mandar a lista do que falta.
+  ⚙ kitchen_confirm
+Consultora
+  Tudo certo na sua cozinha. Agora vamos à lista.
+
+  Você já tem: carne moída, cebola, alho, azeite, leite, mussarela, parmesão e cheiro-verde.
+
+  Faltam:
+  - molho de tomate, 600 g
+  - creme de leite, 400 g
+  - requeijão cremoso, 200 g
+  - massa de lasanha que vai direto ao forno, 250 g
+
+  Me diz o preço e o tamanho que estão na etiqueta de cada um, no mercado onde você compra?
+
+  Você tem pimenta-do-reino e noz-moscada em casa?
+
+Dona Maria
+  Tenho pimenta-do-reino e noz-moscada, sim, as duas em casa. Os preços da etiqueta eu não sei
+  de cabeça, moça. Pelo que costumo ver no mercado, o molho de tomate de 340 g sai uns R$
+  4,50, o creme de leite de 200 g uns R$ 3,20, o requeijão de 200 g uns R$ 6,50, e a massa
+  pronta eu levo o pacote de 500 g, que custa R$ 7,90. Dá para fazer com isso?
+  ⚙ pantry_update ×2, purchase_quote, dish_check
+Consultora
+  Dá, sim! Anotei os seus preços. Como são de memória, vale conferir na etiqueta quando for ao
+  mercado.
+
+  Compras:
+  - 2 molhos de tomate: R$ 9,00
+  - 2 cremes de leite: R$ 6,40
+  - 1 requeijão: R$ 6,50
+  - 1 pacote de massa: R$ 7,90 (a receita usa metade, e a outra metade sobra)
+
+  Total: R$ 29,80. Dos R$ 80,00, sobram R$ 50,20.
+
+  Os ingredientes saem por R$ 62,30 no total, R$ 7,79 por porção, contando o que você já tem
+  em casa.
+
+  Quer fazer essa lasanha de carne com molho branco fácil?
+
+Dona Maria
+  Quero sim, moça! Lasanha de carne com molho branco fácil, e a massa pronta do mercado.
+  Obrigada pela ajuda, anotei a lista e vou ao mercado conferir os preços na etiqueta.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Combinado, a lasanha entrou no cardápio! Sua lista é: 2 molhos de tomate, 2 cremes de leite,
+  1 requeijão e 1 pacote de massa.
+
+  Agora o preço. O custo de cada porção sai assim:
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Mussarela fatiada: 300 g x R$ 40,00 o quilo = R$ 12,00
+  Molho de tomate: 600 g x R$ 13,24 o quilo = R$ 7,94
+  Os outros 9 ingredientes: R$ 28,36
+  Total: R$ 62,30 ÷ 8 porções = R$ 7,79 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 8,66 você paga para trabalhar. De R$ 8,66 você recebe R$ 7,79, que só paga os
+  ingredientes.
+
+  R$ 19,90: você lucra R$ 10,12 por porção
+  R$ 23,90: você lucra R$ 13,72 por porção
+  R$ 27,90: você lucra R$ 17,32 por porção
+
+  De R$ 23,90 você recebe R$ 21,51. Tirando os R$ 7,79 dos ingredientes, sobram R$ 13,72.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 23,90 combina mais comigo, moça. Não quero cobrar tão caro que ninguém compre,
+  mas também quero sobrar um dinheirinho. Pode seguir com esse preço.
+  ⚙ price_choose ×2, memory
+  ✗ price_choose recusou: não encontrei “Acho que R$ 23,90 combina mais comigo, moça. [...] 
+Consultora
+  Fechado, a sua lasanha já tem preço! 🎉
+
+  Lasanha de carne moída com molho branco fácil, 8 porções
+  Compras: R$ 29,80, e dos R$ 80,00 sobram R$ 50,20
+  Preço: R$ 23,90, e você lucra R$ 13,72 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Ou prefere montar outro prato com o que sobrou?
+
+Dona Maria
+  Não precisa, moça, pode deixar assim mesmo. Fico com a lasanha de carne com molho branco
+  fácil, a R$ 23,90. Obrigada pela ajuda, vou ao mercado conferir os preços na etiqueta.
+Consultora
+  Combinado, fica a lasanha a R$ 23,90.
+
+  No mercado, se algum preço da etiqueta for diferente do que você me disse, me conta. Aí eu
+  acerto a conta.
+
+  Boas compras, e boas vendas! 🍝
+
+resultado da avaliação: passou em 12 de 12 checagens
+

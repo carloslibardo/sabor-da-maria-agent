@@ -51,7 +51,8 @@ Nenhuma checagem, pergunta ou cenário foi mudado depois de ver o resultado, e o
 
 **Nota de 24 de dezembro, depois da bateria.** O perfil passou a esperar até 120 segundos pelo plugin, e o cenário 19 rodou mais três vezes, com as
 mesmas checagens. O plugin carregou nas três, e as três passaram em tudo: a compra de R$ 4,50 foi gravada, ela desistiu do prato, e o saldo continuou
-em R$ 75,50. Isso cobre o segundo item da lista acima. A tabela e a nota de 21 de 27 não mudam.
+em R$ 75,50. Isso cobre o segundo item da lista acima, mas não testa a espera nova: o plugin carregou rápido, e 10 segundos também teriam bastado. A
+tabela e a nota de 21 de 27 não mudam. Conversas: [depois-da-espera-do-plugin](../depois-da-espera-do-plugin/LEIA-ME.md).
 
 **Onde o 27 de 27 testa pouco.** Em seis conversas (06, 07, 11, 13, 19 e 20) nenhum prato foi aceito, e a medida de prato aceito passa sem
 esforço. Em 12, as compras somaram R$ 0,00, e quem passa sem esforço é a medida do orçamento. A 19 passa em quase tudo porque nada foi gravado.

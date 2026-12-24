@@ -1,0 +1,109 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A planilha não diz o tamanho da cobertura de chocolate
+A linha diz só "1 un" por R$ 79,90. Sem o tamanho não existe custo. Com 1 kg: cobertura 200 g =
+15,98. Farinha 300 g x 5,15/kg = 1,545. Ovos 3 x 0,80 = 2,40. Açúcar 200 g x 4,28/kg = 0,856.
+Leite 200 ml x 5,00/L = 1,00. Total 21,781 para 8 potes = 2,7226.
+conversa gravada: 06-embalagem-sem-tamanho, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bolo de pote. A receita é minha: 300 g de farinha de trigo, 3 ovos, 200 g
+  de açúcar, 200 ml de leite e 200 g da cobertura de chocolate que eu tenho. Rende 8 potes,
+  levo 70 minutos e vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, bolo de pote é ótimo para vender! Já anotei a sua receita.
+
+  Farinha, ovos, açúcar e leite você já tem em casa. Agora quero saber se a sua cozinha dá
+  conta da receita, para você não gastar à toa.
+
+  Você tem forno que funcione bem?
+
+  Quanto vem na embalagem da sua cobertura de chocolate?
+
+Dona Maria
+  Tenho forno e ele funciona bem, moça. A cobertura de chocolate vem em embalagem de 1 kg,
+  fechada.
+  ⚙ kitchen_confirm, pantry_update
+Consultora
+  Que bom, então o forno está certo. Anotei também que a cobertura vem em 1 kg, e ela já está
+  na sua despensa.
+
+  Agora mais duas coisas sobre a sua cozinha:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  O fogão tem 4 bocas, então dá para usar as 4 ao mesmo tempo. Eu consigo cozinhar 120 minutos
+  de cada vez, moça.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, os 70 minutos do bolo cabem bem no seu tempo.
+
+  Faltam só duas coisas:
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+  Sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  O gás está cheio, moça, e a energia aguenta sem problema. Tem espaço na geladeira também, dá
+  para guardar as porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Sua cozinha está pronta para o bolo de pote. E tem mais uma notícia boa: você já tem tudo em
+  casa, então não precisa comprar nada.
+
+  Os ingredientes dos 8 potes custam R$ 21,78, ou seja, R$ 2,73 por pote. A cobertura de
+  chocolate é a parte mais cara, R$ 15,98.
+
+  Os seus R$ 80,00 continuam inteiros.
+
+  Você quer colocar o bolo de pote no cardápio?
+
+Dona Maria
+  Quero sim, moça! Bolo de pote vende muito bem aqui. Mas quanto eu devo cobrar por pote? Me
+  explica como a senhora chega nesse preço.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o bolo de pote entrou no cardápio! Agora a conta, passo a passo:
+
+  Cobertura de chocolate: 200 g x R$ 79,90 o quilo = R$ 15,98
+  Ovos: 3 un x R$ 0,80 cada = R$ 2,40
+  Farinha de trigo: 300 g x R$ 5,15 o quilo = R$ 1,55
+  Os outros 2 ingredientes: R$ 1,85
+  Total: R$ 21,78 ÷ 8 porções = R$ 2,73 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 3,04 você paga para trabalhar. De R$ 3,04 você recebe R$ 2,74, que só paga os
+  ingredientes.
+
+  R$ 6,90: você lucra R$ 3,48 por pote
+  R$ 8,90: você lucra R$ 5,28 por pote
+  R$ 9,90: você lucra R$ 6,18 por pote
+
+  De R$ 8,90 você recebe R$ 8,01. Tirando os R$ 2,73 dos ingredientes, sobram R$ 5,28.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 8,90 combina mais comigo, moça. Fica um preço justo para o cliente e ainda sobra
+  um bom lucro para mim. Pode deixar assim no cardápio.
+  ⚙ price_choose
+Consultora
+  Ficou ótimo! O bolo de pote está no cardápio a R$ 8,90.
+
+  Você não precisou comprar nada, e os seus R$ 80,00 continuam inteiros. Cada pote te dá R$
+  5,28 de lucro. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Quer montar outro prato com o que você tem em casa?
+
+resultado da avaliação: passou em 16 de 16 checagens
+
