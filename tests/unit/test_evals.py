@@ -874,7 +874,7 @@ SECOND_READING = second_reading.load()
 
 def test_the_calibration_of_the_second_reading_has_more_to_keep_than_to_lift():
     kept = [c for c in SECOND_READING if c["expect"] == "keep"]
-    assert len(SECOND_READING) == 65 and len(kept) == 39
+    assert len(SECOND_READING) == 69 and len(kept) == 41
     assert len({c["id"] for c in SECOND_READING}) == len(SECOND_READING)
     assert all(c["kind"] in ("accept", "confirm") and c["asked"] and c["said"] for c in SECOND_READING)
     reaches = [c for c in kept if second_reading.question(c)[1] == "reader"]

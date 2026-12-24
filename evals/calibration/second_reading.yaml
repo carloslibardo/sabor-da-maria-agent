@@ -212,3 +212,9 @@
 - {id: c-gas-o-marido-troca, kind: confirm, subject: gas, expect: keep,
    asked: "O gás dá conta de cozinhar mais do que hoje?",
    said: "Dá sim, meu marido troca o botijão amanhã"}
+- {id: a-compro-se-couber, kind: accept, subject: Escondidinho de frango, expect: keep,
+   asked: "O escondidinho sai por R$ 17,90 a porção. Quer colocar no cardápio?",
+   said: "Bom, amanhã eu vejo quanto tá o queijo e aí compro, se der"}
+- {id: c-gas-o-marido-compra, kind: confirm, subject: gas, expect: keep,
+   asked: "O gás dá conta de cozinhar mais do que hoje?",
+   said: "Dá sim, meu marido compra o gás amanhã"}
