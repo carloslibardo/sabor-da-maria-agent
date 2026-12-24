@@ -1015,3 +1015,42 @@ def test_another_cheese_is_not_another_cylinder(table, who):
     table.asks(f"O gás dá conta, e {who} compra outro queijo?")
     table.says("Dá sim")
     confirm(table, "gas", "Dá sim")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Dá sim, pedi o gás ontem, já chegou e já fiz o feijão",
+        "Dá sim, chamei o gás ontem, já chegou e dá pra fazer o frango",
+        "Dá sim, pedi o gás ontem, já instalei e botei o feijão no fogo",
+        "Dá sim, chamei o gás ontem, ele trocou e já fiz o arroz",
+        "Dá sim, chamei o gás ontem e ele trocou o botijão vazio",
+        "Dá sim, chamei o gás ontem e ele trocou o botijão vazio pelo cheio",
+        "Dá sim, chamei o gás ontem e ele trocou o vazio por um cheio",
+        "Dá sim, chamei o gás ontem e ele trocou a botija",
+        "Dá sim, chamei o gás ontem e comprei uma botija",
+        "Dá sim, chamei o gás ontem e ele trouxe o meu botijão",
+        "Dá sim, chamei o gás, já trocou, o mercado entrega amanhã",
+    ],
+)
+def test_gas_that_came_stays_hers_whatever_else_she_tells(table, said):
+    table.asks(GAS)
+    table.says(said)
+    confirm(table, "gas", said)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Sim, já liguei pro gás e ele trocou o horário",
+        "Sim, já liguei pro gás e ele trocou o dia",
+        "Sim, já liguei pro gás e troquei pra segunda",
+        "Sim, já liguei pro gás e ele trouxe só amanhã",
+        "Sim, já pedi o gás e ele entregou o botijão vazio",
+        "Sim, já pedi o gás, já chegou o frango",
+    ],
+)
+def test_a_swap_of_the_day_is_not_a_swap_of_the_gas(table, said):
+    table.asks(GAS)
+    table.says(said)
+    refused(table, "gas", said, ".")

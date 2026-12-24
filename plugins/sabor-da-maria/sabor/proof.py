@@ -204,17 +204,24 @@ _AS_USUAL = re.compile(
     r"\b(?:sempre|tod[oa] (?:mes|semana)|(?:mes|semana) que vem|de \w+ em \w+ (?:mes|meses|semanas)|por mes|a cada)\b"
 )
 _ORDERED = re.compile(rf"\b(?:pedi|encomendei|{_CALLED})\b")
-_THE_GAS = r"(?:gas|botijao|bujao|cheio|cheia)"
+_THE_GAS = r"(?:gas|botijao|botija|bujao|cheio|cheia)"
 _ANOTHER = rf"(?:outr[oa]|nov[oa])(?= ?$| (?:{_THE_GAS}|ontem|hoje|agora|ja)\b)"
 _WHEN = r"(?:ontem|hoje|agora|ja|cedo|anteontem|na hora|rapid\w+)"
 _DONE = (  # "comprei" and "recebi" are also for food and money, so they take nothing after them, or the gas
     rf"(?:comprei|recebi)(?= (?:{_WHEN}(?! (?:[oa]s?|uma?) )|(?:(?:[oa]|uma?|outr[oa]) )?(?:{_THE_GAS}|{_ANOTHER}))| ?$)"
 )
-# "Ele trocou na hora", "troquei de manhã": swapping and bringing are about the gas, unless another thing comes after.
-_SWAPPED = re.compile(
-    r"\b(?:troquei|trocou|trocaram|trouxe|entregou|instalou|instalaram)\b"
-    rf"(?! (?:{_WHEN} )?(?:[oa]s?|uns|umas|uma?|outr[oa]|nov[oa]) (?!(?:{_THE_GAS}|{_ANOTHER}|semana|mes|hora|dia)))"
-    rf"(?! (?:(?:[oa]|uma?) )?(?:{_THE_GAS} )?(?:errad|vazi)[oa])(?! de (?!manha|tarde|noite|novo)\w)(?! (?:mensagem|mensagens|ideia|zap|contato)\b)"
+# "Ele trocou na hora", "troquei de manhã": swapping and bringing are about the gas, unless another thing or a later day comes after.
+_ANOTHER_THING = (
+    rf"(?! (?:{_WHEN} )?(?:[oa]s?|uns|umas|uma?|outr[oa]|nov[oa]) "
+    rf"(?!(?:(?:meu|minha) )?(?:{_THE_GAS}|{_ANOTHER}|vazi[oa])\b|(?:semana|mes|hora|dia) (?:atras|passad[oa])))"
+    r"(?! (?:mensagem|mensagens|ideia|zap|contato)\b)(?! de (?!manha|tarde|noite|novo)\w)"
+    r"(?! (?:(?:so|para|pra|pro) )+(?:amanha|depois|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b)"
+)
+_THE_WRONG_ONE = rf"(?! (?:(?:[oa]|uma?) )?(?:{_THE_GAS} )?(?:errad|vazi)[oa])"
+_SWAPPED = (
+    re.compile(  # the empty one is what goes away in a swap: "trocou o botijão vazio"; "trouxe o vazio" is a wrong delivery
+        rf"\b(?:(?:troquei|trocou|trocaram)\b|(?:trouxe|entregou|instalou|instalaram)\b{_THE_WRONG_ONE}){_ANOTHER_THING}"
+    )
 )
 _DELIVERED = re.compile(
     rf"\b(?:{_DONE}|(?:chegou|trouxeram|veio|entregaram)(?! (?:(?:[oa]|uma?) )?(?:errad|vazi)[oa]| e volta)|instalei|ja colocaram(?! n[oa] (?:caminhao|rota|moto|carro))|(?:ta|esta) chei(?:nh)?o"
@@ -261,7 +268,7 @@ _FOOD_AND_THEN_YOU = re.compile(
 )  # "e o frango, você consegue comprar?"
 _ONLY_A_NAME = re.compile(r"(?:[oa] )?\w+(?: d[eo] \w+)?(?: e)*")
 _NOT_WHO = {"eu", "ele", "ela"}  # "o frango ele traz": somebody else is already the one who brings it
-_ON_ITS_WAY = re.compile(r"\b(?:chega|vem|entregam? (?:so )?amanha)\b")
+_ON_ITS_WAY = re.compile(r"\b(?:chega|vem|(?<!mercado )(?<!acougue )(?<!padaria )(?<!feira )entregam? (?:so )?amanha)\b")
 _BRINGS = re.compile(r"(?:traz|troca|compra|busca|pega|vai)\b")
 _FROM_THE_SHOP = re.compile(r"\bd[ao] (?:revenda|distribuidora|gas)\b")
 _GAS_NOW = re.compile(
@@ -979,15 +986,15 @@ def _plans_to_get(subject: Subject, words: list[str]) -> bool:
 
 
 def _has_arrived(said: str) -> bool:
-    """The gas is already at her place. What names a food and no gas is the food that arrived: "o frango já comprei"."""
+    """The gas is already at her place. "O frango já comprei" and "chegou o frango" are the food; "chegou e já fiz o feijão" is the gas."""
     if _negative(said) or re.search(r"\bninguem\b", said):
         return False
-    food = re.search(rf"\b{_A_FOOD}\b", said)
-    if food and not re.search(rf"\b{_THE_GAS}\b", said):
-        return False
-    swapped = _SWAPPED.search(said)
-    brought_food = swapped and re.search(rf"\b{_A_FOOD}\b", said[swapped.end() :])
-    return bool((swapped and not brought_food) or _DELIVERED.search(said))
+    names_the_gas = re.search(rf"\b{_THE_GAS}\b", said)
+    for came in (*_SWAPPED.finditer(said), *_DELIVERED.finditer(said)):
+        food_first = not names_the_gas and re.search(rf"\b{_A_FOOD}\b", said[: came.start()])
+        if not food_first and not _GETS_A_FOOD.search(said[came.end() :]):
+            return True
+    return False
 
 
 def _gas_is_a_plan(subject: Subject, touched: list[_Clause], clauses: list[_Clause]) -> bool:
