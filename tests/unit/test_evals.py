@@ -728,6 +728,16 @@ def test_the_claude_login_leaves_no_older_key_in_the_copy(tmp_path, monkeypatch)
     assert (driver.profile / ".env").read_text() == "SABOR_DESPENSA=x.xlsx\n"
 
 
+def test_the_scripted_model_answers_even_when_the_source_profile_uses_the_claude_login(tmp_path, monkeypatch):
+    source = tmp_path / "sabor"
+    source.mkdir()
+    (source / "config.yaml").write_text("model:\n  provider: claude-subscription-directsdk-experimental\nplugins: {}\n")
+    monkeypatch.setattr(run.HermesDriver, "_hermes", lambda *_: None)
+    driver = run.HermesDriver(source, api_key="stub-key-not-real", base_url="http://127.0.0.1:1/anthropic")
+    chosen = yaml.safe_load((driver.profile / "config.yaml").read_text())["model"]
+    assert chosen == {"provider": "anthropic", "base_url": "http://127.0.0.1:1/anthropic"}
+
+
 def test_the_last_words_of_the_customer_answer_an_open_question():
     class Asking(FakeDriver):
         def send(self, message, session_id=None):

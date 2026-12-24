@@ -23,6 +23,9 @@ plugins:
   enabled: [sabor-da-maria]
   # Hermes ships the mobile connector on by default: it would add 16 phone tools (contacts, location, alarms).
   disabled: [hermes-mobile-app-connector]
+  # Hermes waits 10 seconds by default and then opens the conversation without the plugin, so without the rules in code. It
+  # loads in under a second, but a busy computer took longer. Waiting is better than answering without the rules.
+  load_timeout_seconds: 120
 
 # The consultant tools are used in almost every turn, so none of them hides behind tool search. An empty `defer` list is
 # not enough: Hermes still defers the tools of plugins. tests/e2e checks the real request.

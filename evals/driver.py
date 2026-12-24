@@ -157,7 +157,9 @@ class HermesDriver:
         file = self.profile / "config.yaml"
         config = yaml.safe_load(file.read_text())
         if base_url:
-            config["model"]["base_url"] = base_url
+            # The scripted model speaks the Anthropic protocol. A source profile on the Claude login would ignore the address
+            # and talk to the real model.
+            config["model"] |= {"provider": "anthropic", "base_url": base_url}
         if auth in CLAUDE_PLAN:
             config["model"]["provider"] = SUBSCRIPTION_PROVIDER
         if page:  # this page is the whole internet of the scenario

@@ -242,8 +242,9 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   recusa que devia ficar, mas é um modelo. O mesmo vale para o sim aos gastos da cozinha, medido em 130 respostas.
 - **A resposta demora.** A mediana foi de 12 segundos nas duas últimas baterias, mas uma resposta com receita nova pode passar de um minuto. A mais lenta
   da última levou 206 segundos.
-- **Se o plugin não carregar, as travas somem.** O Hermes desiste de um plugin que passa de 10 segundos e abre a conversa mesmo assim. Aconteceu com
-  a máquina sobrecarregada. Na [conversa que li](evals/results/gastos-da-cozinha-no-codigo-final/LEIA-ME.md) o agente se recusou a dar preço, mas só a
+- **Se o plugin não carregar, as travas somem.** O Hermes desiste de um plugin que demora e abre a conversa mesmo assim. O padrão dele é
+  10 segundos, e isso aconteceu com a máquina sobrecarregada. Agora o perfil espera 120. Com o plugin atrasado de propósito em 12 segundos, o padrão
+  abriu a conversa sem as ferramentas, e o perfil novo abriu com elas. Uma demora acima de 120 segundos ou um erro no plugin ainda deixam a conversa sem ele. Na [conversa que li](evals/results/gastos-da-cozinha-no-codigo-final/LEIA-ME.md) o agente se recusou a dar preço, mas só a
   instrução segurou. Aconteceu em uma das 27 conversas da última bateria: o agente não inventou preço, mas disse "Anotei" sem gravar nada. Se ele
   disser que não consegue fazer a conta, rode `hermes gateway stop` e abra a conversa de novo. Só abrir outra conversa não basta, porque o Hermes guarda a
   falha enquanto o gateway estiver no ar. O comando vem da leitura do código do Hermes: não repeti a falha para testá-lo.

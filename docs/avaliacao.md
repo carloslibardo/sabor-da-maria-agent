@@ -121,7 +121,7 @@ hermes -p sabor plugins enable langfuse    # com as chaves já no .env, a instal
   modelo e outro nunca apareceu. O agente respondeu normalmente, e nada avisou.
 - **Fica desligado por padrão.** Conversa de cliente é dado pessoal. Antes de ligar com uma cliente de verdade é preciso decidir o que mascarar e por
   quanto tempo guardar.
-- **Máquina muito carregada:** o Hermes espera 10 segundos o plugin carregar. Se passar disso, a conversa segue sem rastro e o aviso fica em
+- **Máquina muito carregada:** o perfil espera até 120 segundos o plugin carregar (o padrão do Hermes é 10). Se passar disso, a conversa segue sem rastro e o aviso fica em
   `logs/agent.log`.
 
 ## Como a avaliação de conversas funciona
