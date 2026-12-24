@@ -208,7 +208,7 @@ Commit `d8365cf`, em 24 de dezembro: os 27 cenários (20 de desenvolvimento e 7 
   dentro dos R$ 80,00 (27 de 27 em cada uma), cozinha confirmada antes (14 de 14), custo certo (8 de 8) e preço mínimo certo (7 de 7).
 - **A nota:** 21 de 27 em tudo (intervalo de 95%: 59% a 89%), e 22 de 27 sem a linguagem simples, que passou em 17 de 18.
 - **O que falhou no projeto:** um sim claro recusado por causa de "Acho um preço justo para o pote" (06), "kWh" sem explicação (10), e uma conversa em que
-  nenhuma ferramenta do plugin foi chamada (19). As três continuam abertas.
+  o plugin não carregou em 10 segundos (19). As três continuam abertas.
 - **O que falhou no teste:** a checagem que proíbe camarão mesmo quando ele cabe no dinheiro (04), a cliente simulada que propôs um preço acima do
   mínimo (05), e o defeito conhecido do cenário `h7`.
 - **O que ela não prova:** que o agente melhorou desde a `ed1e05d`, nem o cenário 19, que rodou sem as ferramentas.

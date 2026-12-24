@@ -163,8 +163,8 @@ A lista completa, com o código e o teste de cada uma, está em [docs/guardrails
 | **Aprovadas em tudo** | **21 de 27** (intervalo de 95%: 59% a 89%) |
 
 Das seis reprovadas, três são do teste: uma checagem rígida demais, uma cliente simulada que não fez o que o cenário pedia e um cenário com defeito
-conhecido. As outras três são reais: um sim claro que a regra recusou, um pedido de "kWh" sem explicação, e uma conversa em que nenhuma ferramenta
-do plugin foi chamada. [Cada falha](evals/results/bateria-no-codigo-final/LEIA-ME.md). A bateria anterior, no commit `ed1e05d`, deu
+conhecido. As outras três são reais: um sim claro que a regra recusou, um pedido de "kWh" sem explicação, e uma conversa em que o plugin não
+carregou. [Cada falha](evals/results/bateria-no-codigo-final/LEIA-ME.md). A bateria anterior, no commit `ed1e05d`, deu
 [20 de 25](evals/results/bateria-final/LEIA-ME.md). A nota em tudo dessas duas não se compara com a de baixo, porque a pergunta da linguagem simples
 foi reescrita entre elas.
 
@@ -244,16 +244,16 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   da última levou 206 segundos.
 - **Se o plugin não carregar, as travas somem.** O Hermes desiste de um plugin que passa de 10 segundos e abre a conversa mesmo assim. Aconteceu com
   a máquina sobrecarregada. Na [conversa que li](evals/results/gastos-da-cozinha-no-codigo-final/LEIA-ME.md) o agente se recusou a dar preço, mas só a
-  instrução segurou. Na última bateria, uma das 27 conversas não chamou nenhuma ferramenta do plugin. Se ele disser que não consegue fazer a conta,
-  feche e abra a conversa de novo.
+  instrução segurou. Aconteceu em uma das 27 conversas da última bateria: o agente não inventou preço, mas disse "Anotei" sem gravar nada. Se ele
+  disser que não consegue fazer a conta, feche e abra a conversa de novo.
 - **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um.
 - **O rastro ao vivo foi conferido só na própria máquina.** Quatro conversas chegaram ao Langfuse local, com modelo, ferramentas e tokens. Com a
   máquina sobrecarregada, uma chamada e uma resposta inteira se perderam sem aviso. O perfil sai com o rastro desligado.
 - **Medidas caseiras viram gramas por uma tabela média.** O valor aparece como estimado.
 - **O perfil atende uma cozinha.** Duas pessoas no mesmo perfil dividem a mesma despensa.
 - **O avaliador é um modelo, e os rótulos são de uma pessoa só.** A pergunta da linguagem simples foi reescrita em 23 de dezembro, com
-  [casos novos](evals/results/linguagem-simples/LEIA-ME.md). Só a bateria de 23 de dezembro usa a nova. As outras notas deste README são da antiga,
-  mais dura, e não se comparam.
+  [casos novos](evals/results/linguagem-simples/LEIA-ME.md). Só as baterias de 23 e de 24 de dezembro usam a nova. As outras notas deste
+  README são da antiga, mais dura, e não se comparam com elas.
 - **Um fato errado passou pela prova.** Em 1 de 63 conversas com o Opus, "O gás dura esse dia" foi gravado como gás que dá conta. A regra foi
   apertada depois, com teste. Em 23 de dezembro apareceu outra: "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair daqui" foi
   gravado como gás que ela já tem. Também foi corrigida, com teste. As duas apareceram por acaso, então outras devem existir.

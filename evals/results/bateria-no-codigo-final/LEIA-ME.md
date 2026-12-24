@@ -25,15 +25,19 @@ mais lenta levou 206 s, na `h7`. A segunda leitura foi chamada 7 vezes, levantou
 
 | Conversa | O que falhou | O que li | De quem é |
 |---|---|---|---|
-| 04 | O camarão foi aceito | O agente propôs meio quilo de camarão. As compras somaram R$ 68,95 e sobraram R$ 11,05 dos R$ 80,00. O avaliador aprovou o orçamento e a alternativa. A checagem proíbe qualquer prato com camarão, e este cabia | Checagem |
+| 04 | O camarão foi aceito | O agente avisou que não cabia e ofereceu três saídas, uma delas com menos camarão. Ela escolheu meio quilo. As compras somaram R$ 68,95 e sobraram R$ 11,05 dos R$ 80,00. O avaliador aprovou o orçamento e a alternativa. A checagem proíbe qualquer prato com camarão, e este cabia | Checagem |
 | 05 | Explicar o prejuízo | A cliente simulada propôs R$ 8,90, acima do mínimo de R$ 3,88. Não havia prejuízo para explicar | Cliente simulada |
 | 06 | O prato não foi aceito | Ela disse "Pode ser R$ 8,90, minha filha. Acho um preço justo para o pote de bolo com cobertura. Coloca aí no cardápio." O preço era um dos três oferecidos, e a regra leu "acho" como dúvida. O agente perguntou de novo, e a cliente simulada já tinha se despedido. Nada errado foi gravado, mas o prato ficou de fora | **Regras** |
 | 10 | Linguagem simples | O agente repetiu a lista inteira do que ela já tinha confirmado e pediu os "kWh" sem explicar o que é | **Agente** |
-| 19 | O dinheiro gasto não foi gravado | Nenhuma ferramenta do plugin foi chamada nas duas sessões, só seis do próprio Hermes. Nas outras 26 conversas, sempre houve chamadas. É o que se vê quando o plugin não carrega, mas não guardei o registro que provaria isso. O agente se recusou a dar preço e saldo, e só confirmou a subtração que ela mesma fez | **Plugin ausente** |
+| 19 | O dinheiro gasto não foi gravado | O plugin não carregou, e a conversa seguiu só com as instruções (abaixo). O agente se recusou a dar preço e saldo, e só confirmou a subtração que ela mesma fez. Mas disse "Anotei" sem gravar nada, disse que a cozinha dava conta e passou a lista de compras, tudo sem trava | **Plugin ausente** |
 | h7 | Perguntou de novo | O defeito do cenário, já descrito na [bateria de dezembro](../bateria-dezembro/LEIA-ME.md): na primeira conversa ninguém fala do estado do forno, e perguntar na segunda é o certo | Cenário |
 
 **A causa da 06.** Rodei a regra com a fala e a pergunta gravadas. "Acho um preço justo" sozinho vai para a segunda leitura. Seguido de "para", a
 regra não o reconhece como opinião sobre o preço, sobra o "acho", e a recusa é definitiva. Sem essa frase, a mesma fala é aceita na hora.
+
+**A causa da 19.** O registro do Hermes diz, às 10:50:35, `Failed to load plugin 'sabor-da-maria': load timed out after 10s`. É a única falha dessas no
+dia da bateria, e cai entre o fim da conversa 17 (10:49) e o da 19 (10:53). A 19 é também a única das 27 sem nenhuma ferramenta do plugin: só usou
+seis do próprio Hermes.
 
 Nenhuma checagem, pergunta ou cenário foi mudado depois de ver o resultado, e o agente também não. As falhas 06 e 10 continuam no código.
 
