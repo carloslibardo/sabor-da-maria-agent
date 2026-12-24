@@ -97,7 +97,7 @@ Ele lembra do prato, refaz o custo e avisa se o preço ainda compensa. Não perg
 ## 6. Como sei que funciona (1 min)
 
 Mostre as duas tabelas de resultados do README: a do código entregue e a maior, de 20 de dezembro. Diga o que segurou: em 105 conversas com o plugin, nenhuma mandou
-comprar para um prato que ela não consegue fazer, e sem o plugin isso aconteceu em 2 de 7. Nas 69 conversas das três baterias seguintes,
-também nenhuma. A do código entregue passou em 20 de 25. Diga também o que não foi bem: 26 de 63 em tudo em 20 de dezembro, e 12 de 23 em 22 de
+comprar para um prato que ela não consegue fazer, e sem o plugin isso aconteceu em 2 de 7. Nas 96 conversas das quatro baterias seguintes,
+também nenhuma. A do código entregue passou em 21 de 27. Diga também o que não foi bem: 26 de 63 em tudo em 20 de dezembro, e 12 de 23 em 22 de
 dezembro, por causa principalmente da pergunta da linguagem simples, que depois foi reescrita, e um gás no fim gravado como "sim" em uma conversa de 20 de dezembro. Abra essa conversa, a
 `03-pressa-no-mercado-3`. Feche com a seção 10 das decisões, sobre as 16 ferramentas de celular que o teste de contrato encontrou.

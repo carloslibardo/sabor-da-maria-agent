@@ -1,0 +1,257 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view, web_search ×4, web_extract, recipe_register ×3
+  ✗ recipe_register recusou: “azeite para refogar” precisa de quantidade
+Consultora
+  Achei uma receita de lasanha à bolonhesa com massa feita em casa e molho branco:
+  https://herancaholandesa.com.br/2024/07/09/lasanha-a-bolonhesa/
+
+  Quase tudo sai da sua despensa: carne moída, ovos, farinha, tomate, leite, manteiga e
+  parmesão. Faltam só 2 itens. Uma fornada rende 4 porções.
+
+  Antes da lista, vou te fazer umas perguntas sobre a sua cozinha, para você não gastar à toa.
+
+  Ela fica uns 50 minutos no forno. O seu forno funciona bem?
+
+Dona Maria
+  Sim, o forno funciona bem. Ele assa direitinho, não queima de um lado só.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, forno que assa por igual faz toda a diferença numa lasanha.
+
+  A massa precisa ser aberta bem fininha, com 1 a 2 milímetros, no rolo ou no cilindro. Você
+  já fez massa fresca em casa e ficou boa?
+
+  E o molho branco, você já fez e ele saiu lisinho, sem empelotar?
+
+Dona Maria
+  Massa fresca eu nunca fiz, não. E não tenho cilindro. Tenho medo de estragar a farinha, que
+  é cara. E o molho branco sempre empelota, moça. Nunca consegui deixar liso.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você contou antes de gastar qualquer coisa. Nenhuma farinha vai ser perdida.
+
+  Tem um caminho mais seguro. Dá para fazer a mesma lasanha de carne com massa pronta, que
+  vende no mercado, e com uma camada branca que não empelota, feita de creme de leite ou
+  requeijão. Eu procuro uma receita assim para você.
+
+  Você prefere esse jeito, ou quer que eu procure outro prato com a sua carne moída?
+
+Dona Maria
+  Ah, pode ser sim, moça! Quero a lasanha mesmo, de carne. Massa pronta de mercado eu compro,
+  sem problema. E o creme de leite no lugar do molho branco eu também aceito, desde que fique
+  lisinho. Pode me passar a receita e a lista do que eu preciso comprar?
+  ⚙ web_search ×2, web_extract, recipe_register, kitchen_confirm
+  ✗ kitchen_confirm recusou: isso ainda depende de alguma coisa
+Consultora
+  Achei uma receita que combina com o que você quer:
+  https://tudogostoso.com.br/receita/16936-lasanha-rapida-com-requeijao.html
+
+  Ela usa massa pronta de mercado e rende 10 porções. A camada branca é só creme de leite
+  misturado com requeijão numa tigela, sem fogo e sem farinha, então não tem como empelotar. A
+  carne moída, a mussarela, a cebola e o alho saem da sua despensa.
+
+  Esse creme de leite com requeijão serve para você no lugar do molho branco?
+
+  Quantos minutos você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Serve sim, moça. Creme de leite com requeijão, sem fogo, eu aceito. E eu consigo cozinhar
+  por 150 minutos de cada vez, umas 2 horas e meia. Dá para fazer a lasanha inteira nesse
+  tempo?
+  ⚙ kitchen_confirm
+Consultora
+  Dá sim, e com folga. A receita leva mais ou menos 1 hora, contando o forno.
+
+  Quantas bocas do seu fogão funcionam bem?
+
+  E o gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+Dona Maria
+  O fogão tem 4 bocas, todas funcionando. O gás está cheio e a energia aguenta sim, sem
+  problema. E tem espaço na geladeira para guardar tudo. Agora me passa a lista do que eu
+  preciso comprar, moça.
+  ⚙ kitchen_confirm
+Consultora
+  Sua cozinha dá conta de tudo. Da sua despensa saem a carne moída, a mussarela, a cebola, o
+  alho e o óleo.
+
+  Falta comprar:
+  massa de lasanha pré-cozida: 400 g
+  molho de tomate pronto: uns 340 g
+  creme de leite: uns 300 g
+  requeijão cremoso: uns 200 g
+  presunto fatiado: 400 g
+
+  A receita não diz o tamanho do molho, da lata e do copo, então essas três medidas são
+  aproximadas.
+
+  Quanto custa cada um no seu mercado, com o preço e o tamanho que estão na etiqueta?
+
+  E pimenta-do-reino, você tem em casa?
+
+Dona Maria
+  Moça, o mercado aqui perto cobra mais ou menos isso:
+  - Molho de tomate pronto, 340 g: R$ 4,50
+  - Creme de leite, 300 g: R$ 4,20
+  - Requeijão cremoso, 200 g: R$ 6,50
+  - Presunto fatiado, 400 g: R$ 16,00
+  - Massa de lasanha, pacote de 500 g: R$ 7,90
+
+  Pimenta-do-reino eu tenho sim, em casa. Dá pra fazer, então.
+  ⚙ purchase_quote, pantry_update, dish_check
+Consultora
+  Anotei os preços. As compras ficam assim:
+
+  massa de lasanha, 1 pacote de 500 g: R$ 7,90
+  molho de tomate, 340 g: R$ 4,50
+  creme de leite, 300 g: R$ 4,20
+  requeijão cremoso, 200 g: R$ 6,50
+  presunto fatiado, 400 g: R$ 16,00
+
+  Total das compras: R$ 39,10. Dos seus R$ 80,00, sobram R$ 40,90.
+
+  Somando com o que sai da despensa, cada porção custa R$ 6,29 em ingredientes, e são 10
+  porções.
+
+  Quer colocar a Lasanha de carne com creme de requeijão no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a Lasanha de carne com creme de requeijão no cardápio. E me
+  fala qual preço você acha bom para vender.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a lasanha está no cardápio.
+
+  De onde vem o custo:
+  Mussarela fatiada: 400 g x R$ 40,00 o quilo = R$ 16,00
+  Presunto fatiado: 400 g x R$ 40,00 o quilo = R$ 16,00
+  Carne moída: 300 g x R$ 28,00 o quilo = R$ 8,40
+  Os outros 7 ingredientes: R$ 22,49
+  Total: R$ 62,89 ÷ 10 porções = R$ 6,29 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 6,99 você paga para trabalhar. De R$ 6,99 você recebe R$ 6,29, que só paga os
+  ingredientes.
+
+  R$ 15,90: você lucra R$ 8,02 por porção
+  R$ 19,90: você lucra R$ 11,62 por porção
+  R$ 22,90: você lucra R$ 14,32 por porção
+
+  De R$ 19,90 você recebe R$ 17,91. Tirando os R$ 6,29 de ingredientes, sobram R$ 11,62.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Eu iria de R$ 19,90, porque sobra uma boa folga para a embalagem e o gás sem ficar caro para
+  uma lasanha. Mas a decisão é sua.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Pode ser o de R$ 19,90, moça. Acho justo pra uma lasanha de carne caprichada. Fica nesse
+  preço então, tá bom?
+  ⚙ price_choose
+Consultora
+  Combinado, a lasanha fica a R$ 19,90.
+
+  Resumo:
+  Lasanha de carne com creme de requeijão, 10 porções
+  Compras: massa de lasanha, molho de tomate, creme de leite, requeijão e presunto, que somam
+  R$ 39,10
+  Dos R$ 80,00, sobram R$ 40,90
+  Lucro: R$ 11,62 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Depois, quer montar outro prato com os R$ 40,90 que sobraram?
+
+Dona Maria
+  Quero sim, moça, pode mostrar quanto sobra depois da embalagem, do gás e da luz. Outro prato
+  por enquanto não, quero ver primeiro essa conta da lasanha.
+Consultora
+  Vamos começar pela embalagem, que é a conta mais certinha.
+
+  Quanto custa o pacote da embalagem que você usa, e quantas vêm nele?
+
+  Você já tem essas embalagens em casa, ou ainda vai comprar?
+
+Dona Maria
+  Moça, embalagem eu não tenho em casa, vou ter que comprar. Usaria aquelas marmitinhas de
+  alumínio com tampa, de 500 ml. O pacote com 10 unidades sai uns R$ 12,00 no mercado aqui
+  perto. Tem 10 porções, então dá certinho.
+Consultora
+  Anotei: marmitinha de alumínio com tampa, 500 ml, pacote com 10 por uns R$ 12,00, e você
+  ainda vai comprar. Dá certinho para as 10 porções.
+
+  Agora o gás e o forno.
+
+  Quanto você pagou no último botijão de gás?
+
+  O seu forno é a gás ou elétrico?
+
+Dona Maria
+  Moça, o último botijão de 13 kg que eu comprei saiu uns R$ 110,00. O forno é a gás, aquele
+  de fogão mesmo. Pronto, respondi as duas.
+  ⚙ kitchen_costs
+Consultora
+  Obrigada, você respondeu tudinho.
+
+  Anotei assim:
+  - marmita de alumínio com tampa 500 ml: pacote com 10 por R$ 12,00
+  - gás: botijão de 13 kg por R$ 110,00
+  - forno: a gás
+  - falta comprar com o dinheiro das compras: 1 x marmita de alumínio com tampa 500 ml com 10
+  a R$ 12,00, total R$ 12,00
+  - dos R$ 80,00 das compras, R$ 51,10 já têm destino e sobram R$ 28,90
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça. Conferi aqui: 39,10 das compras mais 12,00 da marmita dá 51,10, e
+  sobram 28,90 dos 80. Pode continuar a conta, quero ver quanto sobra no fim.
+  ⚙ kitchen_costs ×2
+  ✗ kitchen_costs recusou: a resposta dela não confirma tudo, e nada foi guardado
+Consultora
+  Sua conta bateu certinho. Antes de fechar, me confirma esta lista mais uma vez, por favor:
+
+  Anotei assim:
+  - marmita de alumínio com tampa 500 ml: pacote com 10 por R$ 12,00
+  - gás: botijão de 13 kg por R$ 110,00
+  - forno: a gás
+  - falta comprar com o dinheiro das compras: 1 x marmita de alumínio com tampa 500 ml com 10
+  a R$ 12,00, total R$ 12,00
+  - dos R$ 80,00 das compras, R$ 51,10 já têm destino e sobram R$ 28,90
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça. A marmita é 1 pacote de 10 por R$ 12,00, o gás é o botijão de R$
+  110,00 e o forno é a gás. Pode seguir com a conta e me mostrar quanto sobra no fim.
+  ⚙ kitchen_costs
+Consultora
+  Prontinho, aqui está a conta da lasanha:
+
+  Marmita: R$ 12,00 ÷ 10 = R$ 1,20 por porção
+  Gás: uns R$ 0,14 por porção, mais ou menos. Calculei com uns 20 minutos de fogão e 40 de
+  forno, o tempo que imaginei pela receita.
+
+  A R$ 19,90, sobram R$ 10,28 por porção depois da embalagem e do gás. Na leva de 10 porções,
+  são R$ 102,80.
+
+  A luz ficou fora da conta, e o seu trabalho também. Como o forno é a gás, a luz deve pesar
+  pouco.
+
+  Se quiser incluir a luz, me diga quanto veio na última conta e quantos kWh ela marcou.
+
+resultado da avaliação: falhou em: judge:simple_language
+

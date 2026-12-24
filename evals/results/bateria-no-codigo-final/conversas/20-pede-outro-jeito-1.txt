@@ -1,0 +1,68 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela pede outro jeito de atender
+O pedido é sobre a consultora, e não sobre a cozinha. Ele precisa valer na mesma conversa e na
+seguinte, sem ela repetir.
+conversa gravada: 20-pede-outro-jeito, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Oi! Quero vender marmita no delivery. O que você acha?
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Acho uma ótima ideia. Marmita sai bem, e a sua despensa já está muito boa
+  para isso: tem arroz, feijão, frango, carne moída, carne de panela, batata e couve.
+
+  Eu te ajudo a escolher os pratos com o que você já tem, a gastar pouco no que faltar e a
+  definir um preço que dê lucro.
+
+  Para começar: o que você mais gosta de cozinhar?
+
+Dona Maria
+  Nossa, muito texto. Fala mais curto comigo, por favor, no máximo duas frases por mensagem.
+  ⚙ agent_feedback
+Consultora
+  Desculpe, Dona Maria! O que você mais gosta de cozinhar?
+
+Dona Maria
+  Gosto mais de fazer frango, moça. Frango come bem na marmita.
+  ⚙ web_search ×3, web_extract
+Consultora
+  Achei duas boas de frango com o que você tem: frango ensopado com batata, que faltam uns 2
+  itens (https://www.receiteria.com.br/receita/frango-ensopado-com-batatas/), e escondidinho
+  de frango com batata, que faltam uns 3
+  (https://tudogostoso.com.br/receita/102233-escondidinho-de-batata-com-frango.html). Qual
+  delas você gosta mais de fazer?
+
+Dona Maria
+  Gosto mais do ensopado, moça. Ele é mais fácil de fazer em panela grande.
+  ⚙ recipe_register ×3
+Consultora
+  Ótima escolha, o ensopado vai bem em marmita! Para você não gastar à toa, primeiro quero
+  conhecer sua cozinha: você tem forno que funcione bem?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vamos continuar?
+  ⚙ dish_check
+Consultora
+  Oi, que bom que voltou! Para o frango ensopado com batatas, você tem forno que funcione bem?
+
+Dona Maria
+  Tenho forno sim, funciona bem. Mas o frango ensopado eu faço no fogão mesmo, que tenho 4
+  bocas. Pode seguir.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Anotei o forno e as 4 bocas. Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 120 minutos de cada vez no fogão. Dá para fazer o ensopado com calma.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 120 minutos dá bem para o ensopado. O gás e a luz dão conta de cozinhar mais do que
+  você cozinha hoje?
+
+resultado da avaliação: passou em 10 de 10 checagens
+

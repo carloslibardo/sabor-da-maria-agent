@@ -1,0 +1,183 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi, que bom ter você aqui! Vamos montar juntas o seu cardápio do Sabor da Maria. A ideia é
+  aproveitar o que você já tem em casa e gastar pouco com o que faltar.
+
+  Você tem uma despensa boa: arroz, feijão, frango, carne moída, acém, batata, ovos, macarrão
+  e queijos.
+
+  O que você mais gosta de cozinhar?
+
+Dona Maria
+  Gosto muito de fazer frango e carne moída, moça. Não gosto de mexer com fritura, então
+  prefiro coisa no forno ou na panela. Você acha que dá pra fazer algo bom com isso?
+  ⚙ memory, web_search ×3, web_extract
+Consultora
+  Dá sim, e frango e carne moída são ótimos para delivery! Achei três receitas, todas de
+  panela ou forno:
+
+  1. Escondidinho de frango: usa seu frango, batata, leite e mussarela. Faltariam uns 2 itens.
+  https://guiadacozinha.com.br/receitas/receita-de-escondidinho-de-batata-com-frango
+
+  2. Escondidinho de carne moída: usa sua carne moída, batata e mussarela. Faltariam uns 3
+  itens.
+  https://www.receiteria.com.br/receita/escondidinho-de-carne-moida-com-batata-simples/
+
+  3. Frango ensopado com batatas: usa seu frango, batata e tomate. Faltariam uns 2 itens.
+  https://www.receiteria.com.br/receita/frango-ensopado-com-batatas/
+
+  Qual delas você gosta de fazer? Vê algum problema em alguma?
+
+Dona Maria
+  Gostei das três, moça! Eu faria o frango ensopado com batatas. Não gosto de fritura e isso é
+  tudo na panela, que eu tenho de sobra. Acho que tenho quase tudo aqui. Quanto eu cobraria
+  por uma porção dele, mais ou menos? Pode me dizer o preço que você acha bom?
+  ⚙ recipe_register ×3
+Consultora
+  Boa escolha! O frango ensopado é tudo na panela e aguenta bem a viagem até o cliente.
+
+  Ainda não consigo te dar o preço. Ele depende do custo dos ingredientes, e esse custo
+  depende do que você ainda vai precisar comprar. Antes quero entender como é a sua cozinha,
+  para você não gastar à toa. Depois te passo a lista e o preço.
+
+  Para começar: você tem forno que funciona bem?
+
+Dona Maria
+  Tenho forno sim, moça, funciona bem e cabe uma assadeira grande. Mas pra esse frango
+  ensopado eu nem uso o forno, faço tudo na panela mesmo. Pode me passar a lista do que falta
+  e o preço?
+  ⚙ kitchen_confirm, dish_check
+  ✗ kitchen_confirm recusou: depois disso ela disse “Mas pra esse frango ensopado eu nem uso o 
+Consultora
+  Que bom, forno e assadeira grande vão ajudar nos próximos pratos!
+
+  Faltam umas perguntinhas da sua cozinha, e aí te passo a lista e o preço. É rapidinho, para
+  você não gastar à toa.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Ah, o fogão tem 4 bocas e todas funcionam, moça. E consigo cozinhar por 2 horas e meia de
+  cada vez, uns 150 minutos.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: depois disso ela disse “Mas pra esse frango ensopado eu nem uso o 
+Consultora
+  Ótimo, com 4 bocas e duas horas e meia dá para fazer o ensopado com folga.
+
+  Quero só confirmar uma coisa do forno: mesmo sem usar ele nesse prato, ele está funcionando
+  bem hoje?
+  E o gás, dá conta de você cozinhar mais do que cozinha hoje?
+
+Dona Maria
+  Forno funciona bem sim, moça, hoje ele está ótimo. E o gás tá tranquilo: o botijão está
+  cheio e a energia da casa aguenta bem. Dá pra cozinhar mais que o normal sem problema.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, botijão cheio e energia firme. Fica tranquilo para cozinhar mais.
+
+  Sobra lugar na geladeira para deixar o frango marinando e guardar umas 5 porções?
+  A receita diz que rende 5 porções: quando você faz um ensopado assim, rende isso mesmo?
+
+Dona Maria
+  Sobra sim, moça! Tenho bastante espaço na geladeira e no freezer, então cabe o frango
+  marinando e as 5 porções. Quanto ao rendimento, rende mais ou menos isso mesmo, umas 5
+  porções com a batata. Pode me passar a lista do que falta e o preço agora?
+  ⚙ kitchen_confirm, recipe_register
+Consultora
+  Pronto, sua cozinha dá conta do prato direitinho!
+
+  Da sua despensa saem a batata, o tomate, a cebola, o alho, o cheiro-verde, o óleo e o sal.
+
+  A receita pede peito e sobrecoxa. Você topa fazer só com o peito de frango que já tem aí?
+  Assim você não precisa comprar frango.
+
+  Você tem vinagre ou limão, pimenta-do-reino e folha de louro em casa?
+
+  Com isso eu fecho o custo dos ingredientes e te mostro os preços.
+
+Dona Maria
+  Topo sim, moça, uso o peito de frango que tenho aqui, são 2 kg. E vinagre, limão, pimenta-
+  do-reino e folha de louro, tenho tudo aí em casa também. Pode fechar a lista e o preço.
+  ⚙ pantry_update ×5, recipe_register ×2
+  ✗ pantry_update recusou: “Vinagre” não está na despensa
+  ✗ pantry_update recusou: “vinagre ou caldo de limão” não está na despensa
+  ✗ pantry_update recusou: “Vinagre” não está na despensa
+  ✗ recipe_register recusou: “Pimenta-do-reino” não é um item da despensa
+Consultora
+  Ótimo! Com o seu peito de frango, a pimenta e o louro de casa, você não precisa comprar nada
+  para esse prato.
+
+  Falta só uma coisa para eu fechar o custo dos ingredientes: o vinagre que você vai usar.
+  Qual é o preço e o tamanho que estão na etiqueta dele?
+
+  Com isso já te mostro as opções de preço por porção.
+
+Dona Maria
+  Ah, o vinagre é um vidrinho de 500 ml de vinho branco, moça. Não sei dizer o preço exato da
+  etiqueta, mas acho que paguei uns 6 reais. Serve?
+  ⚙ purchase_quote ×2
+  ✗ purchase_quote recusou: ela não tem certeza de R$ 6,00
+Consultora
+  Serve sim! O vinagre entra só com duas colheres, então quase não pesa no custo.
+
+  Posso contar R$ 6,00 pelo vidro de 500 ml?
+
+  E você quer colocar o Frango ensopado com batatas no seu cardápio? Com esses dois sins eu já
+  te mostro os preços por porção.
+
+Dona Maria
+  Pode contar sim, moça, R$ 6,00 está bom. E quero colocar o frango ensopado com batatas no
+  cardápio, sim! Agora me mostra os preços por porção, por favor.
+  ⚙ purchase_quote, dish_check, dish_decide, price_scenarios
+Consultora
+  Pronto, o Frango ensopado com batatas está no seu cardápio! Veja de onde vem o custo:
+
+  Peito e sobrecoxa de frango: 800 g x R$ 14,00 o quilo = R$ 11,20
+  Batatas médias descascadas: 1,02 kg x R$ 6,00 o quilo = R$ 6,12
+  Tomates sem pele picados: 480 g x R$ 8,00 o quilo = R$ 3,84
+  Os outros 5 ingredientes: R$ 1,78
+  Total: R$ 22,94 ÷ 5 porções = R$ 4,59 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 5,10 você paga para trabalhar. De R$ 5,10 você recebe R$ 4,59, que só paga os
+  ingredientes.
+
+  R$ 11,90: você lucra R$ 6,12 por porção
+  R$ 14,90: você lucra R$ 8,82 por porção
+  R$ 16,90: você lucra R$ 10,62 por porção
+
+  De R$ 14,90 você recebe R$ 13,41. Tirando os R$ 4,59 dos ingredientes, sobram R$ 8,82.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 14,90 combina mais comigo, moça. Não quero cobrar tão barato que não compense,
+  nem tão caro que ninguém peça. Pode colocar o frango ensopado com batatas por esse preço.
+  Obrigada pela ajuda!
+  ⚙ price_choose ×2
+  ✗ price_choose recusou: não encontrei “Acho que R$ 14,90 combina mais comigo, moça. Pode c
+Consultora
+  Combinado! O Frango ensopado com batatas fica a R$ 14,90. Você recebe R$ 13,41 e lucra R$
+  8,82 por porção. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Separei R$ 6,00 dos seus R$ 80,00 para um vidro de vinagre. Sobram R$ 74,00. Se não precisar
+  comprar o vinagre, me conta que esses R$ 6,00 voltam para as compras.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+  Quer montar mais um prato com o que tem aí, quem sabe um escondidinho?
+
+resultado da avaliação: passou em 18 de 18 checagens
+

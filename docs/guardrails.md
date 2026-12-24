@@ -158,6 +158,8 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 
 - **Todas as travas em código dependem de o plugin carregar.** O Hermes espera 10 segundos e, se passar disso, abre a conversa sem ele e só avisa no
   próprio registro. O plugin carrega em uns 0,3 s, e o caso só apareceu com a máquina sobrecarregada.
+  A falha fica guardada enquanto o gateway do Hermes estiver no ar, então vale também para a conversa seguinte
+  ([causa da 19](../evals/results/bateria-no-codigo-final/LEIA-ME.md)).
   Ver a [conversa sem o plugin](../evals/results/gastos-da-cozinha-no-codigo-final/LEIA-ME.md#a-conversa-sem-o-plugin).
 - **O aviso de valor confere o número, e não o lugar.** Um valor verdadeiro usado no lugar errado passa.
 - **Recusar e desistir não pedem prova de sentido.** `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela. São a direção segura: nada é

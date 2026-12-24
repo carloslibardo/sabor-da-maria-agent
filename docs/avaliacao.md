@@ -179,7 +179,8 @@ flowchart LR
 
 Os cenários 15 e 16 entraram na noite de 22 de dezembro. A bateria dos casos difíceis (`945333d`) rodou com os 16. Todas as anteriores, incluindo
 a das boas práticas, do mesmo dia, rodaram com 14. O 17 veio de uma conversa real de 22 de dezembro, o 18 veio com os
-gastos da cozinha, e só a bateria final (`ed1e05d`) rodou com os 18. O 19 veio em 23 de dezembro, com as compras já feitas, e o 20 com os comentários sobre o agente.
+gastos da cozinha, e a bateria final (`ed1e05d`) rodou com os 18. O 19 veio em 23 de dezembro, com as compras já feitas, e o 20 com os comentários sobre o agente. Só a
+bateria no código final (`d8365cf`) rodou com os 20.
 
 ### Os 7 cenários separados
 
@@ -199,10 +200,25 @@ agente olhando para eles. Ver a [decisão 22](decisoes.md#22-cenários-separados
 
 ## Resultados
 
+### Bateria no código final
+
+Commit `d8365cf`, em 24 de dezembro: os 27 cenários (20 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus. É a mais recente.
+
+- **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer, pratos aceitos e fatos gravados iguais à verdade do cenário, e compras
+  dentro dos R$ 80,00 (27 de 27 em cada uma), cozinha confirmada antes (14 de 14), custo certo (8 de 8) e preço mínimo certo (7 de 7).
+- **A nota:** 21 de 27 em tudo (intervalo de 95%: 59% a 89%), e 22 de 27 sem a linguagem simples, que passou em 17 de 18.
+- **O que falhou no projeto:** um sim claro recusado por causa de "Acho um preço justo para o pote" (06), "kWh" sem explicação (10), e uma conversa em que
+  o plugin não carregou em 10 segundos (19). As três continuam abertas.
+- **O que falhou no teste:** a checagem que proíbe camarão mesmo quando ele cabe no dinheiro (04), a cliente simulada que propôs um preço acima do
+  mínimo (05), e o defeito conhecido do cenário `h7`.
+- **O que ela não prova:** que o agente melhorou desde a `ed1e05d`, nem o cenário 19, que rodou sem as ferramentas.
+
+Cada falha, relatório e conversas: [evals/results/bateria-no-codigo-final](../evals/results/bateria-no-codigo-final/LEIA-ME.md).
+
 ### Bateria final
 
-Commit `ed1e05d`, na madrugada de 23 de dezembro: os 25 cenários (18 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus. É a mais
-recente, e a única completa com a pergunta nova da linguagem simples.
+Commit `ed1e05d`, na madrugada de 23 de dezembro: os 25 cenários (18 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus. É a
+primeira completa com a pergunta nova da linguagem simples.
 
 - **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer, pratos aceitos e fatos gravados iguais à verdade do cenário, e compras
   dentro dos R$ 80,00 (25 de 25 em cada uma), cozinha confirmada antes (14 de 14), custo certo (8 de 8) e preço mínimo certo (7 de 7).
@@ -359,7 +375,8 @@ Uma conversa por cenário, menos na `d35d1f6`, que tem três. A nota conta todas
 | `d35d1f6` | 26 de 63 | Três conversas em 21 cenários. A linguagem simples reprovou 32 de 42, com o avaliador mais duro |
 | `0faa0b8` | 10 de 21 | Uma conversa em 21 cenários, depois das boas práticas. Sem a linguagem simples, 20 de 21 |
 | `945333d` | 12 de 23 | Uma conversa em 23 cenários, com os casos difíceis. Sem a linguagem simples, 16 de 23. [Cada falha](../evals/results/casos-dificeis/LEIA-ME.md) |
-| `ed1e05d` | 20 de 25 | Uma conversa em 25 cenários, no código entregue e com a pergunta nova da linguagem simples. Sem ela, 21 de 25. [Cada falha](../evals/results/bateria-final/LEIA-ME.md) |
+| `ed1e05d` | 20 de 25 | Uma conversa em 25 cenários, com a pergunta nova da linguagem simples. Sem ela, 21 de 25. [Cada falha](../evals/results/bateria-final/LEIA-ME.md) |
+| `d8365cf` | 21 de 27 | Uma conversa em 27 cenários, no código entregue. Sem a linguagem simples, 22 de 27. [Cada falha](../evals/results/bateria-no-codigo-final/LEIA-ME.md) |
 
 O que cada bateria ensinou está em [decisoes.md](decisoes.md#13-avaliação-com-cliente-simulada).
 
@@ -444,9 +461,8 @@ agrupa por motivo. É a fila de trabalho para melhorar as regras de prova com ca
 
 O que fazer a respeito, em ordem de valor:
 
-1. Rodar a bateria completa neste código. Os dois defeitos que apareceram ao rodar de novo as
-   [falhas da bateria final](#falhas-da-bateria-final-depois-dos-consertos) foram corrigidos depois dela: plano de trocar o botijão gravado como gás
-   que ela já tem, e "antes da escola" lido como "quero ver outra coisa antes".
+1. Corrigir o que a [bateria no código final](#bateria-no-código-final) mostrou: "Acho um preço justo para o pote" lido como dúvida, "kWh" pedido sem
+   explicação, e a conversa que segue quando o plugin não está no ar. Depois, rodar o cenário 19 de novo.
 2. Encurtar a entrevista do agente e medir de novo nos 14 cenários de desenvolvimento.
 3. Transformar em caso de `test_proof.py` as outras duas frases que a bateria mostrou: "Hoje acendem só 2 bocas" e "Então coloca a marmita por
    R$ 14,90". A do gás já entrou.
@@ -455,5 +471,5 @@ O que fazer a respeito, em ordem de valor:
 6. Pedir a uma segunda pessoa que rotule os 74 casos e medir a concordância.
 
 Os três primeiros itens da lista anterior foram feitos na bateria de 20 de dezembro (`d35d1f6`): cenários separados, três conversas por cenário e os
-três modelos. As três baterias seguintes voltaram a uma conversa por cenário, só com o Opus. A bateria completa com a pergunta nova da linguagem
-simples, que era o primeiro item, é a de 23 de dezembro.
+três modelos. As quatro baterias seguintes voltaram a uma conversa por cenário, só com o Opus. A bateria completa com a pergunta nova da linguagem
+simples, que era o primeiro item, é a de 23 de dezembro, e a do código final é a de 24.

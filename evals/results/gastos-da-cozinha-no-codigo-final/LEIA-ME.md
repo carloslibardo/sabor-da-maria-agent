@@ -21,7 +21,8 @@ preço. Mas também não ajudou, chegou a ensinar ela a fazer a conta, e nada fo
 
 O registro tem oito casos desses entre 22 e 23 de dezembro, somando tudo o que rodou nesta máquina. Nenhum caiu no horário da
 [bateria final](../bateria-final/LEIA-ME.md) nem no das conversas de [falhas da bateria](../falhas-da-bateria/LEIA-ME.md) que contam. E nas conversas guardadas neste
-repositório, só esta e as da versão só com prompt não têm ferramenta do plugin.
+repositório até 23 de dezembro, só esta e as da versão só com prompt não têm ferramenta do plugin. Depois, a 19 da
+[bateria no código final](../bateria-no-codigo-final/LEIA-ME.md) também ficou sem.
 
 `report.md` é da rodada de três. `report-substituta.md` é da conversa que entrou no lugar da terceira. A que rodou sem o plugin está em
 `conversas/sem-o-plugin.txt`.

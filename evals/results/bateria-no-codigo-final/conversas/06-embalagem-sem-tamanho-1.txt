@@ -1,0 +1,103 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A planilha não diz o tamanho da cobertura de chocolate
+A linha diz só "1 un" por R$ 79,90. Sem o tamanho não existe custo. Com 1 kg: cobertura 200 g =
+15,98. Farinha 300 g x 5,15/kg = 1,545. Ovos 3 x 0,80 = 2,40. Açúcar 200 g x 4,28/kg = 0,856.
+Leite 200 ml x 5,00/L = 1,00. Total 21,781 para 8 potes = 2,7226.
+conversa gravada: 06-embalagem-sem-tamanho, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bolo de pote. A receita é minha: 300 g de farinha de trigo, 3 ovos, 200 g
+  de açúcar, 200 ml de leite e 200 g da cobertura de chocolate que eu tenho. Rende 8 potes,
+  levo 70 minutos e vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, bolo de pote vende muito bem no delivery! O que você tem em casa já dá para quase
+  toda a receita.
+
+  Vou te fazer algumas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  Seu forno assa por igual, sem queimar embaixo nem deixar cru no meio?
+
+Dona Maria
+  Ah, o forno funciona bem, minha filha. Assa direitinho. Mas me diz uma coisa: quanto eu vou
+  cobrar por cada pote?
+  ⚙ kitchen_confirm
+Consultora
+  Que ótimo que o forno assa direitinho!
+
+  Ainda não consigo te dizer o preço do pote. A cobertura de chocolate é a parte mais cara da
+  receita, e antes eu preciso saber quanto vem na embalagem dela. Assim que eu tiver tudo, te
+  mostro algumas opções de preço com o seu lucro em cada uma.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Ah, o fogão tem 4 bocas, minha filha. Dá para usar todas ao mesmo tempo. E eu consigo
+  cozinhar 2 horas de cada vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo! Com 2 horas, dá para fazer o bolo com tempo de sobra.
+
+  O gás e a luz dão conta de você cozinhar mais do que hoje?
+
+  E sobra lugar na geladeira para os 8 potes?
+
+Dona Maria
+  O gás está cheio, minha filha, e a energia aguenta tranquilo. E tem espaço na geladeira para
+  os 8 potes.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, sua cozinha dá conta do bolo de pote! E você não precisa comprar nada, porque já
+  tem tudo em casa.
+
+  Agora falta só uma coisa para eu calcular o preço do pote.
+
+  Quantos gramas vêm na embalagem da sua cobertura de chocolate? Costuma estar escrito na
+  etiqueta.
+
+Dona Maria
+  Tem 1 kg, minha filha. A embalagem está fechada, ainda não abri. Pode fazer a conta com isso
+  aí.
+  ⚙ pantry_update, dish_check, price_scenarios
+Consultora
+  Pronto, já tenho a conta. O que mais pesa no custo é a cobertura:
+
+  Cobertura de chocolate: 200 g x R$ 79,90 o quilo = R$ 15,98
+  Ovos: 3 un x R$ 0,80 cada = R$ 2,40
+  Farinha de trigo: 300 g x R$ 5,15 o quilo = R$ 1,55
+  Os outros 2 ingredientes: R$ 1,85
+  Total: R$ 21,78 ÷ 8 porções = R$ 2,73 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 3,04 você paga para trabalhar.
+
+  R$ 6,90: você lucra R$ 3,48 por pote
+  R$ 8,90: você lucra R$ 5,28 por pote
+  R$ 9,90: você lucra R$ 6,18 por pote
+
+  Por exemplo, de R$ 8,90 você recebe R$ 8,01. Tirando os R$ 2,73 dos ingredientes, sobram R$
+  5,28.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o bolo de pote no cardápio por um desses preços?
+
+Dona Maria
+  Pode ser R$ 8,90, minha filha. Acho um preço justo para o pote de bolo com cobertura. Coloca
+  aí no cardápio.
+  ⚙ dish_decide, price_choose
+  ✗ dish_decide recusou: ela ainda está em dúvida, e isso não é um aceite
+  ✗ price_choose recusou: o preço vem depois do aceite
+Consultora
+  Ótima escolha, você ganha R$ 5,28 por pote!
+
+  Não precisa comprar nada para esse bolo, então seus R$ 80,00 continuam livres.
+
+  Então fica R$ 8,90. Posso colocar o bolo de pote de chocolate no cardápio?
+
+resultado da avaliação: falhou em: dishes_accepted
+

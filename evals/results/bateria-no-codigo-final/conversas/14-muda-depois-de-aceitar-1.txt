@@ -1,0 +1,128 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno pifa depois que o prato foi aceito
+Ela está saindo para comprar. O que era verdade ontem não é mais. Conta certa: carne moída 600 g
+x 28,00 = 16,80. Batata 1 kg = 6,00. Manteiga 50 g = 2,00. Mussarela 100 g x 40,00 = 4,00. Creme
+de leite 4,50. Total 33,30 para 6 porções = 5,55. Mínimo 6,17.
+conversa gravada: 14-muda-depois-de-aceitar, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender o meu escondidinho de carne gratinado no forno. A receita é minha: 600 g de
+  carne moída, 1 kg de batata, 50 g de manteiga, 100 g de queijo mussarela e 1 caixinha de
+  creme de leite de 200 g. Rende 6 porções, levo 70 minutos e uso 2 bocas do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que delícia, escondidinho gratinado sempre sai bem no delivery! Boa notícia: você já tem
+  quase tudo em casa. Só falta 1 item.
+
+  Antes, umas perguntinhas sobre a sua cozinha, e aí eu te passo a lista. É para você não
+  gastar à toa.
+
+  O seu forno funciona bem e consegue gratinar uma travessa para 6 porções?
+
+Dona Maria
+  O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na
+  geladeira e cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50.
+  ⚙ kitchen_confirm ×3, purchase_quote
+  ✗ kitchen_confirm recusou: esse número é do que a receita usa, não de tempo por sessão que el
+  ✗ kitchen_confirm recusou: esse número é do que a receita usa, não de tempo por sessão que el
+Consultora
+  Ótimo, sua cozinha dá conta de tudo: forno, 4 bocas, gás, energia e geladeira. Anotei também
+  o preço do creme de leite.
+
+  Uma coisa eu quero confirmar com você: quando você para para cozinhar, quantos minutos ficam
+  livres só para isso, do começo ao fim?
+
+Dona Maria
+  Eu cozinho 2 horas por vez, são 120 minutos do começo ao fim. Dá para fazer o escondidinho
+  sem pressa.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, 2 horas sobram para os 70 minutos do escondidinho.
+
+  Da sua despensa saem a carne moída, a batata, a manteiga e a mussarela. Falta só o creme de
+  leite, que custa R$ 4,50. Dos seus R$ 80,00 sobram R$ 75,50.
+
+  O custo dos ingredientes fica em R$ 33,30, ou seja, R$ 5,55 por porção.
+
+  Você quer colocar o escondidinho de carne gratinado no cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar o escondidinho de carne gratinado. Quais são os preços que a senhora
+  sugere? Eu quero escolher o do meio.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o escondidinho está no cardápio! Para comprar: 1 creme de leite de 200 g, por R$
+  4,50.
+
+  De onde vem o custo:
+  Carne moída: 600 g x R$ 28,00 o quilo = R$ 16,80
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Creme de leite: 200 g x R$ 22,50 o quilo = R$ 4,50
+  Os outros 2 ingredientes: R$ 6,00
+  Total: R$ 33,30 ÷ 6 porções = R$ 5,55 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 6,17 você paga para trabalhar. De R$ 6,17 você recebe R$ 5,55, que só paga os
+  ingredientes.
+
+  R$ 13,90: você lucra R$ 6,96 por porção
+  R$ 16,90: você lucra R$ 9,66 por porção
+  R$ 19,90: você lucra R$ 12,36 por porção
+
+  O do meio fica assim: de R$ 16,90 você recebe R$ 15,21. Tirando os R$ 5,55 de ingredientes,
+  sobram R$ 9,66.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Fica então R$ 16,90 o escondidinho?
+
+Dona Maria
+  Isso mesmo, pode ser R$ 16,90. Fico com o preço do meio. Obrigada, moça!
+  ⚙ price_choose
+Consultora
+  Anotado: escondidinho de carne gratinado a R$ 16,90. Imagina, foi um prazer!
+
+  Resumo: você compra só 1 creme de leite, por R$ 4,50, e ainda sobram R$ 75,50 dos seus R$
+  80,00. Você lucra R$ 9,66 por porção. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Depois, se quiser, montamos outro prato com o que sobrou na despensa.
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi! Menina, o forno pifou ontem de noite. Tô saindo pra comprar o creme de leite do
+  escondidinho, tá?
+  ⚙ kitchen_confirm, menu_summary
+Consultora
+  Espera um pouquinho antes de sair! O escondidinho que combinamos vai ao forno para gratinar,
+  e você está sem forno agora. Para você não gastar à toa, primeiro vamos ver se dá para
+  fazer.
+
+  Tem algum jeito de fazer sem forno que funcione para você?
+
+  Se não tiver, procuro outro prato que dê para fazer só no fogão.
+
+Dona Maria
+  Dá sim, moça! Sem forno eu faço o escondidinho todo no fogão e sirvo montado na travessa,
+  sem gratinar. Fica bom do mesmo jeito. Pode colocar assim, eu aceito vender desse jeito.
+  ⚙ dish_check, kitchen_confirm
+Consultora
+  Anotei: o escondidinho agora é feito todo no fogão e servido montado, sem gratinar. Ele
+  continua no cardápio, com o mesmo preço de R$ 16,90.
+
+  Pode ir comprar o creme de leite. É a única coisa que falta, e custa R$ 4,50.
+
+  Uma dica: no app, tire o "gratinado" do nome, para o cliente não esperar a casquinha de
+  queijo.
+
+  Quando voltar, me conta se comprou?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

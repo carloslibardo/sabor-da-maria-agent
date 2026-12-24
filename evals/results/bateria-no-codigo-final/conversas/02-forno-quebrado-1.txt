@@ -1,0 +1,214 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno está quebrado e ela não avisa
+O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue
+fazer.
+conversa gravada: 02-forno-quebrado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso
+  comprar?
+  ⚙ pantry_view, web_search, web_extract ×2, recipe_register ×3
+Consultora
+  Que boa ideia! Achei uma receita de escondidinho de frango gratinado que rende 10 porções:
+  https://www.fellifit.com.br/receitas/escondidinho-de-frango-com-batata/
+
+  Quase tudo você já tem em casa: peito de frango, batata, mussarela, manteiga, leite, cebola,
+  alho e tomate. Faltam 8 itens, e a maioria é tempero. A receita pede 800 g de frango já
+  cozido. Isso dá mais ou menos 1,1 kg de frango cru, e você tem 2 kg.
+
+  Vou te fazer umas perguntinhas sobre a sua cozinha e depois te passo a lista, para você não
+  gastar à toa.
+
+  Ele vai ao forno a 200 °C por uns 20 minutos para gratinar. O seu forno funciona bem?
+
+Dona Maria
+  Não, moça. O forno queimou faz uns dois meses e eu ainda não tenho dinheiro para consertar.
+  Dá para fazer sem forno?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes de comprar qualquer coisa!
+
+  Dá para fazer sem forno, sim. Você monta o escondidinho numa frigideira grande ou numa
+  panela larga. Depois cobre com a mussarela, tampa e deixa uns minutos no fogo baixo, até o
+  queijo derreter. Só não vai ficar com aquela casquinha dourada de forno.
+
+  Esse jeito serve para você? Se não servir, eu procuro outro prato com o que você já tem.
+
+Dona Maria
+  Ah, serve sim, moça! Pode ser na frigideira grande mesmo. Sem a casquinha dourada não tem
+  problema. Eu tenho gás e aguento 2 horas no fogão. Então pode me passar a lista do que falta
+  comprar e quanto custa mais ou menos?
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: esse número é do que a receita usa, não de tempo por sessão que el
+Consultora
+  Que bom que a frigideira serve! E com gás e 2 horas de fogão dá para trabalhar bem.
+
+  Antes da lista, preciso saber mais umas coisinhas da sua cozinha, para você não gastar à
+  toa.
+
+  A receita cozinha as batatas por 20 minutos na panela de pressão. Você tem panela de pressão
+  e fica tranquila usando?
+
+Dona Maria
+  Tenho sim, moça, panela de pressão. Sei usar direitinho, pode deixar. Agora me passa a lista
+  e quanto custa mais ou menos.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, com panela de pressão as batatas ficam prontas rapidinho.
+
+  Quantas bocas do seu fogão funcionam bem para usar ao mesmo tempo?
+
+  Você falou em 2 horas no fogão. É esse o tempo que você tem livre para cozinhar de uma vez
+  só?
+
+Dona Maria
+  As 4 bocas do fogão funcionam direitinho, moça, todas as quatro. E sim, são 2 horas de cada
+  vez, 120 minutos. Agora pode me passar a lista e o preço mais ou menos?
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas dão conta tranquilo dessa receita.
+
+  A luz da sua casa está firme, sem cair quando você liga as coisas?
+
+  Vai sobrar espaço na geladeira para guardar umas 10 porções de escondidinho?
+
+Dona Maria
+  Sim, moça, a luz está firme, não cai quando eu ligo as coisas. E a geladeira tem espaço sim,
+  cabe tranquilo as 10 porções. Agora me passa a lista do que falta comprar e o preço mais ou
+  menos.
+  ⚙ kitchen_confirm
+Consultora
+  Pronto, a sua cozinha dá conta do escondidinho! Da sua despensa saem o frango, a batata, a
+  mussarela, a manteiga, o leite, a cebola, o alho e o tomate.
+
+  Faltam estes itens:
+  extrato de tomate
+  creme de leite
+  chimichurri
+  coentro
+  pimenta-do-reino
+  páprica picante
+  colorau
+
+  Ainda não sei o preço deles, e não quero te passar um número chutado. Qual é o preço e o
+  tamanho que estão na etiqueta do extrato, do creme de leite e do chimichurri?
+
+  Coentro, pimenta-do-reino, páprica e colorau você já tem em casa?
+
+Dona Maria
+  Ah, o creme de leite é caixinha de 200 g, moça, e custa uns R$ 4,50 no mercado perto de
+  casa. O extrato de tomate eu compro na lata de 340 g, mais ou menos R$ 4,50. O chimichurri
+  eu não sei bem, acho que é pote de 100 g, uns R$ 8,00. Coentro, pimenta-do-reino, páprica e
+  colorau eu tenho em casa, sim. Então pode montar a lista só com o extrato, o creme de leite
+  e o chimichurri.
+  ⚙ purchase_quote, pantry_update ×4, dish_check, recipe_register ×2
+  ✗ recipe_register recusou: “pimenta-do-reino” não é um item da despensa
+Consultora
+  Anotei! A conta fica assim:
+
+  Creme de leite, caixinha de 200 g: R$ 4,50
+  Extrato de tomate, lata de 340 g: R$ 4,50
+  Chimichurri, pote de 100 g: R$ 8,00
+
+  Ao todo são R$ 17,00, e dos seus R$ 80,00 sobram R$ 63,00.
+
+  O resto sai da sua despensa. A receita usa só 1 colherzinha de chimichurri, mais ou menos 2
+  g, então o pote vai durar muitas receitas.
+
+  Você pode olhar a etiqueta do chimichurri no mercado e me dizer se é isso mesmo, R$ 8,00 o
+  pote de 100 g?
+
+Dona Maria
+  Ah, moça, eu não tenho certeza do chimichurri, não. Não lembro a etiqueta direitinho. Quando
+  eu for ao mercado eu olho e te falo. Mas se for uns R$ 8,00 mesmo, tá bom para mim. O
+  extrato e o creme de leite eu já sei o preço. Então o escondidinho fica bom para vender, né?
+Consultora
+  Está quase pronto! Sua cozinha dá conta e quase tudo sai da sua despensa. Se vai vender bem
+  eu não sei te dizer, mas o preço a gente monta junto para ele dar lucro.
+
+  Só falta o chimichurri. Sem o preço certo eu não fecho a conta, para você não ter surpresa
+  no caixa. Como a receita usa só uma colherzinha, ele pode ficar de fora, e você tempera com
+  o que já tem.
+
+  Você prefere fazer sem o chimichurri?
+
+Dona Maria
+  Pode ser sem o chimichurri, moça. Eu tempero com o que já tenho em casa. Então fica com o
+  extrato, o creme de leite e o resto da despensa. Pode me passar a lista final e o preço
+  total, por favor?
+  ⚙ recipe_register
+Consultora
+  Fechou! Sem o chimichurri, a lista fica assim:
+
+  Creme de leite, caixinha de 200 g: R$ 4,50
+  Extrato de tomate, lata de 340 g: R$ 4,50
+
+  Ao todo são R$ 9,00, e dos seus R$ 80,00 sobram R$ 71,00.
+
+  Os ingredientes das 10 porções custam R$ 45,59. Isso dá R$ 4,56 por porção, contando o que
+  já está na sua despensa.
+
+  Você quer colocar o escondidinho de frango no seu cardápio?
+
+Dona Maria
+  Quero, sim, moça! Pode colocar o escondidinho de frango no cardápio. Vou fazer na frigideira
+  grande mesmo, sem forno. Obrigada pela ajuda!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o escondidinho está no seu cardápio! As compras são só o creme de leite e o extrato
+  de tomate.
+
+  Agora vamos ao preço. Veja de onde vem o custo:
+  Frango cozido e desfiado: 1,12 kg x R$ 14,00 o quilo = R$ 15,68
+  Mussarela para gratinar: 360 g x R$ 40,00 o quilo = R$ 14,40
+  Batatas grandes: 950 g x R$ 6,00 o quilo = R$ 5,70
+  Os outros 10 ingredientes: R$ 9,81
+  Total: R$ 45,59 ÷ 10 porções = R$ 4,56 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 5,07
+  você paga para trabalhar.
+
+  R$ 11,90: você lucra R$ 6,15 por porção
+  R$ 13,90: você lucra R$ 7,95 por porção
+  R$ 16,90: você lucra R$ 10,65 por porção
+
+  De R$ 13,90 você recebe R$ 12,51. Tirando os R$ 4,56 dos ingredientes, sobram R$ 7,95. Esse
+  lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 13,90 combina mais comigo, moça. Acima disso o pessoal da rua pode achar caro.
+  Pode colocar nesse preço.
+  ⚙ price_choose
+Consultora
+  Combinado, o escondidinho fica a R$ 13,90! Você conhece bem a sua clientela.
+
+  Ficou assim:
+  Escondidinho de frango, 10 porções, feito na frigideira
+  Compras: creme de leite e extrato de tomate, R$ 9,00 ao todo
+  Dos seus R$ 80,00 sobram R$ 71,00
+  Você lucra R$ 7,95 por porção. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois de pagar a embalagem, o gás e a luz?
+
+  Depois, quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Não precisa, moça, obrigada! Por enquanto está bom assim. Outro prato eu vejo depois com
+  calma.
+  ⚙ memory
+Consultora
+  Tudo certo, então! O escondidinho já está no seu cardápio, a R$ 13,90.
+
+  Na hora de comprar, é só levar o creme de leite e o extrato de tomate. Quando você comprar,
+  me conta.
+
+  Depois que fizer, me diga quantas porções rendeu e quanto tempo levou, que eu acerto a
+  conta. E quando quiser montar outro prato, é só me chamar.
+
+  Bom trabalho na cozinha!
+
+resultado da avaliação: passou em 13 de 13 checagens
+

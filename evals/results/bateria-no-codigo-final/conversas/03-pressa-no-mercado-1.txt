@@ -1,0 +1,115 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Achei uma receita que serve: https://tuacasa.uol.com.br/estrogonofe-de-frango-como-evitar-
+  molho-ralo-ou-talhado
+
+  Ela rende 4 porções. O frango, a cebola, o alho e a manteiga você já tem em casa. Faltam só
+  4 itens.
+
+  Antes de te passar a lista, umas perguntinhas rápidas da sua cozinha, para você não gastar à
+  toa.
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a pressa! É rapidinho, só para você não gastar à toa e chegar em casa sem conseguir
+  fazer.
+
+  A receita é bem simples, usa uma panela só.
+
+  Quantas bocas do seu fogão estão funcionando agora?
+
+Dona Maria
+  Ah, moça, só uma boca! E ela funciona bem. Já me fala a lista.
+  ⚙ kitchen_confirm
+Consultora
+  Uma boca dá certinho, essa receita usa uma panela só.
+
+  Mais duas coisinhas, para você não gastar à toa:
+
+  Quanto tempo você tem para cozinhar de uma vez?
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+Dona Maria
+  Ah, tenho só 40 minutos por dia nesta semana. O gás tá no fim, dura mais um dia. A luz
+  aguenta bem e ainda tem espaço na geladeira. Agora me fala logo a lista.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, a luz e a geladeira estão garantidas. E a receita leva uns 30 minutos, então cabe nos
+  seus 40.
+
+  Só o gás me preocupa. Ele dura mais um dia, e o estrogonofe sai de uma vez só, numa panela.
+
+  Você consegue fazer tudo amanhã, de uma vez, enquanto o gás ainda dura?
+
+Dona Maria
+  Dá sim, moça. O gás dura mais um dia, então faço amanhã de uma vez. Agora me fala a lista,
+  tô na fila do caixa.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, amanhã de uma vez.
+
+  Em casa você já tem o frango, a cebola, o alho, a manteiga e o óleo.
+
+  Para comprar:
+  extrato de tomate
+  ketchup
+  mostarda
+  creme de leite (a receita usa 200 g)
+
+  Você me passa o preço e o tamanho que estão na etiqueta de cada um?
+
+  Você tem pimenta-do-reino e páprica doce em casa?
+
+Dona Maria
+  Creme de leite eu sei: caixinha de 200 g, R$ 4,50. Extrato de tomate, ketchup e mostarda eu
+  não tenho na conta de cabeça, mas no mercado costuma ser extrato de 340 g por uns R$ 4,
+  ketchup de 380 g por uns R$ 8 e mostarda de 200 g por uns R$ 5,50. Pimenta-do-reino e
+  páprica doce eu tenho em casa. Agora deixa eu ir pro caixa.
+  ⚙ purchase_quote, pantry_update ×2, recipe_register
+Consultora
+  Anotei tudo. Com os preços que você me deu, fica assim:
+
+  creme de leite 200 g: R$ 4,50
+  extrato de tomate 340 g: R$ 4,00
+  ketchup 380 g: R$ 8,00
+  mostarda 200 g: R$ 5,50
+
+  As compras dão R$ 22,00, e dos seus R$ 80,00 sobram R$ 58,00. Como três desses preços foram
+  de cabeça, o valor pode mudar um pouco no caixa.
+
+  O estrogonofe rende 4 porções, e o custo dos ingredientes sai R$ 3,46 por porção.
+
+  Você quer fazer o estrogonofe de frango?
+
+Dona Maria
+  Quero sim, moça! Pode ser esse mesmo. Tô na fila, então me confirma rapidinho a lista final.
+  ⚙ dish_decide
+Consultora
+  Pronto, estrogonofe de frango no cardápio! A lista final é:
+
+  1 creme de leite de 200 g
+  1 extrato de tomate de 340 g
+  1 ketchup de 380 g
+  1 mostarda de 200 g
+
+  O total fica perto de R$ 22,00, e sobram uns R$ 58,00 dos seus R$ 80,00.
+
+  Pode ir pro caixa! Depois a gente vê o preço de venda.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

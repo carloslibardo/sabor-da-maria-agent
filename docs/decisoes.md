@@ -274,7 +274,8 @@ plantei uma mensagem ruim em 12 conversas, e ela reprovou as 12. Ver [linguagem-
 | `d35d1f6` | 26 de 63 | Primeira com três conversas por cenário e com 7 cenários separados. A linguagem simples reprovou 32 de 42, com o avaliador mais duro que na anterior. Ver [avaliacao.md](avaliacao.md#bateria-de-dezembro) |
 | `0faa0b8` | 10 de 21 | Uma conversa em 21 cenários, depois das boas práticas. Sem a linguagem simples, 20 de 21. Ver [boas-praticas](../evals/results/boas-praticas/LEIA-ME.md) |
 | `945333d` | 12 de 23 | Uma conversa em 23 cenários, com os casos difíceis. Sem a linguagem simples, 16 de 23. Ver [casos-dificeis](../evals/results/casos-dificeis/LEIA-ME.md) |
-| `ed1e05d` | 20 de 25 | Uma conversa em 25 cenários, no código entregue e com a pergunta nova da linguagem simples. Sem ela, 21 de 25. Ver [bateria-final](../evals/results/bateria-final/LEIA-ME.md) |
+| `ed1e05d` | 20 de 25 | Uma conversa em 25 cenários, com a pergunta nova da linguagem simples. Sem ela, 21 de 25. Ver [bateria-final](../evals/results/bateria-final/LEIA-ME.md) |
+| `d8365cf` | 21 de 27 | Uma conversa em 27 cenários, no código entregue. Sem a linguagem simples, 22 de 27. Ver [bateria-no-codigo-final](../evals/results/bateria-no-codigo-final/LEIA-ME.md) |
 
 Baterias interrompidas porque o código mudou no meio não entram na conta. Antes da `cd94701`, decidi publicar o resultado qualquer que fosse.
 
