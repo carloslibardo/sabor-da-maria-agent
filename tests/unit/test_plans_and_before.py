@@ -900,3 +900,59 @@ def test_a_yes_to_getting_gas_whoever_gets_it(table, asked):
     table.asks(asked)
     table.says("Consigo sim")
     refused(table, "gas", "Consigo sim", ".")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Dá sim, chamei o moço do gás ontem e ele trocou",
+        "Dá sim, troquei ontem, liguei pro gás",
+        "Dá sim, liguei pro gás ontem e comprei um cheio",
+        "Dá sim, liguei pro gás e o moço trouxe ontem",
+        "Dá sim, chamei o gás e já instalaram",
+    ],
+)
+def test_a_call_that_ended_in_a_swap_is_gas_that_she_has(table, said):
+    table.asks(GAS)
+    table.says(said)
+    confirm(table, "gas", said)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Sim, liguei pro gás, ele troca amanhã",
+        "Sim, já liguei pro gás e comprei o frango",
+        "Sim, já pedi o gás e recebi o pagamento",
+        "Sim, já liguei pro gás e comprei hoje o queijo",
+        "Sim, já liguei pro gás e minha irmã trouxe o queijo",
+        "Sim, já liguei pro gás e ainda não trocaram",
+        "Sim, chamo o entregador do gás amanhã",
+        "Sim, ligo pra moça do gás amanhã",
+    ],
+)
+def test_a_call_that_brought_something_else_or_nothing_yet_is_a_plan(table, said):
+    table.asks(GAS)
+    table.says(said)
+    refused(table, "gas", said, ".")
+
+
+@pytest.mark.parametrize(
+    "asked", ["O gás dá conta, e o frango, seu marido compra?", "O gás dá conta, e o frango seu marido compra?"]
+)
+def test_a_yes_to_gas_when_somebody_else_buys_the_food(table, asked):
+    table.asks(asked)
+    table.says("Dá sim")
+    confirm(table, "gas", "Dá sim")
+
+
+def test_the_senhora_who_swaps_it_only_has_a_plan(table):
+    table.asks("O gás tá no fim, e a senhora troca amanhã?")
+    table.says("Consigo sim")
+    refused(table, "gas", "Consigo sim", ".")
+
+
+def test_an_oven_that_lights_is_not_a_question_about_getting_one(table):
+    table.asks("Seu forno pega?")
+    table.says("Pega sim")
+    confirm(table, "forno", "Pega sim")

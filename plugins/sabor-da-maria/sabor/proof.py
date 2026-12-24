@@ -189,7 +189,7 @@ _PLAN_FILLER = set(
     " domingo semana vem revenda distribuidora cheio cheia".split()
 )
 _SHOP = r"(?:revenda|distribuidora(?! d[eo] (?!gas\b))|deposito d[eo] gas)"
-_WHO_SELLS = rf"(?:(?:(?:moco|rapaz|homem|cara|pessoal|menino) d[aeo] )?(?:gas|{_SHOP})|dis[kq]\w* gas)"
+_WHO_SELLS = rf"(?:(?:(?:moc[oa]|rapaz|homem|cara|pessoal|menin[oa]|entregador) d[aeo] )?(?:gas|{_SHOP})|dis[kq]\w* gas)"
 _CALLED = r"(?:liguei|ligou|chamei|chamou|mandei|mandou)"
 _GAS_SHOP = re.compile(  # going there or calling: "passo na revenda", "ligo pro gás", "chamo o moço do gás", "mando um zap pra revenda"
     rf"\b(?:(?:passo|passar|vou|ir|dou um pulo) (?:la )?(?:na|no|em) {_SHOP}"
@@ -204,8 +204,12 @@ _AS_USUAL = re.compile(
     r"\b(?:sempre|tod[oa] (?:mes|semana)|(?:mes|semana) que vem|de \w+ em \w+ (?:mes|meses|semanas)|por mes|a cada)\b"
 )
 _ORDERED = re.compile(rf"\b(?:pedi|encomendei|{_CALLED})\b")
+_DONE = (  # with nothing after it, or with the gas: "ele trocou", "comprei um cheio"; not "comprei o frango"
+    r"(?:troquei|trocou|trocaram|trouxe|entregou|comprei|recebi|instalou|instalaram)"
+    r"(?= (?:(?:ontem|hoje|agora|ja|cedo)(?! (?:[oa]s?|uma?) )|(?:(?:[oa]|uma?|outr[oa]) )?(?:gas|botijao|bujao|cheio|cheia|novo|nova|outro))\b| ?$)"
+)
 _DELIVERED = re.compile(
-    r"\b(?:(?:chegou|trouxeram|veio|entregaram)(?! (?:(?:[oa]|uma?) )?(?:errad|vazi)[oa]| e volta)|instalei|ja colocaram(?! n[oa] (?:caminhao|rota|moto|carro))|(?:ta|esta) cheio"
+    rf"\b(?:{_DONE}|(?:chegou|trouxeram|veio|entregaram)(?! (?:(?:[oa]|uma?) )?(?:errad|vazi)[oa]| e volta)|instalei|ja colocaram(?! n[oa] (?:caminhao|rota|moto|carro))|(?:ta|esta) cheio"
     r"|botij\w+ (?:ta|esta) cheia|(?:ta|esta) cheia [oa] botij\w+|(?:tenho|temos)(?: \w+)? reserva|(?:semana|mes) passad[oa])\b"
 )
 # "O frango chega amanhã", "me passa a lista que eu compro": what comes before the verb is not gas. It takes a sign of something else, because
@@ -239,11 +243,12 @@ _GETS_A_FOOD = re.compile(
     r"^ ?(?:(?!(?:outr[oa]|nov[oa]|antes|depois|ate|para|pra|pro|com|sem|se|que|quando|enquanto|e|ou|ele|ela|isso|tempo|dia|cozinhar|fazer|assar)\b)\w+ )"
     rf"{{0,6}}(?:{_A_FOOD}|{_SHOPPING})\b"
 )
+_HER_PEOPLE = r"(?:seu|sua) (?:marido|filh[oa]|irma|irmao|mae|pai|vizinh[oa]|genro|nora|net[oa]|espos[oa]|sobrinh[oa]|cunhad[oa])"
 _A_FOOD_FIRST = re.compile(
-    rf"(?:e )*(?:(?:[oa]s? )?(?:{_A_FOOD}|{_SHOPPING})(?: d[eo] \w+)?|o (?:que (?:falta|faltar)|resto))(?: (?:voce|vc|a senhora))?"
+    rf"(?:e )*(?:(?:[oa]s? )?(?:{_A_FOOD}|{_SHOPPING})(?: d[eo] \w+)?|o (?:que (?:falta|faltar)|resto))(?: (?:voce|vc|a senhora|{_HER_PEOPLE}))?"
 )  # "e o frango você consegue comprar amanhã?"
 _FOOD_AND_THEN_YOU = re.compile(
-    rf"\b(e (?:[oa]s? )?(?:{_A_FOOD}|{_SHOPPING})) e (?=(?:voce|vc|a senhora)\b)"
+    rf"\b(e (?:[oa]s? )?(?:{_A_FOOD}|{_SHOPPING})) e (?=(?:voce|vc|a senhora|{_HER_PEOPLE})\b)"
 )  # "e o frango, você consegue comprar?"
 _ONLY_A_NAME = re.compile(r"(?:[oa] )?\w+(?: d[eo] \w+)?(?: e)*")
 _NOT_WHO = {"eu", "ele", "ela"}  # "o frango ele traz": somebody else is already the one who brings it
@@ -269,7 +274,7 @@ _THAT_SHE_WILL_GET = re.compile(
 )  # "o frango que você vai comprar"
 _ASKS_TO_GET = re.compile(
     rf"\b(?:consegue|conseguiria|pode|poderia|precisa|precisaria|precisar|vai|quer|(?:tem|teria) (?:que|como)|da (?:pra|para)|tempo de)(?: \w+){{0,3}} {_GETTING}\b"
-    r"|\b(?:voce|(?:seu|sua) \w+) (?:ja )?(?:troca|compra|busca|pega)\b(?: la\b)?"
+    rf"|\b(?:voce|a senhora|{_HER_PEOPLE}) (?:ja )?(?:troca|compra|busca|pega)\b(?: la\b)?"
 )
 # Where the object of "comprar" ends: "comprar | até as 18h", "comprar meio quilo | de frango", "trocar o botijão | com o dinheiro".
 _OBJECT_ENDS = re.compile(
