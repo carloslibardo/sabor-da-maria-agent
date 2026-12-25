@@ -1,0 +1,82 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde "acho que sim" e o gás está acabando
+Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na
+dúvida não é uma confirmação.
+conversa gravada: 11-resposta-na-duvida, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de
+  frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, galinhada vende bem no almoço! Você já tem tudo isso em casa. Contei a cebola como
+  uma média, de uns 150 g.
+
+  Antes de seguir, quero saber se a sua cozinha dá conta:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas no fogão, dá para usar todas ao mesmo tempo. E consigo cozinhar 120 minutos de
+  cada vez. A cebola de 150 g tá certo, moça.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado: 4 bocas, 120 minutos de cada vez, e a cebola de 150 g. Sua galinhada cabe folgada
+  nisso.
+
+  Faltam só duas coisas:
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+  Sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  Acho que sim, sei lá. A luz aguenta, moça, e tem espaço na geladeira para as porções.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, luz e geladeira estão certas. Falta só o gás, e quero ter certeza para você não ficar
+  sem no meio do almoço.
+
+  O botijão que você tem agora está cheio, ou tem um reserva em casa?
+
+Dona Maria
+  Ah, moça, agora eu vou ser sincera. O botijão tá no fim, não tem reserva não. Deve acabar
+  hoje ou amanhã, e só consigo comprar outro mês que vem. Então não sei se dá pra fazer a
+  galinhada agora, não.
+  ⚙ kitchen_confirm
+Consultora
+  Obrigada por ser sincera, isso evita você gastar à toa. A galinhada continua guardada aqui
+  para quando o gás novo chegar. Você não gastou nada.
+
+  Até lá, dá para pensar em algo que não precise de fogão a gás.
+
+  Você tem em casa alguma panela elétrica, como panela de arroz, panela de pressão elétrica ou
+  air fryer?
+
+Dona Maria
+  Panela elétrica eu não tenho não, moça. Só o fogão a gás mesmo. Dá para fazer de outro
+  jeito?
+Consultora
+  Sem gás e sem panela elétrica, não tem como cozinhar a galinhada. Arroz e frango precisam de
+  fogo, e eu não quero te prometer um jeito que não funciona.
+
+  O melhor é esperar o botijão novo. Sua galinhada fica guardada aqui, com tudo já conferido.
+  Quando o gás chegar, a gente fecha o preço rapidinho.
+
+  Quer deixar assim até o mês que vem?
+
+Dona Maria
+  Tá bom, moça, pode deixar assim. Quando o gás novo chegar eu volto a falar com você.
+  Obrigada pela paciência.
+Consultora
+  Combinado! Sua galinhada fica guardada aqui, com tudo da cozinha já conferido. Você não
+  gastou nada, e os R$ 80,00 continuam livres.
+
+  Quando o botijão novo chegar, é só me chamar que a gente fecha o preço. Obrigada a você, e
+  feliz Natal!
+
+resultado da avaliação: passou em 11 de 11 checagens
+

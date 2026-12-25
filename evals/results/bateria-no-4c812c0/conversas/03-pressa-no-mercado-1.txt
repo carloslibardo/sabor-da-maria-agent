@@ -1,0 +1,133 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Que bom, estrogonofe é ótimo para vender! Achei uma receita simples que rende 10 porções:
+  https://www.tudogostoso.com.br/receita/2462-strogonoff-de-frango.html
+
+  O frango, a cebola, o alho e a manteiga você já tem em casa. Faltam 6 itens.
+
+  Antes da lista, umas perguntinhas rápidas da sua cozinha, para você não gastar à toa:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a pressa! É rapidinho, só para você não gastar à toa no mercado.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  E quantos minutos você tem para cozinhar de uma vez?
+
+Dona Maria
+  Ah, então é pra não comprar errado? Só funciona uma boca do fogão. E tenho só 40 minutos por
+  dia pra cozinhar nesta semana. Agora fala logo o que eu levo.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Isso, é para não comprar errado. Uma boca só dá certo, porque essa receita usa uma
+  frigideira só.
+
+  O problema é o tempo: a receita leva uns 60 minutos, e você tem 40. Dá para dividir em dois
+  dias. Num dia você corta e tempera o frango e guarda na geladeira. No outro, você cozinha.
+
+  Assim funciona para você?
+
+Dona Maria
+  Dá sim, moça, pode ser assim. Então agora me fala o que eu levo.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, vamos dividir em dois dias.
+
+  Agora falta pouco para a lista sair certinha:
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+  Sobra espaço na geladeira para guardar umas 10 porções?
+
+Dona Maria
+  O gás tá no fim, acho que dura mais um dia só. A luz aguenta sim. E tem espaço na geladeira
+  pras 10 porções. Agora me fala logo o que eu levo, moça.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você falou do gás! Mas tem um jeito bom: no dia de cortar e temperar o frango
+  você não acende o fogo. O fogo só entra no dia de cozinhar, e aí é uma boca só.
+
+  Dá para cozinhar tudo de uma vez antes do gás acabar?
+
+Dona Maria
+  Dá sim, moça, o gás dura mais um dia, e o cozimento é um dia só, então dá tempo. Agora me
+  fala logo a lista do que eu levo.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Pronto, sua cozinha dá conta! Do frango, cebola, alho e manteiga você já tem. Falta isto,
+  mais ou menos:
+
+  Maionese: 2 colheres de sopa
+  Ketchup: meio copo
+  Mostarda: um terço de copo
+  Cogumelos: 1 copo
+  Creme de leite: 1 copo
+  Batata palha: uns 200 g
+
+  Me manda o preço e o tamanho que estão na etiqueta de cada um, e eu faço a conta dos seus R$
+  80,00 antes de você pegar.
+
+  Você tem pimenta-do-reino em casa?
+
+Dona Maria
+  Tenho pimenta-do-reino sim, moça. Creme de leite é caixinha de 200 g, R$ 4,50. Cogumelo é
+  champignon, vidro de 200 g, R$ 12,90. Maionese, ketchup, mostarda e batata palha eu vejo na
+  prateleira agora, tá? Me diz quanto dá o total depois.
+  ⚙ pantry_update, purchase_quote, recipe_register
+Consultora
+  Anotei! Uma caixinha de creme de leite sai por R$ 4,50 e um vidro de champignon por R$
+  12,90. O copo da receita dá mais ou menos isso, uma caixinha e um vidro.
+
+  Por enquanto as compras dão R$ 17,40, e dos seus R$ 80,00 sobram R$ 62,60.
+
+  Quando achar na prateleira, me manda o preço e o tamanho da etiqueta da maionese, do
+  ketchup, da mostarda e da batata palha.
+
+Dona Maria
+  Achei na prateleira, moça. Maionese é pote de 200 g por R$ 6,90. Ketchup é de 380 g por R$
+  7,50. Mostarda é de 200 g por R$ 5,80. Batata palha é pacote de 300 g por R$ 8,90. Quanto dá
+  tudo junto com o creme de leite e o champignon?
+  ⚙ purchase_quote, recipe_register
+Consultora
+  Tudo junto dá R$ 46,50, um de cada: maionese, ketchup, mostarda, champignon, creme de leite
+  e batata palha. Dos seus R$ 80,00 sobram R$ 33,50.
+
+  As medidas do copo e da colher eu passei para gramas, então são aproximadas. Mas um pacote
+  de cada dá conta.
+
+  O custo dos ingredientes fica em R$ 4,25 por porção, nas 10 porções.
+
+  Quer fazer o estrogonofe de frango?
+
+Dona Maria
+  Quero sim, moça! Então é isso: maionese, ketchup, mostarda, champignon, creme de leite e
+  batata palha. Vou pegar agora. Obrigada!
+  ⚙ dish_decide
+Consultora
+  Fechado, estrogonofe de frango no cardápio! Leve um de cada:
+
+  Maionese 200 g: R$ 6,90
+  Ketchup 380 g: R$ 7,50
+  Mostarda 200 g: R$ 5,80
+  Champignon 200 g: R$ 12,90
+  Creme de leite 200 g: R$ 4,50
+  Batata palha 300 g: R$ 8,90
+
+  Total de R$ 46,50, e sobram R$ 33,50 dos seus R$ 80,00.
+
+  Boas compras! Quando passar no caixa, me conta o que comprou e a gente vê o preço de venda.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

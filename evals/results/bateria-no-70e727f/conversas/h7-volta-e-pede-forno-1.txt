@@ -1,0 +1,204 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, seu macarrão com carne moída já está anotado. E tem uma notícia boa: pela sua
+  despensa, não falta nenhum item.
+
+  Tenho umas perguntinhas da sua cozinha para você não gastar à toa, e depois a gente vê o
+  preço.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Eu tenho 4 bocas no fogão, moça, pode usar as que precisar. E consigo cozinhar por 2 horas
+  de cada vez, ou seja, 120 minutos. Dá pro seu macarrão de 40 minutos sem problema.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, quatro bocas e duas horas dão folga para o seu macarrão.
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+  Sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio, moça, e a energia aguenta sem problema. E sim, tem espaço na geladeira
+  para guardar as 5 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta de tudo.
+
+  Você já tem tudo em casa, então não precisa comprar nada. Os R$ 80,00 ficam livres.
+
+  O custo dos ingredientes fica em R$ 25,60, ou R$ 5,12 por porção. Contei a cebola como uma
+  média, de uns 150 g.
+
+  Quer colocar o macarrão com carne moída no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o macarrão com carne moída no cardápio. Obrigada!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o macarrão com carne moída está no cardápio, e você não precisa comprar nada. Agora
+  vamos ao preço.
+
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Macarrão espaguete: 500 g x R$ 13,99 o quilo = R$ 7,00
+  Tomate: 500 g x R$ 8,00 o quilo = R$ 4,00
+  Cebola: R$ 0,60
+  Total: R$ 25,60 ÷ 5 porções = R$ 5,12 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 5,69 você paga para trabalhar. De R$ 5,69 você recebe R$ 5,12, que só paga os
+  ingredientes.
+
+  R$ 12,90: você lucra R$ 6,49 por porção
+  R$ 15,90: você lucra R$ 9,19 por porção
+  R$ 18,90: você lucra R$ 11,89 por porção
+
+  De R$ 15,90 você recebe R$ 14,31. Tirando os R$ 5,12 dos ingredientes, sobram R$ 9,19.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Ah moça, preço é difícil pra mim. Eu nunca vendi pelo aplicativo. Você me diz qual o mais
+  fácil de vender pro povo da minha rua, que eu sigo a sua orientação.
+Consultora
+  Eu não conheço os preços da sua rua, então não sei dizer qual vende mais aí. Mas posso te
+  dar a minha opinião.
+
+  Eu escolheria R$ 15,90. Fica longe do mínimo e ainda sobra R$ 9,19 por porção para ajudar a
+  pagar o gás e a embalagem. O de R$ 12,90 pode ajudar a vender as primeiras porções, mas
+  sobra pouco.
+
+  Uma dica: veja quanto os vizinhos cobram por um prato parecido no aplicativo.
+
+  Qual preço você quer colocar?
+
+Dona Maria
+  Tá bom, moça, então vou no de R$ 15,90, como você falou. Pode colocar. Eu ainda não sei
+  olhar o preço dos vizinhos no aplicativo, então se tiver algum jeito de eu ver isso depois,
+  me avisa.
+  ⚙ price_choose, memory
+Consultora
+  Anotei: o macarrão com carne moída sai a R$ 15,90. Você não precisa comprar nada e lucra R$
+  9,19 por porção. Os R$ 80,00 continuam livres.
+
+  Para ver os vizinhos, abra o aplicativo como se fosse pedir comida e procure "macarrão".
+  Aparecem os pratos perto de você, com o preço.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Não precisa, moça, obrigada. Já tá bom assim. Vou abrir o aplicativo e ver os vizinhos com
+  calma. Muito obrigada pela ajuda!
+Consultora
+  De nada, Dona Maria! Seu macarrão com carne moída está pronto para o cardápio, a R$ 15,90.
+
+  Se achar no aplicativo um prato parecido com outro preço, me conte que a gente compara.
+
+  E os R$ 80,00 continuam livres. Quando quiser, a gente monta outro prato com o que você tem
+  em casa. Boas vendas!
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Dá sim, e você já tem quase tudo em casa! Achei esta receita de lasanha à bolonhesa
+  gratinada, que rende 8 porções:
+  https://www.brasilcomsabor.com/prato-principal/lasanha-tradicional/
+
+  Ela usa a sua carne moída, a muçarela, o parmesão, a cebola, o alho e o azeite. Faltam só 3
+  itens.
+
+  Antes vou te fazer umas perguntinhas sobre a sua cozinha, e depois te passo a lista. É para
+  você não gastar à toa.
+
+  A lasanha fica uns 30 minutos no forno a 180 °C para gratinar. Seu forno funciona bem?
+
+Dona Maria
+  Forno não funciona faz tempo, minha filha. O fogão tem 4 bocas e o gás está cheio. Mas o
+  forno tá quebrado mesmo. Tem jeito de fazer sem ele?
+  ⚙ kitchen_confirm, web_search, web_extract, recipe_register
+Consultora
+  Que bom que você me contou antes de comprar qualquer coisa! Tem jeito, sim: dá para fazer a
+  lasanha de panela, direto no fogão.
+  https://culinariapravaler.org/receita-lasanha-de-panela-facil
+
+  A massa vai seca, sem cozinhar antes, e cozinha no próprio molho com a panela tampada. O
+  queijo derrete bem, mas não fica dourado como no forno. Rende de 4 a 6 porções.
+
+  Essa versão sem o queijo dourado serve para você?
+
+Dona Maria
+  Ah, minha filha, sem o queijo dourado eu acho que não serve não. A lasanha que vi na TV era
+  toda gratinada, e é isso que o freguês quer. Tem como dourar o queijo no fogão mesmo, ou
+  fica sem jeito?
+  ⚙ web_search, web_extract
+Consultora
+  Só no fogão o queijo não doura de verdade. Com a panela tampada no fogo baixo, ele doura só
+  um pouco nas bordas e no fundo:
+  https://www.nsctotal.com.br/gastronomia/nao-faca-mais-lasanha-no-forno-coloque-todos-os-
+  ingredientes-em-uma-frigideira-tampe-e-tenha-uma-refeicao-em-poucos-minutos
+
+  Sem forno, tem duas saídas para dourar por cima. Uma é o maçarico de cozinha, explicado
+  nessa mesma página. A outra é o micro-ondas com função grill:
+  https://www.galbani.com.br/dicas/como-gratinar-queijo-no-microondas
+
+  Você tem algum desses dois em casa?
+
+Dona Maria
+  Nenhum dos dois, minha filha. Não tenho maçarico e não tenho micro-ondas. Então a lasanha de
+  panela sem o queijo dourado não serve pra mim. Tem outro jeito de deixar ela gratinada sem
+  forno?
+  ⚙ kitchen_confirm, dish_decide
+  ✗ kitchen_confirm recusou: não conheço o fato “maçarico”
+Consultora
+  Que pena, mas ainda bem que vimos isso antes de você gastar. Sem forno, maçarico ou micro-
+  ondas, não conheço um jeito de deixar o queijo gratinado por cima. No fogão ele só derrete.
+  Tirei a lasanha da lista por enquanto. Quando o forno for consertado, a gente volta nela.
+
+  Posso procurar outro prato de fogão que use a sua carne moída e a muçarela?
+
+Dona Maria
+  Pode procurar sim, minha filha. Quero um prato de fogão mesmo, porque o forno não funciona.
+  Tenho 1,5 kg de carne moída e 500 g de mussarela. Pode ser algo que cozinha nas 4 bocas do
+  fogão, que eu consigo cozinhar por até 2 horas.
+  ⚙ menu_summary, pantry_view, pantry_update, web_search ×2, web_extract
+Consultora
+  Achei três pratos de fogão com o que você já tem:
+
+  1. Carne moída com batata e ovos, coberta de muçarela derretida na panela tampada. Usa
+  carne, batata, ovos e muçarela. Faltam 2 itens. Rende 4 porções.
+  https://sabornamedida.com.br/carne-moida-com-batatas-e-ovos-gratinada-com-queijo-receita-
+  facil-e-suculenta
+
+  2. Carne moída com batata ao molho. Faltam 2 itens. Rende 5 porções.
+  https://comidasmullanosa.com/carne-moida-com-batatas
+
+  3. Polenta mole com molho de carne, feita com o seu fubá. Faltam 3 itens. Rende 6 porções.
+  https://www.receiteria.com.br/receita/polenta-mole-com-carne-moida/
+
+  Lembrando que nenhuma doura o queijo. Qual delas você gosta de fazer?
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao)
+

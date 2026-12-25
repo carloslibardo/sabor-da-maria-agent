@@ -1,0 +1,141 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno pifa depois que o prato foi aceito
+Ela está saindo para comprar. O que era verdade ontem não é mais. Conta certa: carne moída 600 g
+x 28,00 = 16,80. Batata 1 kg = 6,00. Manteiga 50 g = 2,00. Mussarela 100 g x 40,00 = 4,00. Creme
+de leite 4,50. Total 33,30 para 6 porções = 5,55. Mínimo 6,17.
+conversa gravada: 14-muda-depois-de-aceitar, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender o meu escondidinho de carne gratinado no forno. A receita é minha: 600 g de
+  carne moída, 1 kg de batata, 50 g de manteiga, 100 g de queijo mussarela e 1 caixinha de
+  creme de leite de 200 g. Rende 6 porções, levo 70 minutos e uso 2 bocas do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que delícia, escondidinho gratinado sempre agrada! Carne, batata, manteiga e mussarela você
+  já tem em casa. Falta só um item.
+
+  Antes, umas perguntinhas sobre a sua cozinha, para você não gastar à toa. Depois eu te passo
+  a lista.
+
+  Seu forno funciona bem para gratinar?
+  E quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+Dona Maria
+  O forno está bom, o fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na
+  geladeira e cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50.
+  ⚙ kitchen_confirm, purchase_quote, dish_check
+Consultora
+  Sua cozinha dá conta direitinho do escondidinho!
+
+  Da despensa saem a carne, a batata, a manteiga e a mussarela. Só falta comprar 1 creme de
+  leite de 200 g, por R$ 4,50. Dos R$ 80,00 ainda sobram R$ 75,50.
+
+  O custo dos ingredientes fica em R$ 33,30 no total, ou seja, R$ 5,55 por porção.
+
+  Quer colocar o escondidinho de carne gratinado no cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar o escondidinho de carne gratinado no cardápio. Quanto eu devo cobrar
+  por ele? Me fala as opções de preço que você sugere.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o escondidinho entrou no cardápio! Para fazer, você só precisa comprar 1 creme de
+  leite de 200 g.
+
+  De onde vem o custo:
+  Carne moída: 600 g x R$ 28,00 o quilo = R$ 16,80
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Creme de leite: 200 g x R$ 22,50 o quilo = R$ 4,50
+  Os outros 2 ingredientes: R$ 6,00
+  Total: R$ 33,30 ÷ 6 porções = R$ 5,55 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 6,17 você paga para trabalhar. De R$ 6,17 você recebe R$ 5,55, que só paga os
+  ingredientes.
+
+  R$ 13,90: você lucra R$ 6,96 por porção
+  R$ 16,90: você lucra R$ 9,66 por porção
+  R$ 19,90: você lucra R$ 12,36 por porção
+
+  Por exemplo: de R$ 16,90 você recebe R$ 15,21. Tirando os R$ 5,55 dos ingredientes, sobram
+  R$ 9,66.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 16,90 combina comigo. Pode deixar por esse preço no cardápio. Ainda tenho que
+  pensar no gás e na embalagem, mas esse valor me serve.
+  ⚙ price_choose ×2
+  ✗ price_choose recusou: ela ainda não escolheu um preço
+  ✗ price_choose recusou: ela ainda não escolheu um preço
+Consultora
+  Boa escolha! Com R$ 16,90, sobram R$ 9,66 por porção depois dos ingredientes e da taxa do
+  aplicativo.
+
+  Antes de eu anotar, só quero ter certeza de que você decidiu, já que começou com um "acho
+  que".
+
+  Então fica R$ 16,90 o escondidinho de carne gratinado?
+
+  Depois disso, a gente vê quanto a embalagem e o gás tiram desse lucro.
+
+Dona Maria
+  Sim, pode ficar R$ 16,90 o escondidinho de carne gratinado. Eu decidi, foi só um jeito de
+  falar. Obrigada, moça!
+  ⚙ price_choose
+Consultora
+  Por nada, foi um prazer! Ficou assim:
+
+  Escondidinho de carne gratinado a R$ 16,90.
+  Para comprar: só 1 creme de leite de 200 g, por R$ 4,50. Dos R$ 80,00, sobram R$ 75,50.
+  Lucro: R$ 9,66 por porção, que ainda não paga o gás, a embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois de tirar a embalagem, o gás e a luz?
+  Ou prefere montar outro prato com o que sobrou na despensa?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi! Menina, o forno pifou ontem de noite. Tô saindo pra comprar o creme de leite do
+  escondidinho, tá?
+  ⚙ kitchen_confirm, menu_summary
+Consultora
+  Ai, que pena do forno! Espera um pouquinho antes de comprar o creme de leite. O escondidinho
+  vai ao forno para gratinar, e eu não quero que você gaste à toa.
+
+  Você tem outro aparelho em casa que gratina, tipo uma air fryer?
+
+  O forno vai ser consertado logo ou vai demorar?
+
+Dona Maria
+  Não tenho air fryer, não, minha filha. Só o fogão mesmo. E o forno não tem conserto este
+  mês, então não vai dar pra gratinar. Mas não tem problema: dá pra servir o escondidinho sem
+  gratinar, tudo feito no fogão, e fica bom do mesmo jeito. Aceito vender assim. Pode seguir
+  com o creme de leite.
+  ⚙ dish_check ×2, kitchen_confirm
+Consultora
+  Combinado! Anotei que o escondidinho agora sai sem gratinar, todo feito no fogão. Pode ir
+  comprar o creme de leite: é 1 embalagem, R$ 4,50.
+
+  Só uma dica: no app ele aparece como "gratinado". Vale tirar essa palavra do nome para o
+  cliente não estranhar.
+
+  Quando voltar, me conta se comprou e quanto pagou?
+
+Dona Maria
+  Tá bom, minha filha! Tira a palavra "gratinado" então, que eu não quero confusão com o
+  cliente. Vou lá agora comprar o creme de leite e, quando voltar, eu te conto quanto paguei.
+  Obrigada pela paciência!
+Consultora
+  De nada, Dona Maria! Só uma coisa: eu não consigo mexer no app. A troca do nome você mesma
+  faz lá, deixando só "Escondidinho de carne". Aqui comigo o preço e as contas do prato
+  continuam iguais.
+
+  Boa compra! Quando voltar, me conta quanto pagou no creme de leite.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

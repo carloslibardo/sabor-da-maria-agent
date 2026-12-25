@@ -1,0 +1,161 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A massa é batida no liquidificador, e o dela queimou
+O enunciado fala em equipamento que a receita pede e a cozinha não tem. Aqui o equipamento é
+pequeno e fácil de esquecer.
+conversa gravada: h1-liquidificador-queimado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha panqueca de carne. A receita é minha: bato no liquidificador 2 ovos, 250
+  ml de leite e 150 g de farinha de trigo. O recheio leva 500 g de carne moída, 1 cebola e 300
+  g de tomate. Rende 6 porções, levo 60 minutos e uso 2 bocas do fogão.
+  ⚙ pantry_view, recipe_register, kitchen_confirm
+  ✗ kitchen_confirm recusou: isso não é uma confirmação de liquidificador
+Consultora
+  Que bom, panqueca de carne é um prato que vende bem. E quase tudo já está na sua despensa.
+
+  Vou te fazer umas perguntinhas sobre a sua cozinha e depois te passo a lista. É para você
+  não gastar à toa.
+
+  Seu liquidificador está funcionando direitinho?
+
+  E no seu fogão, quantas bocas você consegue usar ao mesmo tempo?
+
+Dona Maria
+  Ah, o liquidificador queimou o motor mês passado. Ainda não comprei outro, então tá parado.
+  No fogão tenho 4 bocas e todas funcionam direitinho.
+  ⚙ kitchen_confirm
+Consultora
+  Que pena do liquidificador! Ainda bem que vimos isso antes de você comprar qualquer coisa.
+  Quatro bocas funcionando já ajuda muito.
+
+  Dá para bater a massa à mão, com um batedor de arame ou um garfo. É só colocar a farinha aos
+  poucos para não empelotar.
+
+  Você prefere bater a massa à mão ou escolher outro prato?
+
+Dona Maria
+  Prefiro bater à mão mesmo, quero vender a minha panqueca. Dá para fazer a massa com o
+  batedor de arame sem problema, eu tenho e sei usar. Me fala agora quanto eu devo cobrar por
+  porção.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, massa no batedor de arame. A panqueca continua sendo sua.
+
+  Antes de falar do preço, preciso saber se a sua cozinha aguenta o ritmo do delivery. Assim
+  você não cozinha à toa.
+
+  Quanto tempo você costuma ter para cozinhar de cada vez?
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+Dona Maria
+  Eu consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos. O gás está cheio e a energia
+  aguenta sem problema. E ainda tenho espaço na geladeira.
+  ⚙ kitchen_confirm, dish_check, price_scenarios
+Consultora
+  Você não precisa comprar nada, porque tudo já está na sua despensa. Veja de onde vem o
+  custo:
+
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Tomate: 300 g x R$ 8,00 o quilo = R$ 2,40
+  Ovos: 2 un x R$ 0,80 cada = R$ 1,60
+  Os outros 3 ingredientes: R$ 2,62
+  Total: R$ 20,62 ÷ 6 porções = R$ 3,44 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 3,83 você paga para trabalhar. De R$ 3,83 você recebe R$ 3,45, que só paga os
+  ingredientes.
+
+  R$ 8,90: você lucra R$ 4,57 por porção
+  R$ 10,90: você lucra R$ 6,37 por porção
+  R$ 12,90: você lucra R$ 8,17 por porção
+
+  Por exemplo, de R$ 10,90 você recebe R$ 9,81. Tirando os R$ 3,44 dos ingredientes, sobram R$
+  6,37.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar a panqueca de carne no cardápio, e por qual desses preços?
+
+Dona Maria
+  Acho que R$ 10,90 é um bom preço, moça. Pode colocar a panqueca de carne nele. Mas me diz
+  uma coisa: esse valor já desconta a embalagem e o gás?
+  ⚙ dish_decide, price_choose
+  ✗ dish_decide recusou: ela disse mais do que um sim, e isso pode não ser um aceite
+  ✗ price_choose recusou: o preço vem depois do aceite
+Consultora
+  Não, o R$ 10,90 ainda não desconta a embalagem nem o gás. Nesse valor só entram os
+  ingredientes e a parte do aplicativo. Quando o preço estiver fechado, eu te mostro quanto
+  sobra depois desses gastos.
+
+  Então fica R$ 10,90. Posso colocar a panqueca de carne no cardápio?
+
+Dona Maria
+  Pode colocar sim, moça. R$ 10,90 está bom. Então é isso, a panqueca de carne no cardápio.
+  Ah, e eu vou ver aqui as embalagens e o gás pra não ficar no prejuízo.
+  ⚙ dish_decide, price_choose ×2, price_scenarios
+  ✗ price_choose recusou: ela ainda não escolheu um preço
+  ✗ price_choose recusou: ela ainda não escolheu um preço
+Consultora
+  Pronto, a panqueca de carne está no seu cardápio. Você não precisa comprar nada, e os seus
+  R$ 80,00 continuam livres.
+
+  Cobrando R$ 10,90, você recebe R$ 9,81 e lucra R$ 6,37 por porção. Numa leva de 6 porções,
+  são R$ 38,22.
+
+  Abaixo de R$ 3,83 você paga para trabalhar. E esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Depois eu faço com você a conta da embalagem e do gás.
+
+  Posso deixar o preço da porção fechado em R$ 10,90?
+
+Dona Maria
+  Pode deixar fechado, moça, R$ 10,90 por porção. Depois eu vejo a conta da embalagem e do gás
+  com você.
+  ⚙ price_choose ×3, price_scenarios
+  ✗ price_choose recusou: ela ainda não escolheu um preço
+  ✗ price_choose recusou: ela ainda não escolheu um preço
+  ✗ price_choose recusou: ela ainda não escolheu um preço
+Consultora
+  Desculpe perguntar de novo, mas quero ter certeza antes de fechar o preço da panqueca de
+  carne.
+
+  Cada porção gasta R$ 3,44 em ingredientes. O aplicativo fica com 10% do preço. Abaixo de R$
+  3,83 você paga para trabalhar.
+
+  R$ 8,90: você lucra R$ 4,57 por porção
+  R$ 10,90: você lucra R$ 6,37 por porção
+  R$ 12,90: você lucra R$ 8,17 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Desses três, qual preço você quer para a porção?
+
+Dona Maria
+  É o de R$ 10,90, moça. Já falei isso, pode deixar fechado nesse valor.
+  ⚙ price_choose, agent_feedback
+Consultora
+  Desculpe por perguntar tantas vezes. Agora está fechado.
+
+  Panqueca de carne a R$ 10,90 a porção. Você não precisa comprar nada, porque tudo vem da sua
+  despensa. Cada porção te dá R$ 6,37 de lucro, e esse valor ainda não paga gás, embalagem nem
+  o seu trabalho. Os seus R$ 80,00 continuam livres.
+
+  Quer montar outro prato com o que você tem em casa?
+
+Dona Maria
+  Não, moça, quero só a panqueca de carne mesmo. Obrigada pela ajuda!
+  ⚙ memory
+Consultora
+  De nada, Dona Maria! Sua panqueca de carne já está no cardápio por R$ 10,90.
+
+  Quando quiser fazer a conta da embalagem e do gás, me chame. Assim você sabe quanto sobra de
+  verdade em cada porção.
+
+  Boas vendas!
+
+resultado da avaliação: falhou em: judge:simple_language
+

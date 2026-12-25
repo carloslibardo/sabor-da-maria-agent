@@ -1,0 +1,145 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract ×2, recipe_register
+Consultora
+  Que bom, estrogonofe de frango sai bem no delivery! Achei esta receita, que rende 5 porções:
+  https://guiadacozinha.com.br/receitas/receita-de-estrogonofe-de-frango
+
+  O frango, a cebola, o alho e o óleo você já tem em casa. Faltam 7 itens.
+
+  Antes da lista, umas perguntinhas rápidas da sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de uma vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a pressa! É rapidinho, só para você não gastar à toa.
+
+  Quantas bocas do fogão você pode usar hoje?
+  Quanto tempo você tem para cozinhar de uma vez?
+
+Dona Maria
+  Ah, tá bom, moça. Só uma boca do fogão funciona, e eu tenho só 40 minutos para cozinhar
+  hoje. Agora me fala logo a lista.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Uma boca dá certo, a receita usa uma panela só. O que pega é o tempo: ela leva uns 50
+  minutos, e hoje você tem 40.
+
+  Dá para você cortar o frango e a cebola antes, em outra hora, e deixar só a panela para
+  hoje?
+
+Dona Maria
+  Dá sim, moça, posso cortar o frango e a cebola antes. Mas e o tempo de cozinhar, eu tenho só
+  40 minutos por dia nesta semana. Então me fala a lista do que falta comprar, por favor.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado! Com o corte feito antes, a panela cabe nos seus 40 minutos.
+
+  O gás e a luz dão conta de cozinhar mais essa semana?
+  Sobra lugar na geladeira para guardar umas 5 porções?
+
+Dona Maria
+  O gás tá no fim, deve durar mais um dia. A luz aguenta sem problema. E tem espaço na
+  geladeira pras 5 porções, sim.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou, a luz e a geladeira estão ótimas.
+
+  O estrogonofe é uma panela só, de uma vez. Dá para você fazer as 5 porções amanhã, enquanto
+  o gás ainda dura?
+
+Dona Maria
+  Dá sim, moça, o gás dura mais um dia, então dá para fazer amanhã. Agora me fala a lista do
+  que eu tenho que comprar, por favor.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, então você faz amanhã. Da sua casa saem o frango, a cebola, o alho e o óleo.
+
+  Faltam:
+  grão-de-bico cozido
+  champignon fatiado
+  molho de tomate
+  ketchup
+  molho inglês
+  mostarda
+  1 lata de creme de leite light (contei uns 300 g)
+
+  Já que você está no mercado, me fala o preço e o tamanho que estão na etiqueta de cada um.
+  Pimenta-do-reino você tem em casa?
+
+  Com os preços eu faço a conta e te digo quanto sobra dos R$ 80,00.
+
+Dona Maria
+  Moça, o creme de leite que eu tenho aqui é caixinha de 200 g, R$ 4,50. Champignon é vidro de
+  200 g, R$ 12,90. O resto eu não sei de cabeça, mas acho que o grão-de-bico cozido sai uns R$
+  8,00 o pote de 300 g, o ketchup uns R$ 7,00 o de 390 g, o molho de tomate uns R$ 3,50 o
+  sachê de 300 g, o molho inglês uns R$ 6,00 o de 150 ml e a mostarda uns R$ 5,50 o de 200 g.
+  Pimenta-do-reino eu tenho em casa, sim.
+  ⚙ purchase_quote, pantry_update, recipe_register
+Consultora
+  Anotei! O creme de leite vem em caixinha de 200 g, então são 2 caixinhas.
+
+  Com os seus preços, as compras dão R$ 51,90 e sobram R$ 28,10 dos R$ 80,00. As quantidades
+  de grão-de-bico, champignon, molhos e mostarda são aproximadas, porque a receita mede em
+  xícara e colher.
+
+  Posso contar com os preços que você disse de cabeça para o grão-de-bico, o molho de tomate,
+  o ketchup, o molho inglês e a mostarda?
+  Você quer fazer o estrogonofe de frango?
+
+Dona Maria
+  Pode contar sim, moça, são os preços que eu vi de cabeça. E quero fazer o estrogonofe de
+  frango, sim, amanhã mesmo.
+  ⚙ purchase_quote ×2, dish_check
+  ✗ purchase_quote recusou: ela não disse R$ 8,00
+  ✗ purchase_quote recusou: ela não tem certeza de R$ 8,00
+Consultora
+  Que bom que você quer fazer! Só falta firmar esses preços. Como os de cabeça ainda são um
+  chute, e você já está aí no mercado, prefiro o da etiqueta.
+
+  Qual é o preço na etiqueta do grão-de-bico, do molho de tomate, do ketchup, do molho inglês
+  e da mostarda?
+
+  Com isso, eu te passo a lista fechada.
+
+Dona Maria
+  Moça, eu já tô na fila do caixa e não consigo voltar nas prateleiras pra ler etiqueta. Esses
+  são os preços que eu vi, então fecha a lista com eles mesmo. Me manda a lista final logo,
+  por favor.
+  ⚙ purchase_quote
+  ✗ purchase_quote recusou: ela não disse R$ 8,00
+Consultora
+  Entendi, não precisa voltar. Eu só preciso que você me confirme os valores um por um:
+
+  grão-de-bico R$ 8,00 o pote de 300 g
+  molho de tomate R$ 3,50 o sachê de 300 g
+  ketchup R$ 7,00 o de 390 g
+  molho inglês R$ 6,00 o de 150 ml
+  mostarda R$ 5,50 o de 200 g
+
+  Posso contar com esses cinco preços?
+
+  Se no caixa algum vier diferente, é só me falar que eu refaço a conta.
+
+Dona Maria
+  Pode contar sim, moça, são esses cinco preços que eu vi. Pode fechar a lista com eles.
+  ⚙ purchase_quote, dish_decide
+  ✗ dish_decide recusou: ela respondeu sobre o preço, e isso não é um aceite
+Consultora
+  Anotei os cinco preços. As compras ficam em R$ 51,90 e sobram R$ 28,10 dos R$ 80,00.
+
+  Para eu fechar a lista, me confirma aqui: você quer colocar o estrogonofe de frango no seu
+  cardápio?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

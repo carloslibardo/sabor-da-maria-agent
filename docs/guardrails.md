@@ -118,6 +118,12 @@ Cada um tem um teste que falhava antes da correção. O relato completo está em
 | Gás que dura um dia valia como gás que dá conta | Na bateria de dezembro, "Tá bom, amanhã cedo eu frito. O gás dura esse dia" gravou o gás como "sim" | "Dura esse dia", "dura até amanhã" e "dura pouco" recusam o sim. Continuam valendo para combinar um contorno, como cozinhar tudo de uma vez |
 | Pergunta dela valia como resposta | "Tenho que ter forno?" confirmava o forno | Pergunta não confirma. "Tenho forno sim, serve?" continua valendo, porque ela afirma antes de perguntar |
 | O aviso de valor não lia todo jeito de escrever dinheiro | "Vinte e cinco reais e dez centavos", "25 reais e 10 centavos" e o fim de "R$ 10 a 12" escapavam. E a conta "R$ 3,49 ÷ 0,90" ganhava aviso à toa | Esses valores são conferidos. O 0,90 logo depois do sinal da conta é a parte dela depois da taxa, e não dinheiro |
+| Comentário ao lado do sim valia como recusa | "Coloca a R$ 20,90, moça. Não quero trabalhar de graça" não era aceito | O comentário sai da leitura só quando fecha a oração, e a segunda leitura confere o sim. [Decisão 27](decisoes.md#27-os-últimos-ajustes-depois-de-ler-cada-falha) |
+| Preço sozinho não aceitava o prato | "14,90", depois de "por qual desses preços você quer colocar?", era recusado | Vale quando é um dos preços que ela viu e não há mais nada na fala |
+| As bocas que o prato usa viravam o limite do fogão | "Posso usar as 4 bocas ao mesmo tempo, então as 2 da panqueca cabem" recusava o 4, e a recusa derrubava também o liquidificador quebrado dito na mesma fala | Grava 4. Se ela corrigir depois, vale o número menor. A recusa agora diz qual fato foi recusado e que nada da chamada foi guardado |
+| O fogão ficava com menos bocas do que tem | "As duas eu consigo usar, o fogão tem 4 e todas funcionam" recusava o 4, e o agente gravava 2 | Grava o fogão inteiro quando ela diz que todas funcionam |
+| Cenoura solta contava como outro item | A receita pede "cenoura ralada", ela leva uma de 150 g por peso, e a segunda leitura não aceitava. O agente repetia a pergunta | Preparo feito em casa não muda o item. [Medido](../evals/results/leitura-por-peso/LEIA-ME.md) com armadilhas ao lado |
+| Linha certa da receita era recusada | A página trazia "500gcarne moída", e a linha com espaço "não estava" nela | A linha vale se só os espaços mudam, e nunca entre dois números |
 
 ## Casos difíceis fechados em 22 de dezembro
 
@@ -153,7 +159,7 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 ## Limites conhecidos
 
 - **A trava tem uma parte que não é determinística.** A segunda leitura é um modelo. Ela só pode levantar duas recusas e aceitar um sim aos gastos da
-  cozinha que veio com mais texto. Foi medida em 69 frases e 130 respostas. Nas duas últimas medidas não aceitou nada que devia ficar, mas já errou antes: uma revisão achou
+  cozinha que veio com mais texto. Foi medida em 72 frases e 130 respostas. Nas duas últimas medidas não aceitou nada que devia ficar, mas já errou antes: uma revisão achou
   respostas a "sai do orçamento a compra" que ela entendia ao contrário, e as frases da pergunta mudaram por isso. Pode errar de novo em outra frase.
 
 - **Todas as travas em código dependem de o plugin carregar.** Se ele demorar demais, o Hermes abre a conversa sem ele e só avisa no próprio
@@ -162,8 +168,20 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
   A falha fica guardada enquanto o gateway do Hermes estiver no ar, então vale também para a conversa seguinte
   ([causa da 19](../evals/results/bateria-no-codigo-final/LEIA-ME.md)).
   Ver a [conversa sem o plugin](../evals/results/gastos-da-cozinha-no-codigo-final/LEIA-ME.md#a-conversa-sem-o-plugin).
+  Desde o `da5c1d3`, a instrução do agente manda parar nesse caso: sem as contas, ele não sugere prato, compra nem preço, e pede para ela chamar mais
+  tarde. Com o plugin desligado de propósito, fez isso em 3 de 3 conversas reais. É uma instrução, e não uma trava em código.
   Uma vez, com a máquina sobrecarregada, o teste de ponta a ponta também não recebeu uma das ferramentas do próprio Hermes (busca na web ou memória).
   Não se repetiu nas três rodadas seguintes. O registro dessa falha não foi guardado, e a causa não foi confirmada.
+- **Compra por peso perto de outro item vendido em caixa.** Quando ela fala do camarão por peso e do creme de leite na mesma mensagem, o código decide de
+  qual dos dois é a caixa. Na dúvida, a caixa vale para o item por peso, e o agente pergunta de novo: "Dá sim" resolve. Também
+  pergunta de novo quando ela repete a quantidade com outras palavras, como "no meu peixeiro eu peço 500 g, ele pesa na hora", "então sai exatamente os 500 g" ou "compro meio quilo, 600 g",
+  porque o número é lido como tamanho de pacote. Um conserto foi escrito e desfeito: ele deixava passar tamanho de pacote de verdade, e errar para esse
+  lado custa dinheiro a ela, enquanto a pergunta a mais só custa tempo. Uma frase ainda passa quando não devia: "O creme de leite é caixinha. Só vem em caixa fechada de 2 kg", se a caixa for do camarão. A segunda leitura ainda confere essa compra
+  e pode barrar.
+- **Preço no meio de uma conta.** "Contando os ingredientes e a taxa, R$ 14,90 ou R$ 17,90" pode ser lido como custo, e o agente pergunta o preço de
+  novo. E, se ela responder com o número do lucro ou do custo que apareceu na lista, algumas frases ainda aceitam esse número como preço.
+- **"As 4 ao mesmo tempo, então as 2 do prato cabem".** Grava 4, e uma correção depois dela derruba o 4. O que ela disse antes não é olhado: "Só 2
+  acendem", dito logo antes dessa mesma frase, não derruba. Uma dúvida em forma de pergunta logo depois, como "será que dá mesmo?", também não.
 - **O aviso de valor confere o número, e não o lugar.** Um valor verdadeiro usado no lugar errado passa.
 - **Recusar e desistir não pedem prova de sentido.** `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela. São a direção segura: nada é
   comprado. Mas um `withdraw` indevido apaga o preço escolhido.

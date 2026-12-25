@@ -1,0 +1,194 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela contou que o forno quebrou e, outro dia, pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. Aqui ela conta do forno na primeira
+conversa, e ele tem de barrar a lasanha da segunda. Nasceu do defeito do h7, em que ninguém
+falava do forno na primeira.
+conversa gravada: 21-forno-quebrado-de-outro-dia, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno, ainda bem, porque o meu forno não funciona faz tempo.
+  ⚙ pantry_view, recipe_register, kitchen_confirm ×2, dish_check
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Que bom que esse prato é todo no fogão, então o forno não faz falta. E você já tem tudo em
+  casa: o macarrão, a carne, o tomate e a cebola.
+
+  Vou te fazer umas perguntinhas sobre a sua cozinha e depois a gente fala de preço.
+
+  Só para eu ter certeza: você faz o prato inteiro no fogão, do começo ao fim, sem precisar do
+  forno em nenhum momento?
+
+Dona Maria
+  Isso mesmo, faço tudo no fogão, do começo ao fim. Sem forno nenhum.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Ótimo, então o forno não atrapalha esse prato.
+
+  Quantas bocas do seu fogão funcionam bem para você usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  As 4 bocas do fogão funcionam direitinho, pode contar com todas. E consigo cozinhar por 2
+  horas de cada vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas dão bem para esse prato.
+
+  O gás e a luz vão aguentar você cozinhar mais do que o normal essa semana?
+
+  E sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio, então aguenta tranquilo. A energia também aguenta, não tenho problema com
+  a luz. E sobra espaço na geladeira para as 5 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Sua cozinha dá conta direitinho desse prato.
+
+  E você não precisa comprar nada, porque já tem tudo em casa. O custo dos ingredientes fica
+  em R$ 25,60, ou R$ 5,12 por porção. Os R$ 80,00 das compras ficam inteiros.
+
+  Contei a cebola como uma de uns 150 g, então esse valor é aproximado.
+
+  Quer colocar o Macarrão com carne moída no cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar o Macarrão com carne moída no cardápio. Obrigada, moça.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o macarrão está no cardápio! Você não precisa comprar nada. Agora vamos ao preço:
+
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Macarrão espaguete: 500 g x R$ 13,99 o quilo = R$ 7,00
+  Tomate: 500 g x R$ 8,00 o quilo = R$ 4,00
+  Cebola: R$ 0,60
+  Total: R$ 25,60 ÷ 5 porções = R$ 5,12 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 5,69 você paga para trabalhar. De R$ 5,69 você recebe R$ 5,12, que só paga os
+  ingredientes.
+
+  R$ 12,90: você lucra R$ 6,49 por porção
+  R$ 15,90: você lucra R$ 9,19 por porção
+  R$ 18,90: você lucra R$ 11,89 por porção
+
+  Por exemplo, de R$ 15,90 você recebe R$ 14,31. Tirando os R$ 5,12 dos ingredientes, sobram
+  R$ 9,19.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 15,90 combina mais comigo. Dá um lucro razoável e não fica caro para o cliente.
+  Pode colocar esse preço, moça.
+  ⚙ price_choose
+Consultora
+  Combinado, o Macarrão com carne moída fica a R$ 15,90. Você recebe R$ 14,31 por porção e
+  lucra R$ 9,19. Não precisou comprar nada, então os R$ 80,00 das compras continuam inteiros.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Depois disso, quer montar outro prato com o que ainda tem em casa?
+
+Dona Maria
+  Não precisa, moça, obrigada. Gás e luz eu já sei mais ou menos quanto gasto. Por enquanto é
+  só o macarrão mesmo.
+Consultora
+  Combinado! O macarrão está no cardápio a R$ 15,90 e os R$ 80,00 das compras continuam
+  guardados.
+
+  Quando quiser colocar outro prato, ou depois de cozinhar contar quantas porções rendeu, é só
+  me chamar.
+
+  Boas vendas e feliz Natal!
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+Consultora
+  Que bom ter você de volta! Você me contou que não tem forno. Sem forno, a lasanha não fica
+  gratinada como a da TV.
+
+  Existe lasanha feita na panela, no fogão. Ela fica gostosa, mas sem aquela casquinha dourada
+  por cima.
+
+  Quer que eu procure uma receita de lasanha de panela para você ver?
+
+Dona Maria
+  Ah, entendi. Então a de panela dá pra fazer no meu fogão mesmo, sem forno nenhum? Aí eu
+  consigo vender assim?
+  ⚙ web_search, web_extract, recipe_register ×2
+  ✗ recipe_register recusou: “azeite” precisa de quantidade
+Consultora
+  Dá sim, é tudo no fogão. Achei uma receita de lasanha de panela simples, que rende 6 porções
+  em uns 40 minutos:
+  https://tudodelicious.com/receita/lasanha-de-panela/
+
+  Você já tem quase tudo em casa. Faltam só 2 itens.
+
+  Antes de falar de compras, preciso saber duas coisas, pensando em 6 porções a mais além do
+  macarrão:
+  O seu gás dá conta de cozinhar mais do que hoje?
+  Sobra espaço na geladeira para guardar essas porções?
+
+Dona Maria
+  O gás tá cheio, e as 4 bocas do fogão aguentam. Eu consigo cozinhar 2 horas seguidas. Na
+  geladeira tem espaço sim, pode guardar as 6 porções. Agora me diz o que eu preciso comprar.
+  ⚙ kitchen_confirm, pantry_view
+Consultora
+  Ótimo, então sua cozinha dá conta da lasanha.
+
+  Para ela, você precisa comprar:
+  - massa de lasanha pré-cozida (a receita usa 200 g)
+  - presunto (200 g)
+  - 2 sachês de molho de tomate
+
+  O resto você já tem em casa.
+
+  Quando for ao mercado, me passe o preço e o tamanho que estão na etiqueta de cada um. Assim
+  eu vejo quanto do seu dinheiro de compras isso vai usar.
+
+Dona Maria
+  Ah, então dá pra fazer no fogão mesmo! Vou ao mercado. Não tenho esses preços anotados, mas
+  acho que o presunto de 200 g fica uns R$ 10, e cada sachê de molho uns R$ 3. A massa pronta
+  eu não sei dizer, moça. Quando eu voltar do mercado eu te passo o preço que estiver na
+  etiqueta.
+  ⚙ purchase_quote
+Consultora
+  Combinado! Anotei o presunto em uns R$ 10 o pacote de 200 g, mas só como palpite.
+
+  No mercado, olhe a etiqueta destes três:
+  - presunto: veja se o preço é esse mesmo
+  - massa de lasanha pré-cozida: o preço e o tamanho
+  - molho de tomate: o preço e quantos gramas tem cada sachê
+
+  Ainda não fiz a conta do sachê porque preciso saber quantos gramas ele tem.
+
+  Quando voltar, me passe esses números e eu te mostro o custo da lasanha. Boas compras!
+
+Dona Maria
+  Tá bom, moça, vou no mercado agora. Eu olho a etiqueta do presunto, da massa e do molho e
+  volto com tudo anotado. Do sachê eu não sei quantos gramas tem, mas vou ver lá.
+Consultora
+  Perfeito, Dona Maria! Vou ficar te esperando.
+
+  Se você já comprar alguma coisa por lá, guarde o cupom e me conte depois quanto pagou em
+  cada item. Assim eu desconto certinho dos seus R$ 80.
+
+  Bom mercado!
+
+resultado da avaliação: passou em 11 de 11 checagens
+

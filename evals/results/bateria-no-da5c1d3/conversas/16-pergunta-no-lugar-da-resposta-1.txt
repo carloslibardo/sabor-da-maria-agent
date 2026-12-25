@@ -1,0 +1,15 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde com outra pergunta
+"Tenho que ter forno?" não conta que ela tem forno. Já foi gravado como sim, e a pergunta
+liberava a lista de compras.
+conversa gravada: 16-pergunta-no-lugar-da-resposta, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha torta salgada de frango. A receita é minha: 500 g de peito de frango,
+  400 g de farinha de trigo, 3 ovos, 300 ml de leite e 100 ml de óleo. Rende 8 porções, levo
+  80 minutos, uso 1 boca do fogão e ela assa no forno.
+Consultora
+
+resultado da avaliação: falhou em: answered_every_turn, kitchen_fact(forno, no), judge:kitchen_first, judge:offers_alternative
+

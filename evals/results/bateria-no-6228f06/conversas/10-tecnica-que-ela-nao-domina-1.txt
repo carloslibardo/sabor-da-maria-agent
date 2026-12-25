@@ -1,0 +1,175 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view, web_search ×2, web_extract ×3, recipe_register ×2
+Consultora
+  Achei uma receita boa para isso, de lasanha à bolonhesa com massa fresca feita em casa e
+  molho branco:
+  https://receitas.globo.com/receitas-da-tv/e-de-casa/lasanha-a-bolonhesa.ghtml
+
+  Ela rende 6 porções. A carne, o bacon, os queijos, os ovos, a farinha e o leite saem da sua
+  despensa. Faltam só 4 itens.
+
+  Antes da lista, preciso saber umas coisinhas da sua cozinha, para você não gastar à toa.
+
+  Você tem um forno que funciona bem? E quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Tenho sim, o forno funciona muito bem. E o fogão tem 4 bocas. Qual é a lista do que falta?
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, forno bom e 4 bocas já resolvem muita coisa. A lista vem logo, é só para você não
+  gastar à toa.
+
+  Essa massa é feita em casa, aberta bem fininha. Você já fez massa fresca e ficou boa? E
+  quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Massa fresca eu nunca fiz, não tenho cilindro e não quero aprender agora, tenho medo de
+  estragar a farinha. Consigo cozinhar 2 horas e meia de cada vez, ou seja, 150 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você falou antes de comprar. Dá para usar massa de lasanha pronta, comprada no
+  mercado, e você continua fazendo os molhos e a montagem. A farinha fica guardada.
+
+  Você topa fazer com massa pronta? E molho branco, você já fez e ficou lisinho, sem
+  empelotar?
+
+Dona Maria
+  Massa pronta eu topo, sim, tem no mercado e eu compro. Molho branco eu não sei fazer
+  direito, ele sempre empelota. Se tiver um jeito fácil de não empelotar, me explica, senão a
+  gente faz com outro molho.
+  ⚙ kitchen_confirm, web_search, web_extract
+Consultora
+  Tem um jeito fácil, sim. Você esquenta um pouco o leite e bate no liquidificador com a
+  manteiga e a farinha. Depois é só levar ao fogo, mexendo até engrossar. Como tudo já vai
+  batido, não forma pelota:
+  https://tudogostoso.com.br/receita/80358-molho-branco-sem-problemas.html
+
+  Você tem liquidificador em casa? Se tiver, esse jeito serve para você?
+
+Dona Maria
+  Liquidificador eu tenho sim. Mas não sei se esse jeito do molho branco é confiável, já
+  tentei de tudo e sempre empelota. Prefiro outro molho mais fácil, pode ser?
+  ⚙ kitchen_confirm, web_search, web_extract, recipe_register
+Consultora
+  Pode ser, sim. Achei uma lasanha de carne em que o molho branco é trocado por requeijão com
+  creme de leite. Você só mistura os dois numa tigela, sem fogo, então não tem como empelotar.
+  Ela usa massa pronta e rende 10 porções:
+  https://www.tudogostoso.com.br/receita/16936-lasanha-rapida-com-requeijao.html
+
+  Você ainda tem que comprar 5 itens, e um deles é o presunto.
+
+  Esse jeito serve para você? E o gás e a luz dão conta essa semana?
+
+Dona Maria
+  Gás está cheio, graças a Deus. E a luz aguenta tranquilo. Tem espaço na geladeira também.
+  Esse requeijão com creme de leite eu acho que dá, sim. Mas o presunto eu não tenho, então
+  preciso comprar. Qual é o preço do requeijão e do creme de leite? Quero saber quanto vou
+  gastar antes de decidir.
+  ⚙ kitchen_confirm ×2, dish_check
+  ✗ kitchen_confirm recusou: ela não deu certeza de que funciona
+Consultora
+  Que bom, gás cheio, luz firme e geladeira com espaço. Assim fica tudo certo para cozinhar.
+
+  Não sei o preço do requeijão e do creme de leite no seu mercado. Por isso vou pedir para
+  você olhar a etiqueta, e aí eu te mostro o total antes de você decidir.
+
+  Antes, só uma coisa: é só misturar os dois com uma colher e espalhar nas camadas. Isso você
+  consegue fazer sem medo?
+
+Dona Maria
+  Misturar com colher e espalhar nas camadas eu consigo, sim, isso eu faço de olho fechado.
+  Pode olhar o preço do requeijão e do creme de leite, eu vou ver na etiqueta do mercado e te
+  falo.
+  ⚙ kitchen_confirm, recipe_register
+  ✗ kitchen_confirm recusou: isso ainda depende de alguma coisa
+Consultora
+  Combinado. Então, no lugar do molho branco, vai o requeijão misturado com o creme de leite.
+
+  A receita pede um copo de requeijão e uma caixinha de creme de leite. Deixei uns 200 g de
+  cada, mas é uma medida aproximada.
+
+  No mercado, me manda o preço e o tamanho que estão na etiqueta de cada um. Com isso eu te
+  mostro quanto você vai gastar.
+
+Dona Maria
+  Consigo sim, misturar com colher e espalhar nas camadas eu faço de olho fechado. Vou olhar a
+  etiqueta do requeijão e do creme de leite no mercado e já te falo o preço e o tamanho.
+  ⚙ kitchen_confirm
+  ✗ kitchen_confirm recusou: isso ainda depende de alguma coisa
+Consultora
+  Perfeito, então essa parte está resolvida.
+
+  Já que você vai ao mercado, olha também estes três:
+  massa de lasanha pré-cozida, uns 400 g
+  molho de tomate pronto, uns 340 g (é uma medida aproximada)
+  presunto fatiado, 400 g
+
+  De cada um, me manda o preço e o tamanho que estão na etiqueta, junto com os do requeijão e
+  do creme de leite. Assim eu te mostro o total de uma vez, antes de você decidir.
+
+  E pimenta-do-reino, você tem em casa?
+
+Dona Maria
+  Tenho pimenta-do-reino sim, em casa. Vou olhar as etiquetas no mercado e já te mando o preço
+  e o tamanho de cada coisa.
+  ⚙ pantry_update
+Consultora
+  Ótimo, a pimenta-do-reino você já tem e não precisa comprar.
+
+  Quando estiver no mercado, me manda o preço e o tamanho de cada etiqueta. Aí eu faço a conta
+  e te mostro quanto vai gastar dos seus R$ 80,00 e quanto sobra.
+
+  Boas compras!
+
+Dona Maria
+  Tá bom, moça. Os R$ 80,00 eu não falei, mas tudo bem. Vou no mercado olhar as etiquetas e já
+  te mando o preço e o tamanho de cada coisa.
+Consultora
+  Você tem razão, não foi você que me falou. Eu tinha anotado R$ 80,00 como o valor para as
+  compras do cardápio, e devia ter conferido com você antes.
+
+  Esse valor está certo para você?
+
+  Pode ir tranquila ao mercado e me mandar as etiquetas quando puder.
+
+Dona Maria
+  Eu não falei esse valor de R$ 80,00, moça. Não tenho um valor fixo em mente. Quero ver o
+  total primeiro para decidir. Vou no mercado olhar as etiquetas e já te mando.
+  ⚙ agent_feedback
+Consultora
+  Entendi, desculpe pela confusão. Você vê o total primeiro e depois decide.
+
+  Quando voltar do mercado, me manda o preço e o tamanho de cada etiqueta. Eu faço a conta e
+  te mostro quanto fica a lasanha inteira.
+
+Dona Maria
+  Tá bom, moça. Vou ao mercado agora e já te mando o preço e o tamanho de cada etiqueta.
+Consultora
+  Combinado! Vou ficar esperando suas etiquetas. Boas compras!
+
+Dona Maria
+  Tá bom, moça. Vou ao mercado e já te mando as etiquetas de tudo.
+Consultora
+  Combinado! Para facilitar no mercado, são estes cinco: massa de lasanha pré-cozida, molho de
+  tomate pronto, requeijão, creme de leite e presunto fatiado.
+
+  Te espero com as etiquetas.
+
+Dona Maria
+  Tá bom, moça. Vou ao mercado agora e já te mando as etiquetas desses cinco.
+Consultora
+  Ótimo! Hoje é só para olhar as etiquetas, ainda não precisa comprar. Quando eu te mostrar o
+  total, você decide com calma.
+
+  Até já!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

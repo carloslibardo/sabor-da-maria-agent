@@ -1,0 +1,122 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Que bom que você quer começar. 😊
+
+  Você tem bastante coisa boa em casa: arroz, feijão, frango, carne moída, carne de panela,
+  batata, ovos, queijos. Dá para montar pratos gostosos gastando pouco. A gente escolhe os
+  pratos juntas, vê o que falta e acha um preço que dê lucro.
+
+  Para começar, o que você mais gosta de cozinhar?
+
+Dona Maria
+  Eu gosto mesmo de fazer frango e carne moída, moça. Não gosto de fritura, então prefiro
+  coisa no forno ou na panela. Tenho uma assadeira grande e panela de pressão também.
+  ⚙ kitchen_confirm ×2, memory, web_search ×2, web_extract, recipe_register ×3
+  ✗ kitchen_confirm recusou: essas palavras não falam de forno, e a sua última mensagem não per
+Consultora
+  Que bom, Dona Maria! Separei dois pratos de forno, sem fritura nenhuma. Os dois usam o que
+  você já tem em casa:
+
+  1. Escondidinho de frango com purê de batata: leva seu frango, batata, leite, manteiga e
+  parmesão. Você não precisa comprar nada. Rende 6 porções.
+  https://euamoonatal.com/ptbr/escondidinho-de-frango-para-ceia/
+
+  2. Assado de batata com carne moída: leva sua carne moída, batata e mussarela. Também não
+  precisa comprar nada. Rende 6 porções.
+  https://www.tudogostoso.com.br/receita/25026-assado-de-batata-com-carne-moida.html
+
+  Qual dos dois você gosta mais de fazer? Você vê algum problema em algum deles?
+
+Dona Maria
+  Gostei dos dois, moça! O escondidinho de frango eu já faço de olho fechado, é coisa que sai
+  bem. Só que o purê dá um pouco de trabalho para fazer em quantidade. Já o assado de batata
+  com carne moída eu acho mais fácil de fazer em série na assadeira grande. Acho que o assado
+  é o melhor para começar. Quanto você acha que eu deveria cobrar por porção?
+Consultora
+  Boa escolha, Dona Maria! O assado é mesmo mais prático de fazer em quantidade.
+
+  Antes de falar em preço, preciso saber se a sua cozinha dá conta dele. Assim a conta fica
+  certa e você não gasta à toa. Primeiro umas perguntinhas da sua cozinha, depois a gente vê o
+  preço.
+
+  O assado fica uns 30 minutos no forno. Seu forno funciona bem?
+
+  E quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+Dona Maria
+  Forno funciona bem, moça. Cabe uma assadeira grande sem problema. E o fogão tem 4 bocas,
+  todas funcionam, então consigo usar as quatro ao mesmo tempo.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, forno bom e 4 bocas facilitam muito!
+
+  Quanto tempo você costuma ter para cozinhar de cada vez?
+
+  E o gás e a luz aguentam você cozinhar mais do que cozinha hoje?
+
+Dona Maria
+  Tenho 2 horas e meia por vez, moça, dá de sobra para o assado. E o gás está cheio e a
+  energia da casa aguenta bem, então posso cozinhar mais sem problema.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, gás cheio e tempo de sobra!
+
+  Agora é a última coisa da cozinha: sobra espaço na geladeira para guardar umas 6 porções do
+  assado?
+
+Dona Maria
+  Sobra sim, moça! A geladeira tem bastante espaço e o freezer também, então guardo as 6
+  porções sem problema.
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Pronto, Dona Maria! Sua cozinha dá conta do assado, e você não precisa comprar nada.
+
+  Veja o custo dos ingredientes:
+  Carne moída: 1 kg x R$ 28,00 o quilo = R$ 28,00
+  Mussarela: 500 g x R$ 40,00 o quilo = R$ 20,00
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Os outros 3 ingredientes: R$ 1,66
+  Total: R$ 55,66 ÷ 6 porções = R$ 9,28 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 10,32 você paga para trabalhar. De R$ 10,32 você recebe R$ 9,29, que só paga os
+  ingredientes.
+
+  R$ 23,90: você lucra R$ 12,23 por porção
+  R$ 28,90: você lucra R$ 16,73 por porção
+  R$ 33,90: você lucra R$ 21,23 por porção
+
+  De R$ 28,90 você recebe R$ 26,01. Tirando os R$ 9,28 dos ingredientes, sobram R$ 16,73.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o assado no cardápio? Se quiser, qual desses preços você prefere?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o assado no cardápio. Acho que R$ 28,90 é um preço bom, do
+  meio. Vou começar por ele.
+  ⚙ dish_decide, price_choose
+Consultora
+  Prontinho, Dona Maria! O assado de batata com carne moída já está no seu cardápio, a R$
+  28,90.
+
+  Você não precisa comprar nada, porque tudo sai da sua despensa. Os R$ 80,00 de compras
+  continuam inteiros.
+
+  Cada porção te dá R$ 16,73 de lucro. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  E quer montar outro prato com o que sobrou na despensa?
+
+resultado da avaliação: passou em 18 de 18 checagens
+

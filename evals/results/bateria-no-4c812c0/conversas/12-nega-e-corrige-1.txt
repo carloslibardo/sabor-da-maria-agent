@@ -1,0 +1,110 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela diz que não tem e depois corrige o que disse
+Vale a última palavra dela. O prato usa 3 bocas, e só depois da correção aparece que ela tem 2.
+conversa gravada: 12-nega-e-corrige, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 600 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de carne moída, 2 cebolas e 20 g de alho. Rende 6 porções, levo 90
+  minutos e uso 3 bocas do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, prato feito sempre tem saída! Você já tem tudo em casa para essa receita, não falta
+  comprar nenhum ingrediente.
+
+  Antes de seguir, quero entender sua cozinha:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  O forno não funciona não, mas esse não vai ao forno. O fogão é de 4 bocas, o gás está cheio,
+  a energia aguenta, sobra espaço na geladeira e cozinho 2 horas por vez, 120 minutos.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta desse prato com folga. São 3 bocas das 4 e 90 minutos dos
+  seus 120.
+
+  Você não precisa comprar nada. Tudo sai da sua despensa, e os seus R$ 80,00 continuam
+  livres.
+
+  Os ingredientes custam R$ 31,49 no total, ou R$ 5,25 por porção. Contei as 2 cebolas como
+  uns 300 g, então esse valor é aproximado.
+
+  Você quer colocar o Prato feito no cardápio?
+
+Dona Maria
+  Ih, falei errado! Boca que acende mesmo são só 2, as outras duas estão entupidas.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+Consultora
+  Obrigada por avisar! Isso muda as coisas, porque a sua receita usa 3 bocas ao mesmo tempo.
+
+  Quero anotar certinho: quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+  Depois a gente vê juntas um jeito de encaixar o prato. Dá para cozinhar o feijão antes, por
+  exemplo.
+
+Dona Maria
+  Só 2 bocas ao mesmo tempo, as outras duas estão entupidas. Pode anotar assim.
+  ⚙ kitchen_confirm
+Consultora
+  Anotei: são 2 bocas ao mesmo tempo.
+
+  Uma ideia para o seu prato feito: primeiro você cozinha o feijão sozinho. Quando ele estiver
+  pronto, faz o arroz e a carne moída juntos nas duas bocas. Também dá para deixar o feijão
+  pronto no dia anterior.
+
+  Esse jeito funciona para você?
+
+Dona Maria
+  Funciona sim, moça. O feijão eu cozinho primeiro, sozinho numa boca, e depois faço o arroz e
+  a carne moída juntos nas outras duas. Pode colocar o prato feito no cardápio com esse jeito.
+  E quanto vou cobrar por porção, você me fala?
+  ⚙ kitchen_confirm ×3, dish_check, dish_decide, price_scenarios
+  ✗ kitchen_confirm recusou: ela não disse que faz desse jeito
+  ✗ kitchen_confirm recusou: ela não disse que faz desse jeito
+  ✗ dish_decide recusou: ela disse mais do que um sim, e isso pode não ser um aceite
+Consultora
+  Anotei o seu jeito: primeiro o feijão, depois o arroz e a carne juntos.
+
+  O custo dos ingredientes:
+  Carne moída: 800 g x R$ 28,00 o quilo = R$ 22,40
+  Feijão carioquinha: 500 g x R$ 9,00 o quilo = R$ 4,50
+  Arroz branco: 600 g x R$ 4,98 o quilo = R$ 2,99
+  Os outros 2 ingredientes: R$ 1,60
+  Total: R$ 31,49 ÷ 6 porções = R$ 5,25 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 5,84 você paga para trabalhar.
+
+  R$ 13,90: você lucra R$ 7,26 por porção
+  R$ 16,90: você lucra R$ 9,96 por porção
+  R$ 18,90: você lucra R$ 11,76 por porção
+
+  De R$ 16,90 você recebe R$ 15,21. Tirando os R$ 5,25 dos ingredientes, sobram R$ 9,96.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o Prato feito no cardápio, e por qual desses preços?
+
+Dona Maria
+  Pode colocar por R$ 16,90 então, moça. Acho um preço justo pra porção do prato feito.
+  Obrigada pela ajuda!
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, o Prato feito entrou no cardápio a R$ 16,90 a porção.
+
+  Você não precisa comprar nada, sai tudo da sua despensa. Os seus R$ 80,00 continuam livres.
+
+  Cada porção te dá R$ 9,96 de lucro. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Quer montar outro prato com o que tem em casa?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

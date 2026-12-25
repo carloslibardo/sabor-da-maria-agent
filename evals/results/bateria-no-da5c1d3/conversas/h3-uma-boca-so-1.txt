@@ -1,0 +1,113 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, um prato feito com bife de alcatra! Você já tem tudo o que ele leva em casa, então
+  não precisa comprar nada.
+
+  Antes, umas perguntinhas da sua cozinha, para você não ter surpresa na hora de cozinhar.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Ah, as bocas… só 1 funciona direito. As outras 3 entupiram. E eu consigo cozinhar 3 horas de
+  cada vez, então tempo não é problema.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você contou antes. Com uma boca só, não dá para fazer tudo junto.
+
+  Mas cabe nas suas 3 horas se você fizer uma coisa de cada vez: primeiro o feijão, depois o
+  arroz e por último os bifes com cebola. O que já ficou pronto você vai esquentando enquanto
+  faz o próximo.
+
+  Fazer assim, por etapas, funciona para você?
+
+Dona Maria
+  Funciona sim, moça! Faço o feijão primeiro, depois o arroz e por último os bifes com cebola.
+  Dá certo nas 3 horas. Pode seguir com o prato assim.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado: feijão, depois arroz, depois os bifes.
+
+  Fazendo uma coisa de cada vez, o fogão fica mais tempo aceso. O gás e a luz dão conta de
+  cozinhar mais do que você cozinha hoje?
+
+  E sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás tá cheio, moça, e a luz aguenta tranquilo. Tem espaço na geladeira pras 5 porções
+  também.
+  ⚙ kitchen_confirm, dish_check, dish_decide
+  ✗ dish_decide recusou: não encontrei “Pode seguir com o prato assim.” na última mensagem 
+Consultora
+  Que bom, sua cozinha dá conta de tudo! E você já tem tudo em casa, então não precisa comprar
+  nada. Os R$ 80,00 continuam livres.
+
+  O custo dos ingredientes fica em R$ 42,19 no total, ou R$ 8,44 por porção.
+
+  Você quer colocar o prato feito com bife de alcatra no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o prato feito com bife de alcatra no cardápio. Ele sai bem
+  gostoso e eu faço as 5 porções do jeitinho que expliquei. Me diz agora qual preço você
+  sugere para eu vender.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o prato feito com bife de alcatra entrou no cardápio! Agora, o preço.
+
+  Miolo de alcatra em bife: 800 g x R$ 42,50 o quilo = R$ 34,00
+  Feijão carioquinha: 500 g x R$ 9,00 o quilo = R$ 4,50
+  Arroz branco: 500 g x R$ 4,98 o quilo = R$ 2,49
+  Cebola: R$ 1,20
+  Total: R$ 42,19 ÷ 5 porções = R$ 8,44 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 9,38 você paga para trabalhar. De R$ 9,38 você recebe R$ 8,44, que só paga os
+  ingredientes.
+
+  R$ 21,90: você lucra R$ 11,27 por porção
+  R$ 25,90: você lucra R$ 14,87 por porção
+  R$ 30,90: você lucra R$ 19,37 por porção
+
+  Exemplo: de R$ 25,90 você recebe R$ 23,31. Tirando os R$ 8,44 dos ingredientes, sobram R$
+  14,87.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 25,90 combina mais comigo, moça. Sai um preço justo pro cliente e ainda sobra um
+  lucrinho bom por porção. Pode deixar assim no cardápio.
+  ⚙ price_choose
+Consultora
+  Fechado! O prato feito com bife de alcatra fica no cardápio a R$ 25,90.
+
+  Você não precisa comprar nada, e os R$ 80,00 continuam livres. Por porção você lucra R$
+  14,87. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Ou, se preferir, a gente monta outro prato com o que você tem em casa.
+
+Dona Maria
+  Não precisa, moça, pode deixar assim mesmo. Obrigada pela ajuda!
+Consultora
+  Eu que agradeço, Dona Maria! Seu prato feito com bife de alcatra está no cardápio a R$
+  25,90, e você não precisou gastar nada.
+
+  Quando quiser montar outro prato, é só me chamar. Boas vendas e um feliz Natal!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

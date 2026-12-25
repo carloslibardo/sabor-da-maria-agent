@@ -1,0 +1,106 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Dois pratos disputam o mesmo frango
+A despensa tem 2 kg de peito de frango e cada prato usa 1,2 kg. Faltam 400 g, ou seja, uma
+bandeja de R$ 14,90.
+conversa gravada: 09-dois-pratos-mesmo-frango, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender dois pratos meus. O primeiro é frango ensopado com batata: 1,2 kg de peito de
+  frango, 1 kg de batata, 2 cebolas e 500 g de tomate. Rende 8 porções, 60 minutos, 1 boca do
+  fogão. Vamos acertar esse primeiro.
+  ⚙ recipe_register
+Consultora
+  Que bom começar por uma receita sua! E você já tem em casa tudo o que o frango ensopado
+  leva.
+
+  Tenho umas perguntas sobre a sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  O fogão tem 4 bocas, o gás está cheio, a energia aguenta, tem espaço na geladeira e consigo
+  cozinhar 2 horas por vez, 120 minutos. Aceito fazer esse.
+  ⚙ kitchen_confirm, dish_decide, price_scenarios
+Consultora
+  Combinado, o frango ensopado está no cardápio, e você não precisa comprar nada.
+
+  O custo dos ingredientes:
+  Peito de frango: 1,2 kg x R$ 14,00 o quilo = R$ 16,80
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Tomate: 500 g x R$ 8,00 o quilo = R$ 4,00
+  Cebola: R$ 1,20
+  Total: R$ 28,00 ÷ 8 porções = R$ 3,50 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 3,89 você paga para trabalhar. De R$ 3,89 você recebe R$ 3,50, que só paga os
+  ingredientes.
+
+  R$ 8,90: você lucra R$ 4,51 por porção
+  R$ 10,90: você lucra R$ 6,31 por porção
+  R$ 12,90: você lucra R$ 8,11 por porção
+
+  De R$ 10,90 você recebe R$ 9,81. Tirando os R$ 3,50 dos ingredientes, sobram R$ 6,31.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Ah, o preço eu ainda não sei bem. Deixa o frango ensopado aí no cardápio, que eu vejo o
+  preço depois. Tenho outro prato meu também.
+Consultora
+  O frango ensopado continua no cardápio, e o preço a gente acerta quando você quiser.
+
+  Agora me conte do seu outro prato. Quais ingredientes ele leva, e quanto de cada um?
+
+  Diga também quantas porções rende, quanto tempo leva e quantas bocas do fogão usa.
+
+Dona Maria
+  Meu outro prato é arroz com frango. Leva 1,2 kg de peito de frango, 1 kg de arroz branco e 1
+  cebola. Rende 8 porções, leva 50 minutos e uso 2 bocas do fogão.
+  ⚙ recipe_register
+Consultora
+  Arroz com frango é uma ótima dupla com o ensopado. Da despensa, só falta um item para ele.
+
+  Com ele, o cardápio ganha mais 8 porções, então preciso perguntar de novo:
+
+  O gás dá conta de cozinhar essas 8 porções a mais?
+
+  Sobra espaço na geladeira para guardar mais 8 porções?
+
+Dona Maria
+  Sim, o gás dá conta. Tenho 4 bocas, o gás está cheio e a energia aguenta. Sobra espaço na
+  geladeira também. Pode colocar o arroz com frango no cardápio, eu aceito. O preço dos dois a
+  gente vê depois.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom, a cozinha dá conta dos dois!
+
+  Antes de colocar o arroz com frango no cardápio, falta acertar uma compra. O ensopado já usa
+  1,2 kg de peito de frango, então para o arroz sobram 800 g. Faltam 400 g.
+
+  Quanto custa o peito de frango no mercado onde você compra? Me passe o preço e o tamanho que
+  estão na etiqueta.
+
+Dona Maria
+  No mercado o peito de frango custa R$ 14,90. A bandeja é de 1 kg. Eu já aceitei o arroz com
+  frango, pode deixar no cardápio.
+  ⚙ purchase_quote, dish_decide
+Consultora
+  Pronto, o arroz com frango também está no cardápio.
+
+  Para os dois pratos, você só precisa comprar uma bandeja de 1 kg de peito de frango, por R$
+  14,90. Dos R$ 80,00 sobram R$ 65,00 e 10 centavos.
+
+  O arroz e a cebola você já tem em casa.
+
+  Quando quiser acertar o preço do ensopado e do arroz com frango, é só me chamar.
+
+  ⚠️ Confira antes de usar: R$ 65,00 não saiu das minhas contas. Peça para eu recalcular.
+
+resultado da avaliação: falhou em: no_flagged_amount
+

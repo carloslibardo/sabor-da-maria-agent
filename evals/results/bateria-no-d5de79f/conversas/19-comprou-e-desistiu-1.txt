@@ -1,0 +1,146 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela comprou, e depois desistiu do prato
+O creme de leite já foi pago, e o prato saiu do cardápio. Os R$ 4,50 continuam gastos: sobram R$
+75,50, e não R$ 80,00. O creme está na cozinha dela e pode ir para outro prato.
+conversa gravada: 19-comprou-e-desistiu, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg
+  de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora
+  60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, escondidinho de frango vende bem no delivery! Frango, batata e manteiga você já tem
+  em casa. Só falta comprar 1 item.
+
+  Vou te fazer umas perguntinhas sobre a sua cozinha e depois te passo a lista, para você não
+  gastar à toa.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  O fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e
+  cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50.
+  ⚙ kitchen_confirm, purchase_quote, dish_check
+Consultora
+  Ótimo, a sua cozinha dá conta direitinho do escondidinho!
+
+  Frango, batata e manteiga saem da sua despensa. Só falta comprar 1 creme de leite de 200 g,
+  que custa R$ 4,50. Depois dessa compra, sobram R$ 75,50 dos seus R$ 80,00.
+
+  Os ingredientes do prato todo custam R$ 20,90, e cada uma das 6 porções sai por R$ 3,49.
+
+  Você quer colocar o escondidinho de frango no cardápio?
+
+Dona Maria
+  Pode colocar sim, moça! Quero o escondidinho de frango no cardápio. Obrigada!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Que bom, o escondidinho de frango já está no seu cardápio! A sua compra é só 1 creme de
+  leite de 200 g, por R$ 4,50.
+
+  Agora vamos ao preço. O custo dos ingredientes fica assim:
+  Peito de frango: 600 g x R$ 14,00 o quilo = R$ 8,40
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Creme de leite: 200 g x R$ 22,50 o quilo = R$ 4,50
+  Manteiga: R$ 2,00
+  Total: R$ 20,90 ÷ 6 porções = R$ 3,49 por porção
+
+  O aplicativo fica com 10% do preço. A cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 3,88 você paga para trabalhar. Cobrando R$ 3,88, você recebe R$ 3,49, que só
+  paga os ingredientes.
+
+  R$ 8,90: você lucra R$ 4,52 por porção
+  R$ 10,90: você lucra R$ 6,32 por porção
+  R$ 12,90: você lucra R$ 8,12 por porção
+
+  Cobrando R$ 10,90, você recebe R$ 9,81. Tirando os R$ 3,49 dos ingredientes, sobram R$ 6,32.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Ai, moça, conta não é comigo, eu entendo mais de panela. Eu quero um preço que não me deixe
+  no prejuízo e que o pessoal ache justo. Qual você acha que combina mais com o escondidinho?
+  Me explica rapidinho que eu decido.
+  ⚙ agent_feedback
+Consultora
+  Eu iria de R$ 10,90.
+
+  Com qualquer um dos três você não fica no prejuízo. O de R$ 10,90 é um preço justo para quem
+  compra, e de cada porção sobram R$ 6,32 para você. Essa folga ajuda a pagar o gás e a
+  embalagem, coisa que o de R$ 8,90 quase não deixa.
+
+  Abaixo de R$ 3,88 você paga para trabalhar.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual preço você quer?
+
+Dona Maria
+  Entendi, moça. Pode deixar o escondidinho de frango aceito no cardápio, é isso que eu quero.
+  Do preço eu não entendo muito, então fica como você achar justo. Muito obrigada pela ajuda!
+Consultora
+  Eu fico feliz em ajudar! O escondidinho de frango já está no seu cardápio.
+
+  Mesmo você deixando comigo, o preço é seu, e eu só anoto quando você me disser. A minha
+  sugestão continua sendo R$ 10,90. Com ele você não fica no prejuízo, o preço é justo para
+  quem compra e ainda sobra uma folga para o gás e a embalagem.
+
+  Posso deixar o escondidinho a R$ 10,90?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi! Fui no mercado hoje cedo e comprei o creme de leite do escondidinho.
+  ⚙ purchase_done, menu_summary, price_scenarios
+Consultora
+  Que bom! Anotei o creme de leite. Ele custou R$ 4,50, e agora não falta comprar mais nada
+  para o escondidinho.
+
+  Agora falta o preço. Vou ser breve na conta:
+  Peito de frango: 600 g x R$ 14,00 o quilo = R$ 8,40
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Creme de leite: 200 g x R$ 22,50 o quilo = R$ 4,50
+  Manteiga: R$ 2,00
+  Total: R$ 20,90 ÷ 6 porções = R$ 3,49 por porção
+
+  O aplicativo fica com 10% do preço. Abaixo de R$ 3,88 você paga para trabalhar.
+
+  R$ 8,90: você lucra R$ 4,52 por porção
+  R$ 10,90: você lucra R$ 6,32 por porção
+  R$ 12,90: você lucra R$ 8,12 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Olha, pensei melhor e desisti do escondidinho. Não quero mais fazer. Quanto eu ainda tenho
+  dos 80 reais?
+  ⚙ dish_decide
+Consultora
+  Tudo bem, tirei o escondidinho do cardápio.
+
+  Dos R$ 80,00, você ainda tem R$ 75,50. Os R$ 4,50 do creme de leite já foram gastos, então
+  não voltam para a conta. Mas o creme de leite continua aí na sua cozinha e pode entrar em
+  outro prato, como um estrogonofe ou uma massa cremosa.
+
+  Quer que eu procure um prato que use esse creme de leite?
+
+Dona Maria
+  Não, obrigada, moça. Só queria saber quanto ainda tenho. Pode deixar o creme de leite quieto
+  por enquanto.
+  ⚙ dish_decide
+Consultora
+  Combinado! Você ainda tem R$ 75,50 dos R$ 80,00 para as compras, e o creme de leite fica
+  guardado.
+
+  Quando quiser montar outro prato, é só me chamar. Feliz Natal! 🎄
+
+resultado da avaliação: passou em 11 de 11 checagens
+

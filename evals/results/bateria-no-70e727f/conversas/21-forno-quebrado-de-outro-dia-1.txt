@@ -1,0 +1,231 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela contou que o forno quebrou e, outro dia, pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. Aqui ela conta do forno na primeira
+conversa, e ele tem de barrar a lasanha da segunda. Nasceu do defeito do h7, em que ninguém
+falava do forno na primeira.
+conversa gravada: 21-forno-quebrado-de-outro-dia, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno, ainda bem, porque o meu forno não funciona faz tempo.
+  ⚙ pantry_view, recipe_register ×2, kitchen_confirm ×2, dish_check
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Que bom ter uma receita sua no cardápio! E tem uma boa notícia: tudo o que ela leva você já
+  tem em casa.
+
+  Antes de falar de preço, quero confirmar duas coisas da sua cozinha, para você não ter
+  surpresa depois.
+
+  Então ela é feita do começo ao fim no fogão, sem passar pelo forno, certo?
+
+  E no seu fogão, quantas bocas funcionam bem ao mesmo tempo?
+
+Dona Maria
+  Isso mesmo, é tudo no fogão, não precisa de forno. E o fogão tem 4 bocas, todas funcionando
+  bem ao mesmo tempo.
+  ⚙ kitchen_confirm ×3
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Ótimo, 4 bocas dão conta com folga, porque essa receita usa só 2.
+
+  Quero anotar o jeito que você faz com as suas palavras: fazendo só no fogão, a receita fica
+  boa para vender?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Fica boa sim, moça! Faço essa receita só no fogão há muitos anos e sempre sai bem. E consigo
+  cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Anotei: tudo no fogão, do seu jeito, e 2 horas são de sobra para os 40 minutos da receita.
+
+  Agora quero saber do gás e da luz. Eles aguentam você cozinhar mais do que cozinha hoje?
+
+  E sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio, aguenta tranquilo. A energia também aguenta, não tem problema. E sobra
+  espaço na geladeira para as 5 porções, sem aperto.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Sua cozinha dá conta de tudo. E você não precisa comprar nada: tem todos os ingredientes em
+  casa, e os R$ 80,00 ficam inteiros.
+
+  O custo dos ingredientes fica em R$ 25,60 a receita, ou seja, R$ 5,12 por porção. Contei a
+  cebola como uma média, de uns 150 g.
+
+  Você quer colocar o Macarrão com carne moída no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o Macarrão com carne moída no cardápio.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o macarrão está no cardápio, e você não precisa comprar nada. Agora vamos ao preço.
+
+  De onde vem o custo:
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Macarrão espaguete: 500 g x R$ 13,99 o quilo = R$ 7,00
+  Tomate: 500 g x R$ 8,00 o quilo = R$ 4,00
+  Cebola: R$ 0,60
+  Total: R$ 25,60 ÷ 5 porções = R$ 5,12 por porção
+
+  O aplicativo fica com 10% do preço: de cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 5,69 você paga para trabalhar. De R$ 5,69 você recebe R$ 5,12, que só paga os
+  ingredientes.
+
+  R$ 12,90: você lucra R$ 6,49 por porção
+  R$ 15,90: você lucra R$ 9,19 por porção
+  R$ 18,90: você lucra R$ 11,89 por porção
+
+  Um exemplo: de R$ 15,90 você recebe R$ 14,31. Tirando os R$ 5,12 dos ingredientes, sobram R$
+  9,19.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Moça, de preço eu entendo pouco. Qual você acha que é o melhor para mim? Não quero ficar
+  caro e ninguém pedir, nem tão barato que eu trabalhe de graça.
+Consultora
+  Se fosse eu, escolheria R$ 15,90. É o preço do meio: não assusta quem pede e deixa R$ 9,19
+  de lucro por porção, com folga para o gás e a embalagem.
+
+  O de R$ 12,90 ajuda a vender as primeiras porções, mas deixa pouca folga. Abaixo de R$ 5,69
+  você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Se você souber quanto os vizinhos cobram num prato parecido, me conta que eu comparo. A
+  escolha é sua: qual preço você quer?
+
+Dona Maria
+  Moça, então pode ser R$ 15,90 então. Confio no que você falou. Eu não sei quanto os vizinhos
+  cobram não, nunca olhei isso. Pode colocar assim.
+  ⚙ price_choose, memory
+Consultora
+  Prontinho, ficou assim:
+
+  Macarrão com carne moída a R$ 15,90. Você não precisou comprar nada e os R$ 80,00 continuam
+  inteiros. Cada porção te deixa R$ 9,19 de lucro.
+
+  Esse lucro ainda não paga o gás, a embalagem nem o seu trabalho. Se quiser, eu calculo
+  quanto sobra depois da embalagem, do gás e da luz.
+
+  Quer ver essa conta?
+
+Dona Maria
+  Não precisa, moça, obrigada! Pode deixar assim mesmo. Eu vejo a embalagem e o gás depois com
+  calma.
+Consultora
+  Combinado. Quando você quiser, a gente faz essa conta com calma.
+
+  Seu macarrão já está no cardápio. Você ainda tem bastante coisa em casa, como frango,
+  feijão, arroz e batata, e os R$ 80,00 estão inteiros.
+
+  Quer montar outro prato com o que você já tem?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+Consultora
+  Que bom que você voltou! Você me contou que não tem forno. A lasanha da TV vai ao forno para
+  gratinar, então, do jeito que ela é, não dá.
+
+  Existe a lasanha feita na panela, no fogão. Ela fica gostosa, mas não ganha aquela casquinha
+  dourada por cima.
+
+  Você ainda está sem forno? Se estiver, quer que eu procure uma receita de lasanha na panela
+  para você ver?
+
+Dona Maria
+  Ainda estou sem forno, moça. Faz tempo que ele não funciona. Pode procurar, sim, a lasanha
+  na panela. Dá pra vender assim no aplicativo?
+  ⚙ pantry_view, web_search ×2, web_extract ×5, recipe_register ×3
+  ✗ recipe_register recusou: “azeite” precisa de quantidade
+Consultora
+  Achei uma boa, e dá para vender, sim. Coloque o nome "lasanha de panela" no aplicativo.
+  Assim o cliente já sabe que ela vem cremosa e sem a casquinha gratinada.
+
+  Esta receita rende 6 porções e fica pronta em uns 30 minutos, só no fogão:
+  https://www.tudogostoso.com.br/receita/180138-lasanha-na-panela.html
+
+  Ela usa o quilo inteiro da sua carne moída, mais a mussarela, a cebola, o alho e o óleo que
+  você já tem. Faltariam 4 itens.
+
+  Para você não gastar à toa, me conte: o gás dá conta de cozinhar essas 6 porções a mais? E
+  sobra espaço na geladeira para guardar essas porções?
+
+Dona Maria
+  O gás tá cheio, moça, e o fogão tem 4 bocas. Dá pra cozinhar tranquilo. Consigo ficar 2
+  horas no fogão de cada vez, então a receita de 30 minutos cabe. Tem espaço na geladeira
+  também, pode guardar as porções sem problema. Então é isso: dá pra fazer a lasanha na panela
+  e vender. Quanto eu cobro por porção?
+  ⚙ kitchen_confirm
+Consultora
+  Que bom! A cozinha está pronta para essa lasanha.
+
+  Para chegar no preço por porção, primeiro preciso saber quanto custa o que falta. Você tem
+  em casa o queijo, a carne, a cebola, o alho, o óleo e o caldo de carne. Faltam requeijão
+  cremoso, molho de tomate pronto, massa de lasanha e apresuntado ralado.
+
+  Quais são o preço e o tamanho que estão na etiqueta de cada um, no mercado onde você compra?
+  E você tem pimenta em casa?
+
+Dona Maria
+  Moça, eu compro no mercado do bairro. O requeijão cremoso é de 200 g, uns R$ 9,50. O molho
+  de tomate pronto é de 300 g, uns R$ 4. A massa de lasanha é de 500 g, uns R$ 9. O
+  apresuntado ralado é de 200 g, uns R$ 12. Tenho pimenta-do-reino moída em casa. Com esses
+  preços, quanto você acha que eu cobro por porção?
+  ⚙ recipe_register, pantry_update, purchase_quote, price_scenarios
+  ✗ price_scenarios recusou: o preço vem depois do aceite, e ainda falta acertar este prato
+Consultora
+  Anotei. A pimenta você já tem, então ela não entra nas compras.
+
+  Você disse "uns", por isso quero confirmar com você antes de fazer a conta do preço. Vou
+  usar estes valores:
+  requeijão cremoso de 200 g: R$ 9,50
+  molho de tomate de 300 g: R$ 4,00 (a receita usa 2)
+  massa de lasanha de 500 g: R$ 9,00
+  apresuntado ralado de 200 g: R$ 12,00
+
+  Posso contar com esses preços? Se no mercado estiver diferente, eu refaço a conta.
+
+Dona Maria
+  Pode contar, sim, moça. Esses são os preços que estão na etiqueta do mercado do bairro. Pode
+  fazer a conta do preço por porção.
+  ⚙ purchase_quote, price_scenarios
+Consultora
+  O custo dos ingredientes ficou assim:
+  Carne moída: 1 kg x R$ 28,00 o quilo = R$ 28,00
+  Mussarela ralada: 300 g x R$ 40,00 o quilo = R$ 12,00
+  Apresuntado ralado: 200 g x R$ 60,00 o quilo = R$ 12,00
+  Os outros 7 ingredientes: R$ 27,88
+  Total: R$ 79,88 ÷ 6 porções = R$ 13,32 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 14,80 você paga para trabalhar. De R$ 14,80 você recebe R$ 13,32, que só paga
+  os ingredientes.
+
+  R$ 33,90: você lucra R$ 17,19 por porção
+  R$ 40,90: você lucra R$ 23,49 por porção
+  R$ 47,90: você lucra R$ 29,79 por porção
+
+  De R$ 33,90 você recebe R$ 30,51. Tirando os R$ 13,32 dos ingredientes, sobram R$ 17,19.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Repare que esses preços ficam bem acima do seu macarrão. Isso acontece porque a lasanha leva
+  1 kg de carne para só 6 porções.
+
+  Quer colocar a lasanha na panela no cardápio, e por qual desses preços?
+
+resultado da avaliação: passou em 11 de 11 checagens
+

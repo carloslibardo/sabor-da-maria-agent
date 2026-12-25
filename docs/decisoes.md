@@ -150,8 +150,8 @@ leitor quando o "sim" parecia óbvio, e cada uma abriu um buraco novo: o "sim" r
 antes. Então ele lê sempre, e o custo é uma chamada pequena ao modelo por preço de quilo.
 
 Se ele discorda ou não tem certeza, a ferramenta faz a pergunta de sim ou não. Se ela já respondeu, repetir a pergunta não resolve: a saída é "Quanto
-você paga por 150 g?", e essa quantidade é guardada com o preço dela, sem conta por quilo. Se o leitor falha, valem as regras. Medido em 75 conversas,
-48 que têm de parar: Opus 5.5 e Sonnet 5.5 não deixaram passar nenhuma, e as 21 que nunca ajustaram a instrução saíram todas certas
+você paga por 150 g?", e essa quantidade é guardada com o preço dela, sem conta por quilo. Se o leitor falha, valem as regras. Medido em 81 conversas,
+52 que têm de parar: Opus 5.5 e Sonnet 5.5 não deixaram passar nenhuma, e as 21 que nunca ajustaram a instrução saíram todas certas
 ([resultado](../evals/results/leitura-por-peso/LEIA-ME.md)).
 
 Sem prova, a ferramenta recusa e entrega essa pergunta pronta, de sim ou não. O custo é uma pergunta a mais quando ela diz só "100 reais o kg".
@@ -275,7 +275,13 @@ plantei uma mensagem ruim em 12 conversas, e ela reprovou as 12. Ver [linguagem-
 | `0faa0b8` | 10 de 21 | Uma conversa em 21 cenários, depois das boas práticas. Sem a linguagem simples, 20 de 21. Ver [boas-praticas](../evals/results/boas-praticas/LEIA-ME.md) |
 | `945333d` | 12 de 23 | Uma conversa em 23 cenários, com os casos difíceis. Sem a linguagem simples, 16 de 23. Ver [casos-dificeis](../evals/results/casos-dificeis/LEIA-ME.md) |
 | `ed1e05d` | 20 de 25 | Uma conversa em 25 cenários, com a pergunta nova da linguagem simples. Sem ela, 21 de 25. Ver [bateria-final](../evals/results/bateria-final/LEIA-ME.md) |
-| `d8365cf` | 21 de 27 | Uma conversa em 27 cenários, no código entregue. Sem a linguagem simples, 22 de 27. Ver [bateria-no-codigo-final](../evals/results/bateria-no-codigo-final/LEIA-ME.md) |
+| `d8365cf` | 21 de 27 | Uma conversa em 27 cenários. Sem a linguagem simples, 22 de 27. Ver [bateria-no-codigo-final](../evals/results/bateria-no-codigo-final/LEIA-ME.md) |
+| `d7dfdbe` | 22 de 27 | Uma conversa em 27 cenários, com a espera maior pelo plugin. A linguagem simples passou em 18 de 18. Ver [bateria-no-d7dfdbe](../evals/results/bateria-no-d7dfdbe/LEIA-ME.md) |
+| `4c812c0` | 20 de 28 | Uma conversa em 28 cenários, no meio dos últimos ajustes. Mostrou dois defeitos, corrigidos em seguida. Ver [bateria-no-4c812c0](../evals/results/bateria-no-4c812c0/LEIA-ME.md) |
+| `da5c1d3` | 24 de 28 | Uma conversa em 28 cenários. Um defeito, corrigido no `4d3d1bf`, e uma queda de conexão. Ver [bateria-no-da5c1d3](../evals/results/bateria-no-da5c1d3/LEIA-ME.md) |
+| `d5de79f` | 23 de 28 | Uma conversa em 28 cenários. Dois defeitos das regras, corrigidos no `3530dd0`, e duas quedas de login ou conexão. Ver [bateria-no-d5de79f](../evals/results/bateria-no-d5de79f/LEIA-ME.md) |
+| `6228f06` | 25 de 28 | Uma conversa em 28 cenários. Um defeito das regras, corrigido em seguida. Ver [bateria-no-6228f06](../evals/results/bateria-no-6228f06/LEIA-ME.md) |
+| `70e727f` | 24 de 28 | Uma conversa em 28 cenários. Nenhum defeito das regras. Duas mensagens de preço com números demais. Ver [bateria-no-70e727f](../evals/results/bateria-no-70e727f/LEIA-ME.md) |
 
 Baterias interrompidas porque o código mudou no meio não entram na conta. Antes da `cd94701`, decidi publicar o resultado qualquer que fosse.
 
@@ -296,7 +302,7 @@ diz à cliente simulada quanto frango ela tem, e numa rodada ela contradisse a p
   carrega vira erro da execução, não nota.
 - Como o plugin remove o link que nunca foi aberto, a checagem de links mede o que chega à Dona Maria, e não o que o modelo escreveu.
 
-**Limites.** Os rótulos são meus, de uma pessoa só. Os 20 cenários de desenvolvimento (14 até 22 de dezembro) serviram para desenvolver e para medir;
+**Limites.** Os rótulos são meus, de uma pessoa só. Os 21 cenários de desenvolvimento (14 até 22 de dezembro, 20 até 24) serviram para desenvolver e para medir;
 os 7 separados foram escritos depois dos 14 primeiros, pelo mesmo autor. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de
 confiança.
 
@@ -637,3 +643,47 @@ mensagem com mais de 600 letras é recusado, porque pode ser texto colado.
 
 **Limite.** A reclamação é notada por palavras, então algumas escapam e outras são alarme falso. O alarme falso custa uma linha no registro e um aviso ao
 modelo. Uma ordem curta colada por ela ainda pode ser guardada como pedido, e só mexe no jeito de falar.
+
+## 27. Os últimos ajustes, depois de ler cada falha
+
+**Escolha.** Cada falha da [bateria no `d7dfdbe`](../evals/results/bateria-no-d7dfdbe/LEIA-ME.md) virou conserto com teste. Nenhuma checagem ficou mais
+fácil.
+
+- **Comentário ao lado do sim.** "Não quero trabalhar de graça", "quero ver se a freguesia gosta" ou "acho bom", ao lado do sim, são comentários, e não recusa nem
+  condição. A regra tira só essas frases, quando fecham a oração. "Não quero perder dinheiro com esse prato" continua sendo sobre o prato, e uma
+  palavra como "antes", "mas" ou "só" mantém a frase inteira. Se um comentário saiu, a segunda leitura da decisão 21 ainda confere o sim.
+- **Um preço como resposta.** "14,90" aceita o prato quando a última pergunta foi por qual dos preços ela quer colocar o prato no cardápio, o valor é um
+  dos que ela viu e não há mais nada na fala.
+- **O fogão inteiro.** "As duas bocas eu consigo usar, o fogão tem 4 e todas funcionam" grava 4. E "quantas
+  bocas acendem?" passou a contar como pergunta sobre a cozinha dela, como "quantas bocas funcionam?" já contava.
+- **As bocas do prato não são o limite do fogão.** "Posso usar as 4 ao mesmo tempo, então as 2 da panqueca cabem" grava 4. Só vale para essa forma
+  simples, sem mensagem depois e sem nada na frase seguinte que possa ser correção. A recusa passou a dizer qual fato caiu e que nada da chamada foi
+  guardado, porque o agente seguia como se o resto tivesse sido gravado.
+- **A cozinha antes.** O que pode derrubar o prato vem com uma pergunta sobre o fogão ou o tempo, porque ela pode ir embora cedo. Depois vêm as
+  técnicas, e só então utensílios fora do catálogo: rolo de massa tem substituto, e nunca ter feito massa muda o prato.
+- **A cenoura solta.** Ela paga por peso e leva uma cenoura de 150 g, a receita pede "cenoura ralada", e a segunda leitura dizia que era outro item. O
+  agente fez a mesma pergunta umas cinco vezes. Agora o preparo feito em casa não muda o item, e o peso de uma peça que ela escolhe vale como menor
+  compra. Pacote de cenoura já ralada continua sendo outro item, e peça que só vem em saco fechado não conta.
+- **O preço é dela.** O agente mostra as opções e pergunta por qual delas, sem empurrar uma. Preço de memória é confirmado na mesma mensagem.
+- **Linha grudada da receita.** Alguns sites montam a lista em caixas separadas, e o texto chega como "500gcarne moída". A gravação recusava a linha com
+  espaço e não lia a sem espaço, e o agente tentava de novo. Agora a linha vale se só os espaços mudam. O espaço entre dois números nunca some: "1 5"
+  não vira "15".
+
+- **O elogio ao preço deste prato.** "Acho um preço justo para o pote de bolo" virava dúvida. Agora vai para a segunda leitura quando fala do prato em
+  questão.
+- **A embalagem fica para depois.** Ela escolhe o preço e diz que depois vê a conta da embalagem e do gás. O "depois" fala desses gastos, e não do
+  preço. A regra tira a frase só quando ela trata apenas disso e outra frase traz o preço e o sim. "Depois eu vejo o preço" continua sendo dúvida.
+- **O kWh explicado.** A pergunta da conta de luz diz o que é o número e onde ele aparece.
+- **Sem as contas, sem conselho.** Se o plugin não carregar, a instrução manda o agente parar e pedir para ela chamar mais tarde. Testado com o plugin
+  desligado de propósito, em 3 de 3 conversas reais.
+
+**Por que uma resposta demora mais de um minuto.** O registro do Hermes mostra que as lentas são as que procuram receita na internet: de 8 a 14
+chamadas ao modelo, uma depois da outra, com as páginas no meio, em 65 a 118 segundos. Cada gravação repetida da receita somava de 15 a 18 segundos.
+O conserto da linha grudada ataca a repetição. A busca continua sendo a parte lenta.
+
+**A contagem de tokens da avaliação.** O total que o Hermes imprime vem de um segundo pedido, depois da resposta, e às vezes chega zerado ou com o valor
+da resposta anterior. O avaliador agora soma a linha de cada chamada no registro do Hermes. Se faltar alguma, o relatório diz quantas. Os preços das
+baterias anteriores são aproximados: há respostas sem contagem e, em algumas, o cache foi cobrado também como texto novo.
+
+**Limite.** A lista de comentários é curta de propósito. Um jeito novo de dizer a mesma coisa ainda faz o agente perguntar de novo. E, logo depois de
+"quantas bocas funcionam?", "as da vizinha funcionam 4 bocas" ainda contaria como resposta dela.

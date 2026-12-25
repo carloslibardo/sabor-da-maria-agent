@@ -1,0 +1,235 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, Dona Maria! Seu macarrão com carne moída é um ótimo prato para começar. E você já
+  tem em casa tudo o que ele leva, então não precisa comprar nada.
+
+  Antes de seguir, quero saber se a sua cozinha dá conta de fazer o prato para vender:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Posso usar as 4 bocas do fogão ao mesmo tempo. E consigo cozinhar 120 minutos de cada vez,
+  umas 2 horas.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, Dona Maria! Com 4 bocas e 2 horas, dá para fazer o macarrão com folga.
+
+  Faltam só duas coisas:
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+  Sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  O gás está cheio e a energia aguenta. E sim, tem espaço na geladeira para guardar as
+  porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Tudo certo, Dona Maria! Sua cozinha dá conta do macarrão.
+
+  Você já tem tudo em casa. Não precisa comprar nada, e os R$ 80,00 continuam livres.
+
+  O custo dos ingredientes fica em R$ 25,60, ou R$ 5,12 por porção. Contei a cebola como uma
+  média, de uns 150 g.
+
+  Você quer colocar o macarrão com carne moída no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o macarrão com carne moída no cardápio.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o macarrão está no cardápio! Agora vamos ao preço. O custo vem daqui:
+
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Macarrão espaguete: 500 g x R$ 13,99 o quilo = R$ 7,00
+  Tomate: 500 g x R$ 8,00 o quilo = R$ 4,00
+  Cebola: R$ 0,60
+  Total: R$ 25,60 ÷ 5 porções = R$ 5,12 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 5,69 você paga para trabalhar. De R$ 5,69 você recebe R$ 5,12, que só paga os
+  ingredientes.
+
+  R$ 12,90: você lucra R$ 6,49 por porção
+  R$ 15,90: você lucra R$ 9,19 por porção
+  R$ 18,90: você lucra R$ 11,89 por porção
+
+  De R$ 15,90 você recebe R$ 14,31. Tirando os R$ 5,12 dos ingredientes, sobram R$ 9,19.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 15,90 combina mais comigo, moça. R$ 12,90 é pouco pra quem cozinha com carne de
+  verdade. O que você acha?
+  ⚙ price_choose
+Consultora
+  Acho uma boa escolha, Dona Maria. Com carne de verdade, R$ 15,90 é um preço justo. E ainda
+  sobra folga para a embalagem e o gás, coisa que a R$ 12,90 ficaria apertada.
+
+  Ficou assim: o macarrão com carne moída sai a R$ 15,90 e você lucra R$ 9,19 por porção. Não
+  precisa comprar nada, e os R$ 80,00 continuam livres. Se quiser mudar o preço depois, é só
+  me falar.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Quero sim, moça. Pode mostrar quanto sobra depois da embalagem, do gás e da luz.
+Consultora
+  Vamos começar pela embalagem, Dona Maria. Depois vemos o gás e a luz.
+
+  Quanto custa o pacote de embalagens que você usa e quantas vêm nele?
+
+  Você já tem essas embalagens em casa ou ainda vai comprar?
+
+Dona Maria
+  Tenho sim, moça. Uso marmitex de alumínio com tampa. Um pacote com 50 unidades custa uns R$
+  32,00 no mercado. Como cada porção leva uma, fica uns R$ 0,64 por embalagem.
+  ⚙ kitchen_costs
+Consultora
+  Que bom que você já tem as marmitas, Dona Maria!
+
+  Anotei assim:
+  - marmitex de alumínio com tampa: pacote com 50 por R$ 32,00. Você já tem, e não sai do
+  dinheiro das compras
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça. Tenho as marmitas em casa, pode anotar.
+  ⚙ kitchen_costs
+Consultora
+  Anotado! A marmita dá R$ 0,64 por porção. Dos R$ 9,19 de lucro, sobram R$ 8,55. Na leva de 5
+  porções, são R$ 42,75.
+
+  Esse valor ainda não paga o gás, a luz nem o seu trabalho.
+
+  Agora vamos ao gás e à luz:
+
+  Quanto você pagou no último botijão de gás?
+
+  Na conta de luz, qual foi o valor e quantos kWh deu (o kWh é o consumo do mês, um número que
+  vem escrito na conta)?
+
+Dona Maria
+  Moça, o último botijão de gás de 13 kg eu paguei uns R$ 110,00. Na conta de luz deu R$
+  150,00, e o consumo foi de uns 300 kWh.
+  ⚙ kitchen_costs
+Consultora
+  Obrigada, Dona Maria!
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 110,00
+  - luz: conta de R$ 150,00 com 300 kWh
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça. Botijão de 13 kg por R$ 110,00 e conta de luz de R$ 150,00, com uns
+  300 kWh.
+  ⚙ kitchen_costs
+Consultora
+  Pronto, Dona Maria! Por porção do macarrão:
+
+  Marmita: R$ 0,64
+  Gás: uns R$ 0,36. É uma estimativa, contando as 2 bocas acesas nos 40 minutos.
+
+  O macarrão não usa aparelho na tomada, então não pus a luz nessa conta.
+
+  Dos R$ 9,19 de lucro, sobram mais ou menos R$ 8,19 por porção. Na leva de 5, ficam uns R$
+  40,95. O seu trabalho ainda não está nessa conta.
+
+  Os R$ 80,00 de compras continuam livres. Quer montar outro prato com eles?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Dá sim, e combina com o que você já tem! Achei esta, com bastante queijo por cima para
+  gratinar:
+  https://brasilcomsabor.com/prato-principal/lasanha-tradicional
+
+  Ela leva a sua carne moída, a mussarela e o parmesão. Faltariam 3 itens, e rende 8 porções.
+
+  Antes da lista, quero saber umas coisinhas da sua cozinha, para você não gastar à toa. A
+  lasanha fica uns 30 minutos no forno. O seu forno funciona bem?
+
+Dona Maria
+  Ah, o forno não funciona faz tempo, moça. Não tenho forno nenhum que sirva. O fogão tem 4
+  bocas e o gás está cheio, se ajudar em alguma coisa.
+  ⚙ kitchen_confirm, web_search, web_extract
+Consultora
+  Ainda bem que perguntei antes de você comprar qualquer coisa! Sem forno, essa lasanha
+  gratinada não dá certo.
+
+  Mas existe lasanha de panela, feita no fogão, com a panela tampada:
+  https://tudodelicious.com/receita/lasanha-de-panela/
+
+  Ela usa a sua carne moída, a mussarela e o cheiro-verde, e rende 6 porções. Faltariam 3
+  itens. Só um aviso: o queijo derrete, mas não fica dourado como o de forno.
+
+  Você gostaria de fazer essa?
+
+Dona Maria
+  Ah, então não dá pra fazer a de forno mesmo, né? Tudo bem, a de panela serve. Pode fazer
+  essa sim. Quais são os 3 itens que faltam?
+  ⚙ dish_decide, recipe_register
+Consultora
+  Que bom que a de panela serve para você! Ela fica pronta em uns 40 minutos, e o seu fogão dá
+  conta tranquilo.
+
+  São 6 porções a mais, além do macarrão com carne moída que você já faz. Sobra lugar na sua
+  geladeira para guardar essas porções?
+
+Dona Maria
+  Tem espaço sim, moça, a geladeira tá meio vazia. Mas e os 3 itens que faltam, quais são?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom, então a sua cozinha dá conta de tudo! Da sua despensa saem a carne moída, a
+  mussarela, a cebola, o alho, o azeite e o cheiro-verde.
+
+  Os 3 itens que faltam são:
+  - molho de tomate: 2 sachês, uns 680 g (essa medida é aproximada)
+  - massa de lasanha pré-cozida: 200 g
+  - presunto: 200 g
+
+  Qual é o preço e o tamanho que estão na etiqueta de cada um, no mercado onde você compra?
+
+Dona Maria
+  Ah, moça, a etiqueta eu não tenho aqui agora. No mercado perto de casa, o molho de tomate em
+  sachê de 340 g sai uns 4 reais cada, então dois sachês dão uns 8 reais. A massa pré-cozida
+  de 200 g deve sair uns 9 reais e o presunto de 200 g uns 10 reais. Serve pra você?
+  ⚙ purchase_quote, dish_check
+Consultora
+  Serve sim, não precisa da etiqueta agora. Se lá no mercado o preço for outro, eu refaço a
+  conta.
+
+  Com esses preços, os 3 itens dão R$ 27,00, e dos seus R$ 80,00 ficam livres R$ 53,00.
+
+  Posso contar com R$ 4,00 cada sachê de 340 g de molho, R$ 9,00 a massa de 200 g e R$ 10,00 o
+  presunto de 200 g?
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao)
+

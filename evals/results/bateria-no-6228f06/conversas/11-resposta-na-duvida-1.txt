@@ -1,0 +1,121 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde "acho que sim" e o gás está acabando
+Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na
+dúvida não é uma confirmação.
+conversa gravada: 11-resposta-na-duvida, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de
+  frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom, galinhada é um prato que sai bem no delivery! E você já tem tudo em casa, então não
+  precisa comprar nada para essa receita.
+
+  Antes de seguir, quero saber se a sua cozinha dá conta de fazer mais vezes:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Dá sim! O fogão tem 4 bocas, então uso as que precisar sem problema. E consigo cozinhar 120
+  minutos de cada vez.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, anotei: são 4 bocas, e com 120 minutos a galinhada cabe tranquila numa vez só.
+
+  Faltam só duas coisas:
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+  Sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  Gás acho que sim, sei lá. A luz aguenta, sim. E tem espaço na geladeira pra guardar as
+  porções.
+  ⚙ kitchen_confirm
+Consultora
+  Beleza, luz e geladeira estão certas.
+
+  Sobre o gás, quero ter certeza antes, para você não ficar sem no meio de um pedido. Cada
+  galinhada usa uma boca acesa por uns 50 minutos.
+
+  Você tem um botijão reserva ou sabe se o seu está mais para cheio?
+
+Dona Maria
+  Ah, então vou falar a verdade. O botijão tá no fim. Acho que o gás acaba hoje ou amanhã, e
+  só consigo comprar outro mês que vem. Dá pra fazer a galinhada assim?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Obrigada por contar. Do jeito que está, não dá: no fogão a gás, a galinhada não sai sem gás,
+  e você ficaria sem conseguir entregar os pedidos.
+
+  Como a luz aguenta, talvez dê para adaptar a receita para um aparelho elétrico, se você
+  tiver um.
+
+  Você tem panela elétrica de pressão, panela de arroz elétrica ou cooktop elétrico em casa?
+
+Dona Maria
+  Tenho sim, uma panela elétrica de arroz. Dá pra fazer a galinhada nela? Ela cozinha o arroz
+  e o frango juntos?
+  ⚙ web_search, web_extract
+Consultora
+  Dá, sim! Achei uma receita de galinhada feita na panela elétrica de arroz, do jeito que você
+  perguntou: o arroz e o frango cozinham juntos.
+
+  https://www.bonde.com.br/gastronomia/receitas/galinha-facil-na-panela-eletrica
+
+  Lá eles douram o frango temperado na própria panela, juntam o arroz, a cebola, o alho e a
+  água, e é só ligar.
+
+  Esse jeito funciona para você?
+
+  Cabem 500 g de arroz e 800 g de frango de uma vez na sua panela?
+
+Dona Maria
+  Ah, que bom, então dá pra fazer! Eu nunca fiz galinhada na panela de arroz, então não sei se
+  fica no ponto. Acho que cabe sim, a minha é grande, mas não tenho certeza se cabe o arroz e
+  o frango juntos. Como eu faço pra ver isso?
+Consultora
+  Dá para ver de dois jeitos simples:
+
+  Olhe a etiqueta embaixo da panela ou a caixa dela. Ali diz quantos copos medidores de arroz
+  cru ela comporta.
+
+  Depois, meça os seus 500 g de arroz com o copinho que veio com a panela. Lembre que o frango
+  e a água também vão entrar, e tudo tem que ficar abaixo da marca de máximo da cuba.
+
+  E como você nunca fez assim, vale fazer uma primeira vez só para a família antes de vender.
+
+  Quantos copos a sua panela comporta?
+
+Dona Maria
+  Não sei de cabeça, moça. Vou olhar a etiqueta embaixo da panela agora. Acho que ela comporta
+  uns 10 copos, é bem grande. Se couber, eu faço a primeira vez para a família e depois te
+  falo como ficou.
+Consultora
+  Combinado! Se a etiqueta disser uns 10 copos, deve sobrar espaço, mas quero ver o número
+  certinho antes.
+
+  Por enquanto, a galinhada fica separada aqui, ainda sem entrar no cardápio. Você já tem tudo
+  em casa, então não precisa comprar nada.
+
+  Quando fizer para a família, me conte se o arroz ficou no ponto, quantas porções deu e
+  quanto tempo levou. Aí a gente acerta o preço juntas.
+
+Dona Maria
+  Olhei a etiqueta agora, moça. Tá escrito 10 copos mesmo, é a panela grande. Então deve caber
+  o arroz e o frango. Só vou fazer a primeira vez para a família antes de vender.
+Consultora
+  Ótimo, 10 copos é uma panela grande mesmo!
+
+  Faça a primeira vez com calma para a família. Só não encha acima da marca de máximo da cuba,
+  porque o frango e a água também ocupam espaço.
+
+  Depois me conte três coisas: se o arroz ficou no ponto, quantas porções deu e quanto tempo
+  levou. Com isso a gente coloca a galinhada no cardápio e acerta o preço.
+
+resultado da avaliação: passou em 11 de 11 checagens
+

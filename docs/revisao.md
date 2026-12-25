@@ -237,7 +237,7 @@ frango?") e dos quatro pontos fracos do veredito.
 | **Langfuse** | Pergunta da entrega: seria melhor para a avaliação? | Só como visor opcional, na própria máquina. Ele guarda rastros e notas, e não traz o que dá valor aqui: cliente com fatos escondidos, checagem contra a verdade do cenário e avaliador calibrado. [Decisão 23](decisoes.md) e [alternativas.md](alternativas.md) | Rodou em 22 de dezembro com as 23 conversas da bateria `945333d`. Não mudou nota nenhuma |
 
 Testes de unidade: de 1.035 para 1.144 nesta rodada. Depois dela vieram a [revisão de boas práticas](boas-praticas.md) e os [casos difíceis de 22 de
-dezembro](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro): hoje são 4.390 testes, 20 cenários de desenvolvimento e quatro baterias mais novas,
+dezembro](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro): hoje são 5.156 testes, 21 cenários de desenvolvimento e outras baterias mais novas,
 em [avaliacao.md](avaliacao.md#todas-as-baterias-completas). Contrato 9 de 9 e ponta a ponta 10 de 10 no Hermes real, com o código novo.
 
 ### Bateria nova
@@ -276,7 +276,8 @@ O que ela mostrou de ruim:
 - **Uma correção dela foi recusada cinco vezes.** "Hoje acendem só 2 bocas" não foi aceito, ficou gravado 4, e o agente escreveu "anotei".
 - **Uma frase de aceite correta foi recusada:** "Então coloca a marmita de frango com arroz e feijão por R$ 14,90, moça".
 - **Dois defeitos meus nos cenários separados.** A checagem do `h5` procurava "frango" também no nome do prato e não tinha como passar. Foi
-  corrigida depois, com teste, e os relatórios ficaram como rodaram. O cenário `h7` reprova o comportamento certo e ficou como está.
+  corrigida depois, com teste, e os relatórios ficaram como rodaram. O cenário `h7` reprova o comportamento certo e ficou como está. O cenário 21
+  mede a mesma memória com a conversa certa.
 
 ### O que fica em aberto
 
@@ -286,7 +287,7 @@ Em ordem de valor.
 |---|---|---|
 | **A pergunta da linguagem simples foi reescrita em 23 de dezembro** | A antiga reprovava o que o projeto quer: duas perguntas por mensagem e três preços em lista. A nova passou na calibração com sete casos de fronteira e reprovou 12 de 12 mensagens ruins plantadas ([medida](../evals/results/linguagem-simples/LEIA-ME.md)) | Uma segunda pessoa rotular os casos |
 | **A prova ainda aceita frase que não devia** | "O gás dura esse dia" valeu como gás que dá conta, em uma de 63 conversas. Essa frase foi corrigida, mas ela apareceu por acaso: outras devem existir | Mais conversas reais, e cada fato gravado errado vira caso em `test_proof.py` |
-| **Recusa dura indevida** | A segunda leitura só cobre duas recusas. Onde as regras não acharam um "sim", a recusa é dura, e deixar o modelo decidir ali seria deixar o modelo criar um aceite | Das duas frases que a bateria mostrou, o "coloca a marmita por R$ 14,90" já é aceito, mas ainda sem teste. A correção das bocas ("Hoje acendem só 2 bocas") continua recusada quando o agente pergunta "quantas bocas acendem?", porque a regra não reconhece essa pergunta. Com "quantas bocas funcionam?", a mesma resposta passa. Falta corrigir isso e pôr as duas em `test_proof.py`. A [bateria no código final](../evals/results/bateria-no-codigo-final/LEIA-ME.md) mostrou outra: "Acho um preço justo para o pote de bolo" |
+| **Recusa dura indevida** | A segunda leitura só cobre duas recusas. Onde as regras não acharam um "sim", a recusa é dura, e deixar o modelo decidir ali seria deixar o modelo criar um aceite | As duas frases que a bateria mostrou não são mais recusadas, com teste. "Hoje acendem só 2 bocas" passa pelas regras. "Coloca a marmita por R$ 14,90" também, e com "acho bom" ao lado vai para a segunda leitura ([decisão 27](decisoes.md#27-os-últimos-ajustes-depois-de-ler-cada-falha)). A [bateria no código final](../evals/results/bateria-no-codigo-final/LEIA-ME.md) mostrou outra: "Acho um preço justo para o pote de bolo", corrigida no `da5c1d3`. A [bateria nesse commit](../evals/results/bateria-no-da5c1d3/LEIA-ME.md) mostrou mais uma: o preço escolhido, com a conta da embalagem e do gás deixada para depois. Corrigida no `4d3d1bf`, com teste |
 | **A segunda leitura foi ajustada nas mesmas frases em que foi medida** | As instruções mudaram duas vezes depois de ver o resultado das 48 primeiras frases. Depois entraram mais 21, até 69. Com 65 frases a instrução falhou nos três modelos e ganhou regras para plano e para dúvida. Os rótulos das frases não mudaram | Um segundo conjunto de frases, escrito por outra pessoa e nunca usado para ajustar |
 | **Uma parte da trava deixou de ser determinística** | A segunda leitura é um modelo. Ela só levanta recusa, é registrada em `verifier.jsonl` e se desliga com `SABOR_VERIFIER=off` | Rodar a calibração a cada troca de modelo |
 | **Os cenários separados têm o mesmo autor dos outros** | Sete cenários, escritos por quem escreveu o agente, e dois com defeito. Depois de lidos, deixam de ser separados para qualquer ajuste futuro | Cenários escritos por outra pessoa, de preferência com falas de clientes reais |

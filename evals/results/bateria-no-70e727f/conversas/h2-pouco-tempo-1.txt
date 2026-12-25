@@ -1,0 +1,190 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, Dona Maria! A carne de panela com batata é sua, e você já tem tudo em casa. Não
+  falta comprar nada.
+
+  Umas perguntinhas sobre a sua cozinha e eu já passo para o preço.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Eu tenho 4 bocas no fogão e todas funcionam, moça. Mas só consigo cozinhar 45 minutos de
+  cada vez, porque busco os netos na escola. Não dá para deixar a panela no fogo sozinha.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes, Dona Maria! A receita pede 120 minutos no fogo, e você
+  tem 45 de cada vez.
+
+  Uma saída: cozinhar em etapas. Você deixa a carne uns 40 minutos, desliga, guarda a panela
+  tampada na geladeira e continua na volta da escola. A batata entra só na última etapa.
+
+  Fazer em etapas assim funciona para você?
+
+  Se não der, eu procuro outro prato com o que você já tem.
+
+Dona Maria
+  Funciona sim, moça! Faço os 40 minutos, desligo, guardo tampada na geladeira e continuo
+  quando voltar da escola. Tenho espaço na geladeira. Mas a batata eu só ponho na segunda vez,
+  e eu não consigo passar de 45 minutos em cada vez. Então me diz: qual o preço que você
+  sugere pra cada porção?
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Combinado, Dona Maria! Só um detalhe: são 120 minutos no fogo, então com 40 de cada vez
+  ficam 3 etapas, não 2. A batata você coloca em uma das etapas depois da primeira, do jeito
+  que preferir.
+
+  Antes do preço, quero ter certeza de uma coisa para você não ter prejuízo.
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+Dona Maria
+  Dá sim, moça! O gás está cheio e a energia aguenta. E já falei, tenho espaço na geladeira.
+  Pode passar o preço.
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Tudo certo na cozinha, Dona Maria! Veja de onde vem o custo:
+
+  Carne de panela: 1 kg x R$ 23,20 o quilo = R$ 23,20
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Tomate: 480 g x R$ 8,00 o quilo = R$ 3,84
+  Cebola: R$ 1,20
+  Total: R$ 34,24 ÷ 6 porções = R$ 5,71 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 6,35 você paga para trabalhar. De R$ 6,35 você recebe R$ 5,71, que só paga os
+  ingredientes.
+
+  R$ 14,90: você lucra R$ 7,70 por porção
+  R$ 17,90: você lucra R$ 10,40 por porção
+  R$ 20,90: você lucra R$ 13,10 por porção
+
+  De R$ 17,90 você recebe R$ 16,11. Tirando os R$ 5,71 dos ingredientes, sobram R$ 10,40.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar a carne de panela com batata no cardápio, e por qual desses preços?
+
+Dona Maria
+  Pode colocar a carne de panela com batata por R$ 17,90, moça. Acho que esse preço cobre o
+  trabalho e ainda sobra um lucro bom pra mim. Quero ver como ele aparece no aplicativo.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, Dona Maria! A carne de panela com batata entrou no seu cardápio por R$ 17,90.
+
+  Não consigo te mostrar a tela do aplicativo. Mas em cada pedido fica assim:
+  Cliente paga: R$ 17,90
+  O aplicativo fica com: R$ 1,79
+  Você recebe: R$ 16,11
+  Seu lucro por porção: R$ 10,40
+
+  Você não precisa comprar nada, e os R$ 80,00 continuam inteiros.
+
+  Um cuidado: esses R$ 10,40 ainda não pagam gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Quero ver sim, moça! Pode me mostrar quanto sobra depois da embalagem, do gás e da luz. Eu
+  não sei fazer essa conta direito.
+Consultora
+  Eu faço a conta para você, Dona Maria! Vamos começar pela embalagem.
+
+  Me diga o preço e quantas embalagens vêm no pacote, como está na etiqueta.
+
+  E essas embalagens você já tem em casa, ou ainda vai comprar?
+
+Dona Maria
+  Moça, as embalagens eu não tenho em casa, vou ter que comprar. Eu acho que o pacote com 50
+  potes de alumínio com tampa custa uns R$ 28,00 no mercado. Quer que eu confira outro tamanho
+  também?
+  ⚙ kitchen_costs
+Consultora
+  Não precisa conferir outro tamanho, Dona Maria. Se no mercado o preço for outro, eu refaço a
+  conta.
+
+  Anotei assim:
+  - pote de alumínio com tampa: pacote com 50 por R$ 28,00
+  - falta comprar com o dinheiro das compras: 1 x pote de alumínio com tampa com 50 a R$
+  28,00, total R$ 28,00
+  - dos R$ 80,00 das compras, R$ 28,00 já têm destino e sobram R$ 52,00
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça! Os potes são 50 por R$ 28,00, e sobram R$ 52,00. E agora, o gás e a
+  luz?
+  ⚙ kitchen_costs
+Consultora
+  Anotado, Dona Maria! A embalagem dá R$ 0,56 por porção. Dos R$ 10,40, sobram R$ 9,84.
+
+  Agora o gás e a luz.
+
+  Quanto você pagou no último botijão de gás?
+
+  E na conta de luz, qual foi o valor e quantos kWh deu? O kWh é o consumo do mês, um número
+  que vem escrito na conta.
+
+Dona Maria
+  Último botijão, moça, foi de 13 kg e paguei R$ 115,00. Na conta de luz deu R$ 160,00, com
+  230 kWh no mês. Pode seguir a conta.
+  ⚙ kitchen_costs
+Consultora
+  Quase lá, Dona Maria!
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 115,00
+  - luz: conta de R$ 160,00 com 230 kWh
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça! Botijão de 13 kg por R$ 115,00, e a luz deu R$ 160,00 com 230 kWh.
+  Pode seguir a conta.
+  ⚙ kitchen_costs
+Consultora
+  Pronto, Dona Maria! Ficou assim, por porção:
+
+  Embalagem: R$ 0,56
+  Gás: uns R$ 0,47, porque é uma estimativa
+
+  Juntos, dão R$ 1,03 por porção. Dos R$ 10,40, sobram R$ 9,37 por porção. Na leva de 6
+  porções, sobram R$ 56,22.
+
+  A luz ficou de fora: o prato não usa aparelho elétrico, e o gasto da geladeira eu não sei
+  calcular. O seu trabalho também não entra nessa conta.
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Não, moça, quero mesmo é a carne de panela com batata. Mas a luz não devia entrar? Eu guardo
+  a panela na geladeira duas vezes por causa das etapas. Dá pra colocar um valor por porção
+  nessa conta?
+Consultora
+  Boa pergunta, Dona Maria. A geladeira fica ligada o dia todo, com ou sem a sua panela.
+  Guardar a panela lá dentro muda muito pouco a conta de luz, e eu não tenho como medir esse
+  pouquinho direito.
+
+  Prefiro não colocar um número inventado na sua conta. Por isso deixei a luz de fora.
+
+  Uma dica: deixe a panela esfriar um pouco antes de guardar. Assim a geladeira trabalha
+  menos.
+
+  Sua conta continua assim: sobram R$ 9,37 por porção, depois da embalagem e do gás.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

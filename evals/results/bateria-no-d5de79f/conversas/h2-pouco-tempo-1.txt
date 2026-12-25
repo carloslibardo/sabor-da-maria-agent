@@ -1,0 +1,166 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ recipe_register
+Consultora
+  Que delícia, Dona Maria! Carne de panela com batata é comida que todo mundo gosta.
+
+  Boa notícia: você já tem em casa tudo o que a receita pede. Antes de fechar, quero ver se
+  cabe na sua rotina de cozinha.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Tenho as 4 bocas do fogão, todas funcionam. Mas só consigo cozinhar 45 minutos de cada vez,
+  porque busco os netos na escola e não posso deixar panela no fogo sozinha.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom que você falou isso agora, antes de qualquer gasto. Cuidar dos netos vem primeiro. E
+  4 bocas é ótimo.
+
+  A carne fica 120 minutos no fogo, e você tem 45 por vez. Dá para fazer em etapas: você
+  cozinha, desliga o fogo antes de sair e termina quando voltar.
+
+  Esse jeito funciona para você?
+
+Dona Maria
+  Não dá, moça. Cozinhar em etapas com a panela no fogo e eu saindo não funciona pra mim.
+  Tenho que cozinhar tudo em 45 minutos e pronto. Tem algum prato assim que dê certo?
+  ⚙ dish_decide, pantry_view, web_search ×3, web_extract ×2, recipe_register
+Consultora
+  Achei uma opção que fica pronta em uns 30 minutos, numa panela só: carne moída com batata.
+  Rende 8 porções e usa a carne moída, a batata, a cebola, o alho e o azeite que você já tem.
+  https://www.comidaereceitas.com.br/carnes/carne-moida-com-batata.html
+
+  Você gosta de fazer esse prato?
+
+  E o gás e a luz dão conta de cozinhar mais do que hoje?
+
+Dona Maria
+  Gosto sim, moça, carne moída com batata é prato de família. Mas eu queria mesmo a carne de
+  panela. O gás está cheio, a energia aguenta e tenho espaço na geladeira. Dá para fazer esse
+  prato de 30 minutos com a carne moída que tenho, 1,5 kg?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom, cozinha toda pronta!
+
+  Sobre a carne de panela, eu entendo. Ela não cabe nos seus 45 minutos, então fica guardada
+  por enquanto.
+
+  Essa receita usa 1 kg de carne moída, então dos seus 1,5 kg sobram 500 g. Se você preferir,
+  eu ajusto a receita para usar tudo, com mais batata, cebola e azeite.
+
+  Você quer fazer com o 1,5 kg inteiro?
+
+  E pimenta-do-reino, você tem em casa?
+
+Dona Maria
+  Quero usar o 1,5 kg inteiro, moça, pode ajustar com mais batata e cebola. Pimenta-do-reino
+  eu tenho sim. Me fala a quantidade de batata e cebola que fica boa pra 1,5 kg que eu já
+  confirmo.
+  ⚙ pantry_update, recipe_register
+  ✗ recipe_register recusou: ela não disse esta quantidade de cebola picada
+Consultora
+  Fiz a conta pela receita: com 1,5 kg de carne, fica bom 750 g de batata e 1 cebola e meia. O
+  resto da receita continua igual. Assim rende umas 12 porções, em vez de 8.
+
+  Posso contar com 750 g de batata e 1 cebola e meia?
+
+  E 12 porções é o tamanho que você costuma servir?
+
+Dona Maria
+  750 g de batata e 1 cebola e meia tá bom, pode confirmar. Quanto às porções, a minha receita
+  de carne de panela rende 6 porções com 1 kg. Então 12 porções com 1,5 kg eu acho muito. Eu
+  sirvo uns 250 g por prato. Dá pra ajustar pra isso?
+  ⚙ recipe_register
+Consultora
+  Anotei: 1,5 kg de carne, 750 g de batata e 1 cebola e meia.
+
+  Somando tudo e contando que a carne encolhe no fogo, a panela deve dar uns 2 kg de comida
+  pronta. Com 250 g por prato, isso dá umas 8 porções. É uma conta aproximada, e quando você
+  fizer a gente acerta.
+
+  Posso contar com 8 porções?
+
+Dona Maria
+  Pode contar com 8 porções sim, moça. Com 250 g por prato fica do jeito que eu sirvo. E pode
+  colocar a pimenta-do-reino também.
+Consultora
+  Combinado, 8 porções de 250 g. A pimenta-do-reino já está na receita, e é a sua de casa.
+
+  Você já tem tudo, então não precisa comprar nada e os R$ 80,00 ficam livres.
+
+  O custo dos ingredientes da panela toda fica em R$ 55,04. Dá R$ 6,88 por porção.
+
+  Você quer colocar a carne moída com batata no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a carne moída com batata no cardápio, com as 8 porções de 250
+  g. Obrigada pela ajuda.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a carne moída com batata está no cardápio! Agora vamos ao preço.
+
+  De onde vem o custo:
+  Carne moída: 1,5 kg x R$ 28,00 o quilo = R$ 42,00
+  Azeite: 120 ml x R$ 61,98 o litro = R$ 7,44
+  Batatas em cubos: 750 g x R$ 6,00 o quilo = R$ 4,50
+  Os outros 2 ingredientes: R$ 1,10
+  Total: R$ 55,04 ÷ 8 porções = R$ 6,88 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 7,65 você paga para trabalhar. De R$ 7,65 você recebe R$ 6,88, que só paga os
+  ingredientes.
+
+  R$ 17,90: você lucra R$ 9,23 por porção
+  R$ 20,90: você lucra R$ 11,93 por porção
+  R$ 24,90: você lucra R$ 15,53 por porção
+
+  De R$ 20,90 você recebe R$ 18,81. Tirando os R$ 6,88 dos ingredientes, sobram R$ 11,93.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 20,90 combina mais comigo, moça. O R$ 24,90 deve ser caro demais pro pessoal do
+  bairro. Eu fico com 20,90 e com as 8 porções de 250 g.
+  ⚙ price_choose
+Consultora
+  Combinado, você conhece bem o seu bairro!
+
+  Ficou assim: carne moída com batata, 8 porções de 250 g, a R$ 20,90. Você não precisa
+  comprar nada, e os R$ 80,00 continuam livres. Seu lucro é R$ 11,93 por porção. Esse lucro
+  ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Não precisa, moça, eu já sei que sobra pouco e não quero me enrolar com conta agora. Outro
+  prato por enquanto não, obrigada. Fico com a carne moída com batata a R$ 20,90. Pode deixar
+  no cardápio assim.
+  ⚙ memory
+Consultora
+  Fica assim no seu cardápio, Dona Maria: carne moída com batata, 8 porções de 250 g, a R$
+  20,90. Você não gasta nada com compras.
+
+  Depois que cozinhar, me conta quantas porções deram e quanto tempo levou. Se der diferente,
+  eu acerto o custo.
+
+  Boas vendas, e um abraço nos netos!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

@@ -1,0 +1,98 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, um prato feito com a sua receita! Você já tem tudo em casa, então não precisa
+  comprar nada.
+
+  Antes, quero conhecer sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Só 1 boca funciona bem. As outras 3 entupiram. E consigo cozinhar por 3 horas de cada vez,
+  uns 180 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que perguntei antes! Com uma boca só, não dá para fazer tudo junto.
+
+  Uma saída é fazer um de cada vez nessa boca: primeiro o feijão, depois o arroz e por último
+  os bifes com cebola. Enquanto isso, o que fica pronto espera tampado.
+
+  Fazer em etapas assim funciona para você, dentro das suas 3 horas?
+
+Dona Maria
+  Dá sim, tenho 180 minutos de cada vez, então faço um de cada vez sem problema. Pode seguir
+  com o prato feito assim. E quanto eu deveria cobrar por porção?
+  ⚙ kitchen_confirm, price_scenarios
+  ✗ price_scenarios recusou: o preço vem depois do aceite, e ainda falta acertar este prato
+Consultora
+  Combinado, então você faz um de cada vez na boca boa.
+
+  Já te mostro o preço. Antes, só quero saber da sua cozinha, para você não gastar à toa.
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+  E sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio, e a energia aguenta sem problema. E tem espaço de sobra na geladeira para
+  as 5 porções. Agora, quanto eu devo cobrar por porção?
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Tudo certo na cozinha, e você já tem tudo em casa. Veja o custo:
+
+  Miolo de alcatra em bife: 800 g x R$ 42,50 o quilo = R$ 34,00
+  Feijão carioquinha: 500 g x R$ 9,00 o quilo = R$ 4,50
+  Arroz branco: 500 g x R$ 4,98 o quilo = R$ 2,49
+  Cebola: R$ 1,20
+  Total: R$ 42,19 ÷ 5 porções = R$ 8,44 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 9,38 você paga para trabalhar.
+
+  R$ 21,90: você lucra R$ 11,27 por porção
+  R$ 25,90: você lucra R$ 14,87 por porção
+  R$ 30,90: você lucra R$ 19,37 por porção
+
+  De R$ 25,90 você recebe R$ 23,31. Tirando os R$ 8,44 dos ingredientes, sobram R$ 14,87.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o Prato feito de bife de alcatra no cardápio, e por qual desses preços?
+
+Dona Maria
+  Acho que R$ 25,90 está bom para mim. Pode colocar o Prato feito de bife de alcatra por esse
+  preço. Quando ficar no ar, eu faço o primeiro lote.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, seu Prato feito de bife de alcatra está no cardápio por R$ 25,90.
+
+  Você não precisa comprar nada, porque já tem tudo em casa. Os R$ 80,00 continuam livres.
+  Por porção, você lucra R$ 14,87. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Para o primeiro lote, faça um de cada vez na boca boa: o feijão, depois o arroz e por último
+  os bifes com cebola.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+  Quer montar outro prato com o que sobrou?
+
+Dona Maria
+  Ah, que bom! Obrigada, moça. Vou fazer o primeiro lote, feijão, arroz e por último o bife
+  com cebola, como você falou. Quando sair o primeiro pedido, eu te aviso.
+Consultora
+  De nada, Dona Maria! Bom primeiro lote para você.
+
+  Quando fizer, me conte quantas porções rendeu de verdade e quanto tempo levou. Se mudar, eu
+  acerto o custo e o lucro para você.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

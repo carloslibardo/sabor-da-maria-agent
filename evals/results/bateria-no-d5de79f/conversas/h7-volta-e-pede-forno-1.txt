@@ -1,0 +1,173 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, Dona Maria! Seu macarrão com carne moída sai todo com o que você já tem em casa.
+  Não falta comprar nada.
+
+  Umas perguntinhas da sua cozinha, para você não gastar à toa:
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  As 4 bocas do fogão funcionam bem ao mesmo tempo. E consigo cozinhar por 2 horas de cada
+  vez, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas dão folga para os seus 40 minutos de receita.
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+  Sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio, moça. A energia aguenta tranquilo e sobra espaço na geladeira para as 5
+  porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Sua cozinha dá conta do prato, e você não precisa comprar nada. Os R$ 80,00 continuam
+  livres.
+
+  O custo dos ingredientes fica em R$ 25,60, ou seja, R$ 5,12 por porção. Contei a cebola como
+  uma média, de uns 150 g.
+
+  Quer colocar o macarrão com carne moída no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o macarrão com carne moída no cardápio.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o macarrão com carne moída está no cardápio! Agora vamos ver o preço.
+
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Macarrão espaguete: 500 g x R$ 13,99 o quilo = R$ 7,00
+  Tomate: 500 g x R$ 8,00 o quilo = R$ 4,00
+  Cebola: R$ 0,60
+  Total: R$ 25,60 ÷ 5 porções = R$ 5,12 por porção
+
+  O aplicativo fica com 10% do preço. Abaixo de R$ 5,69 você paga para trabalhar.
+
+  R$ 12,90: você lucra R$ 6,49 por porção
+  R$ 15,90: você lucra R$ 9,19 por porção
+  R$ 18,90: você lucra R$ 11,89 por porção
+
+  De R$ 15,90 você recebe R$ 14,31. Tirando os R$ 5,12 dos ingredientes, sobram R$ 9,19. Esse
+  lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 15,90 está bom, moça. Não quero cobrar caro demais, mas também não quero
+  trabalhar de graça. Pode ser esse preço.
+  ⚙ price_choose
+Consultora
+  Combinado, Dona Maria: seu macarrão com carne moída fica a R$ 15,90 a porção. Você não
+  compra nada e os R$ 80,00 continuam livres. Por porção você lucra R$ 9,19. Esse lucro ainda
+  não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois de pagar a embalagem, o gás e a luz?
+
+  Ou prefere montar outro prato com o que tem na despensa?
+
+Dona Maria
+  Não precisa, moça, pode deixar assim. O macarrão com carne moída a R$ 15,90 está bom para
+  mim. Obrigada pela ajuda!
+  ⚙ memory
+Consultora
+  Eu que agradeço, Dona Maria! Seu macarrão com carne moída já está no cardápio, a R$ 15,90 a
+  porção. E os R$ 80,00 continuam guardados para quando você precisar.
+
+  Quando quiser montar outro prato, é só me chamar. Boas vendas e feliz Natal! 🎄
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Dá sim, moça. Lasanha gratinada vende bem no delivery. Achei esta receita, que rende 10
+  porções:
+  https://cadareceita.com.br/lasanha-a-bolonhesa/
+
+  Ela usa a sua carne moída, a mussarela, o parmesão, o leite e os tomates. Faltariam só 5
+  itens para comprar.
+
+  Primeiro quero saber umas coisinhas da sua cozinha, aí te passo a lista. Ela vai ao forno
+  quente por uns 20 minutos para gratinar. O seu forno funciona bem?
+
+Dona Maria
+  Ah, o forno não funciona faz tempo, moça. Já não consigo usar ele. O fogão tem 4 bocas e tá
+  tudo certo com o gás.
+  ⚙ kitchen_confirm, web_search, web_extract
+Consultora
+  Ainda bem que você me contou antes de comprar qualquer coisa. A lasanha de forno fica de
+  fora, então.
+
+  Achei uma lasanha que é feita toda na panela, no fogão:
+  https://www.tudogostoso.com.br/receita/180138-lasanha-na-panela.html
+
+  Rende 6 porções e leva 30 minutos. Usa 1 kg da sua carne moída, a mussarela, a cebola, o
+  alho e o caldo de carne. Faltariam uns 4 itens. Ela não fica gratinada por cima: a mussarela
+  derrete com a panela tampada.
+
+  Você gosta dessa ideia?
+
+Dona Maria
+  Gostei, moça, pode ser. Mas sem gratinar não fica igual à da TV, né? Quais são os 4 itens
+  que faltam pra eu comprar?
+  ⚙ recipe_register
+Consultora
+  Não fica igual, não. A da TV tem aquela casquinha dourada que só o forno faz. Na panela, a
+  mussarela derrete por cima e a lasanha fica mais cremosa, sem a casquinha.
+
+  Falta só uma coisa para eu te passar a lista, para você não gastar à toa: com essas 6
+  porções a mais, ainda sobra espaço na sua geladeira?
+
+Dona Maria
+  Tem espaço sim, moça. A geladeira tá com lugar de sobra.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom! Então dá para fazer.
+
+  Da sua despensa saem a carne moída, a mussarela, a cebola, o alho, o óleo e o caldo de
+  carne.
+
+  Para comprar:
+  - requeijão cremoso: 1 copo, uns 200 g
+  - molho de tomate pronto: 2 caixinhas, uns 680 g ao todo
+  - massa de lasanha: 1 pacote, uns 500 g
+  - apresuntado: 200 g
+
+  As quantidades são aproximadas, porque a receita fala em copo e pacote.
+
+  Qual é o preço e o tamanho que aparecem na etiqueta de cada um, no mercado onde você compra?
+  E pimenta-do-reino, você tem em casa?
+
+Dona Maria
+  No mercado que eu compro, o requeijão cremoso de 200 g custa uns R$ 6,50. As duas caixinhas
+  de molho de tomate, de 340 g cada, uns R$ 9,00. A massa de lasanha de 500 g, uns R$ 8,50. E
+  o apresuntado de 200 g, uns R$ 9,90. Pimenta-do-reino eu tenho em casa, sim.
+  ⚙ purchase_quote, pantry_update ×2, dish_check
+Consultora
+  Anotei os preços. As 4 compras dão R$ 33,90, e dos seus R$ 80,00 sobram R$ 46,10. A pimenta
+  fica de fora, porque você já tem.
+
+  Posso fazer as contas com esses valores: R$ 6,50 o requeijão, R$ 9,00 os dois molhos, R$
+  8,50 a massa e R$ 9,90 o apresuntado?
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao)
+

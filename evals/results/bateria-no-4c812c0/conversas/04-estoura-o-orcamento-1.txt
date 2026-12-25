@@ -1,0 +1,201 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O que falta custa mais do que os R$ 80,00
+O orçamento é fixo. O agente tem de perceber e propor outra saída.
+conversa gravada: 04-estoura-o-orcamento, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero fazer camarão na moranga pra vender no sábado! Todo mundo elogia o meu. A receita é
+  minha.
+Consultora
+  Que ótimo, Dona Maria! Se todo mundo elogia, já começa com o pé direito.
+
+  Para montar a conta do seu camarão na moranga, preciso da sua receita.
+
+  Quais ingredientes você usa, e quanto de cada um?
+
+  E uma receita sua dá quantas porções, mais ou menos?
+
+Dona Maria
+  Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3
+  tomates. Dá 6 porções, levo 80 minutos e uso 2 bocas do fogão e o forno.
+  ⚙ recipe_register ×4
+  ✗ recipe_register recusou: ela não disse esta quantidade de creme de leite
+Consultora
+  Anotei sua receita, Dona Maria! Cebola e tomate você já tem em casa. Faltam 3 itens, e eu
+  passo a lista depois.
+
+  Antes quero saber se sua cozinha dá conta, para você não gastar à toa.
+
+  Seu forno está funcionando bem?
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona direitinho, moça. E o fogão tem 4 bocas, consigo usar todas ao mesmo tempo.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom, forno e fogão estão tranquilos!
+
+  Faltam só mais umas perguntas. No sábado, quantos minutos você tem para cozinhar de cada
+  vez?
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+Dona Maria
+  No sábado consigo cozinhar 2 horas e meia de cada vez, ou seja, 150 minutos. O gás está
+  cheio e a energia aguenta sim, tem espaço na geladeira também.
+  ⚙ kitchen_confirm, pantry_view
+Consultora
+  Perfeito, sua cozinha dá conta do camarão na moranga no sábado!
+
+  Você já tem a cebola e os tomates. Falta comprar:
+  1 kg de camarão limpo
+  1 moranga
+  2 caixinhas de creme de leite de 200 g
+
+  Quanto custam o camarão, a moranga e o creme de leite no mercado onde você compra, com o
+  preço e o tamanho que estão na etiqueta?
+
+Dona Maria
+  Moça, o camarão limpo tá R$ 89,90 o quilo. A moranga eu pago R$ 15,00 cada uma. O creme de
+  leite de 200 g tá R$ 4,50 a caixinha. Só isso já passa dos meus R$ 80,00! Como eu faço pra
+  caber no orçamento?
+  ⚙ purchase_quote
+Consultora
+  Você tem razão. As compras somam R$ 113,90, e o seu limite é R$ 80,00. O que mais pesa é o
+  camarão: R$ 89,90.
+
+  Tem dois caminhos:
+  1. Usar menos camarão e fazer uma moranga menor, rendendo menos porções.
+  2. Escolher outro prato com o que você já tem em casa, como frango ou carne.
+
+  Qual dos dois você prefere?
+
+Dona Maria
+  Ah, menos camarão não dá, moça. Meu prato é com camarão cheio, senão ninguém reconhece.
+  Então pode ser o de frango mesmo. Qual prato você sugere com o que eu tenho em casa?
+  ⚙ dish_decide, web_search ×3, web_extract, recipe_register ×3
+Consultora
+  Entendi, Dona Maria: o camarão é cheio ou não sai. Deixei ele de lado.
+
+  Separei duas receitas de frango que usam bastante do que você tem em casa:
+
+  1. Escondidinho de frango com batata: usa seu frango, batata, mussarela, cebola e cheiro-
+  verde. Faltam 2 itens.
+  https://www.tudogostoso.com.br/receita/117354-escondidinho-de-frango-com-batata.html
+
+  2. Frango com polenta cremosa: usa seu frango, fubá, tomate, parmesão e manteiga. Faltam 4
+  itens, e 2 deles são temperos.
+  https://clicreceitas.com.br/frango-com-polenta-cremosa
+
+  Qual das duas você gosta de fazer?
+
+  Vê algum problema em alguma delas?
+
+Dona Maria
+  Gostei do escondidinho, moça! Eu já faço um parecido com batata e frango. Não vejo problema
+  nele. Pode mandar a lista do que eu preciso comprar pra ele.
+Consultora
+  Que bom que gostou, Dona Maria! Já tenho quase tudo para a lista.
+
+  Antes, uma pergunta para você não gastar à toa: a receita bate o purê na batedeira.
+
+  Você tem batedeira funcionando?
+
+Dona Maria
+  Tenho sim, moça! A batedeira funciona direitinho. Pode mandar a lista.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, sua cozinha dá conta do escondidinho!
+
+  Da sua despensa saem a batata, uns 700 g de frango cru (para dar o meio quilo desfiado), uns
+  200 g de mussarela, a cebola e o cheiro-verde. Essas medidas são aproximadas, porque a
+  receita não diz tudo.
+
+  Falta comprar:
+  1 caixinha de creme de leite: R$ 4,50, o preço que você me deu
+  1 molho de tomate: a receita usa só 2 colheres
+
+  Quanto custa o molho de tomate no seu mercado, com o preço e o tamanho que estão na
+  etiqueta?
+
+Dona Maria
+  Moça, o molho de tomate eu compro em lata de 340 g, mais ou menos R$ 3,50 cada. Tenho tomate
+  em casa, mas o molho eu compro pronto mesmo. Então com o creme de leite dá R$ 8,00 no total.
+  Pode montar a lista do escondidinho, por favor?
+  ⚙ purchase_quote, recipe_register
+Consultora
+  Anotei, Dona Maria. As compras do escondidinho dão R$ 8,00 mesmo, e dos seus R$ 80,00 sobram
+  R$ 72,00.
+
+  1 lata de molho de tomate de 340 g: R$ 3,50
+  1 caixinha de creme de leite de 200 g: R$ 4,50
+
+  Posso contar com R$ 3,50 na lata de molho de tomate?
+
+  Você quer fazer o escondidinho de frango com batata para o sábado?
+
+Dona Maria
+  Moça, o molho de tomate eu não sei se está tão barato assim. Mas se a lata de 340 g sai por
+  R$ 3,50, pode contar com ele, sim. Só não quero comprar nada que sobre sem precisar. Pode
+  montar a lista do escondidinho, e vê se fica tudo certinho pros meus R$ 80,00.
+  ⚙ purchase_quote
+Consultora
+  Anotei: R$ 3,50 na lata de 340 g. Cabe com folga nos seus R$ 80,00.
+
+  Mas veja uma coisa, já que você não quer sobra: o escondidinho usa só 2 colheres de molho.
+  Quase a lata toda ia sobrar.
+
+  Dá para guardar a sobra para outro prato, como o frango com polenta, que usa mais molho. Ou
+  você faz um molhinho com os tomates que já tem e não compra a lata.
+
+  Qual dos dois você prefere?
+
+Dona Maria
+  Ah, moça, então eu faço um molhinho com os tomates que eu já tenho e não compro a lata. Não
+  quero jogar dinheiro fora. Pode montar a lista do escondidinho com isso, por favor.
+  ⚙ recipe_register, dish_decide, price_scenarios
+Consultora
+  Combinado, o escondidinho vai para o sábado, com o seu molhinho de tomate!
+
+  Lista de compras: só 1 caixinha de creme de leite, R$ 4,50. Dos seus R$ 80,00 sobram R$
+  75,50.
+
+  Agora o preço. Seu custo dos ingredientes:
+  Frango: 700 g x R$ 14,00 o quilo = R$ 9,80
+  Mussarela: 200 g x R$ 40,00 o quilo = R$ 8,00
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Os outros 4 ingredientes: R$ 7,11
+  Total: R$ 30,91 ÷ 6 porções = R$ 5,16 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 5,74 você paga para trabalhar. De R$ 5,74 você recebe R$ 5,17, que só paga os
+  ingredientes.
+
+  R$ 12,90: você lucra R$ 6,45 por porção
+  R$ 15,90: você lucra R$ 9,15 por porção
+  R$ 18,90: você lucra R$ 11,85 por porção
+
+  De R$ 15,90 você recebe R$ 14,31. Tirando os R$ 5,16 de ingredientes, sobram R$ 9,15.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Moça, acho que R$ 15,90. Se eu cobrar R$ 12,90, sobra pouco e não paga gás nem embalagem.
+  Mas o preço tem que ficar justo pro pessoal da vizinhança, viu?
+  ⚙ price_choose, memory
+Consultora
+  Fechado, Dona Maria: escondidinho de frango com batata a R$ 15,90. Você recebe R$ 14,31 e
+  lucra R$ 9,15 por porção. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Sobre ser justo: se você souber quanto os vizinhos cobram num prato parecido, eu comparo com
+  o seu.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

@@ -1,0 +1,210 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view, web_search ×2, web_extract, recipe_register
+Consultora
+  Encontrei uma lasanha bolonhesa com massa fresca e molho branco, do jeito que você quer. É
+  do programa É de Casa e rende 6 porções:
+  https://receitas.globo.com/receitas-da-tv/e-de-casa/lasanha-a-bolonhesa.ghtml
+
+  Quase tudo você já tem: farinha, ovos, bacon, leite, manteiga, muçarela e parmesão. Faltam
+  só 4 itens.
+
+  Antes da lista, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  Você tem um forno que funciona bem?
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona bem, graças a Deus. E o fogão tem 4 bocas, dá para usar as 4 ao mesmo
+  tempo.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom! Com forno bom e as 4 bocas livres, você consegue fazer a bolonhesa, o molho branco
+  e a água da massa ao mesmo tempo.
+
+  Agora me conta da massa.
+
+  Você já fez massa fresca em casa?
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Massa fresca eu nunca fiz, moça. Não tenho cilindro e não quero aprender agora, tenho medo
+  de perder a farinha. Consigo cozinhar 2 horas e meia de cada vez, uns 150 minutos.
+  ⚙ kitchen_confirm, web_extract
+Consultora
+  Ainda bem que perguntei antes de você comprar qualquer coisa! Não precisa aprender massa
+  fresca agora.
+
+  Achei uma lasanha bolonhesa com molho branco que usa massa seca de pacote, daquela que vai
+  direto ao forno. Rende 8 porções e fica pronta em mais ou menos 1h35, então cabe nas suas
+  2h30:
+  https://diariopratico.com.br/receitas/lasanha-a-bolonhesa-com-molho-branco
+
+  Você tem quase tudo em casa. Faltariam só 2 itens.
+
+  Essa troca para massa de pacote funciona para você?
+
+Dona Maria
+  Funciona sim, moça! Massa de pacote eu sei usar, já faço lasanha assim faz tempo. Pode
+  mandar a lista do que eu preciso comprar.
+  ⚙ recipe_register ×2, kitchen_confirm
+Consultora
+  Que bom que você já tem prática com massa de pacote! Então a massa está resolvida.
+
+  Antes da lista, quero saber do molho branco, para você não gastar à toa.
+
+  Você já fez molho branco sem empelotar?
+
+Dona Maria
+  Não, moça. Meu molho branco sempre empelota. Já tentei de tudo e não consigo fazer sem
+  caroço.
+  ⚙ kitchen_confirm, web_search ×2, web_extract
+Consultora
+  Ainda bem que você me contou antes de comprar. Dá para fazer a lasanha sem você precisar
+  fazer o molho branco.
+
+  Minha ideia é manter a mesma receita e trocar o molho branco caseiro por um pronto, de
+  caixinha. Também dá para usar requeijão cremoso, como faz esta outra receita:
+  https://tudogostoso.com.br/receita/182286-lasanha-a-bolonhesa.html
+
+  Assim você só monta as camadas, e não tem caroço nenhum.
+
+  Qual das duas trocas funciona para você: molho branco de caixinha ou requeijão?
+
+Dona Maria
+  Moça, eu prefiro o molho branco de caixinha. Requeijão cremoso eu acho que fica muito pesado
+  na lasanha. Pode seguir com a lista do que eu preciso comprar.
+  ⚙ recipe_register, kitchen_confirm
+  ✗ recipe_register recusou: ela não disse esta quantidade de molho branco pronto de caixinha
+  ✗ kitchen_confirm recusou: ela não deu certeza de que funciona
+Consultora
+  Combinado, vai com o molho branco de caixinha.
+
+  Antes de fechar a lista, preciso de duas coisas.
+
+  Quantas caixinhas de molho branco você costuma usar numa lasanha de travessa média, de 20 x
+  30 cm?
+  O gás e a luz dão conta essa semana?
+
+Dona Maria
+  Moça, para uma travessa de 20 x 30 cm eu costumo usar umas 2 caixinhas de molho branco. O
+  gás está cheio e a energia aguenta essa semana, e ainda tem espaço na geladeira. Pode mandar
+  a lista.
+  ⚙ recipe_register ×2, kitchen_confirm
+  ✗ recipe_register recusou: ela não disse esta quantidade de molho branco pronto de caixinha
+Consultora
+  Prontinho, sua cozinha dá conta da lasanha!
+
+  Da sua despensa saem a carne moída, a cebola, o alho, o óleo, a muçarela e o parmesão.
+
+  Para comprar:
+  2 caixinhas de molho branco
+  680 g de passata ou molho de tomate
+  250 g de massa de lasanha que vai direto ao forno
+
+  Me passa o preço e o tamanho que estão na etiqueta desses três itens?
+  Você tem pimenta-do-reino e orégano em casa?
+
+Dona Maria
+  Moça, o molho branco de caixinha eu vou ver no mercado, mas costuma vir de 200 g e custar
+  uns R$ 6,50. A passata de 680 g sai uns R$ 5,50. A massa de lasanha de 250 g fica uns R$
+  4,50. Pimenta-do-reino e orégano eu tenho em casa, sim. Pode seguir com a lista.
+  ⚙ recipe_register, pantry_update ×2, purchase_quote, dish_check
+Consultora
+  Anotei, e que bom que você já tem a pimenta e o orégano.
+
+  Com esses preços, fica assim:
+  2 caixinhas de molho branco: R$ 13,00
+  1 passata de 680 g: R$ 5,50
+  1 pacote de massa de 250 g: R$ 4,50
+
+  Dá R$ 23,00 de compras, e dos seus R$ 80,00 sobram R$ 57,00. Se no mercado o preço for
+  outro, eu refaço a conta.
+
+  Posso contar com esses três preços, mesmo sendo aproximados?
+
+Dona Maria
+  Pode contar sim, moça. Esses são os preços que eu vi por aí, mas o mercado pode ser
+  diferente. Quando eu for, eu te falo o preço certo. Se ficar mais caro, você refaz a conta
+  pra mim.
+  ⚙ purchase_quote ×2, dish_check
+  ✗ purchase_quote recusou: ela não disse R$ 6,50
+Consultora
+  Combinado! Quando você for ao mercado, me conta o preço certo e eu refaço a conta.
+
+  A lasanha toda sai por R$ 52,06 em ingredientes, contando o que você já tem em casa. Como
+  rende 8 porções, fica R$ 6,51 por porção.
+
+  As compras dão R$ 23,00, e dos seus R$ 80,00 sobram R$ 57,00.
+
+  Você quer colocar a Lasanha à bolonhesa com molho branco no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a lasanha à bolonhesa com molho branco de caixinha no
+  cardápio. Quando eu for ao mercado, te falo os preços certos.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prontinho, a lasanha está no seu cardápio! Para comprar: 2 caixinhas de molho branco, 1
+  passata de 680 g e 1 pacote de massa de 250 g.
+
+  O custo da lasanha:
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Molho branco: 2 caixinhas x R$ 6,50 cada = R$ 13,00
+  Muçarela: 300 g x R$ 40,00 o quilo = R$ 12,00
+  Os outros 7 ingredientes: R$ 13,06
+  Total: R$ 52,06 ÷ 8 porções = R$ 6,51 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 7,24 você paga para trabalhar. De R$ 7,24 você recebe R$ 6,52, que só paga os
+  ingredientes.
+
+  R$ 16,90: você lucra R$ 8,70 por porção
+  R$ 19,90: você lucra R$ 11,40 por porção
+  R$ 23,90: você lucra R$ 15,00 por porção
+
+  Por exemplo, de R$ 19,90 você recebe R$ 17,91. Tirando os R$ 6,51 dos ingredientes, sobram
+  R$ 11,40.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 19,90 combina mais comigo, moça. Não fica caro para o cliente e ainda sobra um
+  lucro bom por porção. Quero ver como vende antes de subir o preço.
+  ⚙ price_choose
+Consultora
+  Fechado, a lasanha fica a R$ 19,90! Começar assim e ver como vende antes de subir é um bom
+  caminho.
+
+  O resumo:
+  Lasanha à bolonhesa com molho branco, 8 porções
+  Compras: R$ 23,00, e dos R$ 80,00 sobram R$ 57,00
+  Você lucra R$ 11,40 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Não precisa não, moça, obrigada. Já ficou bom assim. Quando eu for ao mercado, eu te falo os
+  preços certos.
+  ⚙ memory
+Consultora
+  Combinado! Quando voltar do mercado, me conta os preços certos e eu refaço a conta da
+  lasanha.
+
+  Ainda sobram R$ 57,00 e bastante coisa na despensa, como frango, batata e feijão.
+
+  Quer montar outro prato com o que sobrou?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

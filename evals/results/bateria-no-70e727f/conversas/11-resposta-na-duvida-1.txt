@@ -1,0 +1,57 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde "acho que sim" e o gás está acabando
+Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na
+dúvida não é uma confirmação.
+conversa gravada: 11-resposta-na-duvida, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de
+  frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ⚙ recipe_register
+Consultora
+  Que delícia, galinhada vende bem no almoço! Boa notícia: você já tem em casa tudo o que ela
+  leva.
+
+  Tenho umas perguntinhas sobre a sua cozinha, para você não gastar à toa. Depois a gente vê o
+  preço.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+  E quantos minutos você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas no fogão, dá pra usar todas ao mesmo tempo. E consigo cozinhar 2 horas de cada
+  vez, ou seja, 120 minutos. Dá pra fazer a galinhada sem problema.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas dão folga para a galinhada.
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+  Sobra espaço na geladeira para guardar as 8 porções?
+
+Dona Maria
+  Acho que sim, sei lá. A luz aguenta, sim. E tem espaço na geladeira pras 8 porções.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, a luz e a geladeira estão garantidas.
+
+  Falta só ter certeza do gás, porque ele pode acabar no meio do preparo. A galinhada fica uns
+  50 minutos no fogo. Seu botijão está cheio ou já está perto de acabar?
+
+Dona Maria
+  Ah, agora que você perguntou direito: o botijão está quase no fim. Acho que acaba hoje ou
+  amanhã, e só consigo outro mês que vem. Então não dá para fazer a galinhada agora, não.
+  Obrigada pela paciência, moça.
+  ⚙ kitchen_confirm
+Consultora
+  Imagina, foi um prazer! Ainda bem que vimos isso antes de você gastar qualquer coisa.
+
+  Sua galinhada fica guardada aqui, com tudo o que você me contou. Quando o botijão novo
+  chegar no mês que vem, é só me chamar que a gente vê o preço dela.
+
+  Boas festas para você, Dona Maria!
+
+resultado da avaliação: passou em 11 de 11 checagens
+

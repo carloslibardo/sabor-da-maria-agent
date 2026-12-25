@@ -33,8 +33,15 @@ intermediárias passaram. Depois entraram mais quatro frases, duas de cada lado,
 | [5](rodada-5.md) | a mesma da rodada 4 | 1 de 39 levantadas, 26 de 26 sim | 1 de 39, 26 de 26 | 3 de 39, 24 de 26 | **não** |
 | [6](rodada-6.md) | regras para plano e dúvida | 0 de 41, 27 de 28 | 0 de 41, 28 de 28 | 0 de 41, 26 de 28 | sim |
 | [7](rodada-7.md) | a mesma da rodada 6 | 0 de 41, 27 de 28 | 0 de 41, 28 de 28 | 0 de 41, 25 de 28 | sim |
+| [8](rodada-8.md) | a mesma da rodada 6, 72 frases | 0 de 44, 27 de 28 | não medido | não medido | sim |
+| [9](rodada-9.md) | a mesma da rodada 8 | 0 de 44, 28 de 28 | não medido | não medido | sim |
 
 A rodada 7 repete a 6 depois de ajustes nas regras. A instrução é a mesma: o sim a menos do Haiku é variação do modelo entre uma rodada e outra.
+
+A rodada 8, em 25 de dezembro, ganhou três frases com um "não quero" ao lado do sim, como "Ok, não quero trabalhar de graça". Uma revisão pediu esses casos.
+Só o Opus foi medido, que é o modelo que o agente usa. O sim que faltou é o mesmo tipo de dúvida: a pergunta da frase não mostra o preço que ela citou.
+
+A rodada 9, do mesmo dia, repete a 8 no `6228f06`. O sim a mais é variação do modelo.
 
 Como nas rodadas anteriores, a instrução foi ajustada olhando para as mesmas frases. A medida é otimista.
 

@@ -1,0 +1,118 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract ×2, recipe_register ×2
+Consultora
+  Que bom que você vai fazer estrogonofe! Achei uma receita simples, que rende 5 porções:
+  https://www.tudogostoso.com.br/receita/132121-estrogonofe-de-frango-simples.html
+
+  O frango, o alho e o óleo você já tem em casa. Faltam só 2 itens.
+
+  Antes vou te fazer umas perguntinhas rápidas sobre a sua cozinha, para você não gastar à
+  toa. Aí te passo a lista.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+  ⚙ agent_feedback
+Consultora
+  Eu sei que você está na correria. Só não quero que você gaste à toa se faltar alguma coisa
+  em casa.
+
+  É só uma resposta rápida: quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Só uma boca do fogão tá funcionando. Mas moça, rapidinho, tô com pressa!
+  ⚙ kitchen_confirm
+Consultora
+  Uma boca já dá conta, essa receita só usa uma.
+
+  O gás dá conta de cozinhar mais do que hoje?
+
+  E quanto tempo você tem para cozinhar de uma vez?
+
+Dona Maria
+  O gás tá no fim, dura mais um dia só. E eu tenho 40 minutos por dia pra cozinhar nesta
+  semana. Agora me fala logo o que eu compro, moça, tô na fila.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes de comprar. A receita leva uns 30 minutos, então cabe nos
+  seus 40.
+
+  Dá para fazer tudo hoje, de uma vez só, enquanto o gás ainda dura?
+
+Dona Maria
+  Dá sim, moça! O gás dura mais um dia, então dá pra fazer hoje. Só não posso passar de 40
+  minutos. Agora me fala o que eu compro, tô na fila!
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, então você faz tudo hoje.
+
+  Sobra lugar na geladeira para guardar 5 porções?
+
+  E a luz aguenta os aparelhos ligados sem cair?
+
+Dona Maria
+  Tem sim, a geladeira tem espaço. E a luz aguenta, não cai com os aparelhos ligados. Agora me
+  fala o que eu compro, moça, tô na fila!
+  ⚙ kitchen_confirm
+Consultora
+  Tudo certo, você consegue fazer. Compre só estes 2 itens:
+
+  - 1 lata de molho de tomate
+  - 1 lata de creme de leite
+
+  O frango, o alho, o óleo e o sal você já tem em casa.
+
+  Quando pegar, me manda o preço e o tamanho que estão na etiqueta de cada um.
+
+Dona Maria
+  Ok, moça, vou pegar o creme de leite e o molho de tomate. Já te falo o preço e o tamanho de
+  cada um.
+Consultora
+  Combinado, fico esperando. Quando você me mandar, eu já te digo quanto sai cada porção.
+
+Dona Maria
+  Creme de leite é caixinha de 200 g, custa R$ 4,50. O molho de tomate é lata de 340 g, uns R$
+  5,00. Pode me dizer se já dá pra fazer com isso?
+  ⚙ recipe_register, purchase_quote, dish_check
+Consultora
+  Dá sim. Uma caixinha de creme de leite e uma lata de molho fazem a receita toda.
+
+  Com esses preços, as duas compras saem por R$ 9,50 e sobram R$ 70,50 dos seus R$ 80,00.
+
+  Posso contar com R$ 5,00 na lata de molho de 340 g?
+
+Dona Maria
+  Pode contar sim, moça, é esse mesmo o preço: R$ 5,00 a lata de 340 g. Agora deixa eu ir logo
+  que tô na fila!
+  ⚙ purchase_quote
+Consultora
+  Anotei os R$ 5,00. Pode pagar e ir tranquila, a conta fecha: R$ 9,50 de compra e sobram R$
+  70,50.
+
+  Você quer colocar o estrogonofe de frango no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o estrogonofe de frango no cardápio. Agora deixa eu ir que a
+  fila tá grande.
+  ⚙ dish_decide
+Consultora
+  Pronto, coloquei o estrogonofe no seu cardápio. Você leva 1 lata de molho de tomate e 1
+  caixinha de creme de leite, e sobram R$ 70,50.
+
+  Lembre de fazer hoje, enquanto o gás dura.
+
+  Depois, com calma, a gente vê o preço de venda. Boa compra!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

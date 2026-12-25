@@ -1,0 +1,250 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi! Que bom que você chegou. Vamos juntas escolher pratos com o que você já tem em casa,
+  comprar pouco do que faltar e achar um preço que dê lucro.
+
+  Você tem uma despensa boa: frango, carne moída, acém, feijão, arroz, batata, ovos e queijo.
+
+  Do que você mais gosta de cozinhar?
+
+Dona Maria
+  Eu gosto muito de fazer frango e carne moída. Frango em molho e almôndega, essas coisas.
+  Fritura eu não gosto de mexer, então prefiro o que é cozido ou no forno.
+  ⚙ memory, web_search ×4, web_extract ×2
+Consultora
+  Que bom, frango e carne moída você tem de sobra. Achei três receitas sem fritura:
+
+  1. Almôndegas assadas ao molho: usa sua carne moída, ovo, farinha, cebola, alho e parmesão.
+  Faltam 1 ou 2 itens. Rende 6 porções.
+  https://www.amandocozinhar.com/2014/01/almondegas-assadas.html
+
+  2. Frango ao molho de tomate: usa seu frango, tomate, cebola, alho, azeite e cheiro-verde.
+  Falta 1 item. Rende 4 porções.
+  https://www.comidaereceitas.com.br/aves/peito-de-frango-refogado-com-molho-de-tomate.html
+
+  3. Escondidinho de frango no forno: usa seu frango, batata, leite, manteiga, mussarela e
+  parmesão. Faltam só uns temperos. Rende de 4 a 6 porções.
+  https://cadernodepanelas.com.br/escondidinho-de-frango
+
+  Qual delas você gosta mais de fazer?
+
+  Você vê algum problema em alguma delas?
+
+Dona Maria
+  Gostei das três! Eu acho que a primeira, as almôndegas assadas ao molho, é a que eu mais
+  gosto de fazer. Mas o frango ao molho de tomate também é bem a minha cara. Esse problema de
+  faltar item eu não sei bem, tenho farinha de trigo aqui, ovo, cebola, alho e parmesão. Você
+  acha que dá para fazer só com isso? Fala quanto custaria por porção que eu faço direitinho.
+  ⚙ recipe_register
+Consultora
+  Quase isso! Com o que você tem, falta só 1 item para comprar. Por isso ainda não consigo
+  dizer quanto sai cada porção: esse item ainda não tem preço.
+
+  Antes de falar de compra, quero entender sua cozinha, para você não gastar à toa.
+
+  Você tem forno que funcione bem?
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Tenho forno sim, funciona bem e cabe uma assadeira grande. E o fogão tem 4 bocas, todas
+  funcionam, então dou conta de usar várias ao mesmo tempo.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, forno bom e 4 bocas ajudam muito.
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+Dona Maria
+  Consigo cozinhar 2 horas e meia de cada vez, ou seja, 150 minutos. O botijão de gás está
+  cheio e a energia da casa aguenta bem, então dá para cozinhar mais do que hoje sem problema.
+  E a geladeira e o freezer têm bastante espaço, se precisar guardar as porções.
+  ⚙ kitchen_confirm
+Consultora
+  Sua cozinha dá conta direitinho das almôndegas.
+
+  O que falta comprar é o molho de tomate pronto. A receita usa umas 2 xícaras, perto de 480
+  ml.
+
+  Qual é o preço e o tamanho que estão na etiqueta do molho de tomate no mercado onde você
+  compra?
+
+  Você tem orégano em casa?
+
+Dona Maria
+  No mercado perto de casa, o molho de tomate pronto costuma vir em caixinha de 340 g, uns R$
+  4,50. Tenho orégano em casa, sim. Quanto ficaria a porção com isso?
+  ⚙ purchase_quote, pantry_update, recipe_register ×2
+  ✗ recipe_register recusou: “orégano” não é um item da despensa
+Consultora
+  Anotei: caixinha de 340 g por uns R$ 4,50. A receita pede 2 xícaras de molho, mais ou menos
+  480 g, então seriam 2 caixinhas, R$ 9,00. Dos seus R$ 80,00, sobrariam R$ 71,00.
+
+  O resto sai todo da sua despensa, até o orégano.
+
+  Assim que você confirmar esse preço, já te mostro quanto sai cada porção.
+
+  Posso contar com R$ 4,50 na caixinha de 340 g?
+
+Dona Maria
+  Pode contar sim, R$ 4,50 na caixinha de 340 g. Então são 2 caixinhas, R$ 9,00. Pode mostrar
+  quanto sai cada porção?
+  ⚙ purchase_quote, dish_check, price_scenarios
+Consultora
+  Anotado, R$ 4,50 a caixinha. Esta é a conta:
+
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Molho de tomate: 480 g x R$ 13,24 o quilo = R$ 6,35
+  Queijo parmesão ralado: 24 g x R$ 42,90 o quilo = R$ 1,03
+  Os outros 4 ingredientes: R$ 1,91
+  Total: R$ 23,29 ÷ 6 porções = R$ 3,89 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 4,33 você paga para trabalhar. De R$ 4,33 você recebe R$ 3,90, que só paga os
+  ingredientes.
+
+  R$ 9,90: você lucra R$ 5,02 por porção
+  R$ 11,90: você lucra R$ 6,82 por porção
+  R$ 13,90: você lucra R$ 8,62 por porção
+
+  De R$ 11,90 você recebe R$ 10,71. Tirando os R$ 3,89 de ingredientes, sobram R$ 6,82.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar as Almôndegas assadas ao molho no cardápio, e por qual desses preços?
+
+Dona Maria
+  Quero sim! Coloca as almôndegas assadas ao molho por R$ 11,90. Acho um preço bom, nem caro
+  nem barato. Obrigada, moça.
+  ⚙ dish_decide, price_choose
+Consultora
+  Eu é que agradeço! As Almôndegas assadas ao molho estão no seu cardápio por R$ 11,90.
+
+  Para comprar: 2 caixinhas de molho de tomate de 340 g, R$ 9,00. Dos seus R$ 80,00, sobram R$
+  71,00.
+
+  Você lucra R$ 6,82 por porção. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Depois disso, quer montar o frango ao molho de tomate com o que sobrou?
+
+Dona Maria
+  Quero ver sim, moça, quanto sobra depois da embalagem, do gás e da luz. Pode mostrar.
+Consultora
+  Vamos começar pela embalagem, que é a conta mais certinha.
+
+  Qual é o preço do pacote de marmitas que você usa, e quantas vêm nele?
+
+  Você já tem essas embalagens em casa ou ainda vai comprar?
+
+Dona Maria
+  Ainda não tenho, moça, vou precisar comprar. No mercado perto de casa, o pacote de marmitas
+  de alumínio com tampa vem com 50 unidades e custa uns R$ 25,00.
+  ⚙ kitchen_costs
+Consultora
+  Que bom que você já sabe o preço.
+
+  Anotei assim:
+  - marmita de alumínio com tampa: pacote com 50 por R$ 25,00
+  - falta comprar com o dinheiro das compras: 1 x marmita de alumínio com tampa com 50 a R$
+  25,00, total R$ 25,00
+  - dos R$ 80,00 das compras, R$ 34,00 já têm destino e sobram R$ 46,00
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça! Pode seguir com a conta.
+  ⚙ kitchen_costs
+Consultora
+  Anotado. A marmita fica em R$ 0,50 por porção. Das R$ 6,82 de lucro, sobram R$ 6,32. Na leva
+  de 6 porções, sobram R$ 37,92.
+
+  Agora o gás e a luz, que são uma conta mais por alto.
+
+  Seu forno é a gás ou elétrico?
+
+  Quanto você pagou no último botijão de gás?
+
+Dona Maria
+  Meu forno é a gás, moça. No último botijão de 13 kg eu paguei uns R$ 110,00.
+  ⚙ kitchen_costs
+Consultora
+  Obrigada, moça.
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 110,00
+  - forno: a gás
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça! Gás de botijão de 13 kg por R$ 110,00 e forno a gás. Pode seguir com a
+  conta.
+  ⚙ kitchen_costs
+Consultora
+  Pronto, moça. A marmita dá R$ 0,50 e o gás uns R$ 0,20 por porção, mais ou menos.
+
+  Dos R$ 6,82, sobram uns R$ 6,12 por porção. Na leva de 6 porções, sobram uns R$ 36,72.
+
+  Seu forno é a gás e essa receita não usa nenhum aparelho na tomada. Por isso a luz quase não
+  pesa neste prato. O seu trabalho ainda fica fora dessa conta.
+
+  Quer montar agora o frango ao molho de tomate?
+
+Dona Maria
+  Quero sim, moça! Pode montar o frango ao molho de tomate. Tenho peito de frango aqui, dois
+  quilos, e tomate, cebola, alho, azeite e cheiro-verde em casa também. Quanto fica a porção
+  dele?
+  ⚙ recipe_register ×2
+Consultora
+  Montei sim! Quase tudo sai da sua despensa, e falta só 1 item para comprar. Por isso ainda
+  não sei quanto fica a porção.
+
+  Essa receita rende 4 porções, que vão se somar às 6 das almôndegas.
+
+  O gás dá conta de cozinhar essas 4 porções a mais?
+
+  Sobra espaço na geladeira para guardar essas 4 porções a mais?
+
+Dona Maria
+  O gás dá conta sim, moça. O botijão está cheio e eu consigo cozinhar 2 horas e meia de cada
+  vez. Sobra espaço na geladeira e no freezer também, tem bastante lugar para guardar as 4
+  porções. Pode mostrar quanto fica a porção do frango.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, sua cozinha dá conta do frango também.
+
+  O que falta comprar é o caldo de frango. A receita usa 1 tablete, uns 9,5 g, mais ou menos.
+
+  Qual é o preço e o tamanho que estão na etiqueta do caldo de frango no mercado onde você
+  compra?
+
+Dona Maria
+  No mercado perto de casa, o caldo de frango vem em caixa com 12 tabletes, uns R$ 4,50. Ele é
+  o único item que falta para o frango ao molho de tomate, né? Quanto fica a porção agora,
+  moça?
+  ⚙ purchase_quote, recipe_register ×2
+Consultora
+  Isso mesmo, o caldo de frango é o único item que falta. O resto sai da sua despensa.
+
+  Para eu fazer a conta certinha da porção, preciso de mais um número da caixa.
+
+  Quantos gramas vêm escritos na caixa de 12 tabletes?
+
+  Posso contar com R$ 4,50 nessa caixa?
+
+resultado da avaliação: passou em 18 de 18 checagens
+

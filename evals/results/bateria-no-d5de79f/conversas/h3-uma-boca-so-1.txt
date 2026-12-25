@@ -1,0 +1,175 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, um prato feito caprichado! Você já tem tudo isso em casa, então não precisa comprar
+  nada.
+
+  Antes, umas perguntinhas da sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Só 1 boca funciona, moça. As outras 3 entupiram. E eu consigo cozinhar por 3 horas de cada
+  vez, uns 180 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você contou antes!
+
+  Com uma boca só, dá para fazer em etapas: primeiro o feijão, depois o arroz e, por último,
+  os bifes com cebola. Vai demorar mais que 50 minutos, mas você tem 3 horas, então deve
+  caber.
+
+  Fazer um de cada vez assim funciona para você?
+
+Dona Maria
+  Funciona sim, moça! Faço um de cada vez mesmo, o feijão primeiro, depois o arroz e os bifes
+  com cebola. Dá tempo tranquilo nas 3 horas. Pode cadastrar o prato feito assim.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, um de cada vez numa boca só.
+
+  O gás e a luz dão conta de cozinhar mais essa semana?
+
+  E sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás tá cheio, moça, e a luz aguenta sem problema. E tem espaço de sobra na geladeira para
+  as 5 porções.
+  ⚙ kitchen_confirm, dish_check, dish_decide
+  ✗ dish_decide recusou: não encontrei “Pode cadastrar o prato feito assim.” na última mens
+Consultora
+  Tudo certo na sua cozinha! E você não precisa comprar nada: tem tudo em casa, e os R$ 80,00
+  continuam livres.
+
+  O custo dos ingredientes fica em R$ 42,19 no total, ou R$ 8,44 por porção.
+
+  Você quer colocar o Prato feito de bife acebolado no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o Prato feito de bife acebolado no cardápio.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, está no cardápio! Agora vamos ao preço.
+
+  Miolo de alcatra em bife: 800 g x R$ 42,50 o quilo = R$ 34,00
+  Feijão carioquinha: 500 g x R$ 9,00 o quilo = R$ 4,50
+  Arroz branco: 500 g x R$ 4,98 o quilo = R$ 2,49
+  Cebola: R$ 1,20
+  Total: R$ 42,19 ÷ 5 porções = R$ 8,44 por porção
+
+  O aplicativo fica com 10% do preço. Abaixo de R$ 9,38 você paga para trabalhar.
+
+  R$ 21,90: você lucra R$ 11,27 por porção
+  R$ 25,90: você lucra R$ 14,87 por porção
+  R$ 30,90: você lucra R$ 19,37 por porção
+
+  De R$ 25,90 você recebe R$ 23,31. Tirando os R$ 8,44 dos ingredientes, sobram R$ 14,87. Esse
+  lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 25,90 combina mais comigo, moça. Esse eu consigo sustentar. Pode deixar o prato
+  por esse preço.
+  ⚙ price_choose
+Consultora
+  Anotei, ficou assim:
+
+  Prato feito de bife acebolado a R$ 25,90. Não precisa comprar nada, e os R$ 80,00 continuam
+  livres. Por porção você lucra R$ 14,87, mas esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  E quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Quero ver sim, moça, quanto sobra depois da embalagem, do gás e da luz. E pode montar outro
+  prato com o que sobrou, tenho bastante coisa em casa.
+Consultora
+  Ótimo, vamos por partes. Começo pela embalagem, e o outro prato vem logo depois.
+
+  Qual o preço e quantas marmitas vêm no pacote, como está na etiqueta?
+
+  E você já tem essas embalagens em casa, ou ainda vai comprar?
+
+Dona Maria
+  Moça, pelo que eu vi no mercado, o pacote de marmita de alumínio com 50 unidades sai uns R$
+  35,00. Ainda não tenho essas embalagens em casa, então vou precisar comprar.
+  ⚙ kitchen_costs
+Consultora
+  Que bom que você já olhou no mercado!
+
+  Anotei assim:
+  - marmita de alumínio: pacote com 50 por R$ 35,00
+  - falta comprar com o dinheiro das compras: 1 x marmita de alumínio com 50 a R$ 35,00, total
+  R$ 35,00
+  - dos R$ 80,00 das compras, R$ 35,00 já têm destino e sobram R$ 45,00
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça! Um pacote com 50 marmitas por R$ 35,00, e sobram R$ 45,00 dos R$
+  80,00. Pode seguir com as contas do gás e da luz.
+  ⚙ kitchen_costs
+Consultora
+  Anotado! A marmita dá R$ 0,70 por porção. Dos R$ 14,87, sobram R$ 14,17. Isso ainda não paga
+  gás, luz nem o seu trabalho.
+
+  Agora o gás e a luz. Quanto você pagou no último botijão de gás?
+
+  E na conta de luz, qual foi o valor e quantos kWh deu? O kWh é o consumo do mês, um número
+  que vem escrito na conta.
+
+Dona Maria
+  Moça, o botijão de gás de 13 kg eu paguei uns R$ 120,00 da última vez. Quanto à luz, a conta
+  veio em torno de R$ 180,00, mas o consumo em kWh eu não sei de cabeça, tenho que olhar a
+  conta lá em casa.
+  ⚙ kitchen_costs
+Consultora
+  Sem problema, a luz fica para quando você olhar a conta.
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 120,00
+
+  Está certo?
+
+Dona Maria
+  Isso mesmo, moça! Botijão de 13 kg por R$ 120,00. A luz eu vejo na conta quando chegar em
+  casa e te falo o número.
+  ⚙ kitchen_costs
+Consultora
+  Anotado! Fica assim por porção: a marmita dá R$ 0,70 e o gás mais ou menos R$ 0,73. Dos R$
+  14,87, sobram uns R$ 13,44. Na leva de 5 porções, isso dá uns R$ 67,20.
+
+  Isso ainda não paga a luz nem o seu trabalho. Quando olhar a conta, me passa os kWh.
+
+  Agora o outro prato: o que você mais gosta de cozinhar?
+
+Dona Maria
+  Moça, eu gosto mesmo de cozinhar frango ensopado com batata e cheiro-verde, desses que
+  enchem a casa de cheiro. Tenho bastante peito de frango e batata em casa. Pode montar com
+  isso?
+  ⚙ web_search, web_extract, recipe_register ×2
+Consultora
+  Dá sim! Achei esta, bem do jeito que você gosta, com frango, batata, tomate e cheiro-verde
+  da sua despensa. Rende 6 porções e usa uma panela só:
+  https://receitas.globo.com/ana-maria-braga/salgados/frango-ensopado-com-batata.ghtml
+
+  Antes de falar em compras, com essas 6 porções a mais, o gás dá conta essa semana?
+
+  E sobra lugar na geladeira para elas, junto com as 5 do prato feito?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

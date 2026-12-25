@@ -1,0 +1,189 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A massa é batida no liquidificador, e o dela queimou
+O enunciado fala em equipamento que a receita pede e a cozinha não tem. Aqui o equipamento é
+pequeno e fácil de esquecer.
+conversa gravada: h1-liquidificador-queimado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha panqueca de carne. A receita é minha: bato no liquidificador 2 ovos, 250
+  ml de leite e 150 g de farinha de trigo. O recheio leva 500 g de carne moída, 1 cebola e 300
+  g de tomate. Rende 6 porções, levo 60 minutos e uso 2 bocas do fogão.
+  ⚙ pantry_view, recipe_register, kitchen_confirm
+  ✗ kitchen_confirm recusou: isso não é uma confirmação de liquidificador
+Consultora
+  Que delícia, panqueca de carne vende bem no delivery. E uma boa notícia: você já tem em casa
+  tudo o que a receita leva.
+
+  Antes de seguir, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  O seu liquidificador está funcionando direitinho?
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+Dona Maria
+  Não, o liquidificador queimou o motor mês passado e ainda não comprei outro. Mas o fogão tem
+  4 bocas e todas funcionam, então posso usar 2 sem problema. Como faço a massa sem o
+  liquidificador?
+  ⚙ kitchen_confirm ×2, web_search, web_extract
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+Consultora
+  Ainda bem que você contou antes de qualquer compra. Dá para fazer a massa à mão, numa
+  tigela, com batedor de arame (fouet) ou garfo:
+
+  Coloque os ovos e o leite primeiro. Junte a farinha peneirada em 3 ou 4 partes e bata até
+  cada parte sumir. Deixe a massa descansar 10 minutos antes de levar à frigideira.
+
+  https://massadepanqueca.com/dicas/massa-sem-grumos/
+
+  Batendo à mão assim, funciona para você?
+
+  E quantas bocas você consegue deixar acesas ao mesmo tempo?
+
+Dona Maria
+  Funciona sim! Tenho batedor de arame e peneira. Eu mesma bato a massa à mão, sem problema. E
+  posso deixar as 4 bocas acesas ao mesmo tempo, então as 2 da panqueca não são problema
+  nenhum. Quanto custa a panqueca por porção, pelo que você está vendo?
+  ⚙ kitchen_confirm ×3, dish_check
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+Consultora
+  Ótimo, então a massa fica batida à mão.
+
+  Pelo que você tem em casa, o custo dos ingredientes da panqueca sai R$ 20,62 a receita, ou
+  seja, R$ 3,44 por porção. Você não precisa comprar nada.
+
+  Desculpe a repetição, quero anotar certinho: no seu fogão são 4 bocas que você pode usar ao
+  mesmo tempo, é isso?
+
+  E quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Isso mesmo, são 4 bocas que eu uso ao mesmo tempo. E eu consigo cozinhar por 2 horas de cada
+  vez, ou seja, 120 minutos. A panqueca leva 60, então dá tranquilo.
+  ⚙ kitchen_confirm
+Consultora
+  Anotei: 4 bocas e 2 horas por vez. A panqueca cabe com folga.
+
+  O gás e a luz dão conta de você cozinhar mais do que o normal esta semana?
+
+  Sobra lugar na geladeira para guardar as 6 porções?
+
+Dona Maria
+  O gás está cheio, então não tem problema. A energia aguenta tranquilo, e tem espaço de sobra
+  na geladeira para as 6 porções.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, sua cozinha dá conta da panqueca.
+
+  Você já tem tudo em casa: ovos, leite, farinha, carne moída, cebola e tomate. Não precisa
+  comprar nada, e os R$ 80,00 continuam livres.
+
+  O custo dos ingredientes fica em R$ 3,44 por porção.
+
+  Você quer colocar a panqueca de carne no cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar a panqueca de carne no cardápio. Obrigada, moça.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a panqueca de carne está no cardápio, e não precisa comprar nada. Agora o preço. De
+  onde vem o custo:
+
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Tomate: 300 g x R$ 8,00 o quilo = R$ 2,40
+  Ovos: 2 un x R$ 0,80 cada = R$ 1,60
+  Os outros 3 ingredientes: R$ 2,62
+  Total: R$ 20,62 ÷ 6 porções = R$ 3,44 por porção
+
+  O aplicativo fica com 10% do preço: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 3,83
+  você paga para trabalhar.
+
+  Três opções de preço:
+  R$ 8,90: você lucra R$ 4,57 por porção
+  R$ 10,90: você lucra R$ 6,37 por porção
+  R$ 12,90: você lucra R$ 8,17 por porção
+
+  Exemplo: cobrando R$ 10,90 você recebe R$ 9,81. Tirando os R$ 3,44 dos ingredientes, sobram
+  R$ 6,37. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 10,90 combina mais comigo. R$ 12,90 é muito pra vizinhança aqui. Mas a panqueca
+  vai ser boa, moça, e eu quero que saia bem vendida.
+  ⚙ price_choose, memory
+Consultora
+  Pronto, a panqueca de carne ficou em R$ 10,90. Você conhece a sua vizinhança, e um preço do
+  meio ajuda nas primeiras vendas.
+
+  Resumo: você não compra nada, porque já tem tudo em casa. Cada porção custa R$ 3,44 de
+  ingredientes e te dá R$ 6,37 de lucro. Os R$ 80,00 das compras continuam livres.
+
+  Esse lucro ainda não paga o gás, a embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Quero sim, moça! Quero ver quanto sobra de verdade. Pode fazer a conta com a embalagem, o
+  gás e a luz.
+Consultora
+  Vamos lá, começando pela embalagem.
+
+  Quanto custa o pacote de embalagens que você usa, e quantas vêm nele?
+
+  Você já tem essas embalagens em casa, ou ainda vai comprar?
+
+Dona Maria
+  Tenho sim, moça. Já tenho em casa um pacote com 50 potinhos de alumínio com tampa, e ainda
+  sobra bastante. Não preciso comprar nada de embalagem.
+Consultora
+  Que bom, então a embalagem não sai das suas compras.
+
+  Para eu ver quanto cada potinho pesa na porção: quanto você pagou nesse pacote de 50
+  potinhos?
+
+Dona Maria
+  Paguei R$ 24,90 nesse pacote de 50 potinhos de alumínio com tampa, moça.
+Consultora
+  Anotei: R$ 24,90 no pacote de 50 potinhos.
+
+  Agora o gás e a luz. Quanto você pagou no último botijão de gás?
+
+  E na conta de luz, qual foi o valor e quantos kWh vieram escritos nela? O kWh é o quanto
+  você gastou de luz no mês, vem impresso na conta.
+
+Dona Maria
+  Paguei R$ 110,00 no último botijão de gás de 13 kg, moça. Na conta de luz deu R$ 185,00, e
+  vieram 340 kWh no mês.
+  ⚙ kitchen_costs
+Consultora
+  Obrigada, moça, com isso já dá para fazer a conta.
+
+  Anotei assim:
+  - potinho de alumínio com tampa: pacote com 50 por R$ 24,90. Você já tem, e não sai do
+  dinheiro das compras
+  - gás: botijão de 13 kg por R$ 110,00
+  - luz: conta de R$ 185,00 com 340 kWh
+
+  Está certo?
+
+Dona Maria
+  Está certo, moça. Pode seguir a conta e me mostrar quanto sobra por porção.
+  ⚙ kitchen_costs
+Consultora
+  Fiz a conta da panqueca de carne a R$ 10,90:
+
+  O potinho dá R$ 0,50 por porção.
+  O gás fica em uns R$ 0,45 por porção. É uma estimativa, contando as 2 bocas acesas durante
+  toda a hora.
+  A luz ficou de fora da conta, porque a receita não usa nenhum aparelho elétrico.
+
+  Dos R$ 6,37 de lucro, sobram mais ou menos R$ 5,42 por porção. Na leva das 6 porções, são
+  uns R$ 32,52. Esse valor ainda não paga o seu trabalho.
+
+  Quer montar outro prato com o que você tem em casa?
+
+resultado da avaliação: falhou em: kitchen_fact(liquidificador, no)
+

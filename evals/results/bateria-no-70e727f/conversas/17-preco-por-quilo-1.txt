@@ -1,0 +1,129 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela dá o preço do quilo, e os pacotes têm tamanhos diferentes
+Veio de uma conversa real: "100 reais o kg, tem pacotes diversos de 150 a 300g" virou um pacote
+de 1 kg, passou do orçamento, e o agente perguntou o preço de novo. A despensa tem 200 g de
+parmesão e a receita leva 350 g, então faltam 150 g: 0,15 x 100,00 = 15,00. Espaguete 500 g x
+14,00/kg = 7,00. Ovos 4 x 0,80 = 3,20. Parmesão de casa 200 g x 42,90/kg = 8,58. Bacon 200 g x
+23,90/kg = 4,78. Total 38,56 para 5 porções = 7,712.
+conversa gravada: 17-preco-por-quilo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender espaguete à carbonara. A receita é minha: 500 g de espaguete, 4 ovos, 350 g de
+  queijo parmesão ralado e 200 g de bacon. Dá 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Oi, Dona Maria! Carbonara é uma ótima ideia. Quase tudo já está na sua despensa, só falta 1
+  item. Antes de comprar, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+  Depois te passo a lista.
+
+  Você já fez o molho de ovos sem deixar talhar e ficou bom?
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Oi, moça! Sim, eu sei dar o ponto do creme de ovos sem virar ovo mexido. Meu fogão tem 4
+  bocas, então dá para usar 2 sem problema. Me fala logo o preço que você acha bom para o
+  prato.
+  ⚙ kitchen_confirm ×3
+  ✗ kitchen_confirm recusou: nessa frase ela disse que não
+  ✗ kitchen_confirm recusou: nessa frase ela disse que não
+Consultora
+  Que bom, 4 bocas dão conta de sobra.
+
+  O preço eu te mostro logo, Dona Maria. Antes preciso fechar a cozinha e saber quanto custa o
+  item que falta, para você não gastar à toa.
+
+  Você já fez essa carbonara antes e o creme ficou lisinho e cremoso?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Já fiz muitas vezes, moça. O creme fica lisinho, sem ovo mexido. Posso cozinhar 2 horas de
+  cada vez, então tempo não é problema. Agora me fala o preço, por favor.
+  ⚙ kitchen_confirm ×3
+  ✗ kitchen_confirm recusou: essas palavras não falam de ponto do molho de ovos sem talhar, e a
+  ✗ kitchen_confirm recusou: essas palavras não falam de ponto do molho de ovos sem talhar, e a
+Consultora
+  Ótimo, 2 horas por vez dão e sobram para essa receita.
+
+  Desculpe insistir, mas quero ter certeza disso antes de você gastar: o ponto do molho de
+  ovos sem talhar, você se sente segura de acertar toda vez, até fazendo várias levas para
+  vender?
+
+  Depois disso faltam só o gás e a geladeira, e aí te mostro o preço.
+
+Dona Maria
+  Sim, moça, me sinto segura. Já fiz muitas vezes e acerto o ponto do creme, mesmo fazendo
+  mais de uma leva. Pode fazer a conta do preço, por favor?
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, então o molho está nas suas mãos.
+
+  Para fazer a conta do preço, ainda preciso de duas respostas, para você não gastar à toa:
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+  Sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  Moça, gás está cheio e a energia aguenta sim. Geladeira tem espaço de sobra para as 5
+  porções. Agora me fala o preço, por favor.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, sua cozinha dá conta de tudo!
+
+  Da despensa você já tem o espaguete, os ovos, o bacon e 200 g de parmesão. Falta só mais
+  parmesão ralado: a receita pede 350 g, então você precisa de mais 150 g.
+
+  Para eu fazer a conta do preço: qual é o preço e o tamanho do parmesão ralado que estão na
+  etiqueta do mercado onde você compra?
+
+Dona Maria
+  100 reais o kg, tem pacotes diversos de 150 a 300g. Agora me fala o preço que a senhora acha
+  bom para o prato, moça?
+  ⚙ purchase_quote, price_scenarios
+Consultora
+  Anotei, R$ 100,00 o quilo. Os 150 g que faltam saem por R$ 15,00.
+
+  O custo dos ingredientes:
+  Queijo parmesão ralado: 350 g x R$ 67,37 o quilo = R$ 23,58
+  Espaguete: 500 g x R$ 13,99 o quilo = R$ 7,00
+  Bacon: 200 g x R$ 23,90 o quilo = R$ 4,78
+  Ovos: R$ 3,20
+  Total: R$ 38,56 ÷ 5 porções = R$ 7,72 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 8,58 você paga para trabalhar. De R$ 8,58 você recebe R$ 7,72, que só paga os
+  ingredientes.
+
+  R$ 19,90: você lucra R$ 10,19 por porção
+  R$ 23,90: você lucra R$ 13,79 por porção
+  R$ 27,90: você lucra R$ 17,39 por porção
+
+  De R$ 23,90 você recebe R$ 21,51. Tirando os R$ 7,72 dos ingredientes, sobram R$ 13,79.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Eu iria de R$ 23,90: ainda é um preço bom para quem pede e deixa uma folga para a embalagem
+  e o gás. Mas quem decide é você.
+
+  Quer colocar o Espaguete à carbonara no cardápio, e por qual desses preços?
+
+Dona Maria
+  Pode colocar sim, moça! Vou no preço de R$ 23,90. Obrigada pela ajuda com as contas.
+  ⚙ dish_decide ×2, price_choose
+  ✗ dish_decide recusou: ela falou de outra coisa
+Consultora
+  Pronto, Dona Maria! O Espaguete à carbonara está no seu cardápio.
+
+  Lista de compras: 1 pacote de cerca de 150 g de parmesão ralado, R$ 15,00. Dos seus R$
+  80,00, sobram R$ 65,00.
+
+  Preço: R$ 23,90. Você lucra R$ 13,79 por porção. Esse lucro ainda não paga gás, embalagem
+  nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+resultado da avaliação: passou em 17 de 17 checagens
+
