@@ -523,6 +523,13 @@ _FOR_ONE_DISH = re.compile(  # "mas uso só uma para essa panela" is what the di
     r"(?:mas |so que |porem )?(?:eu )?(?:so )?(?:uso|vou usar|preciso de) (?:so |apenas )?\w+ (?:bocas? )?"
     r"(?:(?:para|pra|com) (?:essa|esse|esta|este)|nessa|nesse|nesta|neste) (?:panela|receita|prato|comida)"
 )
+_THE_DISH_FITS = (
+    re.compile(  # "então as 2 da panqueca não são problema": what the dish takes, and it fits in what she has just said
+        r"(?:entao|e|ai|dai) as (?:\d|uma|duas|tres|quatro) (?:bocas )?(?:da|do|dessa|desse|para a|para o|pra) "
+        r"(?!(?:frente|tras|fundo|fogao|meio|lado|direita|esquerda|canto|cima|baixo)\b)\w+"
+        r" (?:nao sao (?:um )?problemas?(?: nenhum| algum)?|cabem)(?: tranquilo| direitinho| sim| bem| folgado)?"
+    )
+)
 _THE_OTHERS = re.compile(r"\b(outras?|resto|demais)\b")  # "... as outras estão ocupadas" is about the stove after all
 _DOUBTS_THE_COOKING = (
     re.compile(  # "mas parar e religar a carne eu não sei se dá certo": stopping a food midway, and nothing about the stove
@@ -1576,6 +1583,9 @@ def _limit(
     """A limit may be rounded down, never above the smallest number she gave for this subject."""
     again = "pergunte o número e guarde o que ela responder"
     asked = _asked_for_limit(heard.asked, subject)
+    if subject.key == "bocas":
+        sentence = [c for c in sentence if not _THE_DISH_FITS.fullmatch(c.words)] or sentence
+        touched = [c for c in touched if c in sentence]
     broken = [c for c in sentence if _broken(c.words) and not _WORKING.search(c.words)]
     said = [c for c in sentence if not _negative(c.words) and c not in broken]
     numbered = [c for c in said if _counts(c, subject, heard.asked, explicit=True)]
@@ -1613,6 +1623,8 @@ def _limit(
     highest = min(values, default=Decimal(0)) - (_out_of_order(sentence, after, subject) if subject.key == "bocas" else 0)
     if value is not None and value <= highest:
         return None
+    if subject.key == "bocas" and highest >= 1:
+        again = f"pelo que ela disse, dá para guardar até {int(highest)}: guarde esse número, ou pergunte quantas ela pode usar"
     return Refusal(f"não encontrei esse número para {subject.label} no que ela disse", again)
 
 

@@ -465,9 +465,21 @@ class Consultant:
         if not facts and not workaround:
             raise SaborError("nada para guardar", "envie facts ou workaround")
         state = self.store.read()
-        saved = {key: fact for key, fact in (self._fact(session, state, f) for f in facts or [])}
-        self._limit_short_answers(state["kitchen"], saved)
-        detour = self._workaround(session, state, workaround) if workaround else None
+        saved, reading = {}, None
+        try:
+            for reading in facts or []:
+                key, fact = self._fact(session, state, reading)
+                saved[key] = fact
+            reading = None
+            self._limit_short_answers(state["kitchen"], saved)
+            reading = workaround
+            detour = self._workaround(session, state, workaround) if workaround else None
+        except SaborError as refused:
+            if len(facts or []) + bool(workaround) > 1:  # the agent went on as if the others had been saved
+                refused.payload["como_resolver"] += "; nada desta chamada foi guardado: envie de novo os outros fatos, sem este"
+                if reading:
+                    refused.payload["fato_recusado"] = str(reading.get("fact") or "")
+            raise
         with self.store.change("kitchen_confirm", {"facts": saved, "workaround": detour}) as state:
             state["kitchen"].update(saved)
             if detour:

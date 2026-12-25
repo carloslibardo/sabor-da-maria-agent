@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from sabor import catalog, recipe, weighed
+from sabor.checks import SaborError
 from sabor.proof import Heard, Refusal, accepts, chose_price, confirms, said_price
 from sabor.text import money_in
 
@@ -1217,3 +1218,94 @@ def test_the_cents_of_the_money_left_are_of_the_same_amount(said):
 @pytest.mark.parametrize("other", ["da caixa", "do pacote de sacola"])
 def test_the_cents_of_another_package_stay_apart(other):
     assert Decimal("15.50") not in money_in(f"R$ 15,00 e 50 centavos {other}")
+
+
+# ------------------------------------------------------------ "então as 2 da panqueca cabem": what the dish takes, on a stove with four
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Posso deixar as 4 bocas acesas ao mesmo tempo, então as 2 da panqueca não são problema nenhum",
+        "Posso deixar as 4 bocas acesas ao mesmo tempo, então as 2 bocas da panqueca não são problema",
+        "Posso usar as 4 bocas ao mesmo tempo, então as 2 da panqueca cabem",
+        "Posso usar as 4 bocas ao mesmo tempo, então as duas do escondidinho cabem tranquilo",
+    ],
+)
+def test_the_burners_of_the_dish_that_fit_do_not_limit_the_stove(said):
+    assert burners(said, 4) is None
+    assert burners(said, 5)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Posso deixar as 4 bocas acesas ao mesmo tempo, mas as 2 da frente são fracas",
+        "O fogão tem 4 bocas, mas as 2 da panqueca não funcionam",
+        "O fogão tem 4 bocas, então as 2 da frente não são problema",
+        "O fogão tem 4 bocas, só 2 funcionam, então as 2 da panqueca cabem",
+        "O fogão tem 4 bocas, uma queimou, então as 2 da panqueca cabem",
+        "O fogão tem 4 bocas, então as 2 da panqueca cabem, mas uma não acende",
+        "Acho que posso usar as 4 bocas, então as 2 da panqueca cabem",
+        "As 2 da panqueca cabem",
+    ],
+)
+def test_a_weak_or_broken_burner_still_counts_beside_the_dish(said):
+    assert burners(said, 4)
+
+
+def quoted_burners(said: str, quote: str, value: int):
+    answer = confirms(heard(said, BURNERS, quote), catalog.subject("bocas", "bocas do fogão"), "yes", value)
+    return answer if isinstance(answer, Refusal) else None
+
+
+def test_the_words_the_agent_quoted_from_a_long_answer_are_enough():
+    said = (
+        "Funciona sim! Tenho batedor de arame e peneira. Eu mesma bato a massa à mão, sem problema. E posso deixar as 4 bocas "
+        "acesas ao mesmo tempo, então as 2 da panqueca não são problema nenhum. Quanto custa a panqueca por porção?"
+    )
+    assert quoted_burners(said, "posso deixar as 4 bocas acesas ao mesmo tempo", 4) is None
+    assert quoted_burners(said, "posso deixar as 4 bocas acesas ao mesmo tempo", 5)
+    weak = "Posso deixar as 4 bocas acesas ao mesmo tempo, mas as 2 da frente são fracas."
+    assert quoted_burners(weak, "Posso deixar as 4 bocas acesas ao mesmo tempo", 4)
+
+
+def test_the_refused_number_says_which_one_can_be_saved():
+    refusal = burners("Mas o fogão tem 4 bocas e todas funcionam, então posso usar 2 sem problema.", 4)
+    assert "até 2" in refusal.fix
+    assert burners("Mas o fogão tem 4 bocas e todas funcionam, então posso usar 2 sem problema.", 2) is None
+    assert "até" not in burners("tenho fogão sim", 4).fix
+
+
+# ------------------------------------------------------------ one refused fact takes the whole call with it, and the agent is told
+
+BLENDER = {"fact": "liquidificador", "status": "no", "quote": "Não tenho liquidificador"}
+STOVE = {"fact": "bocas do fogão", "status": "yes", "value": 4, "quote": "tenho fogão sim"}
+
+
+def test_the_refusal_says_that_the_other_facts_were_not_saved(table):
+    table.says("Não tenho liquidificador. E tenho fogão sim.")
+    with pytest.raises(SaborError) as error:
+        table.agent.kitchen_confirm("s1", [BLENDER, STOVE])
+    assert table.store.read()["kitchen"] == {}
+    assert error.value.payload["fato_recusado"] == "bocas do fogão"
+    assert "nada desta chamada foi guardado" in error.value.payload["como_resolver"]
+    assert table.agent.kitchen_confirm("s1", [BLENDER])["ok"]
+    assert table.store.read()["kitchen"]["liquidificador"]["status"] == "no"
+
+
+def test_a_refused_workaround_also_says_that_the_facts_were_not_saved(table):
+    table.escondidinho()
+    table.says("Não tenho liquidificador.")
+    way = {"dish_id": "escondidinho", "fact": "forno", "note": "gratinar na frigideira", "quote": "gratino na frigideira"}
+    with pytest.raises(SaborError) as error:
+        table.agent.kitchen_confirm("s1", [BLENDER], way)
+    assert "nada desta chamada foi guardado" in error.value.payload["como_resolver"]
+
+
+def test_a_fact_refused_alone_keeps_the_plain_refusal(table):
+    table.says("tenho fogão sim")
+    with pytest.raises(SaborError) as error:
+        table.agent.kitchen_confirm("s1", [STOVE])
+    assert "nada desta chamada" not in error.value.payload["como_resolver"]
+    assert "fato_recusado" not in error.value.payload
