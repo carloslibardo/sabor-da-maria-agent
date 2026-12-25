@@ -63,8 +63,11 @@ _NOT_CLOSED = re.compile(  # "não precisa levar o quilo inteiro", "não é fech
     rf"|\b{_NO} vend\w+ so ((o|a|em|por|de) )?(quilo|kilo|kg|pacote|fechado|inteiro)( inteiro| fechado)?\b"
 )
 _HAS_IT = re.compile(r"\b(tenho|temos|comprei|compramos|peguei|ja (?:ta|esta) (?:aqui|comigo|em casa|na geladeira|no armario))\b")
-_THERE = re.compile(r"^(?:e |mas |so que )?(?:la|no mercado|na feira|na peixaria|no acougue)\b")
 _BOX = re.compile(r"\b(caix\w+|lat(?:a|as|inha|inhas))\b")  # how the cream is sold
+_STILL_THE_CREAM = re.compile(  # nothing but the package: any other word may be a shop, a seller or "o resto"
+    r"(?:(?:e|eh|sao|vem|tem|vendem?|nao|menos|que|so|se|em|de|a|o|um|uma|\d+|g|ml|kg|caix\w+|lat(?:a|as|inha|inhas)|pacot\w+|pote\w*|garraf\w+"
+    r"|(?:fechad|lacrad|inteir)(?:inh)?[oa]s?) ?)+"
+)
 _TOPIC = r"(?:(?:e|mas|so|ja|agora|quanto|com|[aod]|[ao]s|ao|do|da|de) )*"
 _NO_NEED = re.compile(  # as an answer to the question, it says that she can buy less
     r"(\bn[ãa]o, *)?\b(n[ãa]o|n|num) (precisa|(é|e|eh|sou) obrigad[oa]( a)?) ((de|do|da|ser|comprar|levar|pegar) )?(\w+ ){0,2}"
@@ -737,13 +740,13 @@ class _Item:
         """ "Já tenho o creme de leite, e lá só vem em pacote fechado": the package is of this item.
 
         In "do creme de leite, só pacote fechado" and "o creme de leite eu vi, vem em caixinha fechada" it is of the cream.
+        When it is not clear, it is of this item: one more question costs less than a wrong cost.
         """
-        has, there = bool(_HAS_IT.search(cream)), bool(_THERE.search(words))
-        if (_BOX.search(cream) and not (has or there)) or (_BOX.search(words) and not (has and there)):
-            return False
         if any(re.fullmatch(rf"{_TOPIC}{re.escape(name)}(?: que)?(?: nao)?", cream) for _, name in self.whole_names):
             return False
-        return has or there or new_sentence
+        if not _STILL_THE_CREAM.fullmatch(words):
+            return True
+        return not _BOX.search(words) and (new_sentence or bool(_HAS_IT.search(cream)))
 
     def _only_the_name(self, words: str) -> bool:
         """ "O camarão", and not "já comprei o camarão"."""

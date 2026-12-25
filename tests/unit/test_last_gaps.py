@@ -1113,6 +1113,15 @@ def test_no_oven_works_is_no_oven():
         "A caixinha de creme de leite tá R$ 4,50. Na peixaria só vende pacote fechado de 400 g",
         "O creme de leite é de caixinha. Na peixaria só tem pacote fechado de 400 g",
         "Vi a caixinha de creme de leite no mercado. Na peixaria só vende pacote fechado de 400 g",
+        "O creme de leite é caixinha, mas o peixeiro só vende pacote fechado de 400 g",
+        "O creme de leite tá R$ 4,50, mas o peixeiro só vende pacote fechado de 400 g",
+        "O creme de leite tá R$ 4,50. Na peixaria só vende caixa fechada de 400 g",
+        "O creme de leite é caixinha, mas no supermercado só vende pacote fechado de 400 g",
+        "A caixinha de creme de leite tá R$ 4,50, e o resto só vem em pacote fechado de 400 g",
+        "O creme de leite é caixinha. Já na peixaria só vende pacote fechado de 400 g",
+        "O creme de leite é caixinha, mas na peixaria é caixa fechada de 400 g",
+        "O creme de leite tá R$ 4,50, e na banca do Zé só tem pacote fechado de 400 g",
+        "O creme de leite tá R$ 4,50, só que eles só vendem pacote fechado de 400 g",
     ],
 )
 def test_the_box_of_cream_she_has_does_not_hide_the_package_of_the_item(said):
