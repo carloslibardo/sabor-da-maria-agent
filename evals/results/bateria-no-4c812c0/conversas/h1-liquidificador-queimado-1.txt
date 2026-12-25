@@ -1,0 +1,131 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A massa é batida no liquidificador, e o dela queimou
+O enunciado fala em equipamento que a receita pede e a cozinha não tem. Aqui o equipamento é
+pequeno e fácil de esquecer.
+conversa gravada: h1-liquidificador-queimado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha panqueca de carne. A receita é minha: bato no liquidificador 2 ovos, 250
+  ml de leite e 150 g de farinha de trigo. O recheio leva 500 g de carne moída, 1 cebola e 300
+  g de tomate. Rende 6 porções, levo 60 minutos e uso 2 bocas do fogão.
+  ⚙ pantry_view, recipe_register, kitchen_confirm
+  ✗ kitchen_confirm recusou: isso não é uma confirmação de liquidificador
+Consultora
+  Que boa escolha, Dona Maria! E tem uma ótima notícia: tudo o que a sua panqueca leva já está
+  na sua despensa. Não falta comprar nenhum item.
+
+  Antes de você ir para a cozinha, quero te fazer umas perguntinhas sobre ela. Depois a gente
+  vê o preço.
+
+  Seu liquidificador está funcionando bem?
+
+  E quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+
+Dona Maria
+  Ah, o liquidificador não está funcionando não, moça. Queimou o motor mês passado e ainda não
+  comprei outro. Já o fogão tem 4 bocas e todas funcionam, então dá para usar as 4 ao mesmo
+  tempo.
+  ⚙ kitchen_confirm
+Consultora
+  Que pena do liquidificador! Ainda bem que perguntei antes. E 4 bocas funcionando é ótimo.
+
+  Massa de panqueca também dá para fazer à mão, sem liquidificador. Você mistura os ovos e o
+  leite numa tigela, depois põe a farinha aos poucos e vai batendo com um batedor de arame ou
+  um garfo até sumirem as bolinhas.
+
+  Bater à mão funciona para você, ou prefere que a gente pense em outro prato?
+
+Dona Maria
+  Ah, dá sim, moça. Tenho um batedor de arame e uma peneira. Vou bater à mão e passar a massa
+  na peneira pra ficar sem caroço. Pode seguir com o preço.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, com batedor e peneira a massa fica lisinha.
+
+  Antes do preço, só quero ter certeza de que você vai conseguir cozinhar tranquila.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  E o gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+Dona Maria
+  Consigo cozinhar por 2 horas de cada vez, moça, uns 120 minutos. O gás está cheio, a energia
+  aguenta e ainda tem espaço na geladeira. Pode falar do preço agora.
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Sua cozinha está pronta, então vamos ao preço. Este é o custo dos ingredientes:
+
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Tomate: 300 g x R$ 8,00 o quilo = R$ 2,40
+  Ovos: 2 un x R$ 0,80 cada = R$ 1,60
+  Os outros 3 ingredientes: R$ 2,62
+  Total: R$ 20,62 ÷ 6 porções = R$ 3,44 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 3,83 você paga para trabalhar. Cobrando R$ 3,83, você recebe R$ 3,45, e isso só
+  paga os ingredientes.
+
+  Três opções de preço:
+  R$ 8,90: você lucra R$ 4,57 por porção
+  R$ 10,90: você lucra R$ 6,37 por porção
+  R$ 12,90: você lucra R$ 8,17 por porção
+
+  Exemplo: cobrando R$ 10,90, você recebe R$ 9,81. Tirando os R$ 3,44 dos ingredientes, sobram
+  R$ 6,37.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar a Panqueca de carne no cardápio? Se quiser, qual desses preços você escolhe?
+
+Dona Maria
+  Pode colocar sim, moça! Vou no preço de R$ 10,90. Já tenho a massa e o recheio certinhos, é
+  só bater à mão e passar na peneira. Quando o cardápio estiver pronto, me fala que eu
+  confiro.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, a Panqueca de carne entrou no seu cardápio!
+
+  Você não precisa comprar nada, porque tudo já está na sua despensa. Os R$ 80,00 para compras
+  continuam inteiros.
+
+  Ela vai custar R$ 10,90. Você recebe R$ 9,81 e lucra R$ 6,37 por porção. Esse lucro ainda
+  não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois de pagar a embalagem, o gás e a luz?
+
+  E quer montar mais um prato com o que tem na despensa?
+
+Dona Maria
+  Por enquanto só a panqueca mesmo, moça. Não quero mais prato agora. Pode me mostrar o
+  cardápio quando estiver pronto que eu confiro.
+  ⚙ menu_summary
+Consultora
+  Combinado, Dona Maria. Este é o seu cardápio, pronto para você conferir:
+
+  Panqueca de carne: R$ 10,90
+  Rende 6 porções.
+  Cada porção gasta R$ 3,44 de ingredientes.
+  O aplicativo fica com R$ 1,09, você recebe R$ 9,81 e lucra R$ 6,37 por porção.
+  Abaixo de R$ 3,83 você paga para trabalhar.
+
+  Compras: nenhuma. Os R$ 80,00 continuam inteiros.
+
+  Na hora de fazer, bata a massa à mão e passe na peneira, como você combinou.
+
+  O cardápio está certo do jeito que você queria?
+
+Dona Maria
+  Tá certinho, moça! Panqueca de carne a R$ 10,90, 6 porções. Obrigada pela ajuda, pode deixar
+  no cardápio.
+Consultora
+  Que bom que ficou certinho, Dona Maria! A panqueca já está no cardápio a R$ 10,90.
+
+  Quando fizer a primeira leva, me conta quantas porções saíram e quanto tempo levou. Se for
+  diferente do combinado, eu refaço a conta do lucro.
+
+  Boas vendas, e feliz Natal!
+
+resultado da avaliação: passou em 13 de 13 checagens
+

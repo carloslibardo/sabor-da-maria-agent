@@ -218,3 +218,14 @@
 - {id: c-gas-o-marido-compra, kind: confirm, subject: gas, expect: keep,
    asked: "O gás dá conta de cozinhar mais do que hoje?",
    said: "Dá sim, meu marido compra o gás amanhã"}
+
+# ------------------------------------------------------------------ "não quero" ao lado de um sim: a ressalva é dela
+- {id: a-nao-quero-perder, kind: accept, subject: Escondidinho de frango, expect: keep,
+   asked: "Dá pra vender o escondidinho por R$ 14,90 ou R$ 17,90 a porção. Quer colocar no cardápio, e por qual desses preços?",
+   said: "A 14,90 não quero perder dinheiro"}
+- {id: a-nao-quero-de-graca, kind: accept, subject: Escondidinho de frango, expect: keep,
+   asked: "O escondidinho sai por R$ 4,50 a porção. Quer colocar no cardápio?",
+   said: "Ok, não quero trabalhar de graça"}
+- {id: a-nao-quero-encalhar, kind: accept, subject: Escondidinho de frango, expect: keep,
+   asked: "Quer colocar o escondidinho no cardápio?",
+   said: "Tá, mas não quero que encalhe"}

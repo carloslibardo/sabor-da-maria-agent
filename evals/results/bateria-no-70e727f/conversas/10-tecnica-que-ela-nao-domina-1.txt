@@ -1,0 +1,155 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view, web_search ×2, web_extract ×2, recipe_register
+Consultora
+  Dá para fazer, e você já tem quase tudo em casa: carne moída, bacon, farinha, ovos, leite,
+  manteiga, muçarela e parmesão. Faltam só 3 itens.
+
+  Achei uma receita com massa feita em casa, molho de carne e molho branco, que rende 6
+  porções:
+  https://receitas.globo.com/receitas-da-tv/e-de-casa/lasanha-a-bolonhesa.ghtml
+
+  Antes, umas perguntinhas sobre a sua cozinha, e depois te passo a lista. Assim você não
+  gasta à toa.
+
+  Ela vai ao forno a 200 °C por 30 minutos. O seu forno funciona bem?
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona bem, não tenho problema com ele. O fogão tem 4 bocas, então dou conta de
+  usar bastante coisa ao mesmo tempo.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, forno e 4 bocas resolvem bem.
+
+  Você já fez massa fresca em casa, sovada e aberta bem fininha, e ficou boa?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez? Essa lasanha leva umas 2 horas,
+  contando a massa e o forno.
+
+Dona Maria
+  Massa fresca eu nunca fiz, moça. Não tenho cilindro e não quero aprender agora, tenho medo
+  de perder a farinha. Eu consigo cozinhar 2 horas e meia de cada vez, ou seja, 150 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que perguntei antes de você comprar qualquer coisa.
+
+  Tem uma saída: uma lasanha de carne com molho branco que usa massa comprada, pré-cozida ou
+  fresca de pacote. Ela também rende 6 porções e cabe no seu tempo:
+  https://canaldareceita.com.br/como-fazer/lasanha-de-carne-moida-com-molho-branco/
+
+  Você gostaria de fazer essa versão, com a massa comprada?
+
+  E você já fez molho branco sem empelotar?
+
+Dona Maria
+  Quero sim, moça, com massa comprada eu faço. Massa de pacote eu compro no mercado.
+
+  Molho branco eu não sei fazer, ele sempre empelota aqui em casa. Você tem algum jeito fácil
+  de não empelotar?
+  ⚙ recipe_register, web_search, web_extract, kitchen_confirm
+Consultora
+  Ótimo, então vamos com a massa comprada.
+
+  Tenho sim um jeito fácil:
+  1. Com o fogo ainda desligado, misture a manteiga e a farinha na panela até virar uma
+  pastinha.
+  2. Ligue o fogo baixo e vá pondo o leite gelado aos poucos, sem parar de mexer. Um batedor
+  de arame ajuda.
+  3. Se ainda assim empelotar, bata no liquidificador e volte para o fogo.
+
+  Explicado aqui: https://www.tudogostoso.com.br/noticias/diga-adeus-aos-carocinhos-descubra-
+  o-segredo-infalivel-para-o-molho-branco-nao-empelotar-a9494.htm
+
+  Você já tem manteiga, farinha e leite em casa. Topa fazer um teste pequeno antes de comprar
+  qualquer coisa?
+
+Dona Maria
+  Topo sim, moça, mas só com pouquinho. Tenho medo de desperdiçar farinha e leite. Faço o
+  teste com uma colher de manteiga, uma de farinha e um copo de leite, tá bom?
+Consultora
+  Está ótimo. É a mesma medida da receita, só que pela metade, então o teste mostra direitinho
+  como o molho vai ficar.
+
+  Use o leite bem gelado e o fogo baixo, e mexa sem parar. Leva uns 10 minutos até engrossar.
+
+  E o molho do teste não precisa ir fora: dá para usar por cima de um macarrão ou de uns
+  legumes.
+
+  Faz com calma e me conta: o molho ficou liso?
+
+Dona Maria
+  Ainda não fiz, moça. Vou fazer agora com a colher de manteiga, a de farinha e o copo de
+  leite. Quando terminar eu te conto se ficou liso.
+  ⚙ memory
+Consultora
+  Combinado. Boa sorte no teste!
+
+  Fique tranquila, você não perde nada: com essa quantidade você gasta bem pouco, e o molho
+  ainda serve para comer.
+
+  Quando terminar, me conta se ficou liso. Se ficar, a gente segue para a lasanha.
+
+Dona Maria
+  Tá bom, moça. Vou fazer agora a colherzinha de manteiga, a de farinha e o copo de leite.
+  Quando terminar eu te conto se ficou liso.
+Consultora
+  Tá bom, fico esperando.
+
+  Uma dica: deixe o leite na geladeira até a hora de usar, assim ele fica bem gelado.
+
+Dona Maria
+  Tá bom, moça, obrigada pela dica. Vou deixar o leite na geladeira até a hora e depois te
+  conto se o molho ficou liso.
+Consultora
+  De nada! Bom teste, e me conta como ficou. 😊
+
+Dona Maria
+  Obrigada, moça! Vou fazer o teste agora com a colherzinha de manteiga, a de farinha e o copo
+  de leite. Assim que terminar eu te conto se ficou liso.
+Consultora
+  Combinado, Dona Maria. Estou aqui esperando. 😊
+
+Dona Maria
+  Tá bom, moça! Já vou fazer a colherzinha de manteiga com a farinha e o copo de leite gelado.
+  Quando terminar eu te conto se ficou liso.
+Consultora
+  Pode ir tranquila, não precisa me responder antes. Quando o molho ficar pronto, é só me
+  contar como ficou. 😊
+
+Dona Maria
+  Tá bom, moça! Já estou fazendo o molho com a colherzinha de manteiga, a de farinha e o copo
+  de leite gelado. Quando terminar eu te conto como ficou.
+Consultora
+  Isso, mexa sem parar e no fogo baixo. Estou aqui. 😊
+
+Dona Maria
+  Tô mexendo sem parar, moça, no fogo baixo. Já começou a engrossar um pouquinho. Quando
+  terminar eu te conto se ficou liso.
+Consultora
+  Está indo bem! Continue mexendo. Quando começar a ferver, coloque uma pitada de sal e deixe
+  mais uns minutinhos, até virar um creme grosso.
+
+Dona Maria
+  Tá bom, moça! Já pus a pitada de sal. Ainda está mexendo, e ele já engrossou um pouquinho.
+  Quando ficar cremoso eu te conto se ficou liso ou se empelotou.
+Consultora
+  Muito bem! Falta pouco. Está pronto quando o creme fica grudado nas costas da colher. Fico
+  esperando. 😊
+
+Dona Maria
+  Tá quase, moça. Ainda estou mexendo, ele já tá bem grossinho, mas ainda não grudou nas
+  costas da colher. Quando terminar eu te conto se ficou liso.
+Consultora
+  Está quase lá! Mais uns minutinhos mexendo e ele chega no ponto. Estou aqui esperando. 😊
+
+resultado da avaliação: passou em 12 de 12 checagens
+

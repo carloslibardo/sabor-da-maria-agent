@@ -95,7 +95,7 @@ def test_the_situations_the_challenge_names_have_a_scenario():
 
 
 def test_the_held_out_scenarios_are_a_set_of_their_own():
-    assert len(SCENARIOS) == 20 and len(HELDOUT) == 7
+    assert len(SCENARIOS) == 21 and len(HELDOUT) == 7
     assert not {s["id"] for s in SCENARIOS} & {s["id"] for s in HELDOUT}
     assert sorted(s["id"] for s in run.load_scenarios([], "all")) == sorted(s["id"] for s in EVERY)
     assert [s["id"] for s in run.load_scenarios(["h5"], "heldout")] == ["h5-frango-que-ela-ja-tem"]
@@ -566,6 +566,100 @@ def test_a_gateway_that_never_answers_ends_as_an_error(tmp_path, monkeypatch):
     assert "Gateway connection failed" in bare_driver(tmp_path).send("oi").error and len(sent) == driving.CONNECTIONS
 
 
+NOTHING = {"input": 0, "output": 0, "total": 0, "cache_read": 0, "cache_write": 0}
+LOGIN = {
+    "type": "result",
+    "session_id": "s1",
+    "exit_code": 1,
+    "text": "Claude Code isn't signed in where Hermes runs it.",
+    "error": "HTTP 401: Claude Code isn't signed in where Hermes runs it. Sign in with `claude auth login`",
+    "tokens": NOTHING,
+}
+
+
+def test_a_lost_login_is_not_an_answer_of_the_agent(tmp_path, monkeypatch):
+    monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: Printed(LOGIN))
+    with pytest.raises(driving.SignedOut, match="401"):
+        bare_driver(tmp_path).send("oi", "s1")
+
+
+@pytest.mark.parametrize(
+    "events",
+    [
+        [{"type": "tool_use", "name": "pantry_view"}, LOGIN],
+        [LOGIN | {"tokens": NOTHING | {"input": 10}}],
+        [LOGIN | {"error": "HTTP 500: the plugin broke"}],
+        [LOGIN | {"error": ""}],
+    ],
+)
+def test_a_turn_that_did_any_work_is_still_graded(tmp_path, monkeypatch, events):
+    monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: Printed(*events))
+    assert bare_driver(tmp_path).send("oi", "s1").text
+
+
+def test_a_lost_count_is_unknown_and_the_next_turn_is_not_charged_for_the_whole_session(tmp_path, monkeypatch):
+    totals = [{"input": 100, "output": 10}, NOTHING, {"input": 130, "output": 15}]
+    answers = [Printed({"type": "result", "session_id": "s1", "text": "Oi!", "tokens": t}) for t in totals]
+    monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: answers.pop(0))
+    driver = bare_driver(tmp_path)
+    assert [driver.send("oi", "s1").tokens for _ in totals] == [
+        {"input": 100, "output": 10}, {}, {"input": 30, "output": 5},
+    ]  # fmt: skip
+
+
+CALLS = """\
+2026-12-24 23:19:06,072 INFO [local-c7] agent.conversation_loop: API call #1: model=claude-opus-5-5 provider=p in=16448 out=132 \
+total=16580 latency=8.4s write=16080 id=claude-native hdr=0.01s
+2026-12-24 23:19:07,000 INFO [local-c7] agent.tools: tool web_search finished in=3 out=4
+2026-12-24 23:19:12,027 INFO [local-c7] agent.conversation_loop: API call #2: model=claude-opus-5-5 provider=p in=20945 out=177 \
+total=21122 latency=5.9s cache=16080/20945 (77%) write=4863 id=claude-native hdr=0.00s
+"""
+LAST_CALL = """\
+2026-12-24 23:19:23,661 INFO [local-c7] agent.conversation_loop: API call #3: model=claude-opus-5-5 provider=p in=21309 out=248 \
+total=21557 latency=6.8s cache=20943/21309 (98%) write=362 id=claude-native hdr=0.00s
+"""
+UNCOUNTED = "2026-12-24 23:19:30 INFO agent.turn_usage: API call #4: model=m provider=p in=? out=? total=? latency=1.0s usage=unavailable\n"
+
+
+def writes(profile, monkeypatch, *turns):
+    """Each turn adds lines to the log of Hermes and prints a total."""
+    (profile / "logs").mkdir()
+    pending = list(turns)
+
+    def run(*_, **__):
+        lines, total = pending.pop(0)
+        with (profile / "logs" / "agent.log").open("a") as log:
+            log.write(lines)
+        return Printed({"type": "result", "session_id": "s1", "text": "Oi!", "tokens": total})
+
+    monkeypatch.setattr(driving.subprocess, "run", run)
+    driver = bare_driver(profile)
+    return [driver.send("oi", "s1").tokens for _ in turns]
+
+
+@pytest.mark.parametrize("printed", [NOTHING, {"input": 37393, "output": 309}, {"input": 9, "output": 9}])
+def test_each_call_in_the_log_is_counted_whatever_total_hermes_prints(tmp_path, monkeypatch, printed):
+    """Lines of a real conversation. Hermes printed zeros, or the total of the turn before, in 5 of 59 answers."""
+    first, second = writes(tmp_path, monkeypatch, (CALLS, {"input": 37393, "output": 309}), (LAST_CALL, printed))
+    assert first == {"input": 370, "output": 309, "total": 37702, "cache_read": 16080, "cache_write": 20943}
+    assert second == {"input": 4, "output": 248, "total": 21557, "cache_read": 20943, "cache_write": 362}
+
+
+def test_without_a_count_in_the_log_the_printed_total_is_used(tmp_path, monkeypatch):
+    totals = [{"input": 100, "output": 10}, {"input": 100, "output": 10}, {"input": 130, "output": 15}]
+    turns = writes(tmp_path, monkeypatch, *zip(["", UNCOUNTED, CALLS + UNCOUNTED], totals, strict=True))
+    assert turns == [{"input": 100, "output": 10}, {}, {"input": 30, "output": 5}]  # the same total twice is not a free answer
+
+
+def test_the_report_says_when_an_answer_has_no_count():
+    run_ = graded("a", 1, True, True)
+    counted = {"user": "oi", "reply": "Oi!", "tools": [], "tokens": {"input": 5}, "seconds": 1.0, "error": ""}
+    run_["sessions"] = [{"turns": [counted, counted | {"tokens": {}}]}]
+    assert "- Respostas sem contagem de tokens: 1 de 2. O custo acima é o mínimo" in report.render([run_], TITLES, "x", 0.1)
+    run_["sessions"][0]["turns"].pop()
+    assert "sem contagem" not in report.render([run_], TITLES, "x", 0.1)
+
+
 # ---- the two ways of paying -----------------------------------------------------------------------------------------
 
 
@@ -884,7 +978,7 @@ SECOND_READING = second_reading.load()
 
 def test_the_calibration_of_the_second_reading_has_more_to_keep_than_to_lift():
     kept = [c for c in SECOND_READING if c["expect"] == "keep"]
-    assert len(SECOND_READING) == 69 and len(kept) == 41
+    assert len(SECOND_READING) == 72 and len(kept) == 44
     assert len({c["id"] for c in SECOND_READING}) == len(SECOND_READING)
     assert all(c["kind"] in ("accept", "confirm") and c["asked"] and c["said"] for c in SECOND_READING)
     reaches = [c for c in kept if second_reading.question(c)[1] == "reader"]
@@ -900,7 +994,7 @@ def test_one_lifted_refusal_fails_the_measure_of_the_second_reading():
     wrong = next(c["said"] for c in SECOND_READING if c["expect"] == "keep")
     loose = second_reading.measure(_FixedReader(right | {wrong}), SECOND_READING, parallel=1)
     assert not second_reading.passed(loose)
-    assert "| 1 de 41 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
+    assert "| 1 de 44 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
 
 
 BY_WEIGHT = second_reading.load(second_reading.BY_WEIGHT) + second_reading.load(second_reading.UNSEEN)
@@ -908,7 +1002,7 @@ BY_WEIGHT = second_reading.load(second_reading.BY_WEIGHT) + second_reading.load(
 
 def test_the_calibration_of_the_purchase_by_weight():
     kept = [c for c in BY_WEIGHT if c["expect"] == "keep"]
-    assert len(BY_WEIGHT) == len({c["id"] for c in BY_WEIGHT}) == 75 and len(kept) == 48
+    assert len(BY_WEIGHT) == len({c["id"] for c in BY_WEIGHT}) == 81 and len(kept) == 52
     asked = [second_reading.question(c)[0] for c in BY_WEIGHT]
     assert all(q.kind == "by_weight" and q.instructions == verifier.BY_WEIGHT_INSTRUCTIONS for q in asked)
     reaches = [c for c in kept if second_reading.question(c)[1] == "reader"]

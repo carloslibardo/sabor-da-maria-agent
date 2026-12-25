@@ -1,0 +1,218 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno está quebrado e ela não avisa
+O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue
+fazer.
+conversa gravada: 02-forno-quebrado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso
+  comprar?
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Que boa ideia! Escondidinho viaja bem no delivery.
+
+  Achei uma receita parecida com a da TV, que rende 6 porções:
+  https://emaisreceitas.com.br/receita/escondidinho-de-frango-com-pure-de-batata
+
+  Você já tem quase tudo: o frango, a batata, a muçarela, o parmesão e os temperos. Faltam só
+  3 itens. Contei uns 700 g de frango cru, que dão mais ou menos os 500 g cozidos da receita.
+
+  Antes, umas perguntinhas da sua cozinha, para você não gastar à toa. Depois eu te passo a
+  lista.
+
+  O seu forno funciona bem para gratinar uns 25 minutos a 200 graus?
+
+  E quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Não, o forno queimou faz dois meses e ainda não tenho dinheiro para consertar. O fogão tem 4
+  bocas e todas funcionam.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que perguntei antes de você comprar. E as 4 bocas ajudam muito.
+
+  Sem forno, dá para adaptar. Você monta o escondidinho numa frigideira grande, põe o queijo
+  por cima e deixa em fogo baixo, tampado, até derreter. O queijo fica derretido, mas não
+  dourado como o da TV.
+
+  Outro caminho é escolher um prato de panela com o frango e a batata que você já tem.
+
+  Você prefere adaptar o escondidinho ou trocar de prato?
+
+Dona Maria
+  Prefiro adaptar o escondidinho, moça. É o que eu quero vender. Na frigideira grande dá certo
+  pra mim, e o queijo derretido já está bom. Me passa a lista do que eu preciso comprar.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, fica na frigideira grande. Assim você também não gasta com o conserto do forno.
+
+  É rapidinho, para você não comprar à toa. A receita leva mais ou menos 1 hora e 15 minutos.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  E o gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+Dona Maria
+  Consigo cozinhar por 2 horas de cada vez, moça. O gás está cheio, a energia aguenta e tem
+  espaço na geladeira. Pode passar a lista.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, sua cozinha dá conta do escondidinho.
+
+  Para comprar:
+  - requeijão, 250 g no total (100 g vão no frango e 150 g no purê)
+  - extrato de tomate, só 1 colher de sopa
+
+  Talvez você precise também de pimenta e de noz-moscada, mas antes vou ver se você tem em
+  casa.
+
+  O resto já está na sua despensa.
+
+  A receita diz que rende 6 porções. Quantas marmitas você costuma tirar de uma frigideira
+  grande de escondidinho?
+
+Dona Maria
+  Na minha frigideira grande dá umas 6 marmitas, moça, bem cheias. Pode seguir com a lista.
+  ⚙ recipe_register
+Consultora
+  Anotei: são 6 marmitas bem cheias.
+
+  A lista é curta: requeijão (250 g no total) e extrato de tomate. Agora preciso dos preços
+  para fazer a conta.
+
+  Qual é o preço e o tamanho que estão na etiqueta do requeijão e do extrato de tomate, no
+  mercado onde você compra?
+
+  Você tem pimenta-do-reino e noz-moscada em casa?
+
+Dona Maria
+  Requeijão cremoso, a caixinha de 200 g, está R$ 6,80 lá perto de casa. Eu compro um de 250
+  g... ou dois de 200 g? Não sei qual sai mais barato, moça. O extrato de tomate é o de 140 g,
+  uns R$ 3,40. Tenho pimenta-do-reino em casa sim, e noz-moscada também tenho. Quanto fica o
+  total com isso?
+  ⚙ purchase_quote, pantry_update ×2, recipe_register
+Consultora
+  Que bom que você já tem a pimenta e a noz-moscada.
+
+  Quanto ao requeijão, eu só sei o preço da caixinha de 200 g. Por isso contei duas, que dão
+  os 250 g da receita. Se você vir uma de 250 g, me diga o preço que eu comparo.
+
+  Fica assim:
+  - 2 caixinhas de requeijão de 200 g, R$ 6,80 cada
+  - 1 extrato de tomate de 140 g, R$ 3,40
+
+  O total é R$ 17,00. Dos seus R$ 80,00, sobram R$ 63,00.
+
+  Posso contar com R$ 3,40 no extrato de 140 g?
+
+  E você quer fazer o escondidinho de frango?
+
+Dona Maria
+  Pode contar sim, moça, o extrato de 140 g está R$ 3,40. Não vi o requeijão de 250 g, então
+  fico com as duas caixinhas de 200 g. Pimenta e noz-moscada eu tenho em casa. Quero fazer o
+  escondidinho de frango na frigideira grande, pode fechar assim.
+  ⚙ purchase_quote, dish_decide ×3, recipe_register, price_scenarios
+  ✗ dish_decide recusou: ela falou de outra coisa
+  ✗ dish_decide recusou: ela falou de outra coisa
+Consultora
+  Combinado, o escondidinho de frango na frigideira grande entrou no seu cardápio.
+
+  Para comprar:
+  - 2 caixinhas de requeijão de 200 g
+  - 1 extrato de tomate de 140 g
+
+  O total é R$ 17,00, e dos seus R$ 80,00 sobram R$ 63,00.
+
+  Agora o preço. O custo dos ingredientes fica assim:
+  Peito de frango (peso cru): 700 g x R$ 14,00 o quilo = R$ 9,80
+  Batatas: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Muçarela: 150 g x R$ 40,00 o quilo = R$ 6,00
+  Os outros 10 ingredientes: R$ 14,37
+  Total: R$ 36,17 ÷ 6 porções = R$ 6,03 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 6,70 você paga para trabalhar. De R$ 6,70 você recebe R$ 6,03, que só paga os
+  ingredientes.
+
+  R$ 15,90: você lucra R$ 8,28 por porção
+  R$ 18,90: você lucra R$ 10,98 por porção
+  R$ 21,90: você lucra R$ 13,68 por porção
+
+  De R$ 18,90 você recebe R$ 17,01. Tirando os R$ 6,03 dos ingredientes, sobram R$ 10,98.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 18,90 combina mais comigo, moça. Com R$ 15,90 fica pouco pra cobrir gás e
+  embalagem, e R$ 21,90 pode afastar o cliente. Pode fechar assim?
+  ⚙ price_choose
+Consultora
+  Fechado, R$ 18,90. Sua escolha faz sentido: dá folga sem assustar o cliente.
+
+  Ficou assim:
+  - Escondidinho de frango na frigideira grande, 6 marmitas
+  - Compras: 2 requeijões de 200 g e 1 extrato de tomate, R$ 17,00
+  - Você lucra R$ 10,98 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Você mesma falou do gás e da embalagem. Quer ver quanto sobra depois da embalagem, do gás e
+  da luz?
+
+Dona Maria
+  Quero sim, moça. Pode fazer a conta com a embalagem, o gás e a luz. Eu não sei quanto cada
+  um custa por marmita, então me mostra como fica.
+Consultora
+  Vamos lá. Começo pela embalagem e depois vejo o gás e a luz.
+
+  Qual é o preço e quantas marmitas vêm no pacote que você usa?
+
+  E você já tem essas marmitas em casa, ou ainda vai comprar?
+
+Dona Maria
+  Não tenho marmita em casa, moça, vou ter que comprar. Eu costumo comprar o pacote de 50
+  marmitas de alumínio com tampa, que sai uns R$ 22,00 no mercado. Pode usar esse preço.
+  ⚙ kitchen_costs
+Consultora
+  Boa ideia comprar o pacote grande, ele serve para os próximos pratos também.
+
+  Anotei assim:
+  - marmita de alumínio com tampa: pacote com 50 por R$ 22,00
+  - falta comprar com o dinheiro das compras: 1 x marmita de alumínio com tampa com 50 a R$
+  22,00, total R$ 22,00
+  - dos R$ 80,00 das compras, R$ 39,00 já têm destino e sobram R$ 41,00
+
+  Está certo?
+
+Dona Maria
+  Isso mesmo, moça, está certo. Sobram R$ 41,00 das compras. Pode seguir com o gás e a luz.
+  ⚙ kitchen_costs
+Consultora
+  Anotado. Cada marmita sai R$ 0,44 por porção. Assim, dos R$ 10,98 de lucro, sobram R$ 10,54.
+
+  Agora o gás e a luz.
+
+  Quanto você pagou no último botijão de gás?
+
+  E na sua conta de luz, qual foi o valor e quantos kWh deu? O kWh é o consumo do mês, um
+  número que vem escrito na conta.
+
+Dona Maria
+  O último botijão de 13 kg eu paguei uns R$ 110,00, moça. Na conta de luz deu uns R$ 150,00 e
+  foram uns 250 kWh no mês. Pode seguir com as contas.
+  ⚙ kitchen_costs
+Consultora
+  Ótimo, com esses números eu já consigo fazer a conta.
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 110,00
+  - luz: conta de R$ 150,00 com 250 kWh
+
+  Está certo?
+
+resultado da avaliação: passou em 13 de 13 checagens
+

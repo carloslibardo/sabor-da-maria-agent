@@ -1,0 +1,135 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract ×2, recipe_register ×2
+Consultora
+  Vamos de estrogonofe de frango! Achei esta receita, que rende 4 porções e leva uns 45
+  minutos: https://seara.com.br/receita/estrogonofe-de-frango
+
+  O frango, a cebola e o alho você já tem. Faltam 7 itens para comprar.
+
+  Antes da lista, umas perguntinhas rápidas da sua cozinha, para você não gastar à toa.
+  Quantas bocas do seu fogão funcionam bem? E quanto tempo você costuma ter para cozinhar de
+  uma vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a correria! Pergunto porque não quero você gastando à toa com algo que depois não dá
+  pra fazer. Uma resposta curtinha já basta.
+
+  Quantas bocas do seu fogão funcionam bem?
+
+Dona Maria
+  Só uma boca funciona. Pronto, agora me fala a lista que eu tô na fila!
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Uma boca dá certinho: essa receita é feita numa panela só.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez? E o gás e a luz aguentam cozinhar
+  mais do que você cozinha hoje?
+
+Dona Maria
+  Tenho só 40 minutos por dia para cozinhar nesta semana. O gás tá no fim, deve durar mais um
+  dia. A energia aguenta e tenho espaço na geladeira. Agora me fala a lista!
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que perguntei antes de você comprar! A receita leva uns 45 minutos e o gás está
+  acabando.
+
+  Dá para cortar o frango e os cogumelos antes, sem fogo, e cozinhar tudo de uma vez enquanto
+  o gás dura? Aí o fogo fica abaixo dos seus 40 minutos.
+
+Dona Maria
+  Dá sim, posso cortar o frango e o cogumelo antes. Mas e o tempo? Eu tenho só 40 minutos,
+  então me diz o que comprar que eu vejo como faço.
+  ⚙ kitchen_confirm ×2, recipe_register
+Consultora
+  Combinado, com o corte feito antes cabe no seu tempo e no gás.
+
+  Para a receita, faltam:
+  200 g de cogumelo paris
+  cerca de 360 ml de creme de leite fresco (a receita pede 1 xícara e meia, então a medida é
+  aproximada)
+  extrato de tomate
+  ketchup
+  molho inglês
+  conhaque
+  margarina
+
+  Você usaria a sua manteiga no lugar da margarina? E a receita fala em 4 porções: com as suas
+  marmitas, também dá isso?
+
+Dona Maria
+  Usa manteiga sim, eu tenho 500 g em casa. Pra marmita eu faço a quantidade que precisar,
+  então pode ser mais porção. Agora me fala logo a lista final, que eu tô na fila.
+  ⚙ recipe_register
+Consultora
+  Ótimo, com a manteiga sai um item da lista. Frango, cebola, alho e manteiga você já tem.
+
+  Para comprar:
+  200 g de cogumelo paris
+  creme de leite fresco, uns 360 ml
+  extrato de tomate
+  ketchup
+  molho inglês
+  conhaque
+
+  Você tem pimenta-do-reino em casa? Enquanto espera na fila, me manda o preço e o tamanho que
+  estão na etiqueta de cada item, para eu ver se cabe nos seus R$ 80,00.
+
+Dona Maria
+  Tenho pimenta-do-reino sim, em casa. Os preços que eu sei de cabeça: creme de leite caixinha
+  de 200 g, R$ 4,50. Champignon vidro de 200 g, R$ 12,90. Extrato de tomate, uns 340 g, uns R$
+  6,50. Ketchup, uns 390 g, uns R$ 8,90. Molho inglês, uns 150 ml, uns R$ 7,50. Conhaque, uns
+  500 ml, uns R$ 18,00. Não sei se o preço é esse aí no mercado, então confere na etiqueta.
+  Mas acho que cabe nos R$ 80,00. Qual você acha que eu levo?
+  ⚙ pantry_update, purchase_quote, recipe_register
+Consultora
+  Leve os 6 itens, com 2 caixinhas de creme de leite. Pelos preços que você me deu, a compra
+  fica em R$ 62,80 e sobram R$ 17,20 dos seus R$ 80,00.
+
+  O conhaque é o item mais caro e só entram 2 colheres. Você decide se vale levar.
+
+  Posso contar com os preços que você deu para o extrato, o ketchup, o molho inglês e o
+  conhaque? Se na etiqueta for outro valor, me fala que eu refaço a conta.
+
+  Quantas marmitas você costuma tirar de uma receita dessas?
+
+Dona Maria
+  Pode contar com esses preços sim. Se na etiqueta for diferente, eu te falo. Costumo tirar
+  uns 8 potes de marmita dessa receita. Vou levar os 6 itens, com as 2 caixinhas de creme de
+  leite. Pode montar a lista final que eu já tô na fila!
+  ⚙ purchase_quote ×2, recipe_register, dish_decide
+  ✗ purchase_quote recusou: ela não disse R$ 6,50
+  ✗ dish_decide recusou: ela respondeu sobre o preço, e isso não é um aceite
+Consultora
+  Anotado: 8 marmitas e os preços que você falou. A compra fica em R$ 62,80 e sobram R$ 17,20.
+
+  Antes de fechar a lista, você quer colocar o estrogonofe de frango no seu cardápio?
+
+Dona Maria
+  Quero sim, coloca o estrogonofe de frango no cardápio. Pode montar a lista final, moça, que
+  eu tô na fila!
+  ⚙ dish_decide
+Consultora
+  Pronto, o estrogonofe de frango entrou no cardápio! Sua lista:
+
+  1 vidro de champignon de 200 g: R$ 12,90
+  2 caixinhas de creme de leite: R$ 9,00
+  1 extrato de tomate: R$ 6,50
+  1 ketchup: R$ 8,90
+  1 molho inglês: R$ 7,50
+  1 conhaque: R$ 18,00
+
+  O total fica em R$ 62,80 e sobram R$ 17,20. Quando sair do mercado, me conta se pagou isso
+  mesmo, e a gente vê o preço da marmita.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

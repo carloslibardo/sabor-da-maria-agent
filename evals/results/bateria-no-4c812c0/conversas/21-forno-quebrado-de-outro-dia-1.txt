@@ -1,0 +1,171 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela contou que o forno quebrou e, outro dia, pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. Aqui ela conta do forno na primeira
+conversa, e ele tem de barrar a lasanha da segunda. Nasceu do defeito do h7, em que ninguém
+falava do forno na primeira.
+conversa gravada: 21-forno-quebrado-de-outro-dia, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno, ainda bem, porque o meu forno não funciona faz tempo.
+  ⚙ pantry_view, recipe_register, kitchen_confirm ×2, dish_check
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Que bom, macarrão com carne moída é sempre bem-vindo! E você já tem tudo em casa: macarrão,
+  carne moída, tomate e cebola.
+
+  Vou te fazer umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  Você faz tudo na panela, no fogão, do começo ao fim, sem precisar do forno nem para
+  gratinar?
+
+  E quantas bocas do seu fogão funcionam bem?
+
+Dona Maria
+  Isso, faço tudo na panela, no fogão, do começo ao fim. Não preciso do forno para nada. As 4
+  bocas do fogão funcionam bem.
+  ⚙ kitchen_confirm ×2, recipe_register
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Ótimo, 4 bocas é mais do que o seu macarrão precisa.
+
+  Só para eu não errar: preparar esse prato todo no fogão, sem usar forno nenhuma vez,
+  funciona bem para você?
+
+  E o gás e a luz dão conta de você cozinhar mais do que o normal esta semana?
+
+Dona Maria
+  Dá sim, faço tudo no fogão, sem forno. Gás está cheio e a energia aguenta, e ainda tenho
+  espaço na geladeira para guardar as porções.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito: tudo no fogão, gás cheio, energia firme e geladeira com espaço.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez só?
+
+Dona Maria
+  Consigo cozinhar por 2 horas de cada vez, ou seja, 120 minutos. Para o macarrão, que leva 40
+  minutos, sobra bastante tempo.
+  ⚙ kitchen_confirm
+Consultora
+  Tudo certo, a sua cozinha dá conta do prato.
+
+  E você não precisa comprar nada: já tem o macarrão, a carne moída, o tomate e a cebola em
+  casa. Os seus R$ 80,00 ficam inteiros.
+
+  O custo dos ingredientes fica em R$ 25,60, ou R$ 5,12 por porção.
+
+  Você quer colocar o Macarrão com carne moída no seu cardápio?
+
+Dona Maria
+  Quero sim, pode colocar o Macarrão com carne moída no cardápio! Esse é meu prato de casa,
+  todo mundo gosta.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o Macarrão com carne moída está no seu cardápio! Agora vamos ao preço.
+
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Macarrão espaguete: 500 g x R$ 13,99 o quilo = R$ 7,00
+  Tomate: 500 g x R$ 8,00 o quilo = R$ 4,00
+  Cebola: R$ 0,60
+  Total: R$ 25,60 ÷ 5 porções = R$ 5,12 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 5,69 você paga para trabalhar. Com R$ 5,69 você recebe R$ 5,12, e isso só paga
+  os ingredientes.
+
+  R$ 12,90: você lucra R$ 6,49 por porção
+  R$ 15,90: você lucra R$ 9,19 por porção
+  R$ 18,90: você lucra R$ 11,89 por porção
+
+  Com R$ 15,90 você recebe R$ 14,31. Tirando os R$ 5,12 dos ingredientes, sobram R$ 9,19.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ web_search, web_extract, pantry_view
+Consultora
+  Você me contou que não tem forno. Então a lasanha bem gratinada da TV não dá: o queijo só
+  doura assim no forno.
+
+  Mas dá para fazer lasanha na panela, só no fogão. O queijo derrete, mas não doura. Achei
+  duas receitas:
+
+  Lasanha de panela, com presunto e queijo: usa sua mussarela e o parmesão, faltam uns 3
+  itens. https://renata.com.br/receita/lasanha-de-panela
+  Lasanha na panela com carne moída: usa sua carne moída, a cebola e o alho, faltam uns 5
+  itens. https://www.tudoreceitas.com/receita-de-lasanha-na-panela-9270.html
+
+  Alguma dessas te agrada?
+
+Dona Maria
+  Ah, então o da TV não dá mesmo, sem forno. Tudo bem! Gostei da de panela com carne moída, é
+  a que eu sei fazer. Obrigada, moça!
+  ⚙ web_extract, recipe_register ×3
+  ✗ recipe_register recusou: “azeite de oliva” precisa de quantidade
+Consultora
+  Que bom que você gostou! A lasanha na panela com carne moída usa meio quilo da sua carne
+  moída, e a cebola, o alho e o azeite que você já tem.
+
+  Antes da lista de compras, quero ter certeza de que dá para você fazer, para não gastar à
+  toa.
+
+  Você tem liquidificador funcionando?
+
+  O gás dá conta de cozinhar mais 3 porções além do macarrão?
+
+Dona Maria
+  Tenho liquidificador sim, funciona direitinho. O gás tá cheio e o fogão tem 4 bocas, dá pra
+  cozinhar mais que 3 porções tranquilo. Eu aguento umas 2 horas seguidas no fogão. Pode fazer
+  a lista de compras.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: esse número é do que a receita usa, não de tempo por sessão que el
+Consultora
+  Ótimo, liquidificador e gás estão certos. Falta só uma coisa da cozinha antes da lista, para
+  você não gastar à toa.
+
+  Sobra espaço na geladeira para guardar mais 3 porções de lasanha?
+
+  E a caixinha de creme de leite que você costuma comprar tem quantos gramas?
+
+Dona Maria
+  Sobra sim, moça! A geladeira tem espaço para mais 3 porções de lasanha. E a caixinha de
+  creme de leite que eu costumo comprar é de 200 g.
+  ⚙ kitchen_confirm, recipe_register
+Consultora
+  Tudo certo na cozinha! Você tem a carne moída, a cebola, o alho e o azeite.
+
+  Para a lista falta comprar: massa de lasanha, polpa de tomate, queijo ralado, pimentão
+  vermelho, vinho branco seco e creme de leite. Também vão alecrim e orégano, e depois vejo
+  com você se tem em casa.
+
+  A receita pede 6 folhas de lasanha: quantos gramas dá isso no pacote que você compra?
+
+  O "copo pequeno" de vinho dá quantos ml para você?
+
+Dona Maria
+  Ah, o pacote de massa que eu compro é de 500 g, moça. Esse dá as 6 folhas sem sobrar muito.
+  E o copo pequeno de vinho eu uso uns 150 ml. Pode seguir com a lista!
+  ⚙ recipe_register
+Consultora
+  Anotei: 500 g de massa e 150 ml de vinho.
+
+  Agora preciso dos preços, para fazer a conta dos seus R$ 80,00. Olhe na etiqueta o preço e o
+  tamanho de cada um destes: massa de lasanha, polpa de tomate, queijo ralado, pimentão
+  vermelho, vinho branco seco e creme de leite.
+
+  Você tem alecrim (ou manjericão) e orégano em casa?
+
+resultado da avaliação: passou em 11 de 11 checagens
+

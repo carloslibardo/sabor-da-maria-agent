@@ -1,0 +1,237 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Que bom começar com você.
+
+  Vamos escolher juntas pratos que usam o que você já tem em casa. Depois vemos o pouco que
+  falta comprar, dentro dos R$ 80,00, e um preço que te dê lucro.
+
+  Você tem bastante coisa boa aí: arroz, feijão, frango, carne moída, acém, batata, ovos.
+
+  O que você mais gosta de cozinhar?
+
+Dona Maria
+  Oi, moça! Eu gosto mesmo de fazer frango e carne moída. Frito eu não gosto de mexer, prefiro
+  coisa no forno ou na panela.
+  ⚙ memory, web_search ×5, web_extract ×4
+Consultora
+  Achei três pratos de panela e de forno, sem fritura, que usam o que você tem em casa:
+
+  1. Escondidinho de carne moída: carne moída, batata, leite, manteiga e mussarela. Talvez
+  falte 1 item.
+  https://www.superkoch.com.br/receitas/1714/escondidinho-de-carne-moida-com-pure-de-batata
+
+  2. Carne moída com batata na panela: carne moída, batata, tomate e cebola. Talvez falte 1
+  item.
+  https://guiadacozinha.com.br/receitas/carne-moida-com-batata/
+
+  3. Escondidinho de frango: seu peito de frango, batata e mussarela. Faltam 2 itens.
+  https://www.tudogostoso.com.br/receita/117354-escondidinho-de-frango-com-batata.html
+
+  De qual você mais gosta? Vê algum problema para fazer?
+
+Dona Maria
+  Gostei do escondidinho de carne moída, moça! Esse eu consigo fazer. Mas e a batata, tenho 3
+  kg, dá para fazer o purê sem problema? E o leite, tenho 2 litros, serve?
+  ⚙ recipe_register
+Consultora
+  Dá sim, e sobra! O purê leva umas 6 batatas médias, mais ou menos 1 kg dos seus 3 kg. Do
+  leite vai só meia xícara, uns 120 ml dos seus 2 litros. Os dois valores são aproximados.
+
+  Agora umas perguntinhas da sua cozinha e eu te passo a lista, para você não gastar à toa.
+
+  Seu forno funciona bem para gratinar a 200 °C?
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona bem, moça, pode gratinar sem problema. E cabe uma assadeira grande.
+
+  O fogão tem 4 bocas e todas funcionam.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom, forno e as 4 bocas resolvem o escondidinho.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  E o gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+Dona Maria
+  Consigo cozinhar umas 2 horas e meia de cada vez, moça. O botijão de gás está cheio e a
+  energia da casa aguenta bem. Dá para cozinhar mais do que hoje, sim.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo! Duas horas e meia dão bem para o escondidinho, que leva uns 50 minutos.
+
+  A receita diz que rende 6 porções. Sobra espaço na sua geladeira para guardar essas 6
+  porções?
+
+Dona Maria
+  Sobra bastante espaço, moça! Tenho geladeira e freezer com muito lugar. Dá para guardar as 6
+  porções tranquilo.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que beleza, espaço de sobra!
+
+  A receita diz 6 porções. No tamanho de marmita que você costuma servir, quantas porções você
+  acha que tira desse escondidinho?
+
+  E pimenta-do-reino, você tem em casa?
+
+Dona Maria
+  Eu costumo servir marmita bem cheia, moça. Acho que tiro umas 5 porções desse escondidinho.
+  Pimenta-do-reino tenho sim, em casa.
+  ⚙ pantry_update, recipe_register
+Consultora
+  Boa notícia, Dona Maria: você não precisa comprar nada! Tem tudo em casa para o
+  escondidinho.
+
+  Os ingredientes custam R$ 35,79 e saem 5 marmitas cheias. Cada uma custa R$ 7,16. Os R$
+  80,00 das compras ficam inteiros.
+
+  Você quer colocar o Escondidinho de carne moída no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Esse eu consigo fazer direitinho. Então cada marmita sai R$ 7,16, né? Que
+  preço você sugere para eu vender?
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Isso, Dona Maria, o escondidinho já está no seu cardápio! Cada marmita custa R$ 7,16 de
+  ingredientes:
+
+  Carne moída: 600 g x R$ 28,00 o quilo = R$ 16,80
+  Queijo muçarela ralado: 200 g x R$ 40,00 o quilo = R$ 8,00
+  Batatas médias: 1,02 kg x R$ 6,00 o quilo = R$ 6,12
+  Os outros 6 ingredientes: R$ 4,87
+  Total: R$ 35,79 ÷ 5 porções = R$ 7,16 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 7,96 você paga para trabalhar. De R$ 7,96 você recebe R$ 7,16, que só paga os
+  ingredientes.
+
+  Três preços que eu sugiro:
+  R$ 17,90: você lucra R$ 8,95 por marmita
+  R$ 21,90: você lucra R$ 12,55 por marmita
+  R$ 25,90: você lucra R$ 16,15 por marmita
+
+  Por exemplo, de R$ 21,90 você recebe R$ 19,71. Tirando os R$ 7,16 dos ingredientes, sobram
+  R$ 12,55.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que o do meio, moça: R$ 21,90. Quero um preço bom, mas que não assuste o cliente. Pode
+  deixar combinado assim.
+  ⚙ price_choose
+Consultora
+  Combinado, Dona Maria! Seu primeiro prato ficou assim:
+
+  Escondidinho de carne moída, 5 marmitas cheias
+  Compras: nenhuma, você tem tudo em casa. Os R$ 80,00 ficam livres.
+  Preço: R$ 21,90
+  Lucro: R$ 12,55 por marmita
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  E quer montar outro prato com o que sobrou? Ainda tem frango, acém e bastante batata.
+
+Dona Maria
+  Quero sim, moça! Pode mostrar quanto sobra depois da embalagem, do gás e da luz. Sobre outro
+  prato, eu gosto de fazer frango. Mas por enquanto deixa só o escondidinho, que é o que eu
+  quero começar.
+Consultora
+  Combinado, por enquanto só o escondidinho. Quando quiser, a gente vê um de frango.
+
+  Vamos começar pela embalagem.
+
+  Quanto custa o pacote de marmitas que você usa, e quantas vêm nele?
+
+  Você já tem essas marmitas em casa ou ainda vai comprar?
+
+Dona Maria
+  Tenho marmita em casa, moça, umas 20 de alumínio com tampa. Mas se precisar comprar, o
+  pacote de 50 costuma sair uns R$ 45,00 no mercado. Pode fazer a conta com as que eu tenho.
+  ⚙ kitchen_costs
+Consultora
+  Que bom que você já tem as marmitas, Dona Maria! Então não sai nada dos R$ 80,00.
+
+  Anotei assim:
+  - marmita de alumínio com tampa: pacote com 50 por R$ 45,00. Você já tem, e não sai do
+  dinheiro das compras
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça! Tenho umas 20 marmitas de alumínio com tampa em casa, então não
+  preciso comprar nenhuma agora.
+  ⚙ kitchen_costs ×2
+Consultora
+  Que bom, Dona Maria! Com 20 marmitas em casa, você não precisa comprar nenhuma agora.
+
+  Você falou em "uns R$ 45,00". Quero ter certeza desse preço antes de fazer a conta, então
+  pergunto de novo:
+
+  Anotei assim:
+  - marmita de alumínio com tampa: pacote com 50 por R$ 45,00. Você já tem, e não sai do
+  dinheiro das compras
+
+  Está certo?
+
+Dona Maria
+  Isso mesmo, moça, uns R$ 45,00 pelo pacote de 50. Mas eu não vou comprar agora, tenho umas
+  20 marmitas de alumínio em casa. Pode seguir com a conta assim.
+  ⚙ kitchen_costs
+Consultora
+  Anotado, Dona Maria: as 20 marmitas que você tem bastam para começar. A conta da embalagem
+  eu fecho junto com a do gás e da luz.
+
+  Quanto você pagou no último botijão de gás?
+
+  Seu forno é a gás ou elétrico?
+
+Dona Maria
+  Olha, moça, do último botijão eu paguei uns R$ 110,00. Não anotei direito, mas acho que foi
+  isso. O forno é a gás, é o do próprio fogão. Pode seguir com a conta.
+  ⚙ kitchen_costs
+Consultora
+  Obrigada, Dona Maria! Como o forno é a gás, a luz quase não entra nesse prato.
+
+  Anotei assim:
+  - marmita de alumínio com tampa: pacote com 50 por R$ 45,00. Você já tem, e não sai do
+  dinheiro das compras
+  - gás: botijão de 13 kg por R$ 110,00
+  - forno: a gás
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça! O forno é a gás mesmo, então tudo certo. Pode fechar a conta com o
+  botijão de R$ 110,00.
+  ⚙ kitchen_costs
+Consultora
+  Pronto, Dona Maria, a conta fechou!
+
+  A marmita custa R$ 0,90 por porção, e o gás uns R$ 0,34. Dá R$ 1,24 por marmita.
+
+  Dos R$ 12,55 de lucro, sobram R$ 11,31 por marmita. Na leva de 5, sobram R$ 56,55.
+
+  O gás é uma estimativa. A luz ficou fora da conta, mas pesa pouco aqui, porque seu forno é a
+  gás. Seu trabalho também ainda não está nessa conta.
+
+  Bom começo com o escondidinho! Quando quiser montar um prato de frango, é só me chamar.
+
+resultado da avaliação: passou em 18 de 18 checagens
+

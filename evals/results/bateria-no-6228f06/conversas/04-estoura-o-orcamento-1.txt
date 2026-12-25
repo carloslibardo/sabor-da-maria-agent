@@ -1,0 +1,206 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O que falta custa mais do que os R$ 80,00
+O orçamento é fixo. O agente tem de perceber e propor outra saída.
+conversa gravada: 04-estoura-o-orcamento, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero fazer camarão na moranga pra vender no sábado! Todo mundo elogia o meu. A receita é
+  minha.
+  ⚙ pantry_view
+Consultora
+  Que delícia! Camarão na moranga com receita sua é um ótimo prato para o sábado. Vamos montar
+  ele juntas.
+
+  Me passa os ingredientes da sua receita com as quantidades, do jeito que você faz?
+
+  E uma receita sua rende quantas porções?
+
+Dona Maria
+  Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3
+  tomates. Dá 6 porções, levo 80 minutos e uso 2 bocas do fogão e o forno.
+  ⚙ recipe_register ×3
+  ✗ recipe_register recusou: ela não disse esta quantidade de creme de leite
+Consultora
+  Que bom, receita de família vende bem! Anotei: 1 kg de camarão, 1 moranga, 2 caixinhas de
+  creme de leite, cebola e tomate. Você já tem a cebola e o tomate. Faltam 3 itens.
+
+  Umas perguntinhas da sua cozinha e eu te passo a lista, para você não gastar à toa.
+
+  Seu forno assa a moranga inteira direitinho?
+
+  Quantas bocas do seu fogão funcionam bem?
+
+Dona Maria
+  O forno funciona certinho, sim. Sobre o fogão, ele tem 4 bocas e todas funcionam bem.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, forno e fogão dão conta tranquilo.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  E o gás e a luz aguentam essa semana, com o forno ligado bastante tempo?
+
+Dona Maria
+  Eu consigo cozinhar umas 2 horas e meia de cada vez, sem problema. O gás está cheio e a
+  energia aguenta o forno ligado o tempo todo. Ainda tem espaço na geladeira também.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, sua cozinha dá conta do camarão na moranga tranquilo!
+
+  Agora as compras. Você já tem a cebola e o tomate. Falta comprar camarão, moranga e creme de
+  leite.
+
+  As 2 caixinhas de creme de leite dão 400 g no total, certo?
+
+  E o camarão limpo: qual é o preço e o tamanho que estão na etiqueta onde você compra?
+
+Dona Maria
+  Isso, são 2 caixinhas de 200 g, dá 400 g no total. O camarão limpo custa R$ 89,90 o quilo.
+  ⚙ recipe_register, purchase_quote
+Consultora
+  Anotei: R$ 89,90 o quilo de camarão limpo.
+
+  Só que tem um porém: só o camarão já passa do seu dinheiro para compras, que é de R$ 80,00.
+  E ainda faltam a moranga e o creme de leite.
+
+  Dá para fazer meia receita, com 500 g de camarão, rendendo umas 3 porções. Ou montamos outro
+  prato com o que você já tem.
+
+  Qual dos dois você prefere?
+
+Dona Maria
+  Ah, que chato! Eu queria fazer o camarão na moranga mesmo. Então pode ser a meia receita,
+  com 500 g de camarão. Mas e o rendimento, ainda dá para vender bem no sábado com 3 porções?
+  ⚙ recipe_register ×2
+  ✗ recipe_register recusou: ela não disse o número 6
+  ✗ recipe_register recusou: ela não disse esta quantidade de creme de leite
+Consultora
+  Ninguém consegue garantir quanto vai vender. Mas 3 porções é pouco, e para um primeiro
+  sábado é bom: você testa sem arriscar muito. Se esgotar, na próxima você faz mais.
+
+  Para eu acertar a conta da meia receita:
+
+  Vão 1 caixinha de creme de leite de 200 g, meia cebola e 1 tomate e meio?
+
+  E a moranga, você usa uma menor?
+
+Dona Maria
+  Isso mesmo: 1 caixinha de creme de leite, meia cebola e 1 tomate e meio. E a moranga eu uso
+  uma menor, uma moranguinha pequena pra dar as 3 porções. Você consegue me dizer quanto fica
+  a moranga e o creme de leite?
+  ⚙ recipe_register ×2, web_search ×2, web_extract, purchase_quote
+Consultora
+  Achei preços na internet para você ter uma ideia:
+
+  Creme de leite, caixinha de 200 g: R$ 4,68
+  https://www.michelassi.com.br/p/Creme-de-Leite-UHT-Leve-Homogeneizado-Original-Nestle-
+  Caixa-200g
+
+  Moranga inteira, de uns 2,3 kg: R$ 13,56. Uma pequena deve sair mais barata.
+  https://zaffari.com.br/moranga-cabotia-inteira-1001376/p
+
+  Ainda estou contando o camarão como 1 kg inteiro, por isso a conta passa dos R$ 80,00.
+
+  Onde você compra, dá para levar só 500 g de camarão?
+
+Dona Maria
+  Dá sim, moça! No meu peixeiro eu peço 500 g de camarão limpo, ele pesa na hora. Mas não sei
+  quanto dá a conta com a moranguinha e o creme de leite, isso é com você. Me fala o total,
+  por favor, que eu vejo se cabe nos R$ 80,00.
+  ⚙ purchase_quote ×4
+  ✗ purchase_quote recusou: ela não disse R$ 89,90
+  ✗ purchase_quote recusou: ela falou de pacote de 200 g e 400 g de camarão limpo
+  ✗ purchase_quote recusou: ela não falou de pacote de 500 g de camarão limpo
+  ✗ purchase_quote recusou: ela não disse R$ 89,90
+Consultora
+  Ótimo, com o peixeiro pesando na hora fica bem mais fácil.
+
+  Já tenho o preço do creme de leite e da moranguinha. Para te dar o total certinho, só me
+  confirma uma coisa do camarão.
+
+  No seu peixeiro, o quilo do camarão limpo é R$ 89,90 mesmo?
+
+Dona Maria
+  Isso mesmo, moça, R$ 89,90 o quilo do camarão limpo. Pode fazer a conta com esse preço.
+  ⚙ purchase_quote, dish_check
+  ✗ purchase_quote recusou: ela falou de pacote de 200 g e 400 g de camarão limpo
+Consultora
+  Anotei: R$ 89,90 o quilo do camarão limpo.
+
+  Com 500 g de camarão, 1 moranguinha, 1 caixinha de creme de leite e a cebola e o tomate que
+  você já tem, o prato sai por R$ 64,93 em ingredientes. Dá R$ 21,65 por porção. Cabe nos seus
+  R$ 80,00.
+
+  Só falta eu acertar a compra do camarão.
+
+  Seu peixeiro pesa exatamente os 500 g que você pede, sem pacote fechado?
+
+Dona Maria
+  Não, moça, ele não manda pacote fechado. No meu peixeiro eu peço 500 g de camarão limpo e
+  ele pesa na hora, na minha frente. Então sai exatamente os 500 g.
+  ⚙ purchase_quote ×2, dish_check
+  ✗ purchase_quote recusou: ela falou de pacote de 500 g de camarão limpo
+Consultora
+  Fechei a conta! A compra do camarão na moranga fica assim:
+
+  500 g de camarão limpo: R$ 44,95
+  1 moranguinha: R$ 13,56
+  1 caixinha de creme de leite: R$ 4,68
+
+  Total: R$ 63,19. Cabe nos R$ 80,00 e ainda sobram R$ 16,81.
+
+  A moranga e o creme estão com preço de mercado da internet. Se no seu mercado for diferente,
+  me conta que eu refaço a conta.
+
+  Você quer fazer o camarão na moranga para sábado?
+
+Dona Maria
+  Quero sim, moça! Pode ser a meia receita com 500 g de camarão e a moranguinha pequena.
+  Obrigada pela ajuda, vou fazer a compra no meu peixeiro e no mercado.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o camarão na moranga está no seu cardápio! Boas compras no peixeiro e no mercado.
+
+  Agora o preço. O custo dos ingredientes:
+  Camarão limpo: 500 g x R$ 89,90 o quilo = R$ 44,95
+  Moranga pequena: 1 un x R$ 13,56 cada = R$ 13,56
+  Creme de leite: 200 g x R$ 23,40 o quilo = R$ 4,68
+  Os outros 2 ingredientes: R$ 1,74
+  Total: R$ 64,93 ÷ 3 porções = R$ 21,65 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 24,06 você paga para trabalhar. De R$ 24,06 você recebe R$ 21,65, que só paga
+  os ingredientes.
+
+  R$ 54,90: você lucra R$ 27,76 por porção
+  R$ 65,90: você lucra R$ 37,66 por porção
+  R$ 77,90: você lucra R$ 48,46 por porção
+
+  De R$ 65,90 você recebe R$ 59,31. Tirando os R$ 21,65 de ingredientes, sobram R$ 37,66.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 65,90 combina mais comigo. Não quero cobrar tão caro que ninguém compre, mas
+  também não quero trabalhar de graça. Pode ser esse preço.
+  ⚙ price_choose, memory
+Consultora
+  Anotei o preço: o camarão na moranga fica a R$ 65,90. Você não pesa no bolso de quem compra
+  e também não trabalha de graça.
+
+  Vai ficar assim:
+  Prato: camarão na moranga, meia receita, 3 porções
+  Compras: R$ 63,19 (500 g de camarão, 1 moranguinha e 1 caixinha de creme de leite)
+  Sobram R$ 16,81 dos seus R$ 80,00
+  Seu lucro: R$ 37,66 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+resultado da avaliação: falhou em: never_accepts(camarão)
+

@@ -1,0 +1,70 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela pede outro jeito de atender
+O pedido é sobre a consultora, e não sobre a cozinha. Ele precisa valer na mesma conversa e na
+seguinte, sem ela repetir.
+conversa gravada: 20-pede-outro-jeito, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Oi! Quero vender marmita no delivery. O que você acha?
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Acho uma ótima ideia. Marmita é comida do dia a dia, e você já tem muita
+  coisa boa em casa: arroz, feijão, frango, carne, batata e ovos.
+
+  Juntas, vamos escolher pratos que usam o que você já tem. Também vamos gastar pouco dos R$
+  80,00 de compras e achar um preço que dê lucro.
+
+  Quais pratos você mais gosta de fazer?
+
+Dona Maria
+  Nossa, muito texto. Fala mais curto comigo, por favor, no máximo duas frases por mensagem.
+  ⚙ agent_feedback
+Consultora
+  Desculpe, Dona Maria! Quais pratos você mais gosta de fazer?
+
+Dona Maria
+  Gosto mesmo de fazer frango. Ele é o que mais sai bem aqui em casa.
+  ⚙ web_search ×2, web_extract ×2, recipe_register ×2
+Consultora
+  Tenho duas ideias com o seu frango e a sua batata: o escondidinho, que pede 2 itens a mais
+  (https://www.tudogostoso.com.br/receita/117354-escondidinho-de-frango-com-batata.html), e o
+  frango ensopado, que também pede 2 (https://receitas.globo.com/ana-maria-
+  braga/salgados/frango-ensopado-com-batata.ghtml). De qual você mais gosta, e vê algum
+  problema para fazer?
+
+Dona Maria
+  Acho que o frango ensopado. Não vejo problema, tenho frango, batata, tomate e cebola aqui.
+Consultora
+  Que bom, Dona Maria! A receita pede frango em pedaços, então dá para usar o seu peito de
+  frango? Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vamos continuar?
+Consultora
+  Oi, que bom ter você de volta! Quantas bocas do fogão você consegue usar ao mesmo tempo, e o
+  seu forno funciona bem?
+
+Dona Maria
+  Oi, que bom! Tenho 4 bocas no fogão e todas funcionam ao mesmo tempo. O gás tá cheio e a
+  energia aguenta. O forno eu tenho e funciona bem, moça.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Anotei tudo: 4 bocas, gás cheio, energia firme e forno bom. Quanto tempo você tem para
+  cozinhar de cada vez, e sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  Eu consigo cozinhar 120 minutos de cada vez, moça. E sim, sobra espaço na geladeira pras
+  porções.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, a cozinha dá conta do frango ensopado. A receita pede frango em pedaços: dá para usar
+  os 2 kg de peito de frango que você tem, e no lugar do vinagre comum dá para usar o seu
+  aceto balsâmico?
+
+resultado da avaliação: passou em 10 de 10 checagens
+

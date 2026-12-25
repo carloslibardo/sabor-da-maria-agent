@@ -239,7 +239,8 @@ def test_without_the_oven_can_be_the_way_around_or_the_problem(table, words, wor
 def test_the_tool_groups_the_questions_of_the_next_message(table):
     GAS_AND_POWER = "O gás e a luz dão conta de cozinhar mais do que hoje?"
     first = table.escondidinho()["pergunte_agora"]
-    assert first == ["Você tem forno que funcione bem?"]  # what can sink the dish comes alone
+    assert first[0] == "Você tem forno que funcione bem?"  # what can sink the dish comes first
+    assert len(first) == 2 and "bocas" in first[1]  # and the stove goes along, because it is hers whatever the dish
     table.says("tenho forno sim, funciona bem")
     asked = table.agent.kitchen_confirm("s1", [{"fact": "forno", "status": "yes", "quote": "tenho forno sim, funciona bem"}])
     (now,) = asked["pergunte_agora"].values()
@@ -263,8 +264,41 @@ def test_what_she_does_not_have_comes_before_any_other_question(table):
 def test_two_tools_are_asked_one_at_a_time(table):
     """ "Tenho só um" to a message about two tools could be saved for both."""
     dish = table.escondidinho(equipment=["forno", "liquidificador"])
-    assert len(dish["pergunte_agora"]) == 1
+    now = dish["pergunte_agora"]
+    assert len(now) == 2 and sum("forno" in q or "liquidificador" in q for q in now) == 1
     assert {"forno", "liquidificador"} <= {p["detalhe"] for p in dish["pendencias"]}
+
+
+def test_a_hard_technique_is_asked_before_a_small_tool(table):
+    """A real conversation asked about the rolling pin, and she had to say by herself that she had never made fresh pasta."""
+    table.escondidinho(equipment=["rolo de macarrão", "forno"], techniques=["abrir massa fresca", "molho bechamel"])
+    asked = []
+    for fact, said in (
+        ("forno", "tenho forno, funciona bem"),
+        ("massa fresca", "já fiz massa fresca em casa, fica boa"),
+        ("molho branco", "já fiz molho branco sem empelotar"),
+    ):
+        asked.append(table.agent.dish_check("s1", "escondidinho-de-frango")["pergunte_agora"][0])
+        table.says(said)
+        table.agent.kitchen_confirm("s1", [{"fact": fact, "status": "yes", "quote": said}])
+    asked.append(table.agent.dish_check("s1", "escondidinho-de-frango")["pergunte_agora"][0])
+    assert [next(w for w in ("forno", "massa", "molho", "rolo") if w in q) for q in asked] == ["forno", "massa", "molho", "rolo"]
+
+
+def test_the_stove_and_the_time_never_wait_for_the_last_message(table):
+    """Three tools used to take three messages, and she could leave before anybody asked about her stove and her time."""
+    table.escondidinho(equipment=["forno", "liquidificador"], techniques=["massa fresca"])
+    messages = []
+    for tool, said in (("forno", "tenho forno, funciona bem"), ("liquidificador", "tenho liquidificador, funciona bem")):
+        messages.append(table.agent.dish_check("s1", "escondidinho-de-frango")["pergunte_agora"])
+        table.says(said)
+        table.agent.kitchen_confirm("s1", [{"fact": tool, "status": "yes", "quote": said}])
+        if "bocas" in messages[-1][1]:
+            table.says("meu fogão tem 4 bocas")
+            table.agent.kitchen_confirm("s1", [{"fact": "bocas", "status": "yes", "value": 4, "quote": "meu fogão tem 4 bocas"}])
+    first, second = messages
+    assert "forno" in first[0] and "bocas" in first[1]
+    assert "liquidificador" in second[0] and "minutos" in second[1]
 
 
 # ---- what she said about gas and fridge space gets old -----------------------------------------------------------

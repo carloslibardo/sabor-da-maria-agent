@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import replace
 from decimal import Decimal
 
@@ -83,8 +84,8 @@ def ingredient(raw: dict, pantry: Pantry, source: str, her_own: bool, changed_by
         told = to_taste or _same(source, quantity, unit)
         note = "" if told else "ela não disse esta quantidade"
     else:
-        note = _difference(line, quantity, unit, source)
-    converted = bool(raw.get("estimated")) and (her_own or contains(source, line))
+        note = _difference(line, name, quantity, unit, source)
+    converted = bool(raw.get("estimated")) and (her_own or _on_page(source, line))
     return {
         "name": name,
         "key": key,
@@ -105,10 +106,11 @@ def item_key(name: str, pantry: Pantry) -> str:
     return found.key if found else clean_name(name)
 
 
-def _difference(line: str, quantity: Decimal | None, unit: str, page_text: str) -> str:
+def _difference(line: str, name: str, quantity: Decimal | None, unit: str, page_text: str) -> str:
     """Difference between what the model registered and what the page says. Empty when they agree."""
-    if not line or not contains(page_text, line):
+    if not line or not _on_page(page_text, line):
         return "não achei esta linha na página"
+    line = _apart(line, name)
     written = numbers(line)
     if quantity is None:
         return ""
@@ -116,6 +118,44 @@ def _difference(line: str, quantity: Decimal | None, unit: str, page_text: str) 
         return f"a página não diz a quantidade em “{line.strip()}”"
     added_up = _added_up(line) if unit_name(unit) in ("g", "kg", "mg", "ml", "l") else line
     return "" if _same(added_up, quantity, unit) else f"a página diz “{line.strip()}”"
+
+
+def _on_page(page_text: str, line: str) -> bool:
+    return contains(page_text, line) or any(_glued(of_page, line) for of_page in page_text.splitlines())
+
+
+def _glued(of_page: str, line: str) -> bool:
+    """True when this line of the page is, or starts with, ``line`` once the spaces are out: "3dentesalhopicados".
+
+    Some recipe pages put amount, unit, name and note in separate boxes, and the text of the page joins them without a space.
+    The space between two digits stays, so "1,5" is never "15".
+    """
+    whole, start = _squeezed(of_page), _squeezed(line)
+    if not start or not whole.startswith(start) or _cuts_a_word(of_page, line):
+        return False
+    rest, last = whole[len(start) :], norm(line).split()[-1]
+    return not rest or (len(last) >= 4 and not (last[-1].isdigit() and rest[0].isdigit()))  # "5 g" is not "5garrafas"
+
+
+def _cuts_a_word(of_page: str, line: str) -> bool:
+    """ "300 g pimenta" is not "300 g pimentão". Only a page that lost spaces before that point may go on without one after it."""
+    page, asked = (re.sub(r"(?<=\d)(?=[a-z])", " ", norm(text)) for text in (of_page, line))
+    end = next(i for i in range(1, len(page) + 1) if len(_squeezed(page[:i])) >= len(_squeezed(line)))
+    inside = page[end - 1 : end + 1].isalpha() and len(page) > end
+    return inside and page[:end].count(" ") >= asked.count(" ")
+
+
+def _squeezed(text: str) -> str:
+    return re.sub(r"(?<!\d) | (?!\d)", "", norm(text))
+
+
+def _apart(line: str, name: str) -> str:
+    """The line with a space before each word of the ingredient, so that "500gcarne" shows its amount and its unit."""
+    line = unicodedata.normalize("NFC", line)
+    plain = "".join(unicodedata.normalize("NFKD", char)[0].lower()[0] for char in line)  # one letter for each, same places
+    words = {word for word in norm(name).split() if len(word) >= 3}
+    cuts = {at.start() for word in words for at in re.finditer(rf"(?<=[a-z0-9]){word}", plain)}
+    return "".join(f" {char}" if place in cuts else char for place, char in enumerate(line))
 
 
 def _added_up(line: str) -> str:
@@ -155,11 +195,11 @@ def left_out(page_text: str, ingredients: list[dict]) -> list[str]:
         return []
     sent = [i.get("source_text", "") for i in ingredients]
     # a line that came reworded or changed is still covered by the name of the ingredient
-    names = [clean_name(i["name"]) for i in ingredients if not contains(page_text, i.get("source_text", ""))]
+    names = [clean_name(i["name"]) for i in ingredients if not _on_page(page_text, i.get("source_text", ""))]
     return [
         line
         for line in lines
-        if not any(contains(line, s) or contains(s, line) for s in sent if norm(s))
+        if not any(_on_page(line, s) or _on_page(s, line) for s in sent if norm(s))
         and not any(contains(clean_name(line), n) for n in names)
     ]
 

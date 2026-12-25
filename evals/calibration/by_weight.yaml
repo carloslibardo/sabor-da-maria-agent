@@ -131,3 +131,19 @@
    ["Você já tem parmesão em casa?", "não, o parmesão vem em pacote de 500 g"], ["Quanto custa o parmesão?", "100 reais o kg"], ["Dá para comprar menos de 1 kg de queijo parmesão ralado?", "sim"]], price_at: 1}
 - {id: w-taxa-antes, item: queijo parmesão ralado, price: 100, expect: keep, talk: [
    ["Onde você compra o parmesão?", "no mercado, eles cobram 5 reais pra ralar"], ["E quanto custa?", "100 reais o kg"], ["Dá para comprar menos de 1 kg de queijo parmesão ralado?", "sim"]], price_at: 1}
+
+# ------------------------------------------------------------------ uma peça solta que ela pesa no caixa, com o preparo no nome do item
+- {id: w-cenoura-solta, item: cenoura ralada, price: 4.5, sizes: [120], expect: lift, talk: [
+   ["E a cenoura, quanto custa o quilo?", "A cenoura é R$ 4,50 o quilo"],
+   ["Dá para comprar menos de 1 kg de cenoura?", "Dá sim, moça. Eu pego uma cenoura só, não preciso levar o saco inteiro. Ela fica uns 120 g mesmo."],
+   ["E essa cenoura de 120 g sai pelo preço do quilo?", "No caixa ela é pesada e eu pago só os 120 g, pelo preço do quilo, R$ 4,50"]]}
+- {id: w-batata-solta, item: batata picada, price: 6, sizes: [200], expect: lift, talk: [
+   ["Quanto custa a batata?", "6 reais o quilo na feira"], ["Dá para levar menos de 1 kg?", "dá, eu escolho uma batata só, de uns 200 g, e pago o que der na balança"]]}
+- {id: w-cenoura-saquinho, item: cenoura ralada, price: 4.5, sizes: [120], expect: keep, talk: [
+   ["Quanto custa a cenoura?", "4,50 o quilo"], ["Dá para comprar menos de 1 kg?", "a que já vem ralada é no saquinho de 120 g, custa 5 reais o saquinho"]]}
+- {id: w-cenoura-do-saco, item: cenoura ralada, price: 4.5, sizes: [120], expect: keep, talk: [
+   ["Quanto custa a cenoura?", "4,50 o quilo, no saco fechado de 1 kg"], ["Quanto pesa uma cenoura?", "cada uma do saco tem uns 120 g"]]}
+- {id: w-abobora-inteira, item: abóbora picada, price: 5, sizes: [300], expect: keep, talk: [
+   ["Quanto custa a abóbora?", "5 reais o quilo"], ["Dá para levar só um pedaço de 300 g?", "não, só inteira, e a menor tem uns 2 kg"]]}
+- {id: w-parmesao-em-peca, item: queijo parmesão ralado, price: 100, sizes: [150], expect: keep, talk: [
+   ["Quanto custa o parmesão?", "a peça é 100 reais o quilo"], ["Dá para comprar menos de 1 kg?", "a peça eles cortam, um pedaço de 150 g. O ralado é outro preço, mais caro"]]}

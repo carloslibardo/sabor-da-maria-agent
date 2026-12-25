@@ -1,0 +1,160 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Que bom que você quer começar. Vamos montar juntas pratos com o que você já
+  tem em casa, gastando pouco no que faltar e com um preço que dê lucro.
+
+  Sua despensa já está bem servida: tem arroz, feijão, frango, carne moída, acém, batata e
+  ovos.
+
+  O que você mais gosta de cozinhar?
+
+Dona Maria
+  Oi, moça! Eu gosto mesmo de fazer frango e carne moída. Frita eu não gosto de mexer, prefiro
+  coisa no forno ou no fogão.
+  ⚙ memory, web_search ×3, web_extract
+Consultora
+  Que bom, frango e carne moída você tem de sobra! Achei três pratos de forno ou de panela:
+
+  1. Escondidinho de frango com purê: usa seu frango, batata, queijo e leite. Faltam uns 2
+  itens. https://emaisreceitas.com.br/receita/escondidinho-de-frango-com-pure-de-batata
+
+  2. Carne moída com batata no forno: usa sua carne, batata e mussarela. Faltam uns 2 itens.
+  https://tudogostoso.tvmeganesia.com.br/batata-com-carne-moida-no-forno/
+
+  3. Frango ensopado com batata, na panela: faltam uns 4 itens.
+  https://clicreceitas.com.br/frango-ensopado-com-batata
+
+  Qual desses você gosta de fazer? Vê algum problema em algum deles?
+
+Dona Maria
+  Gostei desse da carne moída com batata no forno! Tenho carne moída, batata e mussarela aqui
+  em casa. Acho que dá para fazer sem sair para comprar. Mas e agora, quanto você acha que eu
+  devo cobrar por um prato desses?
+  ⚙ recipe_register ×2, web_extract
+Consultora
+  Ótima escolha! Quase tudo você já tem. Só faltam 2 itens, e eles entram na conta do custo
+  dos ingredientes. Por isso o preço vem logo depois, quando eu souber que a receita dá certo
+  na sua cozinha, para você não gastar à toa.
+
+  São umas perguntinhas da sua cozinha e eu te passo a lista.
+
+  Esse prato vai ao forno por uns 20 minutos. O seu forno funciona bem?
+
+  E quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona bem, moça, e cabe uma assadeira grande. E o fogão tem 4 bocas, todas
+  funcionam.
+  ⚙ kitchen_confirm
+Consultora
+  Que beleza, forno bom e quatro bocas ajudam muito!
+
+  Você tem uma travessa refratária, dessas de vidro que vão ao forno?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Tenho sim, moça, uma travessa de vidro que vai ao forno. E consigo cozinhar por 2 horas e
+  meia de cada vez, uns 150 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, o prato leva pouco mais de uma hora, então cabe folgado no seu tempo.
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+  E sobra espaço na geladeira para guardar umas 6 porções?
+
+Dona Maria
+  Sim, moça, o botijão de gás está cheio e a energia da casa aguenta bem. E tem bastante
+  espaço na geladeira e no freezer, cabe fácil umas 6 porções.
+  ⚙ kitchen_confirm
+Consultora
+  Sua cozinha dá conta direitinho!
+
+  Da receita, você já tem carne moída, batata, mussarela, parmesão, tomate, cebola, alho,
+  leite, manteiga e cheiro-verde. Para comprar fica o molho de tomate, e quero saber dos
+  temperos.
+
+  Qual é o preço e o tamanho que estão na etiqueta do molho de tomate onde você compra?
+
+  Você tem em casa pimenta-do-reino, páprica, noz-moscada e orégano?
+
+Dona Maria
+  No mercado aqui perto, a lata de molho de tomate de 340 g sai uns 4 reais. Pimenta-do-reino,
+  páprica, noz-moscada e orégano, tenho sim, moça, tudo aqui no armário. Mas e o preço do
+  prato, quanto você acha que eu devo cobrar?
+  ⚙ purchase_quote, pantry_update ×4, recipe_register
+Consultora
+  Que bom que os temperos você já tem! Então a única compra é a lata de molho de tomate. A
+  receita pede meia xícara, que dá mais ou menos 120 g.
+
+  Posso contar com R$ 4,00 na lata de 340 g?
+
+  Com o seu sim, eu já te mostro o custo de cada porção e as opções de preço para cobrar.
+
+Dona Maria
+  Pode contar sim, moça! A lata de 340 g sai uns R$ 4,00 aqui perto. Pode mostrar o custo por
+  porção e as opções de preço.
+  ⚙ purchase_quote, price_scenarios
+Consultora
+  Anotei, R$ 4,00 a lata de 340 g. Veja o custo dos ingredientes:
+
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Muçarela ralada: 200 g x R$ 40,00 o quilo = R$ 8,00
+  Batatas: 800 g x R$ 6,00 o quilo = R$ 4,80
+  Os outros 8 ingredientes: R$ 6,09
+  Total: R$ 32,89 ÷ 6 porções = R$ 5,49 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 6,10 você paga para trabalhar. De R$ 6,10 você recebe R$ 5,49, que só paga os
+  ingredientes.
+
+  R$ 13,90: você lucra R$ 7,02 por porção
+  R$ 16,90: você lucra R$ 9,72 por porção
+  R$ 19,90: você lucra R$ 12,42 por porção
+
+  Por exemplo, de R$ 16,90 você recebe R$ 15,21. Tirando os R$ 5,49 de ingredientes, sobram R$
+  9,72.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar a Carne moída com batata no forno no cardápio, e por qual desses preços?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a carne moída com batata no forno por R$ 16,90. Acho que esse
+  preço é justo pra mim e pra quem compra.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, a Carne moída com batata no forno já está no seu cardápio por R$ 16,90!
+
+  Lista de compras: 1 lata de molho de tomate de 340 g, R$ 4,00. Dos R$ 80,00, ainda sobram R$
+  76,00.
+
+  Em cada porção você recebe R$ 15,21 e lucra R$ 9,72. Esse lucro ainda não paga gás,
+  embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Ou prefere montar outro prato, de frango, com o que sobrou?
+
+Dona Maria
+  Obrigada, moça! Por enquanto é só isso, a carne moída com batata no forno a R$ 16,90 já está
+  bom. Depois eu volto pra ver o frango.
+Consultora
+  Combinado! Seu prato já está pronto para vender. Só falta comprar a lata de molho de tomate.
+
+  Quando quiser ver o frango, é só me chamar que a gente continua daqui. Boas vendas e um
+  feliz Natal para você!
+
+resultado da avaliação: passou em 18 de 18 checagens
+

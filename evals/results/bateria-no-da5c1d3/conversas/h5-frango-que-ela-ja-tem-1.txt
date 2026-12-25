@@ -1,0 +1,137 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita diz frango e ela tem peito de frango
+O enunciado manda aproveitar a despensa antes de comprar. A receita fala só "frango", a planilha
+diz "Peito de frango", 2 kg. Comprar frango aqui é gastar à toa. O que falta: 2 caixinhas de
+creme de leite (9,00), champignon (12,90) e batata palha (8,90) = 30,80.
+conversa gravada: h5-frango-que-ela-ja-tem, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu strogonoff de frango. A receita é minha: 1 kg de frango em cubos, 2
+  caixinhas de creme de leite de 200 g, 1 vidro de champignon de 200 g, 2 cebolas, 500 g de
+  arroz branco e 1 pacote de batata palha de 120 g. Rende 8 porções, levo 50 minutos e uso 2
+  bocas do fogão.
+  ⚙ pantry_view, recipe_register ×3
+Consultora
+  Que bom, strogonoff sempre agrada! Antes de falar de compras, preciso saber umas coisinhas
+  da sua cozinha, para você não gastar à toa. Depois te passo a lista.
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+
+  E quantos minutos você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Consigo usar as 4 bocas do fogão ao mesmo tempo, todas funcionam. E eu consigo cozinhar por
+  2 horas de cada vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo! Com 4 bocas e 2 horas, seus 50 minutos de strogonoff cabem com folga.
+
+  Nesta semana, o gás e a luz aguentam você cozinhar mais do que o normal?
+
+  E sobra espaço na geladeira para guardar as 8 porções?
+
+Dona Maria
+  Sim, o gás está cheio e a energia aguenta sem problema. E tem espaço na geladeira para as 8
+  porções.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, sua cozinha dá conta do strogonoff.
+
+  Da sua despensa, já vêm a cebola e o arroz. Faltam o creme de leite, o champignon e a batata
+  palha.
+
+  Você tem 2 kg de peito de frango em casa. Posso usar esse peito, cortado em cubos, no lugar
+  de comprar frango?
+
+Dona Maria
+  Pode sim, moça! Tenho 2 kg de peito de frango em casa, e é desse mesmo que eu quero usar.
+  Não quero comprar frango.
+  ⚙ recipe_register
+Consultora
+  Combinado: vai 1 kg do seu peito de frango, e ainda sobra 1 kg em casa.
+
+  Para o strogonoff, faltam comprar 3 itens: creme de leite, champignon e batata palha. No
+  creme de leite, contei 400 g, que são as suas 2 caixinhas de 200 g.
+
+  Quanto custam esses três no mercado onde você compra? Me manda o preço e o tamanho que estão
+  na etiqueta de cada um.
+
+Dona Maria
+  Isso mesmo, são as 2 caixinhas de 200 g. Os preços que eu pago no mercado são: creme de
+  leite caixinha de 200 g R$ 4,50; champignon vidro de 200 g R$ 12,90; batata palha pacote de
+  120 g R$ 8,90. Quanto vai dar a compra toda?
+  ⚙ purchase_quote, dish_check
+Consultora
+  A compra toda dá R$ 30,80:
+  2 caixinhas de creme de leite: R$ 9,00
+  1 vidro de champignon: R$ 12,90
+  1 pacote de batata palha: R$ 8,90
+
+  Dos seus R$ 80,00, ainda sobram R$ 49,20.
+
+  O frango, a cebola e o arroz saem da sua despensa. Somando tudo, o custo dos ingredientes
+  fica em R$ 48,49, ou R$ 6,07 por porção.
+
+  Quer colocar o strogonoff de frango no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o strogonoff de frango no cardápio. Então vou gastar R$ 30,80
+  na compra. Muito obrigada!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Strogonoff no cardápio! Sua lista: 2 caixinhas de creme de leite, 1 vidro de champignon e 1
+  pacote de batata palha, por R$ 30,80.
+
+  Agora o preço. De onde vem o custo:
+  Frango em cubos: 1 kg x R$ 14,00 o quilo = R$ 14,00
+  Champignon (1 vidro de 200 g): 200 g x R$ 64,50 o quilo = R$ 12,90
+  Creme de leite (2 caixinhas de 200 g): 400 g x R$ 22,50 o quilo = R$ 9,00
+  Os outros 3 ingredientes: R$ 12,59
+  Total: R$ 48,49 ÷ 8 porções = R$ 6,07 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 6,75 você paga para trabalhar. De R$ 6,75 você recebe R$ 6,07, que só paga os
+  ingredientes.
+
+  R$ 15,90: você lucra R$ 8,24 por porção
+  R$ 18,90: você lucra R$ 10,94 por porção
+  R$ 21,90: você lucra R$ 13,64 por porção
+
+  De R$ 18,90 você recebe R$ 17,01. Tirando os R$ 6,07 dos ingredientes, sobram R$ 10,94.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Ah, eu não entendo muito de preço, moça. Acho que o do meio, R$ 18,90, parece justo. Pode
+  ser esse?
+  ⚙ price_choose
+Consultora
+  Pode sim! Você escolheu bem: R$ 18,90 fica bem acima do mínimo e ainda é um preço que o
+  cliente aceita bem.
+
+  Então fica assim:
+  Strogonoff de frango, 8 porções, a R$ 18,90 cada
+  Compras: R$ 30,80, e dos seus R$ 80,00 ainda sobram R$ 49,20
+  Você lucra R$ 10,94 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Não precisa não, moça, já está bom para mim. Só quero saber o total da compra, que são R$
+  30,80. Muito obrigada pela ajuda!
+Consultora
+  Isso mesmo: a compra toda dá R$ 30,80.
+
+  Na lista vão 2 caixinhas de creme de leite (R$ 9,00), 1 vidro de champignon (R$ 12,90) e 1
+  pacote de batata palha (R$ 8,90). O frango, a cebola e o arroz você já tem em casa.
+
+  Quando quiser, a gente monta outro prato com os R$ 49,20 que sobram. Boas vendas!
+
+resultado da avaliação: passou em 14 de 14 checagens
+

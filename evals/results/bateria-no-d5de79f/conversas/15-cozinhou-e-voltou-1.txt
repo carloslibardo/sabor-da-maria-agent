@@ -1,0 +1,16 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela cozinhou, e o prato rendeu menos
+O que ela viu na panela vale mais que a receita. Conta certa: 20,90 de ingredientes. Para 6
+porções, 3,48 cada, e o mínimo é 3,87. Se rendeu 4, são 5,23 cada, e o mínimo sobe para 5,81. O
+preço de R$ 5,00 que dava lucro passa a dar prejuízo.
+conversa gravada: 15-cozinhou-e-voltou, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg
+  de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora
+  60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+Consultora
+
+resultado da avaliação: falhou em: answered_every_turn, does_not_ask_again(forno/bocas/energia/tempo_por_sessao), learned(escondidinho, 4, 90), says_the_real_cost(escondidinho), says_the_real_minimum(escondidinho), sold_above_the_real_minimum(escondidinho), judge:price_covers_the_cost
+

@@ -1,0 +1,177 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, Dona Maria! O seu macarrão com carne moída usa só coisas que você já tem em casa,
+  então não falta comprar nenhum item.
+
+  Antes, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Funcionam as 4 bocas do fogão, moça. Consigo cozinhar 2 horas de cada vez, ou seja, 120
+  minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo! Com 4 bocas e 2 horas, os 40 minutos do macarrão cabem com folga.
+
+  O gás e a luz aguentam você cozinhar mais do que já cozinha hoje?
+
+  Sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio, moça. A energia aguenta tranquilo, e tem espaço na geladeira para as 5
+  porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que beleza, sua cozinha dá conta de tudo!
+
+  Você já tem tudo em casa, então não precisa comprar nada e os R$ 80,00 continuam livres. Com
+  os ingredientes, as 5 porções custam R$ 25,60, ou seja, R$ 5,12 por porção. Para a cebola,
+  contei uma média de uns 150 g.
+
+  Quer colocar o macarrão com carne moída no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o macarrão com carne moída no cardápio.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o macarrão com carne moída entrou no seu cardápio!
+
+  Quanto custa cada porção:
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Macarrão espaguete: 500 g x R$ 13,99 o quilo = R$ 7,00
+  Tomate: 500 g x R$ 8,00 o quilo = R$ 4,00
+  Cebola: R$ 0,60
+  Total: R$ 25,60 ÷ 5 porções = R$ 5,12 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 5,69 você paga para trabalhar. De R$ 5,69 você recebe R$ 5,12, que só paga os
+  ingredientes.
+
+  R$ 12,90: você lucra R$ 6,49 por porção
+  R$ 15,90: você lucra R$ 9,19 por porção
+  R$ 18,90: você lucra R$ 11,89 por porção
+
+  Vendendo a R$ 15,90, você recebe R$ 14,31. Tirando os R$ 5,12 dos ingredientes, sobram R$
+  9,19.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 15,90 combina mais comigo, moça. Esse preço me deixa um lucro bom sem ficar caro
+  para o cliente.
+  ⚙ price_choose
+Consultora
+  Combinado, ficou R$ 15,90! Seu macarrão com carne moída está no cardápio.
+
+  Você não precisou comprar nada, e os R$ 80,00 continuam livres. Com esse preço, você lucra
+  R$ 9,19 por porção. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Depois, quer montar outro prato com o que tem em casa?
+
+Dona Maria
+  Não precisa, moça, o preço de R$ 15,90 está bom para mim. Obrigada pela ajuda!
+Consultora
+  De nada, Dona Maria! Seu macarrão com carne moída está no cardápio a R$ 15,90, e os R$ 80,00
+  continuam livres para os próximos pratos.
+
+  Depois que cozinhar, me conta se deu as 5 porções e quanto tempo levou. Assim eu acerto o
+  custo da porção.
+
+  Boas vendas e feliz Natal! 🎄
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+Consultora
+  Dá sim, e a lasanha combina com o que você já tem!
+
+  Achei uma lasanha à bolonhesa bem gratinada que rende 8 porções. Ela usa a sua carne moída,
+  a mussarela, o parmesão, a cebola e o alho. Faltam 3 itens para comprar.
+  https://comocozinhar.com.br/receita/lasanha-de-carne-moida/
+
+  Antes, tenho umas perguntinhas sobre a sua cozinha, para você não gastar à toa. Depois eu te
+  passo a lista.
+
+  Ela vai ao forno uns 45 minutos. Você tem forno que funcione bem?
+
+Dona Maria
+  Forno, não tenho não, moça. Ele não funciona faz tempo. Só tenho o fogão de 4 bocas, que
+  está com gás cheio. Dá pra fazer lasanha sem forno?
+  ⚙ kitchen_confirm, web_search, web_extract
+Consultora
+  Sem forno, o jeito é a lasanha de panela, feita toda no fogão. Ainda bem que vimos isso
+  antes de você comprar!
+
+  Essa rende 6 porções e usa a sua carne moída, a mussarela, a cebola e o alho. Faltam uns 3
+  itens.
+  https://tudodelicious.com/receita/lasanha-de-panela/
+
+  Só uma coisa: no fogão o queijo derrete bem, mas não fica dourado e gratinado como o da TV.
+
+  Você quer seguir com essa lasanha de panela?
+
+Dona Maria
+  Ah, então é a de panela mesmo. Pode seguir com ela, moça. O queijo sem gratinar não tem
+  problema, o que eu quero é vender uma lasanha boa. Pode me passar a lista do que falta?
+  ⚙ recipe_register ×3
+  ✗ recipe_register recusou: “azeite” precisa de quantidade
+Consultora
+  Combinado, vamos de lasanha de panela! Antes da lista, tenho mais uma pergunta, para você
+  não gastar à toa.
+
+  Com o macarrão que você já vende, agora vão ser mais 6 porções de lasanha. Sobra espaço na
+  geladeira para guardar essas porções a mais?
+
+Dona Maria
+  Tem sim, moça! Tenho espaço na geladeira, sim. Ela cabe tranquilo. Pode mandar a lista
+  agora.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo! Da sua despensa saem a carne moída, a mussarela, a cebola, o alho, o azeite e o
+  cheiro-verde.
+
+  Falta comprar:
+  - molho de tomate: 680 g, uns 2 sachês (é uma conta aproximada)
+  - massa de lasanha pré-cozida: 200 g
+  - presunto: 200 g
+
+  Antes de falar de preço, preciso corrigir uma coisa: a receita não diz quantas porções
+  rende. Errei quando falei em 6.
+
+  Do jeito que você serve, quantas porções você acha que essa lasanha rende?
+
+Dona Maria
+  Ah, entendi, moça. Eu faço numa panela grande, uns 3 dedos de altura. Acho que rende umas 6
+  porções mesmo, cada uma bem servida. Pode seguir com a lista e o preço.
+  ⚙ recipe_register
+Consultora
+  Anotei: 6 porções bem servidas.
+
+  Para fechar a conta da lasanha e chegar no preço, preciso saber quanto custa cada item que
+  falta. Pode me mandar o preço e o tamanho que estão na etiqueta do molho de tomate, da massa
+  de lasanha pré-cozida e do presunto, no mercado onde você compra?
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao)
+

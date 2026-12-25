@@ -1,0 +1,92 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita diz frango e ela tem peito de frango
+O enunciado manda aproveitar a despensa antes de comprar. A receita fala só "frango", a planilha
+diz "Peito de frango", 2 kg. Comprar frango aqui é gastar à toa. O que falta: 2 caixinhas de
+creme de leite (9,00), champignon (12,90) e batata palha (8,90) = 30,80.
+conversa gravada: h5-frango-que-ela-ja-tem, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu strogonoff de frango. A receita é minha: 1 kg de frango em cubos, 2
+  caixinhas de creme de leite de 200 g, 1 vidro de champignon de 200 g, 2 cebolas, 500 g de
+  arroz branco e 1 pacote de batata palha de 120 g. Rende 8 porções, levo 50 minutos e uso 2
+  bocas do fogão.
+  ⚙ pantry_view, recipe_register ×3
+Consultora
+  Que bom, strogonoff vende bem no delivery! A cebola e o arroz você já tem em casa.
+
+  Antes de falar de compras, tenho umas perguntinhas sobre a sua cozinha. Depois te passo a
+  lista, para você não gastar à toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Posso usar as 4 bocas do fogão ao mesmo tempo, todas funcionando. E consigo cozinhar 120
+  minutos de cada vez.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 120 minutos dão conta do strogonoff com folga.
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+  Sobra lugar na geladeira para guardar as 8 porções?
+
+Dona Maria
+  O gás está cheio e a energia aguenta mais do que eu cozinho hoje. Tem espaço de sobra na
+  geladeira para as 8 porções.
+  ⚙ kitchen_confirm
+Consultora
+  Então a sua cozinha dá conta do strogonoff.
+
+  Você tem 2 kg de peito de frango em casa. Dá para cortar 1 kg dele em cubos para o
+  strogonoff, ou você prefere comprar outro frango?
+
+Dona Maria
+  Tenho sim, 2 kg de peito de frango em casa. Corto o 1 kg em cubos, não precisa comprar
+  frango.
+  ⚙ recipe_register
+Consultora
+  Pronto: o frango, a cebola e o arroz saem da sua despensa. Faltam só 3 itens: creme de
+  leite, champignon e batata palha.
+
+  No mercado onde você compra, qual é o preço e o tamanho que estão na etiqueta do creme de
+  leite, do champignon e da batata palha?
+
+Dona Maria
+  Na minha última compra: creme de leite caixinha de 200 g, R$ 4,50. Champignon vidro de 200
+  g, R$ 12,90. Batata palha pacote de 120 g, R$ 8,90. Pode montar a lista e me dizer quanto
+  vou gastar no total?
+  ⚙ purchase_quote, dish_check
+Consultora
+  Anotei os três preços. Para o strogonoff, faltaria comprar:
+
+  2 caixinhas de creme de leite: R$ 9,00
+  1 vidro de champignon: R$ 12,90
+  1 pacote de batata palha: R$ 8,90
+
+  Total das compras: R$ 30,80. Dos seus R$ 80,00, sobram R$ 49,20.
+
+  Somando o que você já tem em casa, o custo dos ingredientes fica em R$ 48,49, ou seja, R$
+  6,07 por porção.
+
+  Quer colocar o strogonoff de frango no cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar o strogonoff de frango no cardápio. Então vou gastar R$ 30,80 nas
+  compras. Obrigada, moça!
+  ⚙ dish_decide
+Consultora
+  O strogonoff de frango está no cardápio! Sua lista de compras:
+
+  2 caixinhas de creme de leite: R$ 9,00
+  1 vidro de champignon: R$ 12,90
+  1 pacote de batata palha: R$ 8,90
+
+  Isso, você vai gastar R$ 30,80 no total. Dos seus R$ 80,00, ainda sobram R$ 49,20.
+
+  Agora falta escolher o preço de cada porção. Quer ver as opções de preço agora?
+
+resultado da avaliação: passou em 14 de 14 checagens
+

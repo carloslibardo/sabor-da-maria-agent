@@ -62,6 +62,13 @@ _NOT_CLOSED = re.compile(  # "não precisa levar o quilo inteiro", "não é fech
     rf"|\b{_NO} (e|eh|vem|ta|esta)( \w+){{0,2}} (inteir|fechad|fexad|lacrad)(inh)?[oa]s?\b(?! (o|a|esse) )|\b{_NO} (tem )?(minimo|pacote)( fechado)?$"
     rf"|\b{_NO} vend\w+ so ((o|a|em|por|de) )?(quilo|kilo|kg|pacote|fechado|inteiro)( inteiro| fechado)?\b"
 )
+_HAS_IT = re.compile(r"\b(tenho|temos|comprei|compramos|peguei|ja (?:ta|esta) (?:aqui|comigo|em casa|na geladeira|no armario))\b")
+_BOX = re.compile(r"\b(caix\w+|lat(?:a|as|inha|inhas))\b")  # how the cream is sold
+_STILL_THE_CREAM = re.compile(  # nothing but the package: any other word may be a shop, a seller or "o resto"
+    r"(?:(?:e|eh|sao|vem|tem|vendem?|nao|menos|que|so|se|em|de|a|o|um|uma|\d+(?:g|ml|kg)?|g|ml|kg|caix\w+|lat(?:a|as|inha|inhas)|pacot\w+|pote\w*|garraf\w+"
+    r"|(?:fechad|lacrad|inteir)(?:inh)?[oa]s?)(?: |$))+"
+)
+_TOPIC = r"(?:(?:e|mas|so|ja|agora|quanto|com|[aod]|[ao]s|ao|do|da|de) )*"
 _NO_NEED = re.compile(  # as an answer to the question, it says that she can buy less
     r"(\bn[ãa]o, *)?\b(n[ãa]o|n|num) (precisa|(é|e|eh|sou) obrigad[oa]( a)?) ((de|do|da|ser|comprar|levar|pegar) )?(\w+ ){0,2}"
     r"(inteir[oa]|tod[oa]|quilo|kilo|kg)\b( inteiro| todo)?( n[ãa]o\b)?",
@@ -392,6 +399,8 @@ class _Item:
         self.size, self.unit = size
         self.price = price
         self.mine, self.theirs = _name_stems(name), _others(name, others)
+        # "creme de leite" has only common words, so it is another item when the whole name is said
+        self.whole_names = [(s, norm(o)) for o in others if len(s := _name_stems(o)) > 1 and s <= _KINDS and not s <= self.mine]
         self.mine_words = set(norm(name).split())
         self.name = re.compile(rf"\b{re.escape(norm(name))}\b") if norm(name) else None
         self.own = self.mine - _KINDS  # "queijo" alone may be another cheese
@@ -458,7 +467,18 @@ class _Item:
         return True
 
     def of_another(self, text: str) -> bool:
-        return bool(_name_stems(text) & self.theirs)
+        return bool(_name_stems(text) & self.theirs) or self._names_the_whole(text)
+
+    def _names_the_whole(self, text: str) -> bool:
+        """It speaks of the "creme de leite", and not of this item "com o creme de leite"."""
+        if _name_stems(text) & (self.own or self.mine):
+            return False
+        for stems, name in self.whole_names:
+            if re.match(rf"com (?:[oa]s? )?{re.escape(name)} (?:ja )?nao\b", norm(text)):  # "dá, com o creme de leite não dá"
+                return True
+            if stems <= _name_stems(re.sub(rf"\bcom (?:[oa]s? )?{re.escape(name)}\b", " ", norm(text))):
+                return True
+        return False
 
     def is_about(self, text: str) -> bool:
         return bool(_name_stems(text) & self.own) or not self._unknown(norm(text))
@@ -701,15 +721,37 @@ class _Item:
 
     def pieces(self, text: str, strict: bool = False) -> Iterator[tuple[str, bool]]:
         """What she says of the bacon says nothing of the cheese. ``strict``: nor does what she says of a food that is on no list."""
-        ours = True
-        for piece, question in _pieces(text):
-            stems = _name_stems(piece)
-            if stems & self.mine:
-                ours = True
-            elif stems & self.theirs or (strict and self._names_another(norm(piece))):
-                ours = False
-            if ours:
+        ours, named = True, False
+        cream: tuple[str, int] | None = None  # what she just said of the "creme de leite", and in which sentence
+        for piece, question, number in _placed_pieces(text):
+            words = norm(piece)
+            if _name_stems(piece) & self.mine:
+                ours, cream = True, None
+            elif named and self._names_the_whole(piece):
+                ours = True  # "o camarão e o creme de leite vêm em pacote de 400 g" is said of both
+            elif self.of_another(piece) or (strict and self._names_another(words)):
+                ours, cream = False, (words, number) if self._names_the_whole(piece) else None
+            named = ours and self._only_the_name(words)
+            closed = cream and _CLOSED.search(words) and not self.of_another(piece)
+            if ours or (closed and self._leaves_the_cream(cream[0], words, number != cream[1])):
                 yield piece, question
+
+    def _leaves_the_cream(self, cream: str, words: str, new_sentence: bool) -> bool:
+        """ "Já tenho o creme de leite, e lá só vem em pacote fechado": the package is of this item.
+
+        In "do creme de leite, só pacote fechado" and "o creme de leite eu vi, vem em caixinha fechada" it is of the cream.
+        When it is not clear, it is of this item: one more question costs less than a wrong cost.
+        """
+        if not _STILL_THE_CREAM.fullmatch(words):
+            return True
+        if any(re.fullmatch(rf"{_TOPIC}{re.escape(name)}(?: que)?(?: nao)?", cream) for _, name in self.whole_names):
+            return False
+        return not _BOX.search(words) and (new_sentence or bool(_HAS_IT.search(cream)))
+
+    def _only_the_name(self, words: str) -> bool:
+        """ "O camarão", and not "já comprei o camarão"."""
+        listed = set(words.split())
+        return bool(self.mine_words & listed) and listed <= self.mine_words | _ARTICLES
 
 
 def _of_the_pantry(sentences: list[tuple[str, bool]]) -> bool:
@@ -858,9 +900,14 @@ def _spelled(text: str) -> str:
 
 def _pieces(text: str) -> Iterator[tuple[str, bool]]:
     """Clauses, and whether each one is in a question."""
-    for sentence in _SENTENCES.finditer(_spelled(text)):
+    return ((piece, question) for piece, question, _ in _placed_pieces(text))
+
+
+def _placed_pieces(text: str) -> Iterator[tuple[str, bool, int]]:
+    """The same clauses, with the number of the sentence."""
+    for number, sentence in enumerate(_SENTENCES.finditer(_spelled(text))):
         for clause in _JOINTS.split(sentence[1]):
-            yield from ((piece, "?" in sentence[2]) for piece in _AND_THE.split(clause) if norm(piece))
+            yield from ((piece, "?" in sentence[2], number) for piece in _AND_THE.split(clause) if norm(piece))
 
 
 def _name_stems(text: str) -> set[str]:

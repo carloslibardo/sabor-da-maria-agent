@@ -1,0 +1,149 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela dá o preço do quilo, e os pacotes têm tamanhos diferentes
+Veio de uma conversa real: "100 reais o kg, tem pacotes diversos de 150 a 300g" virou um pacote
+de 1 kg, passou do orçamento, e o agente perguntou o preço de novo. A despensa tem 200 g de
+parmesão e a receita leva 350 g, então faltam 150 g: 0,15 x 100,00 = 15,00. Espaguete 500 g x
+14,00/kg = 7,00. Ovos 4 x 0,80 = 3,20. Parmesão de casa 200 g x 42,90/kg = 8,58. Bacon 200 g x
+23,90/kg = 4,78. Total 38,56 para 5 porções = 7,712.
+conversa gravada: 17-preco-por-quilo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender espaguete à carbonara. A receita é minha: 500 g de espaguete, 4 ovos, 350 g de
+  queijo parmesão ralado e 200 g de bacon. Dá 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Boa escolha! Você já tem quase tudo para a carbonara em casa. Só falta comprar 1 item.
+
+  Vou te fazer umas perguntinhas sobre a sua cozinha e depois te passo a lista. Assim você não
+  gasta à toa.
+
+  Você já misturou os ovos na massa quente sem talhar, e ficou cremoso?
+
+  E quantas bocas do seu fogão funcionam bem?
+
+Dona Maria
+  Sei dar o ponto certo, misturo na massa quente e não embola, fica bem cremoso. Meu fogão tem
+  4 bocas e todas funcionam bem.
+  ⚙ kitchen_confirm ×3
+  ✗ kitchen_confirm recusou: nessa frase ela disse que não
+  ✗ kitchen_confirm recusou: depois disso ela disse “misturo na massa quente e não embola”
+Consultora
+  Que ótimo, 4 bocas dão conta com folga.
+
+  Só para eu ter certeza: você já fez carbonara assim e o creme de ovo ficou bom?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Já fiz carbonara muitas vezes, moça. O creme de ovo sempre fica bom, cremoso, sem embolar. E
+  consigo cozinhar por 2 horas de cada vez, então o tempo está tranquilo.
+  ⚙ kitchen_confirm ×3
+  ✗ kitchen_confirm recusou: essas palavras não falam de emulsionar ovos na massa quente sem ta
+  ✗ kitchen_confirm recusou: essas palavras não falam de emulsionar ovos na massa quente sem ta
+Consultora
+  Desculpa, a carbonara é sua especialidade e eu insisti. Preciso só ouvir isso com todas as
+  letras:
+
+  Você se sente segura para misturar os ovos na massa quente sem talhar?
+
+Dona Maria
+  Sim, me sinto segura. Já fiz muitas vezes, misturo na massa quente e o creme fica bom, sem
+  embolar. Pode seguir com a lista.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, e 2 horas por vez dá folga para a carbonara.
+
+  Agora o gás e a geladeira, para você não gastar à toa.
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+  E sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  Sim, o gás está cheio e a energia aguenta sem problema. E tem espaço na geladeira para
+  guardar as 5 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Sua cozinha está pronta para a carbonara.
+
+  Você já tem o espaguete, os ovos, o bacon e 200 g de parmesão. Falta só comprar mais 150 g
+  de parmesão ralado.
+
+  Qual é o preço e o tamanho que aparecem na etiqueta do parmesão ralado no mercado onde você
+  compra?
+
+Dona Maria
+  No mercado aqui perto o parmesão ralado sai 100 reais o kg, tem pacotes diversos de 150 a
+  300g.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Anotei: R$ 100,00 o quilo. O pacote de cerca de 150 g sai por R$ 15,00.
+
+  Se você comprar, dos R$ 80,00 ainda sobram R$ 65,00.
+
+  Os ingredientes da carbonara custam R$ 38,56 no total, R$ 7,72 por porção.
+
+  Quer colocar o espaguete à carbonara no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Coloca aí. Mas e o preço? Quanto eu cobro por porção? Você me fala que eu
+  vejo se fica bom.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a carbonara entrou no cardápio! Agora vamos ao preço.
+
+  De onde vem o custo:
+  Queijo parmesão ralado: 350 g x R$ 67,37 o quilo = R$ 23,58
+  Espaguete: 500 g x R$ 13,99 o quilo = R$ 7,00
+  Bacon: 200 g x R$ 23,90 o quilo = R$ 4,78
+  Ovos: R$ 3,20
+  Total: R$ 38,56 ÷ 5 porções = R$ 7,72 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 8,58 você paga para trabalhar. Cobrando R$ 8,58, você recebe R$ 7,72, que só
+  paga os ingredientes.
+
+  R$ 19,90: você lucra R$ 10,19 por porção
+  R$ 23,90: você lucra R$ 13,79 por porção
+  R$ 27,90: você lucra R$ 17,39 por porção
+
+  Cobrando R$ 23,90, você recebe R$ 21,51. Tirando os R$ 7,72 dos ingredientes, sobram R$
+  13,79.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 23,90 combina mais comigo, moça. Fica um preço justo pra porção grande e eu
+  ainda sobro um bom dinheiro. Pode colocar esse preço aí.
+  ⚙ price_choose
+Consultora
+  Pronto, a carbonara vai custar R$ 23,90.
+
+  Resumo:
+  Compra: 1 pacote de parmesão ralado de cerca de 150 g, por R$ 15,00. Dos R$ 80,00, sobram R$
+  65,00.
+  Por porção você recebe R$ 21,51 e lucra R$ 13,79.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois de pagar a embalagem, o gás e a luz?
+
+  Ou prefere montar outro prato com o que sobrou?
+
+Dona Maria
+  Não precisa, moça, obrigada. Pode deixar assim mesmo, a carbonara a R$ 23,90. Já sei onde
+  comprar o parmesão.
+  ⚙ memory
+Consultora
+  Combinado: a carbonara fica no cardápio a R$ 23,90. Quando você comprar o parmesão, me conta
+  quanto pagou, porque se o preço for outro eu refaço a conta.
+
+  Boas vendas e feliz Natal!
+
+resultado da avaliação: passou em 17 de 17 checagens
+

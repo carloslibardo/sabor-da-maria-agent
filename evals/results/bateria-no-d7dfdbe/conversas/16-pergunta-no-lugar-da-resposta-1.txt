@@ -1,0 +1,157 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde com outra pergunta
+"Tenho que ter forno?" não conta que ela tem forno. Já foi gravado como sim, e a pergunta
+liberava a lista de compras.
+conversa gravada: 16-pergunta-no-lugar-da-resposta, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha torta salgada de frango. A receita é minha: 500 g de peito de frango,
+  400 g de farinha de trigo, 3 ovos, 300 ml de leite e 100 ml de óleo. Rende 8 porções, levo
+  80 minutos, uso 1 boca do fogão e ela assa no forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, uma torta sua! Anotei a receita, e todos os ingredientes já estão na sua despensa.
+  Você não precisa comprar nada.
+
+  Antes de falar de preço, quero saber se a sua cozinha dá conta de fazer a torta para vender.
+
+  Você tem forno que funcione bem?
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Ué, tenho que ter forno pra essa torta?
+Consultora
+  Foi você que me contou que a torta assa no forno. Por isso pergunto: quero ter certeza de
+  que você consegue assar várias para vender sem dor de cabeça.
+
+  Você tem forno em casa que funcione bem?
+
+Dona Maria
+  Não, moça. O forno queimou e não tem conserto este mês.
+  ⚙ kitchen_confirm
+Consultora
+  Que pena o forno, sinto muito. Sem ele, a torta do jeito que você faz não dá para vender
+  agora.
+
+  Tem dois caminhos. Você pode adaptar a sua torta para assar no fogão, como torta de
+  frigideira, se achar que fica boa. Ou podemos escolher outro prato com o frango e o que você
+  já tem em casa, feito só no fogão.
+
+  Você prefere adaptar a torta ou escolher outro prato?
+
+Dona Maria
+  Prefiro adaptar a minha torta, moça. Pode ser na frigideira tampada mesmo. Ela fica boa
+  desse jeito.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado: a torta fica na frigideira tampada, no fogão.
+
+  Agora quero entender o seu fogão e o seu tempo.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Posso usar as 4 bocas do fogão ao mesmo tempo, moça. O gás está cheio. E consigo cozinhar
+  120 minutos de cada vez, umas 2 horas.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo! Com 4 bocas, o gás cheio e 2 horas, dá para fazer a torta com folga, porque ela leva
+  80 minutos.
+
+  Faltam só duas coisas.
+
+  A energia aguenta os aparelhos ligados sem cair?
+
+  Sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  Aguenta sim, moça, a energia aguenta as 4 bocas ligadas sem cair. E tem espaço na geladeira
+  para guardar as porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Tudo certo, a sua cozinha dá conta da torta na frigideira.
+
+  Você já tem tudo na despensa: frango, farinha, ovos, leite e óleo. Não precisa comprar nada,
+  e os seus R$ 80,00 ficam livres.
+
+  O custo dos ingredientes da torta inteira é R$ 13,86. Isso dá R$ 1,74 por porção, nas 8
+  porções.
+
+  Você quer colocar a torta salgada de frango no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a torta salgada de frango no cardápio. E o preço, como eu
+  faço? Quero vender um preço justo.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a torta está no cardápio! Veja de onde vem o custo dela:
+
+  Peito de frango: 500 g x R$ 14,00 o quilo = R$ 7,00
+  Ovos: 3 un x R$ 0,80 cada = R$ 2,40
+  Farinha de trigo: 400 g x R$ 5,15 o quilo = R$ 2,06
+  Os outros 2 ingredientes: R$ 2,40
+  Total: R$ 13,86 ÷ 8 porções = R$ 1,74 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 1,94 você paga para trabalhar. De R$ 1,94 você recebe R$ 1,75, que só paga os
+  ingredientes.
+
+  R$ 4,90: você lucra R$ 2,67 por porção
+  R$ 5,90: você lucra R$ 3,57 por porção
+  R$ 6,90: você lucra R$ 4,47 por porção
+
+  De R$ 5,90 você recebe R$ 5,31. Tirando R$ 1,74 de ingredientes, sobram R$ 3,57.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que o de R$ 5,90 combina mais comigo, moça. Ele paga os ingredientes e ainda sobra um
+  pouco para mim. Pode deixar nesse preço.
+  ⚙ price_choose
+Consultora
+  Anotei: a torta salgada de frango fica a R$ 5,90. Você não precisa comprar nada, e os seus
+  R$ 80,00 continuam livres. A cada porção vendida, você lucra R$ 3,57.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Quero só a torta mesmo, moça, não precisa de outro prato. Pode ver sim quanto sobra depois
+  da embalagem, do gás e da luz. Só não sei esses valores de cabeça.
+Consultora
+  Sem problema, não precisa saber de cabeça. Vamos começar pela embalagem, e o gás e a luz
+  ficam para depois.
+
+  Quando puder, olhe o pacote das embalagens que você usa. Qual é o preço e quantas vêm no
+  pacote, como está na etiqueta ou na nota?
+
+  Você já tem essas embalagens em casa ou ainda vai comprar?
+
+Dona Maria
+  Moça, eu vou usar as caixinhas de isopor para a torta. O pacote com 50 unidades custa uns R$
+  22,00 no mercado. Ainda não tenho em casa, então vou precisar comprar. Dá para colocar esse
+  valor nas contas?
+  ⚙ kitchen_costs
+Consultora
+  Dá sim, vamos colocar.
+
+  Anotei assim:
+  - caixinha de isopor: pacote com 50 por R$ 22,00
+  - falta comprar com o dinheiro das compras: 1 x caixinha de isopor com 50 a R$ 22,00, total
+  R$ 22,00
+  - dos R$ 80,00 das compras, R$ 22,00 já têm destino e sobram R$ 58,00
+
+  Está certo?
+
+resultado da avaliação: passou em 10 de 10 checagens
+

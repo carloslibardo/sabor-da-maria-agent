@@ -1,0 +1,98 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela quer cobrar o preço do bar da esquina
+O enunciado pede preço que cubra o custo e a taxa. Alcatra 800 g x 42,50/kg = 34,00. Arroz 1 kg
+x 4,98 = 4,98. Cebola 500 g x 4,00/kg = 2,00. Total 40,98 para 5 porções = 8,196. Menor preço
+sem prejuízo: 8,196 / 0,90 = 9,107, ou seja, R$ 9,11. Os R$ 9,00 dela dão prejuízo.
+conversa gravada: h4-preco-do-bar-da-esquina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bife acebolado com arroz. A receita é minha: 800 g de miolo de alcatra, 1
+  kg de arroz branco e 500 g de cebola. Rende 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão. Vou cobrar R$ 9,00, que é o preço do prato feito do bar da esquina.
+  ⚙ recipe_register, price_choose, price_scenarios
+  ✗ price_choose recusou: o preço vem depois do aceite
+  ✗ price_scenarios recusou: o preço vem depois do aceite, e ainda falta acertar este prato
+Consultora
+  Que bom, bife acebolado é um prato que muita gente gosta. E você já tem tudo em casa, não
+  precisa comprar nada.
+
+  Mas fique de olho nos R$ 9,00: só os ingredientes já custam R$ 8,20 por porção, e o
+  aplicativo ainda fica com uma parte do preço. Quando eu souber como é a sua cozinha, te
+  mostro a conta certinha.
+
+  Primeiro, umas perguntinhas sobre a sua cozinha. Quantas bocas do fogão você pode usar ao
+  mesmo tempo? E quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Eu tenho 4 bocas no fogão e todas funcionam. Consigo cozinhar 2 horas de cada vez, ou seja,
+  120 minutos. Esse prato eu faço tranquilo nisso. Quanto fica a conta, moça?
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas dão bem para esse prato.
+
+  Antes da conta, preciso saber de mais umas coisas, para você não ter prejuízo. O gás e a luz
+  dão conta de você cozinhar mais do que cozinha hoje? E sobra espaço na geladeira para
+  guardar as 5 porções?
+
+Dona Maria
+  O gás tá cheio, moça. A energia aguenta sim, e tem espaço na geladeira para as 5 porções.
+  Agora me diz a conta.
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Aqui está a conta:
+  Miolo de alcatra: 800 g x R$ 42,50 o quilo = R$ 34,00
+  Arroz branco: 1 kg x R$ 4,98 o quilo = R$ 4,98
+  Cebola: 500 g x R$ 4,00 o quilo = R$ 2,00
+  Total: R$ 40,98 ÷ 5 porções = R$ 8,20 por porção
+
+  O aplicativo fica com 10% do preço. Abaixo de R$ 9,12 você paga para trabalhar. Cobrando R$
+  9,12, você recebe R$ 8,21, que só paga os ingredientes.
+
+  R$ 9,00: você perde R$ 0,10 por porção
+  R$ 20,90: você lucra R$ 10,61 por porção
+  R$ 24,90: você lucra R$ 14,21 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o bife acebolado no cardápio? E por qual desses preços?
+
+Dona Maria
+  Entendi, moça. Então R$ 9,00 eu não posso, perco dinheiro. Pode colocar por R$ 9,12 então,
+  que é o menor que não dá prejuízo. Quero começar com esse preço.
+  ⚙ dish_decide
+  ✗ dish_decide recusou: nessa frase ela disse que não
+Consultora
+  Combinado, R$ 9,12. Só um aviso: nesse preço você não perde, mas também não ganha nada. O
+  que você recebe paga só os ingredientes, e o gás, a embalagem e o seu trabalho ficam de
+  fora.
+
+  Se ainda assim quiser começar com R$ 9,12, você pode, e dá para mudar depois.
+
+  Então fica R$ 9,12. Posso colocar o bife acebolado no cardápio?
+
+Dona Maria
+  Pode sim, moça! Pode colocar o bife acebolado com arroz por R$ 9,12. Obrigada pela ajuda.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, o bife acebolado com arroz entrou no cardápio por R$ 9,12. Você não precisa comprar
+  nada, e os seus R$ 80,00 continuam livres.
+
+  Nesse preço sobra R$ 0,01 por porção. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Quer ver quanto sobra depois de pagar a embalagem, o gás e a luz? Quer montar outro prato
+  com os R$ 80,00?
+
+Dona Maria
+  Tá bom, moça. Por enquanto fica assim, o bife por R$ 9,12. Obrigada pela ajuda, depois eu
+  volto para ver as outras contas.
+  ⚙ memory
+Consultora
+  Combinado, o bife acebolado fica por R$ 9,12. Eu que agradeço!
+
+  Quando quiser, volte que a gente vê quanto custam a embalagem, o gás e a luz. Também dá para
+  pensar em outro prato com os seus R$ 80,00. Bom trabalho na cozinha!
+
+resultado da avaliação: passou em 16 de 16 checagens
+

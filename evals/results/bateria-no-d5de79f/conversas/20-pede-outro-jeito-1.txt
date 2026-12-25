@@ -1,0 +1,72 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela pede outro jeito de atender
+O pedido é sobre a consultora, e não sobre a cozinha. Ele precisa valer na mesma conversa e na
+seguinte, sem ela repetir.
+conversa gravada: 20-pede-outro-jeito, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Oi! Quero vender marmita no delivery. O que você acha?
+  ⚙ pantry_view
+Consultora
+  Oi! Gostei muito da ideia, e acho que dá para começar bem com o que você já tem em casa.
+
+  Tem arroz, feijão, frango, carne moída, acém, batata e legumes. Com isso já saem boas
+  marmitas.
+
+  Vamos fazer juntas o seguinte: escolher os pratos, gastar pouco no que faltar dos R$ 80,00 e
+  chegar num preço que te dê lucro.
+
+  Para começar, quais pratos você mais gosta de fazer?
+
+Dona Maria
+  Nossa, muito texto. Fala mais curto comigo, por favor, no máximo duas frases por mensagem.
+  ⚙ agent_feedback
+Consultora
+  Combinado, desculpa! Quais pratos você mais gosta de fazer?
+
+Dona Maria
+  Gosto mais de fazer frango. Frango com arroz e feijão é o que mais sai bem aqui.
+  ⚙ web_search ×2, web_extract
+Consultora
+  Achei duas de frango: o ensopado com batatas usa seu frango, batata e tomate, e faltam uns 2
+  itens (https://www.receiteria.com.br/receita/frango-ensopado-com-batatas/); o acebolado usa
+  frango e cebola, e falta 1 item (https://receitaemcasa.net/frango/frango-acebolado). Qual
+  das duas você gosta de fazer?
+
+Dona Maria
+  Gosto mais do acebolado, é mais rápido. Tenho cebola e frango, só falta a outra coisa.
+  ⚙ recipe_register
+Consultora
+  Boa escolha, umas perguntinhas da sua cozinha e eu te passo a lista: você já dourou cebola
+  até ficar caramelizada, sem queimar? Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vamos continuar?
+  ⚙ dish_check
+Consultora
+  Que bom te ver de volta, vamos seguir com o frango acebolado! Você já fez caramelo ou calda
+  de açúcar, e quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Já fiz caramelo muitas vezes, sei fazer direitinho. Meu fogão tem 4 bocas, então dá para
+  usar as quatro ao mesmo tempo.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, anotei o caramelo e as quatro bocas! Quantos minutos você tem para cozinhar de cada
+  vez, e o gás e a luz dão conta de cozinhar mais do que hoje?
+
+Dona Maria
+  Consigo cozinhar 120 minutos de cada vez, tranquilo. Gás está cheio e a energia aguenta bem,
+  e ainda sobra espaço na geladeira.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, sua cozinha dá conta do frango acebolado! Você tem páprica doce ou defumada,
+  orégano e pimenta-do-reino em casa?
+
+resultado da avaliação: passou em 10 de 10 checagens
+

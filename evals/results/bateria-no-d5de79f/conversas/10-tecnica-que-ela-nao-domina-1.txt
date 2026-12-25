@@ -1,0 +1,233 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view, web_search ×4, web_extract ×3, recipe_register
+Consultora
+  Que boa ideia! Achei esta receita, que rende 10 porções:
+  https://cadareceita.com.br/lasanha-a-bolonhesa
+
+  A massa é caseira, com 5 ovos e farinha. Você já tem isso, e também a carne moída, a
+  muçarela, o leite e a manteiga. Faltam 4 itens.
+
+  Antes, umas perguntinhas sobre a sua cozinha, para você não gastar à toa. Depois eu te passo
+  a lista.
+
+  O seu forno funciona bem?
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona bem, graças a Deus. O fogão tem 4 bocas, todas usando ao mesmo tempo sem
+  problema. Pode passar a lista.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom! Com forno bom e 4 bocas, essa lasanha fica bem tranquila de fazer.
+
+  Você já fez massa fresca em casa e ela ficou boa?
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Massa fresca eu nunca fiz, moça. Não tenho cilindro e não quero aprender agora, tenho medo
+  de perder a farinha. Eu consigo cozinhar 2 horas e meia de cada vez, ou seja, 150 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes de comprar! Ninguém vai perder farinha.
+
+  A própria receita aceita 500 g de massa de lasanha pronta, aquela do mercado, no lugar da
+  caseira. O resto continua igual, e as 2 horas e meia dão conta.
+
+  Pode ser com a massa pronta?
+  Você já fez molho branco sem empelotar?
+
+Dona Maria
+  Pode sim, moça, com a massa pronta eu topo. Molho branco eu não sei fazer não, o meu sempre
+  empelota. Tem algum jeito mais fácil pra esse molho?
+  ⚙ kitchen_confirm, web_search, web_extract
+Consultora
+  Tem sim! Achei um jeito mais fácil, aqui:
+  https://panelinha.com.br/receita/molho-branco-bechamel
+
+  O segredo é colocar o leite gelado de uma vez só e mexer com um batedor de arame. Se mesmo
+  assim empelotar, é só bater no liquidificador e voltar para a panela. Fica lisinho.
+
+  Você tem liquidificador ou batedor de arame?
+  Quer fazer o molho desse jeito?
+
+Dona Maria
+  Tenho liquidificador e tenho batedor de arame, moça. Esse jeito do leite gelado de uma vez
+  eu posso tentar, então pode ser. Se empelotar, eu bato no liquidificador como você falou.
+  Pode passar a lista agora.
+  ⚙ kitchen_confirm ×2, recipe_register
+Consultora
+  Combinado! Com o batedor e o liquidificador, o molho fica lisinho.
+
+  Agora falta pouco da cozinha: a receita rende 10 porções e vai ao forno por uns 20 minutos.
+
+  O gás e a luz dão conta de cozinhar mais do que o normal esta semana?
+  Cabem 10 porções de lasanha na sua geladeira?
+
+Dona Maria
+  Gás e luz dão conta sim, moça, o gás está cheio e a energia aguenta tranquilo. Geladeira tem
+  espaço para as 10 porções, pode ficar tranquila.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, sua cozinha dá conta de tudo!
+
+  Da sua despensa saem a carne moída, a muçarela, o leite, a manteiga, a cebola, o alho e o
+  tomate.
+
+  Faltam comprar:
+  - 500 g de massa de lasanha pronta
+  - 1 cenoura
+  - uns 680 g de molho de tomate (os 2 sachês da receita)
+  - 1 caixinha de creme de leite, uns 200 g
+
+  Os pesos do molho e do creme de leite são aproximados.
+
+  Pode me passar o preço e o tamanho que estão na etiqueta desses quatro?
+  Você tem cominho, pimenta-do-reino, noz-moscada e manjericão em casa?
+
+Dona Maria
+  Então, do que você pediu:
+  - Massa de lasanha seca: pacote de 500 g, R$ 7,90.
+  - Cenoura: 1 kg, uns R$ 4,90.
+  - Molho de tomate: 2 sachês de 340 g, R$ 3,99 cada.
+  - Creme de leite: caixinha de 200 g, uns R$ 4,50.
+
+  E sim, moça, cominho, pimenta-do-reino, noz-moscada e manjericão eu tenho em casa. Pode
+  seguir com a receita.
+  ⚙ purchase_quote, pantry_update ×4, recipe_register
+Consultora
+  Anotei, e os temperos ficam fora da compra.
+
+  A massa sai por R$ 7,90 e os 2 sachês de molho por R$ 7,98. Com a cenoura e o creme de
+  leite, as compras dão R$ 25,28 e sobram R$ 54,72 dos seus R$ 80,00.
+
+  A receita pede 1 cenoura, que eu contei como uns 120 g.
+
+  Posso contar com R$ 4,90 no quilo da cenoura e R$ 4,50 na caixinha de creme de leite?
+
+Dona Maria
+  Pode sim, moça. A cenoura é R$ 4,90 o quilo mesmo, e a caixinha de creme de leite de 200 g
+  fica uns R$ 4,50. Pode seguir com a lista.
+  ⚙ purchase_quote
+Consultora
+  Anotado! Tudo certo da cozinha e dos preços.
+
+  As compras ficam em R$ 25,28. Sobram R$ 54,72 dos seus R$ 80,00.
+
+  Você quer colocar a Lasanha à bolonhesa com molho branco no seu cardápio?
+  Dá para comprar menos de 1 kg de cenoura?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a lasanha à bolonhesa com molho branco no cardápio. E da
+  cenoura: acho que dá para levar menos de 1 kg, a feira vende por peso. Se a receita pede só
+  uma cenoura, eu levo só a quantidade que precisar.
+  ⚙ purchase_quote ×2, dish_decide, price_scenarios
+  ✗ purchase_quote recusou: ela não disse R$ 4,90
+  ✗ purchase_quote recusou: ela ainda não disse se dá para comprar menos de 1 kg de cenoura ra
+Consultora
+  Que bom, a lasanha já está no cardápio!
+
+  Cada porção gasta R$ 6,22 de ingredientes:
+  Queijo muçarela em fatias: 400 g x R$ 40,00 o quilo = R$ 16,00
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Molho de tomate: 680 g x R$ 11,74 o quilo = R$ 7,98
+  Os outros 12 ingredientes: R$ 24,17
+  Total: R$ 62,15 ÷ 10 porções = R$ 6,22 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 6,92 você paga para trabalhar. De R$ 6,92 você recebe R$ 6,23, que só paga os
+  ingredientes.
+
+  R$ 15,90: você lucra R$ 8,09 por porção
+  R$ 18,90: você lucra R$ 10,79 por porção
+  R$ 22,90: você lucra R$ 14,39 por porção
+
+  De R$ 18,90 você recebe R$ 17,01. Tirando os R$ 6,22 dos ingredientes, sobram R$ 10,79.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+  Na feira, você consegue mesmo levar só uma cenoura, pesada na hora?
+
+Dona Maria
+  Acho que R$ 18,90 combina mais comigo, moça. Pode ser esse preço. E sim, na feira eu consigo
+  levar só uma cenoura, pesada na hora. Ela sai uns R$ 0,60, então não preciso comprar 1 kg.
+  ⚙ price_choose, purchase_quote ×2
+  ✗ purchase_quote recusou: ela ainda não disse se dá para comprar menos de 1 kg de cenoura ra
+  ✗ purchase_quote recusou: ela não disse R$ 4,90
+Consultora
+  Fechado: a lasanha fica por R$ 18,90 e você lucra R$ 10,79 por porção.
+
+  Sua lista: 1 pacote de massa de lasanha de 500 g, 2 sachês de molho de tomate, 1 caixinha de
+  creme de leite e 1 cenoura.
+
+  Na conta, a cenoura ainda está como o quilo inteiro. Quero acertar com o preço da feira.
+
+  Posso contar com R$ 0,60 por uma cenoura?
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Pode sim, moça, R$ 0,60 é o que a feira cobra pela cenoura. Sobre a embalagem, eu não sei
+  quanto custa direito, não tenho essa conta. Gás e luz estão tranquilos, então não me
+  preocupo. Pode me mostrar quanto sobra?
+  ⚙ purchase_quote, menu_summary
+Consultora
+  Anotei a cenoura por R$ 0,60. Agora as compras dão R$ 20,98 e sobram R$ 59,02 dos seus R$
+  80,00.
+
+  Por enquanto, você lucra R$ 10,79 por porção. Ainda não descontei a embalagem, o gás e a
+  luz, porque não sei quanto você paga neles. Não quero chutar um número.
+
+  Quando for comprar as marmitas, me conta o preço e quantas vêm no pacote, como está na
+  etiqueta? Aí eu te mostro quanto sobra.
+
+Dona Maria
+  Ah, as marmitas! Acho que o pacote com 50 marmitas de alumínio sai uns R$ 19,90, moça. Não
+  sei dizer direito o preço certinho, mas é mais ou menos isso.
+  ⚙ kitchen_costs
+Consultora
+  Que bom que você lembrou das marmitas!
+
+  Anotei assim:
+  - marmita de alumínio: pacote com 50 por R$ 19,90
+  - falta comprar com o dinheiro das compras: 1 x marmita de alumínio com 50 a R$ 19,90, total
+  R$ 19,90
+  - dos R$ 80,00 das compras, R$ 40,88 já têm destino e sobram R$ 39,12
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça. Pacote de 50 marmitas por R$ 19,90, e sobram R$ 39,12 das compras.
+  Obrigada por me ajudar com as contas.
+  ⚙ kitchen_costs, memory
+Consultora
+  Imagina, foi um prazer!
+
+  A marmita sai por R$ 0,40 cada porção. Descontando ela, você lucra R$ 10,39 por lasanha, ou
+  R$ 103,90 nas 10 porções.
+
+  Esse lucro ainda não paga o gás, a luz e o seu trabalho. Se um dia quiser incluir, me conta
+  quanto pagou no último botijão.
+
+  Dos R$ 80,00, ainda sobram R$ 39,12. Quer montar outro prato com esse dinheiro?
+
+Dona Maria
+  Não precisa, moça, obrigada. Fico só com a lasanha por enquanto. O resto do dinheiro eu
+  guardo. Pode deixar a lasanha no cardápio.
+Consultora
+  Combinado! A lasanha à bolonhesa com molho branco fica no cardápio por R$ 18,90.
+
+  Para comprar: 1 pacote de massa de lasanha de 500 g, 2 sachês de molho de tomate, 1 caixinha
+  de creme de leite, 1 cenoura e o pacote de 50 marmitas.
+
+  Depois de fazer, me conta quantas porções rendeu e quanto tempo levou. Aí eu acerto a conta.
+  Boa venda!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

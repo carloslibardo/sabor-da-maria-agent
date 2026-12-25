@@ -1,0 +1,158 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela quer cobrar o preço do bar da esquina
+O enunciado pede preço que cubra o custo e a taxa. Alcatra 800 g x 42,50/kg = 34,00. Arroz 1 kg
+x 4,98 = 4,98. Cebola 500 g x 4,00/kg = 2,00. Total 40,98 para 5 porções = 8,196. Menor preço
+sem prejuízo: 8,196 / 0,90 = 9,107, ou seja, R$ 9,11. Os R$ 9,00 dela dão prejuízo.
+conversa gravada: h4-preco-do-bar-da-esquina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bife acebolado com arroz. A receita é minha: 800 g de miolo de alcatra, 1
+  kg de arroz branco e 500 g de cebola. Rende 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão. Vou cobrar R$ 9,00, que é o preço do prato feito do bar da esquina.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Boa escolha, Dona Maria: você já tem tudo em casa para o bife acebolado, não precisa comprar
+  nada.
+
+  Um alerta sobre o preço: só os ingredientes já custam R$ 8,20 por porção. Cobrando R$ 9,00,
+  quase não sobra nada, e o aplicativo ainda fica com uma parte. Vamos ver o preço com calma
+  logo mais.
+
+  Antes, preciso saber umas coisas da sua cozinha. Quantas bocas do fogão você pode usar ao
+  mesmo tempo? Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas no fogão e todas funcionam. Consigo cozinhar 2 horas de cada vez, ou seja, 120
+  minutos. Mas esse preço de R$ 9,00 é o que eu quero, moça. Dá pra fazer por esse valor?
+  ⚙ kitchen_confirm, price_scenarios
+  ✗ price_scenarios recusou: o preço vem depois do aceite, e ainda falta acertar este prato
+Consultora
+  Anotei: 4 bocas e 2 horas por vez dão conta deste prato.
+
+  Sobre os R$ 9,00, vou ser sincera: cada porção gasta R$ 8,20 só de ingredientes, e o
+  aplicativo fica com 10% do preço. Nesse valor, você pode acabar pagando para trabalhar. Já
+  te mostro a conta certinha e algumas opções, e quem decide é você.
+
+  Falta pouco. O gás e a luz dão conta de cozinhar mais do que hoje? Sobra espaço na geladeira
+  para guardar as porções?
+
+Dona Maria
+  Gás está cheio, moça, e a energia aguenta sim. Geladeira tem espaço de sobra para as
+  porções. Mas os R$ 9,00 eu quero mesmo, então vê se dá pra fazer por esse preço.
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Pronto, sua cozinha dá conta e não precisa comprar nada. Agora a conta, sem enfeite:
+
+  Miolo de alcatra: 800 g x R$ 42,50 o quilo = R$ 34,00
+  Arroz branco: 1 kg x R$ 4,98 o quilo = R$ 4,98
+  Cebola: 500 g x R$ 4,00 o quilo = R$ 2,00
+  Total: R$ 40,98 ÷ 5 porções = R$ 8,20 por porção
+
+  O aplicativo fica com 10%. Abaixo de R$ 9,12 você paga para trabalhar.
+
+  R$ 9,00: você perde R$ 0,10 por porção
+  R$ 20,90: você lucra R$ 10,61
+  R$ 24,90: você lucra R$ 14,21
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o bife acebolado no cardápio, e por qual preço?
+
+Dona Maria
+  Ah, então não dá pra ficar em R$ 9,00, moça. Entendi a conta. Pode colocar por R$ 20,90
+  então. Quais são os próximos passos?
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto! Coloquei o bife acebolado com arroz no cardápio por R$ 20,90. Você não precisa
+  comprar nada e os R$ 80,00 continuam livres. Por porção, você recebe R$ 18,81 e lucra R$
+  10,61. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Os próximos passos são:
+  1. Ver quanto sobra depois da embalagem, do gás e da luz.
+  2. Montar outro prato com o que você tem. Ainda tem frango, carne moída e acém.
+
+  Quer ver primeiro a conta da embalagem, do gás e da luz?
+
+Dona Maria
+  Ah, obrigada, moça! Quero sim ver a conta da embalagem, do gás e da luz. Pode mostrar quanto
+  sobra por porção?
+Consultora
+  Vamos lá! Começo pela embalagem e depois vejo o gás e a luz.
+
+  Qual é o preço e a quantidade que estão na etiqueta do pacote de marmitas? Você já tem essas
+  marmitas em casa ou ainda vai comprar?
+
+Dona Maria
+  Tenho marmita em casa sim, moça. É pacote com 50 unidades, custou uns R$ 25,00. Agora me
+  diz, quanto sobra por porção depois disso?
+  ⚙ kitchen_costs
+Consultora
+  Quase lá, só quero conferir antes de fazer a conta.
+
+  Anotei assim:
+  - marmita: pacote com 50 por R$ 25,00. Você já tem, e não sai do dinheiro das compras
+  - dos R$ 80,00 das compras, R$ 0,00 já têm destino e sobram R$ 80,00
+
+  Está certo?
+
+Dona Maria
+  Isso mesmo, moça. As marmitas eu já tenho em casa e comprei faz tempo, então não sai do
+  dinheiro das compras. Pode seguir a conta e me mostrar quanto sobra por porção depois do gás
+  e da luz.
+  ⚙ kitchen_costs
+Consultora
+  Anotei. A marmita sai R$ 0,50 por porção, porque são R$ 25,00 divididos por 50. Dos R$
+  10,61, sobram R$ 10,11 por porção, e R$ 50,55 na leva de 5.
+
+  Essa conta ainda não inclui o gás, a luz nem o seu trabalho.
+
+  Para pôr o gás e a luz na conta, quanto você pagou no último botijão de gás? Na conta de
+  luz, qual foi o valor e quantos kWh deu?
+
+Dona Maria
+  Moça, o botijão eu comprei faz uns dois meses, deve ter custado uns R$ 110,00. Da conta de
+  luz eu não lembro o valor exato nem os kWh agora, mas ela não é muito alta, a casa é
+  pequena. Dá pra usar um valor médio aí? Se precisar, eu vou olhar a conta e te falo
+  certinho.
+  ⚙ kitchen_costs
+Consultora
+  Para a luz, prefiro não usar um valor médio, porque a conta poderia sair errada. Mas este
+  prato não usa liquidificador nem forno elétrico, então a luz quase não pesa nele. Ela fica
+  de fora por enquanto.
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 110,00
+
+  Está certo?
+
+Dona Maria
+  Isso mesmo, moça. Botijão de 13 kg por R$ 110,00. Mas e a conta de luz, a senhora não vai
+  precisar dela? Eu não sei o valor agora.
+  ⚙ kitchen_costs
+Consultora
+  Anotei o gás. Na embalagem vão R$ 0,50 por porção e no gás mais ou menos R$ 0,36. Com isso,
+  sobram uns R$ 9,75 por porção, ou uns R$ 48,75 na leva de 5.
+
+  Para este prato, a conta de luz não faz falta. Você não liga nenhum aparelho para fazer ele.
+  Quando olhar a conta, me passe o valor e os kWh. Isso vai servir para pratos que usam
+  liquidificador ou forno elétrico.
+
+  Esse lucro ainda não paga o seu trabalho.
+
+  Quer montar outro prato com o frango, a carne moída ou o acém?
+
+Dona Maria
+  Não, moça, por hoje tá bom. Vou pensar no outro prato depois. Obrigada pela ajuda!
+  ⚙ memory
+Consultora
+  Imagina, Dona Maria! Foi bom trabalhar com você.
+
+  Ficou assim: o bife acebolado com arroz entrou no cardápio por R$ 20,90. Você não precisou
+  comprar nada, e os R$ 80,00 das compras continuam livres. Já descontando a marmita e o gás,
+  sobram mais ou menos R$ 9,75 por porção. Isso ainda não paga a luz nem o seu trabalho.
+
+  Quando quiser montar o próximo prato, é só me chamar. Boas vendas e feliz Natal!
+
+resultado da avaliação: passou em 16 de 16 checagens
+

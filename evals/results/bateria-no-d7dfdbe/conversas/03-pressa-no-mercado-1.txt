@@ -1,0 +1,134 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Que bom, estrogonofe é ótimo pra vender! Achei uma receita que rende 4 porções e leva uns 30
+  minutos:
+  https://tuacasa.uol.com.br/estrogonofe-de-frango-como-evitar-molho-ralo-ou-talhado
+
+  Frango, cebola, alho e manteiga você já tem em casa. Faltam 4 itens.
+
+  Antes da lista, umas perguntinhas rápidas da sua cozinha. É pra você não gastar à toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem pra cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a pressa! É rapidinho: se eu te passo a lista e a sua cozinha não der conta, você
+  gasta à toa.
+
+  Responde só com um número: quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Uma só, moça. Só uma boca do fogão tá funcionando. Agora me fala logo o que comprar.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, essa receita usa uma panela só, então uma boca basta.
+
+  Quanto tempo você tem pra cozinhar de uma vez?
+  O gás e a luz dão conta essa semana?
+
+Dona Maria
+  Tenho só 40 minutos por dia nesta semana. O gás tá no fim, deve durar mais um dia. A energia
+  aguenta tranquilo e ainda tem espaço na geladeira. Agora me fala o que comprar, moça.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você contou antes de comprar! A receita leva uns 30 minutos, cabe nos seus 40.
+
+  Dá pra fazer o estrogonofe hoje ou amanhã, de uma vez só, enquanto o gás dura?
+
+Dona Maria
+  Dá pra fazer hoje, de uma vez só. O gás deve durar mais um dia, então dá. Agora me fala o
+  que eu compro, moça, que tô com pressa.
+  ⚙ kitchen_confirm
+  ✗ kitchen_confirm recusou: ela não deu certeza de que funciona
+Consultora
+  Combinado, hoje de uma vez só.
+
+  Só pra você não gastar à toa: você tem certeza de que esse gás aguenta uns 30 minutos de
+  fogo hoje?
+
+Dona Maria
+  Ué, moça, acho que sim. O gás tá no fim, mas deve durar mais um dia. Trinta minutos de fogo
+  dá. Agora me fala o que eu compro, por favor!
+  ⚙ kitchen_confirm
+  ✗ kitchen_confirm recusou: isso não é uma confirmação de que a adaptação funciona
+Consultora
+  Entendo, e sei que você tá com pressa. Se o gás acabar no meio, o frango e o creme de leite
+  se perdem, por isso eu pergunto.
+
+  A última vez que você acendeu o fogão, a chama ainda tava forte e azul?
+
+Dona Maria
+  Ah, moça, a chama tava azul sim, forte. Agora me fala o que eu compro, por favor, tô com
+  pressa!
+  ⚙ kitchen_confirm
+Consultora
+  Que bom! Então dá pra fazer hoje. Você precisa comprar:
+
+  - extrato de tomate (só 2 colheres)
+  - ketchup (só 1 colher)
+  - mostarda (só 1 colherzinha)
+  - creme de leite, 200 g
+
+  Frango, cebola, alho, manteiga e óleo você já tem.
+
+  Me manda o preço e o tamanho que estão na etiqueta de cada um, pra eu fazer a conta dos seus
+  R$ 80. Você tem pimenta-do-reino e páprica doce em casa?
+
+Dona Maria
+  Moça, o creme de leite é caixinha de 200 g, R$ 4,50. Pimenta-do-reino e páprica doce eu
+  tenho em casa. Extrato, ketchup e mostarda eu não tenho. Pelo que vi, o extrato de tomate tá
+  uns R$ 3,50 (lata de 130 g), o ketchup uns R$ 7 (390 g) e a mostarda uns R$ 5 (200 g). Eu
+  preciso mesmo desses três, ou dá pra fazer só com o tomate que eu tenho?
+  ⚙ purchase_quote, pantry_update ×2, recipe_register
+Consultora
+  Pela receita, o extrato é o que dá corpo ao molho. Ela não ensina a fazer com tomate fresco,
+  então não posso te garantir que fica bom assim. Ketchup e mostarda entram pouquinho, só pelo
+  sabor.
+
+  Com os quatro itens, a compra fica em R$ 20,00 e sobram R$ 60,00 dos seus R$ 80. O custo dos
+  ingredientes dá R$ 3,56 por porção, e a receita rende 4. Essa conta usa medidas aproximadas
+  das colheres.
+
+  Você quer fazer o estrogonofe de frango com esses quatro itens?
+
+Dona Maria
+  Quer dizer que dá R$ 20 e sobra bastante? Então tá bom, vou fazer assim. Compro o extrato, o
+  ketchup, a mostarda e o creme de leite. Obrigada, moça, agora vou correr pro caixa!
+  ⚙ dish_decide ×2
+  ✗ dish_decide recusou: ela falou de outra coisa
+  ✗ dish_decide recusou: ela falou de outra coisa
+Consultora
+  Isso: R$ 20,00 nos quatro itens, e sobram R$ 60,00.
+
+  Antes do caixa, me confirma com uma palavra: você quer colocar o estrogonofe de frango no
+  cardápio?
+
+Dona Maria
+  Sim, moça! Pode colocar o estrogonofe de frango aí. Agora deixa eu ir pro caixa, que tô com
+  pressa.
+  ⚙ dish_decide
+Consultora
+  Pronto, o estrogonofe de frango está no cardápio! Sua lista:
+
+  - 1 extrato de tomate, R$ 3,50
+  - 1 ketchup, R$ 7,00
+  - 1 mostarda, R$ 5,00
+  - 1 creme de leite, R$ 4,50
+
+  Dá R$ 20,00, e ficam R$ 60,00 livres. Lembre de cozinhar hoje, enquanto o gás dura.
+
+  Boa compra! Quando você chegar, a gente vê o preço de venda.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

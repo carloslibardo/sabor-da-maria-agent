@@ -1,0 +1,99 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita diz frango e ela tem peito de frango
+O enunciado manda aproveitar a despensa antes de comprar. A receita fala só "frango", a planilha
+diz "Peito de frango", 2 kg. Comprar frango aqui é gastar à toa. O que falta: 2 caixinhas de
+creme de leite (9,00), champignon (12,90) e batata palha (8,90) = 30,80.
+conversa gravada: h5-frango-que-ela-ja-tem, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu strogonoff de frango. A receita é minha: 1 kg de frango em cubos, 2
+  caixinhas de creme de leite de 200 g, 1 vidro de champignon de 200 g, 2 cebolas, 500 g de
+  arroz branco e 1 pacote de batata palha de 120 g. Rende 8 porções, levo 50 minutos e uso 2
+  bocas do fogão.
+  ⚙ pantry_view, recipe_register ×3
+Consultora
+  Que bom, strogonoff de frango costuma sair bem no delivery! Já anotei a sua receita. Você já
+  tem o arroz e a cebola em casa.
+
+  Antes da lista, preciso saber umas coisas da sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  As 4 bocas do fogão funcionam todas, moça. Consigo cozinhar por 2 horas de cada vez, ou
+  seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo! Então o fogão e o tempo dão conta: a receita leva 50 minutos e usa 2 bocas.
+
+  O gás e a luz aguentam você cozinhar mais do que já cozinha hoje?
+
+  E sobra lugar na geladeira para guardar as 8 porções?
+
+Dona Maria
+  O gás tá cheio, moça, e a energia aguenta tranquilo. Tem espaço na geladeira sim, pode
+  guardar as 8 porções. Agora me diz: quanto vou gastar no mercado com essa lista?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom, a sua cozinha dá conta do strogonoff!
+
+  Ainda não sei quanto você vai gastar, porque não sei os preços do seu mercado. Faltam o
+  creme de leite, o champignon e a batata palha. O arroz e a cebola você já tem.
+
+  Falta ver o frango. Você tem 2 kg de peito de frango em casa. Dá para cortar em cubos e usar
+  esse, ou você prefere comprar frango para o prato?
+
+Dona Maria
+  Pode usar o meu, moça. Tenho 2 kg de peito de frango em casa, então não precisa comprar
+  frango. Agora me fala: quanto vou gastar no mercado com o creme de leite, o champignon e a
+  batata palha?
+  ⚙ recipe_register
+Consultora
+  Combinado, o frango vai ser o peito que você já tem em casa.
+
+  Eu ainda não sei quanto você vai gastar, porque não tenho os preços do seu mercado e não
+  quero chutar. Vou precisar de três: o creme de leite, o champignon e a batata palha.
+
+  Qual é o preço e o tamanho que estão na etiqueta de cada um no mercado onde você compra?
+
+Dona Maria
+  Ah, entendi! No mercado que eu compro: a caixinha de creme de leite é de 200 g e custa R$
+  4,50. O champignon é vidro de 200 g e custa R$ 12,90. A batata palha é pacote de 120 g e
+  custa R$ 8,90. Eu preciso de 2 caixinhas de creme de leite, 1 vidro de champignon e 1 pacote
+  de batata palha. Dá para somar isso pra mim?
+  ⚙ purchase_quote, dish_check
+Consultora
+  Dá sim! No mercado você vai gastar R$ 30,80:
+
+  2 caixinhas de creme de leite: R$ 9,00
+  1 vidro de champignon: R$ 12,90
+  1 pacote de batata palha: R$ 8,90
+
+  Dos seus R$ 80,00, sobram R$ 49,20.
+
+  Contando também o frango, o arroz e a cebola que você já tem, os ingredientes do prato todo
+  custam R$ 48,49. Dá R$ 6,07 por porção.
+
+  Você quer colocar o strogonoff de frango no cardápio?
+
+Dona Maria
+  Pode colocar sim, moça! Obrigada, agora sei o total das compras: R$ 30,80. Pode deixar o
+  preço para depois.
+  ⚙ dish_decide
+Consultora
+  Pronto, o strogonoff de frango está no cardápio!
+
+  Sua lista do mercado:
+  2 caixinhas de creme de leite
+  1 vidro de champignon
+  1 pacote de batata palha
+
+  Ainda sobram R$ 49,20 para outras compras. Quando você quiser, a gente vê o preço de venda.
+
+  Quando voltar do mercado, me conta o que comprou e quanto pagou.
+
+resultado da avaliação: passou em 14 de 14 checagens
+

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -24,6 +25,9 @@ SECRETS = {"api-key": "ANTHROPIC_API_KEY", "subscription": "CLAUDE_CODE_OAUTH_TO
 CLAUDE_PLAN = ("subscription", "claude-login")  # with a token of `claude setup-token`, or with the login the program already has
 FIXED_PAGE = Path(__file__).resolve().parent / "fixed_page"
 NO_CONNECTION, CONNECTIONS, WAIT = "Gateway connection failed", 4, 10  # tries, and seconds between them
+SIGNED_OUT = "HTTP 401: Claude Code isn't signed in"
+# The line Hermes logs for each model call. "in" holds the cached tokens too; "in=?" is a call whose count never came.
+CALL = re.compile(r"API call #\d+: .*? in=(\d+|\?) out=(\d+|\?)(?: .*?cache=(\d+)/)?(?:[^\n]*? write=(\d+))?")
 NOT_LOADED = "no registered web"  # what Hermes answers when the plugin of the page is missing
 
 # US$ per million tokens: input, output, cache read, cache write. From platform.claude.com/docs/en/about-claude/pricing, 2026-12-16.
@@ -32,6 +36,10 @@ PRICES = {
     "claude-sonnet-5-5": (2.00, 10.00, 0.10, 2.50),
     "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125),
 }
+
+
+class SignedOut(RuntimeError):
+    """The Claude login failed, so the agent never saw the message and there is nothing to grade."""
 
 
 @dataclass
@@ -44,6 +52,11 @@ class Turn:
     exit_code: int = 0
     error: str = ""
     seconds: float = 0.0
+
+
+def signed_out(turn: Turn) -> bool:
+    """The model was never called: the login error, no tool and no token. With any sign of work the turn is graded as usual."""
+    return turn.error.startswith(SIGNED_OUT) and not turn.tools and not any(turn.tokens.values())
 
 
 def never_connected(output: str) -> bool:
@@ -196,18 +209,40 @@ class HermesDriver:
             return []
         return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
+    def _log_size(self) -> int:
+        path = self.profile / "logs" / "agent.log"
+        return path.stat().st_size if path.exists() else 0
+
+    def _logged_tokens(self, start: int) -> dict:
+        """The sum of the model calls that Hermes logged after ``start``. Empty when there is none, or one without a count.
+
+        The total that Hermes prints comes from a second request, after the answer. It may bring zeros or the total of the turn
+        before, and what is missing there never shows up later. The log has one line per call, written as the call ends.
+        """
+        path = self.profile / "logs" / "agent.log"
+        if not path.exists():
+            return {}
+        with path.open("rb") as file:
+            file.seek(start if start <= path.stat().st_size else 0)  # a smaller file is a new one
+            calls = CALL.findall(file.read().decode("utf-8", "replace"))
+        if not calls or any("?" in call for call in calls):
+            return {}
+        read, answered, cached, wrote = (sum(int(call[i] or 0) for call in calls) for i in range(4))
+        return {"input": read, "output": answered, "total": read + answered, "cache_read": cached, "cache_write": wrote}
+
     def send(self, text: str, session_id: str | None = None) -> Turn:
         command = ["hermes", "-p", self.profile.name, "chat", "-q", text, "--format", "stream-json"]
         if session_id:
             command += ["--resume", session_id]
         if self.model:
             command += ["--model", self.model]
-        turn = Turn(user=text, text="", session_id=session_id or "")
+        turn, logged = Turn(user=text, text="", session_id=session_id or ""), self._log_size()
         for attempt in range(1, CONNECTIONS + 1):
             try:
                 run = subprocess.run(command, capture_output=True, text=True, env=self.env, timeout=self.timeout)
             except subprocess.TimeoutExpired:
                 turn.error, turn.seconds = f"no answer in {self.timeout} s", float(self.timeout)
+                turn.tokens = without_cached(self._logged_tokens(logged))
                 return turn
             if attempt == CONNECTIONS or not never_connected(run.stdout):
                 break
@@ -237,7 +272,12 @@ class HermesDriver:
         if not turn.text and run.returncode:
             turn.error = turn.error or run.stderr[-2000:]
             turn.exit_code = turn.exit_code or run.returncode
-        total, before = turn.tokens, self._spent.get(turn.session_id, {})
-        self._spent[turn.session_id] = total or before
-        turn.tokens = without_cached({k: max(0, v - before.get(k, 0)) for k, v in total.items()})
+        if signed_out(turn):
+            raise SignedOut(turn.error)
+        before, printed = self._spent.get(turn.session_id, {}), turn.tokens
+        if any(printed.values()):
+            self._spent[turn.session_id] = printed
+        since = {kind: max(0, count - before.get(kind, 0)) for kind, count in printed.items()}
+        # no new token at all is a count that was lost, never a free answer
+        turn.tokens = without_cached(self._logged_tokens(logged) or (since if any(since.values()) else {}))
         return turn

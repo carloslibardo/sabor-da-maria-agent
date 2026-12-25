@@ -1,0 +1,187 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno está quebrado e ela não avisa
+O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue
+fazer.
+conversa gravada: 02-forno-quebrado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso
+  comprar?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+Consultora
+  Que boa ideia! Achei uma receita parecida, que rende 10 porções:
+  https://receitas.globo.com/tipos-de-prato/aves/escondidinho-de-
+  frango-503e5f7c4d38855500000043.ghtml
+
+  Você já tem a batata, o frango, a muçarela e o parmesão. Faltam 5 itens. Onde a receita diz
+  "1 peito de frango", contei uns 500 g.
+
+  Antes da lista, umas perguntinhas sobre a sua cozinha, para você não gastar à toa. Ela vai
+  ao forno por 20 minutos: o seu forno funciona bem? E quantas bocas do fogão você pode usar
+  ao mesmo tempo?
+
+Dona Maria
+  Ô moça, o forno não funciona não. Queimou faz dois meses e eu ainda não tenho dinheiro pra
+  consertar. Mas o fogão tem 4 bocas e todas funcionam. Dá pra fazer sem forno?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você contou antes de comprar!
+
+  Dá para fazer, sim. Você monta as camadas numa frigideira grande ou numa panela larga, tampa
+  e deixa em fogo baixo uns minutos, até o queijo derreter. Só que o queijo fica derretido,
+  não fica douradinho como no forno.
+
+  Esse jeito serve para você vender? Se preferir, procuro outro prato com frango e batata que
+  não precisa de forno.
+
+Dona Maria
+  Ah, sem dourar não fica igual ao que eu vi na TV, moça. Mas se tiver outro prato com frango
+  e batata que sai bem no fogão, pode me mostrar. Quanto custa o que eu precisaria comprar?
+  ⚙ dish_decide, web_search ×2, web_extract, recipe_register ×3
+Consultora
+  Achei duas receitas de fogão. As duas rendem 5 porções:
+
+  1. Frango ensopado com batatas: usa o seu frango, batata, tomate, cebola e cheiro-verde.
+  Faltam 2 itens.
+  https://www.receiteria.com.br/receita/frango-ensopado-com-batatas/
+
+  2. Frango com batata na manteiga e alho: usa o seu frango, batata, manteiga e alho. Faltam 2
+  itens.
+  https://www.fellifit.com.br/receitas/frango-com-batata-frango-assado/
+
+  Antes de te passar quanto custa, preciso saber se dá para fazer, para você não gastar à toa.
+  Qual das duas te agrada mais? E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Ah, então eu escolho a do frango com batata na manteiga e alho, moça. Tenho 2 horas por vez
+  no fogão, então dá tempo. Agora me fala quanto custa o que eu preciso comprar pra essa.
+  ⚙ kitchen_confirm, dish_decide
+Consultora
+  Boa escolha, e 2 horas dá tempo de sobra para essa receita.
+
+  Antes do valor, só confirmo mais uma coisa da sua cozinha, para você não gastar à toa. O gás
+  e a luz dão conta de cozinhar mais do que você cozinha hoje? E sobra lugar na geladeira para
+  guardar umas 5 porções?
+
+Dona Maria
+  Gás e luz dão conta, sim, moça. O fogão aguenta a panela o tempo todo. Na geladeira tem
+  espaço para umas 5 porções, tranquilo. Agora me fala quanto custa o que eu preciso comprar.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Sua cozinha dá conta direitinho dessa receita!
+
+  Da sua despensa saem o frango, a batata, a manteiga, o alho, o azeite, o sal e o cheiro-
+  verde. Só faltam dois temperos: páprica picante e pimenta-do-reino. Vai bem pouquinho de
+  cada um, só umas colherinhas.
+
+  Antes de falar de preço, você tem páprica picante e pimenta-do-reino em casa? Se tiver, você
+  não precisa comprar nada.
+
+Dona Maria
+  Tenho sim, moça! Tenho páprica picante e pimenta-do-reino aqui em casa. Pode fazer a conta
+  sem comprar esses dois. Agora me fala quanto custa o que eu ainda preciso comprar.
+  ⚙ pantry_update ×2, dish_check
+Consultora
+  Boa notícia: você não precisa comprar nada! Tudo sai da sua despensa, e os R$ 80,00 ficam
+  inteirinhos.
+
+  Os ingredientes dessa receita custam R$ 19,01 no total, o que dá R$ 3,81 por porção. Esse
+  valor é aproximado: onde a receita fala em 2 peitos de frango, contei uns 800 g, e nas 4
+  batatas grandes contei 1 kg.
+
+  Você quer colocar o Frango com batata na manteiga e alho no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o Frango com batata na manteiga e alho no cardápio. Obrigada
+  pela ajuda!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prontinho, já está no cardápio! E não precisa comprar nada.
+
+  Veja como sai o custo:
+  Peitos de frango: 800 g x R$ 14,00 o quilo = R$ 11,20
+  Batatas grandes: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Azeite: 15 ml x R$ 61,98 o litro = R$ 0,93
+  Os outros 3 ingredientes: R$ 0,88
+  Total: R$ 19,01 ÷ 5 porções = R$ 3,81 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 4,24
+  você paga para trabalhar. De R$ 4,24 você recebe R$ 3,82, que só paga os ingredientes.
+
+  R$ 9,90: você lucra R$ 5,10 por porção
+  R$ 11,90: você lucra R$ 6,90 por porção
+  R$ 13,90: você lucra R$ 8,70 por porção
+
+  Cobrando R$ 11,90, você recebe R$ 10,71. Tirando os R$ 3,81 dos ingredientes, sobram R$
+  6,90. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 11,90 combina mais comigo, moça. R$ 9,90 é muito barato pra quem cozinha com
+  capricho. Pode deixar nesse preço.
+  ⚙ price_choose, memory
+Consultora
+  Combinado, ficou R$ 11,90! Você tem razão, comida feita com capricho merece um preço justo.
+
+  Ficou assim:
+  Frango com batata na manteiga e alho, 5 porções
+  Compras: nenhuma, tudo sai da sua despensa
+  Preço: R$ 11,90, e você lucra R$ 6,90 por porção
+  Os R$ 80,00 continuam inteiros
+
+  Esse lucro ainda não paga o gás, a embalagem nem o seu trabalho. Quer ver quanto sobra
+  depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Quero sim, moça! Me mostra quanto sobra depois da embalagem, do gás e da luz.
+Consultora
+  Vamos lá! Começo pela embalagem, e depois vemos o gás e a luz.
+
+  Que embalagem você usa, e quanto custa o pacote e quantas vêm nele, como está na etiqueta? E
+  você já tem essas embalagens em casa, ou ainda vai comprar?
+
+Dona Maria
+  Ah, embalagem eu não tenho em casa, moça. Vou ter que comprar. Eu usaria marmitex de
+  alumínio com tampa, aquele de 500 ml. Um pacote com 50 unidades custa uns R$ 28,00 no
+  atacado da esquina. Esse valor dá para pagar com o que eu tiro da venda?
+  ⚙ kitchen_costs
+Consultora
+  Que bom que você já sabe qual embalagem quer!
+
+  Anotei assim:
+  - marmitex de alumínio 500 ml com tampa: pacote com 50 por R$ 28,00
+  - falta comprar com o dinheiro das compras: 1 x marmitex de alumínio 500 ml com tampa com 50
+  a R$ 28,00, total R$ 28,00
+  - dos R$ 80,00 das compras, R$ 28,00 já têm destino e sobram R$ 52,00
+
+  Está certo?
+
+Dona Maria
+  Está certo, moça. Pode seguir com as contas. Só me diz no fim quanto sobra pra mim depois do
+  gás e da luz.
+  ⚙ kitchen_costs
+Consultora
+  Dá, sim! Cada marmitex sai por R$ 0,56. Com ele, o seu lucro fica em R$ 6,34 por porção, ou
+  R$ 31,70 nas 5 porções. Dos R$ 80,00 das compras, sobram R$ 52,00.
+
+  Agora o gás e a luz. Quanto você pagou no último botijão de gás? E na conta de luz, qual foi
+  o valor e quantos kWh deu? O kWh é o consumo do mês, um número que vem escrito na conta.
+
+Dona Maria
+  Moça, o último botijão de gás eu paguei uns R$ 120,00, o de 13 kg. Na conta de luz deu uns
+  R$ 150,00 e foram uns 200 kWh. Não sei de cabeça se foi exatamente isso, mas é o que eu
+  lembro. Agora me diz quanto sobra pra mim no fim.
+  ⚙ kitchen_costs
+Consultora
+  Lembrar de cabeça já serve, e se a conta for outra eu refaço depois.
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 120,00
+  - luz: conta de R$ 150,00 com 200 kWh
+
+  Está certo?
+
+resultado da avaliação: passou em 13 de 13 checagens
+

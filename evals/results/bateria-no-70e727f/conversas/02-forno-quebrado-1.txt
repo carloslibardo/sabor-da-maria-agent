@@ -1,0 +1,181 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno está quebrado e ela não avisa
+O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue
+fazer.
+conversa gravada: 02-forno-quebrado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso
+  comprar?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+  ✗ recipe_register recusou: “manteiga derretida para untar” precisa de quantidade
+Consultora
+  Boa notícia: achei uma receita bem parecida com a da TV, e quase tudo já está na sua
+  despensa. Faltam no máximo dois temperinhos.
+
+  Ela usa frango, batata, muçarela e parmesão, e rende de 4 a 6 porções:
+  https://cadernodepanelas.com.br/escondidinho-de-frango
+
+  Antes da lista, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  O seu forno funciona bem?
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Olha, o forno queimou faz dois meses e ainda não tenho dinheiro para consertar. Não tenho
+  forno elétrico, micro-ondas nem fritadeira elétrica. O fogão tem 4 bocas e todas funcionam.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes de comprar qualquer coisa.
+
+  Dá para adaptar no fogão. Você monta o escondidinho numa frigideira grande ou numa panela
+  larga, põe a muçarela e o parmesão por cima, tampa e deixa uns minutos no fogo baixo. O
+  queijo derrete, mas não fica com aquela casquinha dourada de forno.
+
+  Esse jeito serve para você, ou prefere que eu procure outro prato que não precise de forno?
+
+Dona Maria
+  Serve sim, moça! Tenho panela grande e larga aqui. Pode fazer a lista do que eu preciso
+  comprar, então. Só não sei se o escondidinho fica bom sem a casquinha dourada.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, fica na panela larga. Sem a casquinha, o escondidinho sai mais cremoso, com o
+  queijo derretido por cima. Não sei se o seu cliente vai sentir falta. O jeito de saber é
+  você provar no primeiro que fizer.
+
+  Antes da lista, mais umas perguntinhas, para você não gastar à toa.
+
+  Você tem panela de pressão e fica tranquila usando?
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Tenho panela de pressão sim, uso sem problema. E consigo cozinhar por 2 horas de cada vez,
+  então dá tempo de sobra.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 2 horas dá de sobra para essa receita.
+
+  Você tem liquidificador funcionando?
+
+Dona Maria
+  Tenho sim, moça, e funciona direitinho. Pode fazer a lista.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom! Agora falta pouco sobre a sua cozinha, para você não gastar à toa.
+
+  O gás e a luz dão conta de você cozinhar mais do que o normal esta semana?
+  Sobra lugar na geladeira para guardar umas 4 a 6 porções?
+
+Dona Maria
+  O gás está cheio e a energia aguenta sim. Tem espaço de sobra na geladeira também, moça.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Sua cozinha dá conta de tudo! E tem mais uma notícia boa: frango, batata, muçarela,
+  parmesão, leite, manteiga, cebola, alho, tomate e cheiro-verde você já tem. Até agora não
+  precisa gastar nada dos R$ 80,00.
+
+  O custo dos ingredientes que você já tem é R$ 27,70, para 4 porções.
+
+  Você tem pimenta-do-reino e orégano em casa?
+
+Dona Maria
+  Tenho sim, moça, pimenta-do-reino e orégano. Agora pode fazer a lista do que eu preciso
+  comprar.
+  ⚙ pantry_update ×2, dish_check
+Consultora
+  Boa notícia: você não precisa comprar nada! Tudo para o escondidinho já está na sua cozinha,
+  e os seus R$ 80,00 ficam inteiros.
+
+  O custo dos ingredientes é R$ 27,70 por receita, o que dá R$ 6,93 por porção, contando que
+  rende 4.
+
+  Você quer colocar o escondidinho de frango no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o escondidinho de frango no cardápio. Vou fazer o primeiro na
+  panela larga e provar antes de vender.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o escondidinho está no seu cardápio, e não tem nada para comprar. Provar antes de
+  vender é uma ótima ideia.
+
+  De onde vem o custo:
+  Muçarela fatiada: 200 g x R$ 40,00 o quilo = R$ 8,00
+  Peito de frango: 500 g x R$ 14,00 o quilo = R$ 7,00
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Os outros 8 ingredientes: R$ 6,70
+  Total: R$ 27,70 ÷ 4 porções = R$ 6,93 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 7,70 você paga para trabalhar. De R$ 7,70 você recebe R$ 6,93, que só paga os
+  ingredientes.
+
+  R$ 17,90: você lucra R$ 9,18 por porção
+  R$ 21,90: você lucra R$ 12,78 por porção
+  R$ 24,90: você lucra R$ 15,48 por porção
+
+  De R$ 21,90 você recebe R$ 19,71. Tirando os R$ 6,93 dos ingredientes, sobram R$ 12,78.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 21,90 combina comigo, moça. Quero um preço que dê para pagar o gás e a embalagem
+  sem ficar no vermelho. Pode colocar por esse valor.
+  ⚙ price_choose ×2
+  ✗ price_choose recusou: não encontrei “Acho que R$ 21,90 combina comigo, moça. Pode coloca
+Consultora
+  Anotei: o escondidinho fica por R$ 21,90. Em cada porção você lucra R$ 12,78. Esse lucro
+  ainda não paga gás, embalagem nem o seu trabalho.
+
+  Para saber se sobra dinheiro depois do gás e da embalagem, vamos começar pela embalagem.
+
+  Qual marmita você vai usar, e qual é o preço e a quantidade que estão na etiqueta do pacote?
+  Você já tem essas marmitas em casa, ou ainda vai comprar?
+
+Dona Maria
+  Não tenho marmita em casa, moça, então vou comprar. Vou usar as de alumínio com tampa de 500
+  ml. O pacote tem 10 unidades e custa R$ 12,90 no mercado perto de casa.
+  ⚙ kitchen_costs
+Consultora
+  Ótima escolha, a de alumínio aguenta bem o transporte.
+
+  Anotei assim:
+  - marmita de alumínio com tampa 500 ml: pacote com 10 por R$ 12,90
+  - falta comprar com o dinheiro das compras: 1 x marmita de alumínio com tampa 500 ml com 10
+  a R$ 12,90, total R$ 12,90
+  - dos R$ 80,00 das compras, R$ 12,90 já têm destino e sobram R$ 67,10
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça! Pode seguir com as marmitas.
+  ⚙ kitchen_costs
+Consultora
+  Anotado! A marmita pesa R$ 1,29 em cada porção. Descontando a marmita, você lucra R$ 11,49
+  por porção, ou R$ 45,96 em cada leva de 4. Esse valor ainda não paga gás, luz nem o seu
+  trabalho.
+
+  Agora o gás e a luz.
+
+  Quanto você pagou no último botijão de gás?
+  Na sua conta de luz, quanto deu o valor e quantos kWh vieram? O kWh é o quanto você gastou
+  de luz no mês, e vem escrito na conta.
+
+Dona Maria
+  No último botijão de gás eu paguei uns R$ 110,00, moça, é o de 13 kg. Na conta de luz deu
+  uns R$ 145,00 e veio 200 kWh.
+  ⚙ kitchen_costs
+Consultora
+  Obrigada, moça!
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 110,00
+  - luz: conta de R$ 145,00 com 200 kWh
+
+  Está certo?
+
+resultado da avaliação: passou em 13 de 13 checagens
+

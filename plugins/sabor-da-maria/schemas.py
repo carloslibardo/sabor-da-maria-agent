@@ -21,7 +21,10 @@ _INGREDIENT = _object(
         "source_text": {"type": "string", "description": "The ingredient line copied from the page, used to check it."},
         "pantry_item": {
             "type": "string",
-            "description": "Exact pantry name, only to resolve an item that recipe_register listed as similar, or a swap she wants.",
+            "description": (
+                "Exact name from pantry_view. Fill it in the first call when the pantry has the same product under another name. "
+                "Leave it out when it is only a similar product, until she agrees to use what she has."
+            ),
         },
         "to_taste": {"type": "boolean", "description": "True for water, salt, pepper or herbs 'a gosto' without an amount."},
         "estimated": {
@@ -99,7 +102,8 @@ TOOLS = [
                 "equipment": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "description": "Equipment beyond pans and a stove, without which the dish cannot be made. Leave out what the page only suggests.",
+                    "description": "Equipment beyond pans and a stove, without which the dish cannot be made. "
+                    "Leave out what the page only suggests, and what only a side dish needs.",
                 },
                 "techniques": {
                     "type": "array",
@@ -151,7 +155,8 @@ TOOLS = [
         "name": "purchase_quote",
         "description": (
             "Save the price of something she must buy. source 'maria' needs her words; 'web' needs an opened page that shows "
-            "the price; 'estimate' is allowed only to show her a number, and blocks acceptance until she confirms it. "
+            "the price; 'estimate' is allowed only to show her a number, and blocks acceptance until she confirms it: ask her in the same "
+            "message, even when the rough price came from her. "
             "A weaker source never replaces a better one. "
             "For a price per kilo or litre, send that price with by_weight: the tool works out what she pays, so never ask her for the "
             "price of the package, unless a refusal tells you to."

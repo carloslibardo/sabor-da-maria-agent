@@ -15,7 +15,7 @@ from itertools import pairwise
 
 from . import catalog, pantry
 from .catalog import Subject
-from .text import brl, money_in, norm, numbers_in, plain_speech
+from .text import brl, cents_joined, money_in, norm, numbers_in, plain_speech
 
 SHORT_ANSWERS = 2  # facts that one answer without a subject ("sim", "dá") may confirm
 
@@ -23,9 +23,16 @@ _NEGATION = re.compile(
     r"\b(nao|naum|n|nunca|sem|nem|nada|jamais|nenhum\w*|falt\w+|acabou|num (tenho|tem|sei|da|cabe|funciona))\b"
 )
 _WITHOUT = re.compile(r"\bsem (?:(?:o|a|um|uma) )?\w+")  # "sem forno eu faço na panela" names the way around
+_NOT_A_PROBLEM = (  # what follows may be "trocar o botijão", so only the end of the clause makes it harmless
+    r"nao (?:e|eh|vai ser) (?:um |nenhum )?problema(?: nenhum| algum)?(?: (?:pra|para) (?:mim|gente|a gente|nos))?"
+    r"(?: nao| hoje| agora| (?:esta|essa) semana)*"
+)
+_NO_PROBLEM = re.compile(rf"\b{_NOT_A_PROBLEM}$")
+_NONE_OF = re.compile(r"^(?=(?:nenhum|algum))")  # "não é problema, nenhuma funciona": the second clause has a no of its own
 _HARMLESS = re.compile(
     r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhuma? )?(problemas?|medo|duvidas?|erro|dificuldades?|defeito|restric\w+|limites?|aperto)( nenhum\w?| algum\w?)?"
     r"|nao (tenho|tem|sobra\w?|consigo|posso|passa|da) (de )?mais (do )?(que|de)(?= (\d+|uma?|dois|duas|tres|quatro|meia|trinta|quarenta|cinquenta|sessenta)\b)"
+    rf"|{_NOT_A_PROBLEM}(?=$| cozinhar\b)"
     r"|(sem|nao|nunca) (costuma\w? )?(cai|cair|caem|caiu|falha|falham|falhar|falhou|falta|faltar|faltou|talh(a|ou|ei)|empelot(a|ou|ei)|queim(a|ei)|desand(a|ou)|apag(a|am|ou)|vaz(a|am|ou))( nada)?|(nao|nunca) (fico|ficamos|fica) sem|(sem|(nao|nunca) deix[oa]) (deixar )?(ferver|talhar|empelotar|queimar|grudar|desandar)|nao vejo a hora)\b( nao(?! \w))?"  # "não cai não"
 )
 _BROKEN = re.compile(
@@ -98,6 +105,12 @@ _PICK = re.compile(
     r"\b(quero|prefiro|vou|fico|escolho|meio|primeir[oa]|segund[oa]|terceir[oa]|ultim[oa]|mais (barat|car|baix|alt)[oa]|ess[ea]|sim|isso|pode)\b"
 )
 _DECIDES = re.compile(r"\b(quero|prefiro|vou|fico|escolho|pode ser)\b")
+_LEAVES_IT = re.compile(r"\bdeix[ae]\w*\b((?: (?!eu\b)\S+){0,5}?) (?:pra|para) la\b")  # "deixa 14,90 pra lá"
+_LEFT_BEFORE = re.compile(r"\b(?:a|o|as|os|essa|esse|essas|esses|minha|meu)((?: \w+){1,4})$")  # "a conta do gás deixa pra lá"
+_NOTHING_ELSE = set(  # what she leaves is the offer itself: "deixa isso pra lá", "deixa essa ideia pra lá"
+    "isso isto esse essa este esta ele ela tudo prato receita ideia historia negocio coisa proposta sugestao cardapio preco valor"
+    " o a os as um uma de do da no na por reais real r mesmo mesma entao mas ja so".split()
+)
 _BROWSING = re.compile(
     r"\b(quero|queremos|vamos|vou|bora) (\w+ )?(ver|saber|pensar|outr[oa]s?|trocar|mudar|entender|perguntar|olhar|conhecer|desistir)\b"
     r"(?! (a |as |essa )?(lista|compras?)\b)|\boutr[oa]s? (opc\w+|receitas?|pratos?|coisas?|ideias?)\b"
@@ -134,6 +147,25 @@ _FAIR_PRICE = re.compile(
     r"(?:(?:bom|otimo) (?:(?:o|esse|este) )?(?:preco|valor)|(?:preco|valor) (?:(?:e|ta|esta|ficou|bem|muito) )*(?:justo|bom|otimo)"
     r"|(?:bem |muito )?justo(?: (?:o|esse|este) (?:preco|valor))?)\b(?! (?:seria|cobrar|vender|se|so|ou|mas|por|de|pra|para|menos|mais)\b)"
 )
+# "Acho um preço justo para o bolo de pote" praises the price of this dish. For anybody or anything else it is not cut.
+_FAIR_FOR = re.compile(
+    r"(.*\bacho (?:\w+ ){0,5}?(?:justo|bom|otimo)(?: preco| valor)?) (?:para|pra|pro) ((?:(?:o|a|esse|essa|este|esta) )?)(.+)"
+)
+_THIS_DISH = {"prato", "receita", "de", "da", "do", "com", "e"}
+# "Não quero trabalhar de graça" and "quero ver se a freguesia gosta" beside a yes are remarks. They must end the clause:
+# "não quero perder dinheiro com esse prato" is about the dish. "Acho bom" counts when it is the whole clause. The reader still has the last word on them.
+_A_LOSS = r"(?:(?:trabalhar|vender) de graca|perder dinheiro|(?:ter|tomar|levar|sair no) prejuizo)"
+_REMARK = re.compile(
+    rf"\bnao quero {_A_LOSS}(?: (?:e )?nem {_A_LOSS})*$"
+    r"|\b(?:quero|vou|vamos) ver se (?:(?:o|a|os|as|meus|minhas) )?(?:freguesia|fregues\w*|clientes?|clientela|povo|pessoal|vizinh\w+)"
+    r" (?:vai |vao )?(?:gost\w+|compr\w+|aprov\w+)$"
+    r"|^acho (?:muito )?(?:bom|otimo)$"
+)
+_NOT_JUST_A_REMARK = re.compile(r"\b(antes|primeiro|depois|mas|porem|so|ai|entao nao)\b")
+_WHICH_PRICE = re.compile(r"\b(?:por|a) qual (?:(?:d\w+|\w+) ){0,2}?(?:precos?|valor(?:es)?)\b")
+_BY_ITS_PLACE = re.compile(
+    r"\b[oa] (?:de )?(?:mais barat[oa]|menor|maior|do meio)\b"
+)  # "o mais barato, 14,90", and not "14,90 é barato"
 _BECAUSE = re.compile(r"\b(porque|pois)\b.*")
 _ANOTHER_WISH = re.compile(
     r"\b(outr[oa]s?|cancel\w+|tirar|pensar|explic\w+|esper\w+|car[oa]|decidir|antes|ruim|mas|porem|so que)\b|\bver\b.*\bprimeiro\b"
@@ -145,6 +177,13 @@ _WITH_A_YES = set(
     "sim pode ser isso claro certeza perfeito perfeita beleza blz ok okay bom boa otimo otima certo certinho show manda mande combinado fechado"
     " fechou partiu obrigada obrigado brigada legal ideia delicia maravilha tudo bem ta e por poe ponha coloca colocar bota botar pra dentro"
     " fico vai ser demorou concordo adoro amo gosto oba opa ah olha eba viu ne tranquilo gostei demais me te passa passar fecha faco senhora animada dona maria fia filha amiga meu minha nosso nossa".split()
+)
+# What may stand beside a price she takes. Narrower than small talk on purpose: "14,90 é pouco", "ver 14,90" and "14,90 amanhã" take nothing.
+_BESIDE_A_PRICE = set(
+    "a o de do da no na por pra para com e em sim pode ser isso claro certeza perfeito perfeita beleza blz ok okay bom boa otimo otima certo"
+    " certinho show manda mande combinado fechado fechou fecha fechar partiu obrigada obrigado brigada legal ta poe ponha coloca colocar coloque"
+    " bota botar bote anota anotar moca querida senhora minha filha viu ne ah oba opa eba entao eu quero queremos prefiro escolho aceito topo"
+    " vou vamos vai fico vender esse essa este esta preco valor mesmo mesma cardapio la gostei adorei favor deixa deixar porcao prato receita ai meio".split()
 )
 _TOO_MUCH = re.compile(r"(?<!mais )(?<!bom )(?<!otimo )\b(car[oa]|carissim[oa]|demais|muito dinheiro)\b")
 _NOT_TOO_MUCH = re.compile(r"\bnao (e|ta|esta|fica|ficou|acho|achei) (muito |tao )?car[oa]\b")
@@ -336,6 +375,17 @@ _LATER = re.compile(  # she has not decided yet
 )
 # She hears of a price, not chooses one: somebody else's, an old one, or one she is still weighing.
 _THEIR_PRICE = re.compile(r"\b(cobra|cobram|vendem|vizinh[oa] vende|vendia|vendi|cobrava|ano passado)\b")
+# "Depois eu vejo a conta da embalagem e do gás com você": all the words such a sentence may have. A price, "isso", "antes" or "mas" is not one of them.
+_OTHER_COST = re.compile(r"\b(embalage(m|ns)|marmitas?|gas|luz|energia)\b")
+_LOOKS_LATER = re.compile(r"\b(vou (ver|olhar)|vejo|olho)\b")
+_NOT_NOW = re.compile(
+    r"\b(depois|pra nao ficar no prejuizo|para nao ficar no prejuizo)\b"
+)  # "vou ver a conta do gás" may come before the price
+_CALM_DOWN = re.compile(r"(?<!\bcom )\bcalma\b")  # "calma, vou ver" asks to wait; "depois eu vejo com calma" does not
+_IN_A_LOOK = set(
+    "a o as os da do das dos de e ah eu ai tambem so depois vou ver vejo olhar olho aqui conta contas custo custos com calma voce"
+    " moca minha filha pra para nao ficar no prejuizo embalagem embalagens marmita marmitas gas luz energia".split()
+)
 _WEIGHING = re.compile(
     r"\b(entre|pensar|decido|decidir|deixa eu ver|vou ver|puxad[oa]|primeiro (eu )?(quero )?(entender|ver|saber|pensar))\b"
 )
@@ -352,6 +402,52 @@ _SENTENCES = re.compile(r"(.+?)([!?;\n…]+|\.(?!\d)|$)", re.DOTALL)
 # "Deu certo, e agora?": she tells first and then asks what comes next, so the question is a sentence of its own.
 _THEN_WHAT = re.compile(r",?\s+(?=(?:e agora|e a[ií]|o que (?:eu )?fa[çc]o agora)\s*\?)", re.IGNORECASE)
 _LEADING_PRICE = re.compile(r"^\W*(?:op[cç][aã]o \w+\W*|\d+[.)]\s*)?(?=R\$)", re.IGNORECASE)
+_AN_AMOUNT = re.compile(r"R\$\s*\d+(?:\.\d{3})*(?:,\d{1,2})?|\d+,\d{2}(?!\d)")
+_NOT_THE_PRICE = re.compile(  # the words before an amount that is profit, fee or cost
+    r"\b(lucr\w+|sobr\w+|receb\w+|ganh\w+|cust\w+|gast\w+|tir\w+|taxa|fica|ficam|abaixo|minimo|ingredientes?|compras?|embalage(m|ns)|gas|luz|energia)\b"
+)
+_SELLS_FOR = re.compile(r"\b(vend\w+|cobr\w+|preco) (a|por|de)$")
+_OF_PROFIT = re.compile(
+    r"(de|do|da|no|pra|para) (?:(?:o|a) )?(?:seu |sua )?(lucro|taxa|custo|ingredientes?|bolso|voce(?! (?!(?:\w+ )?(?:guardar|investir|reinvestir|gastar|juntar|poupar|ficar|receber)\b)(?:\w+ )?\w+[aei]r\b))\b"
+)
+_IS_PROFIT = re.compile(  # right before an amount: "você lucra R$ 4,11", "lucro de R$ 4,11", "R$ 14,90 dá R$ 4,11"
+    r"\b(?:(?:lucr\w+|sobr\w+|receb\w+|ganh\w+|cust\w+|gast\w+|taxa|ingredientes?)(?: (?:e|sao|seria|de|da|por porcao|voce|so))*"
+    r"|tir\w+(?: (?:os|as))?|abaixo de)$"
+)
+_A_COST = r"(?:[oa]s? )?(?:ingredientes?|taxa(?: do ifood)?|gas|luz|energia|embalage(?:m|ns)|custos?|compras?)"
+_WITH_A_COST = re.compile(r"\b(?:descontando|ingredientes?|gas|luz|energia|embalage\w+|custos?|compras?)\b")
+_FEE_INSIDE = re.compile(  # "já com a taxa, R$ 14,90". "Com os ingredientes, R$ 9,30" is what she spends
+    rf"\b(?:(?:contando|incluindo|considerando|pagando|descontando)(?: ja)? {_A_COST}(?: (?:e )?{_A_COST})*"
+    r"|com(?: ja)?(?: os ingredientes e)? a taxa(?: do ifood)?)$"
+)
+_COSTS = re.compile(r"\bcust\w+$")  # "para o cliente a marmita custaria R$ 14,90"
+_WOULD_COST = re.compile(r"\bcustari\w+$")  # "o escondidinho custaria R$ 14,90" proposes a price
+_FOR_THE_BUYER = re.compile(r"\b(?:para|pra|pro) (?:o |a )?(?:cliente|quem)\b")
+_WHO_BUYS = re.compile(r"\b(clientes?|quem (compra|pede|come))\b")
+_HER_COST = re.compile(
+    r"\b(ingredientes?|taxa|(?<!quem )compras?|gas|luz|energia|embalage\w+|voce|te|lhe|porcao|porcoes|fazer|preparar|produzir|vend\w+)\b"
+)
+_A_PORTION = re.compile(r"\bporc(?:ao|oes)\b")
+_NEW_CLAUSE = re.compile(r"[,;:.]|\be\b|\bmas\b")
+_MORE_OR_LESS_PROFIT = re.compile(r"\b(?:mais|menos|maior|menor) (?:lucro|sobra|ganho)$")
+_WHAT_IT_LEAVES = re.compile(r"\s*(?:deixa|dá|rende|sobra|tem)\b", re.IGNORECASE)  # "… mais lucro, R$ 14,90 deixa menos"
+_LOWERED = re.compile(r"(?<!\bpreco )(?<!\bpartir )\bde$")  # "de R$ 20,90 → R$ 17,90": the old price and the new one
+_ON_WHICH_OCCASION = re.compile(  # "R$ 14,90 se for no almoço"
+    r"\s*(?:se\b|quando\b|(?:n[oa]|(?:para|pra) [oa]) (?:almoço|jantar|semana|fim|estreia|promoção|começo|início)\b)",
+    re.IGNORECASE,
+)
+_CALLED_THE_PRICE = re.compile(  # "o preço do prato seria R$ 14,90"
+    r"\bpreço(?! m[ií]nimo)(?:\s+(?:d[oa]|de|final|sugerido|seria|é|fica(?:ria)?|sai|\w+(?=\s+(?:seria|é|fica))))*\s*:?\s*(R\$\s*\d+(?:,\d{2})?)",
+    re.IGNORECASE,
+)
+_SUGGESTS = re.compile(r"\b(que tal|sugiro|sugeriria|recomendo|iria de)$")
+_LEAVES_HER = re.compile(r"(?:voce |te )?(?:fica|ficam)(?: com)?")  # "com R$ 17,90, fica R$ 6,81"
+_POINTS_TO = re.compile(r"\s*(?:→|[-=]>|[=:–—-])\s*")  # "- R$ 14,90 → R$ 4,11"
+_GIVES = re.compile(r"\b(da|dao|vao|deix\w+|rend\w+)$")  # "R$ 14,90 dá R$ 4,11": a profit only beside the price that gives it
+_IT_GIVES = re.compile(r"\W*(dá|dão)\b", re.IGNORECASE)  # "dá lucro", and not "da taxa": norm() takes the accent away
+_PROFIT_COLUMN = re.compile(r"\b(lucr\w*|sobr\w*|receb\w*|ganh\w*|taxa|cust\w*|ingredientes?|bolso)\b")
+_COMPARED = re.compile(r"\b(mais|menos|maior|menor|melhor|bom|alto|baixo)\b")  # "Mais lucro" names an option, not the profit
+_PRICE_COLUMN = re.compile(r"\b(preco|vend\w*|cobr\w*)\b")
 _FROM_TO = re.compile(r"\b(\d+) ?(?:h|horas)? (as|ate|a|e) (\d+) ?(?:h|horas)\b")
 _TIME_OF_DAY = re.compile(r"\b\d+ ?(h|horas) da (manha|tarde|noite)\b")
 _HOURS = re.compile(r"\b\d*\s*(h|hora|horas)\b|\d+h\d*", re.IGNORECASE)
@@ -377,7 +473,7 @@ _OF_THE_DISH = re.compile(
     r"\b(minutos|horas?|h|min) (de|no|ao|em) (forno|fogo|fogao|cozimento|preparo|panela)\b|\bate ficar\b|\bentao\b.*\bcabem?\b|\b(e|eh) o que leva\b|\bta pronto\b"
 )
 _ASKS_LIMIT = re.compile(
-    r"\b(tem|pode|podem|consegue|funciona\w*|livres?|disponive\w+|sobra|costuma ter|de cada vez|de uma vez|por vez|por dia|quanto tempo voce|ao mesmo tempo|quantos minutos)\b"
+    r"\b(tem|pode|podem|consegue|funciona\w*|acendem?|livres?|disponive\w+|sobra|costuma ter|de cada vez|de uma vez|por vez|por dia|quanto tempo voce|ao mesmo tempo|juntas|quantos minutos)\b"
 )
 _ASKS_DISH = re.compile(r"\b(receita|prato|leva|levam|demora|rende|porcoes|usa)\b")
 _WORKING = re.compile(
@@ -390,6 +486,10 @@ _THEY_WORK = re.compile(  # "as 4 bocas funcionam", "só uma boca do fogão tá 
 _PER_SESSION = re.compile(  # "cozinho 2 horas por vez", with nothing cooked in it: "cozinho o frango 2 horas" is the dish
     r"(?:e |eu |ai |sempre |normalmente |geralmente )*cozinho (?:por |ate |umas? |uns )*(?:\d+|uma|duas|tres|quatro|cinco)(?: e meia)? ?(?:h|horas?|min|minutos)(?: e meia)?"
     r" (?:por vez|de cada vez|cada vez|de uma vez|seguid[oa]s|por dia)"
+)
+_WHOLE_STOVE = re.compile(  # "as duas bocas eu consigo usar, o fogão tem 4 e todas funcionam": the two asked about are no limit
+    r"(?:sim )?(?:(?:eu )?(?:consigo|posso) usar as \w+ bocas|as \w+ bocas (?:eu )?(?:consigo|posso) usar)(?: sim| juntas| ao mesmo tempo| do fogao)*"
+    r" (?:e )?(?:o |meu |o meu )?fogao tem \w+ bocas (?:e )?todas (?:elas )?(?:funcionam|estao funcionando)(?: bem| direitinho| sim)?"
 )
 _NOT_ALL = re.compile(r"\bnem tod[oa]s\b")
 _ALREADY_THE_REST = re.compile(
@@ -418,6 +518,30 @@ _ONLY_PARTLY = re.compile(r"\b(so(?! que)|pouc[oa]|tem que|tem dia|tenho que)\b"
 _ANOTHER_MATTER = re.compile(
     r"\b(nao vou usar|me (diz|fala|passa|manda|conta)|quanto|qual|preco|mercado|lista|caixa|fila|pressa)\b"
 )
+_ALL_WORK = re.compile(r"\btodas (elas )?(funcionam|acendem|prestam|pegam)\b")
+_FOR_ONE_DISH = re.compile(  # "mas uso só uma para essa panela" is what the dish takes, not what the stove has
+    r"(?:mas |so que |porem )?(?:eu )?(?:so )?(?:uso|vou usar|preciso de) (?:so |apenas )?\w+ (?:bocas? )?"
+    r"(?:(?:para|pra|com) (?:essa|esse|esta|este)|nessa|nesse|nesta|neste) (?:panela|receita|prato|comida)"
+)
+_ALL_AT_ONCE = re.compile(  # she says in so many words how many burners she can use at the same time
+    r"(?:(?:e|sim|claro) )*(?:eu )?(?:posso|consigo|da para|da pra) (?:deixar|usar|acender|ligar) (?:as )?(?:\d|duas|tres|quatro) "
+    r"(?:bocas )?(?:acesas |ligadas )?(?:ao mesmo tempo|juntas)"
+)
+_MAY_TAKE_IT_BACK = re.compile(
+    r"\b(?:\d+|uma|duas|tres|quatro|nao|so|bocas?|fogao|gas|acend\w*|funciona\w*|todas|juntas|outras?|mais|menos)\b"
+)
+_THE_DISH_FITS = re.compile(  # "então as 2 da panqueca não são problema": what the dish takes, beside the number above
+    r"(?:entao|e|ai|dai) as (?:\d|uma|duas|tres|quatro) (?:bocas )?(?:da|do|dessa|desse|para a|para o|pra) \w+"
+    r" (?:nao sao (?:um )?problemas?(?: nenhum| algum)?|cabem)(?: tranquilo| direitinho| sim| bem| folgado)?"
+)
+_THE_OTHERS = re.compile(r"\b(outras?|resto|demais)\b")  # "... as outras estão ocupadas" is about the stove after all
+_DOUBTS_THE_COOKING = (
+    re.compile(  # "mas parar e religar a carne eu não sei se dá certo": stopping a food midway, and nothing about the stove
+        r"(?:mas |so que |porem )(?:parar|religar|congelar|guardar)(?: e (?:parar|religar|congelar|guardar))?"
+        r" (?:(?:a|o|as|os|essa|esse) )?(?:carne|frango|feijao|arroz|massa|molho|peixe|carne moida|comida)"
+        r"(?: eu)? nao sei se (?:da|fica|vai dar) (?:certo|bom|boa)"
+    )
+)
 _TOMORROW = re.compile(r"\b(amanha|outro dia|semana que vem|depois eu)\b")
 _BUT = ("mas ", "so que ", "porem ", "embora ", "apesar ")
 _SOMEBODY_ELSES = re.compile(
@@ -431,6 +555,26 @@ _AFTER_A_BARE_NUMBER = set(
 
 _COMMON = set("fazer faco para minha pode voce senho funci tenho recei prato quero essa esse assim".split())
 
+# "Quantas bocas?" is answered by "uma", "duas" or a digit. "Um" is the oven: nobody says "um boca".
+_A_COUNT = re.compile(r"\b(?:\d+|uma(?! (?:maravilha|beleza|delicia|vez)\b)|dois|duas|tres|quatro|cinco|seis)\b")
+_THE_OVEN_ONE = re.compile(
+    r"(?:\b(?:tenho|tem)(?: so| apenas| sim)*|^(?:so |apenas )?)\s*\bum\b(?! (?:pouco|monte|bocado|queimador|bico|fogao)\b)"
+)
+_YES_BY_ITSELF = re.compile(
+    r"(?:claro|isso|sim|tenho|tem|(?:e |ta |esta )?(?:funciona|funcionando|novo|novinho|nova|novinha|otimo|otima))"
+    r"(?: (?:sim|e|muito|bem|direitinho|certinho|otimo|que|funciona|funcionando|novo|novinho))*"
+)
+# "Tem panela de pressão? Quantas bocas?": "tenho uma" is the pan, "tenho uma que acende" is the burner, "tenho só uma" is either.
+_FEMININE_TOOLS = ("air_fryer", "panela_de_pressao", "batedeira", "churrasqueira")
+_THE_TOOL_ONE = re.compile(r"\b(?:tenho|tem)(?: sim)* uma\b(?! (?:que|bocas?|maravilha|beleza|delicia|vez)\b)")
+_ONE = re.compile(r"\buma\b")
+_THAT_LIGHTS = re.compile(  # "4 que acendem", and not "4 que acendem mal" or "4 que acendiam"
+    r"\b(?:\d+|[a-z]+) que (?:acendem?|pegam?)(?: (?:muito|bem|direitinho|certinho|normal|normalmente|sim))*$"
+)
+_EITHER_ONE = re.compile(
+    r"\b(?:tenho|tem) (?:so|apenas) uma\b(?! boca)|\b(?:so|apenas) (?:tenho|tem) uma\b(?! boca)|\b(?:tenho|tem) uma (?:so|apenas)\b(?! boca)|\buma que (?!acend|peg)"
+)
+_HOW_MANY_BURNERS = re.compile(r"\bquant[ao]s\b.*\bbocas?\b|\bbocas?\b.*\bquant[ao]s\b|\bquantas (acend|funcion|peg)\w+")
 _WORDS = {
     **{"um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "quatro": 4, "cinco": 5, "seis": 6, "sete": 7, "oito": 8, "nove": 9},
     **{"dez": 10, "onze": 11, "doze": 12, "treze": 13, "quatorze": 14, "catorze": 14, "quinze": 15, "dezesseis": 16},
@@ -505,10 +649,14 @@ def confirms(heard: Heard, subject: Subject, status: str, value: int | None = No
                 return Refusal(f"isso fala de espaço, e não de {subject.label}", f"pergunte de novo só sobre {subject.label}")
             short = True
         if short and status == "yes" and not subject.has_number and not subject.technique:
+            if _counts_the_burners(sentence, heard.asked, subject.key in _FEMININE_TOOLS):
+                return Refusal("esse número responde sobre as bocas do fogão", f"pergunte só sobre {subject.label}")
             if plan := _yes_to_getting(subject, heard.asked, " ".join(c.words for c in sentence)):
                 return plan
+        if short and status == "yes" and subject.key == "bocas" and _answers_the_oven(sentence, heard.asked):
+            return Refusal("isso responde sobre o equipamento, e não sobre as bocas", "pergunte só quantas bocas ela pode usar")
         if status == "no":
-            said = " ".join(c.words for c in touched)
+            said = _told(touched)
             harmless = _NEGATION.search(said) and not _negative(said) and not _broken(said) and not _poorly(said)
             if harmless or (_only_asks(touched, sentence) and not _negative(said) and not _broken(said)):
                 return Refusal("essas palavras não dizem que ela não tem", f"pergunte de novo sobre {subject.label}")
@@ -533,7 +681,7 @@ def works_for_her(heard: Heard, subject: Subject, note: str) -> Refusal | None:
     fix = "proponha a adaptação e guarde a resposta dela, se ela disser que funciona"
     for first, last in _places(clauses, heard.quote):
         touched, sentence, _ = _around(clauses, first, last)
-        text = " ".join(c.words for c in touched)
+        text = _told(touched)
         if _negative(_WITHOUT.sub(" ", _HARMLESS.sub(" ", text))) or _broken(text):
             return Refusal("essas palavras contam o problema, não uma solução", fix)
         if _UNSURE.search(text):
@@ -563,6 +711,21 @@ def works_for_her(heard: Heard, subject: Subject, note: str) -> Refusal | None:
     return None
 
 
+def _leaves_the_dish(clauses: list[_Clause], dish: str) -> bool:
+    """ "Deixa pra lá", "deixa 14,90 pra lá", "o bife deixa pra lá". In "quero esse, deixa a lasanha pra lá" she leaves another thing."""
+    said = _told(clauses)
+    for match in _LEAVES_IT.finditer(said):
+        left = match[1]
+        if not left:
+            clause = next((c.words for c in clauses if match[0] in c.words), said)
+            before = _LEFT_BEFORE.search(clause[: clause.find(match[0])].strip()) if match[0] in clause else None
+            left = before[1] if before else ""
+        words = [w for w in left.split() if w not in _NOTHING_ELSE]
+        if not words or any(w.isdigit() or w in _WORDS or _stems(w) & _stems(dish) for w in words):
+            return True
+    return False
+
+
 def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal | None:
     """She wants to cook this dish: in so many words, or with a short yes to an offer of it."""
     clauses = _clauses(heard.message)
@@ -571,21 +734,25 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
     other_dishes = set().union(*(_stems(name) for name in others or [])) - _stems(dish)
     offered = "?" in heard.asked and bool(_OFFER.search(asked) or set(_key_words(dish)) & set(asked.split()))
     about_price = _asks_about_price(heard.asked)
-    said = " ".join(c.words for c in clauses)
+    said = _told(clauses)
     cautious: Refusal | None = None
     for first, last in _places(clauses, heard.quote):
         touched, sentence, _ = _around(clauses, first, last)
-        text = " ".join(c.words for c in touched)
-        if _negative(text):
+        touched, sentence = (_fair_for_this_dish(part, dish) for part in (touched, sentence))
+        remarked = _without_remarks(sentence)
+        aside = remarked != sentence
+        touched, sentence = _without_remarks(touched) if aside else touched, remarked
+        text = _told(touched)
+        if _negative(text) or _leaves_the_dish(clauses, dish):
             return Refusal("nessa frase ela disse que não", fix)
-        if about_price and not _TO_TAKE.search(text):
+        priced = _takes_at_a_price(sentence, heard.asked, dish)
+        if about_price and not _TO_TAKE.search(text) and not priced:
             return Refusal(
                 "ela respondeu sobre o preço, e isso não é um aceite", "pergunte se ela quer colocar este prato no cardápio"
             )
-        whole = " ".join(c.words for c in sentence)
-        aside = False
+        whole = _told(sentence)
         if _FAIR_PRICE.search(whole) and _only_offered_prices(sentence, heard.asked):
-            aside = bool(_FAIR_PRICE.search(text)) or _negative(whole) or not _WISH.search(text)
+            aside = aside or bool(_FAIR_PRICE.search(text)) or _negative(whole) or not _WISH.search(text)
             text, whole = (_FAIR_PRICE.sub(" ", words) for words in (text, whole))
         if _BEFORE_HER_DAY.search(whole) and not _ASKS_A_FAVOUR.search(whole):
             aside = True
@@ -608,12 +775,101 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         if _about_another(said, heard.asked, dish, others):
             return Refusal("a pergunta era sobre outro prato", "pergunte se ela quer este prato, dizendo o nome dele")
         named = bool(_stems(whole)) and _stems(whole) <= _stems(dish)
-        chosen = _GO_AHEAD.search(whole) or _CHOOSES.search(whole) or named
+        chosen = _GO_AHEAD.search(whole) or _CHOOSES.search(whole) or named or priced
         if not _ACCEPT.search(whole) and not (offered and chosen):
             return Refusal("isso não é um aceite deste prato", fix)
         if aside or not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
             cautious = cautious or Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix, soft=True)
     return cautious
+
+
+def _fair_for_this_dish(clauses: list[_Clause], dish: str) -> list[_Clause]:
+    """ "Acho um preço justo para o bolo de pote", about the bolo de pote, reads as "acho um preço justo"."""
+
+    def short(words: str) -> str:
+        match = _FAIR_FOR.fullmatch(words)
+        if not match:
+            return words
+        opinion, _, whom = match.groups()
+        hers = whom in ("mim", "nos")
+        this = all(w in _THIS_DISH or (_stems(w) and _stems(w) <= _stems(dish)) for w in whom.split())
+        return opinion if hers or this else words
+
+    return [replace(c, words=short(c.words)) for c in clauses]
+
+
+def _without_remarks(clauses: list[_Clause]) -> list[_Clause]:
+    """What is left of her words without a remark beside them. The same clauses when a remark is all there is, or when it holds the yes back."""
+    if _NOT_JUST_A_REMARK.search(" ".join(c.words for c in clauses)):
+        return clauses
+    left = [replace(c, words=words) for c in clauses if (words := _REMARK.sub("", c.words).strip())]
+    return left or clauses
+
+
+def _takes_at_a_price(sentence: list[_Clause], asked: str, dish: str) -> bool:
+    """ "14,90" answers "por qual desses preços você quer colocar o prato no cardápio?": one of the prices shown, and nothing else said."""
+    questions = [norm(q) for q in re.findall(r"[^.!?\n]+(?=\?)", asked)]
+    if not questions or not (
+        _WHICH_PRICE.search(questions[-1]) and _TO_TAKE.search(questions[-1]) and "quer" in questions[-1].split()
+    ):
+        return False
+    named = set().union(*(prices(c.raw) for c in sentence))
+    return len(named) == 1 and named <= _offered(asked) and _only_the_price(" ".join(c.words for c in sentence), dish)
+
+
+def _only_the_price(said: str, dish: str) -> bool:
+    known = _BESIDE_A_PRICE | set(_WORDS) | _MONEY_WORDS
+    words = [w for w in _BY_ITS_PLACE.sub(" ", said).split() if w not in known and not w.isdigit()]
+    return all(_stems(w) and _stems(w) <= _stems(dish) for w in words)
+
+
+def _asked_with_the_burners(asked: str) -> bool:
+    return bool(_HOW_MANY_BURNERS.search(norm(asked)))
+
+
+def _counts_the_burners(sentence: list[_Clause], asked: str, feminine: bool = False) -> bool:
+    """ "Tenho 4" after "tem forno? quantas bocas acendem?" counts the burners. A yes to the oven comes before the number, or is "um"."""
+    if not _asked_with_the_burners(asked):
+        return False
+    if feminine and _one_tool(sentence) and not any(_EITHER_ONE.search(c.words) or _THE_OTHERS.search(c.words) for c in sentence):
+        return False
+    before = []
+    for clause in sentence:
+        if count := _A_COUNT.search(clause.words):
+            sim = re.search(r"\bsim\b", clause.words[: count.start()])
+            return not (
+                sim or any(_YES_BY_ITSELF.fullmatch(w) for w in before) or any(_THE_OVEN_ONE.search(c.words) for c in sentence)
+            )
+        before.append(clause.words)
+    return False
+
+
+def _asked_for_a_feminine_tool(asked: str) -> bool:
+    question = norm(asked)
+    return any(catalog.subject(key, key).in_question(question) for key in _FEMININE_TOOLS) and _asked_with_the_burners(asked)
+
+
+def _without_the_tool(said: list[_Clause], sentence: list[_Clause], subject: Subject, asked: str) -> list[_Clause]:
+    """ "Tenho uma sim, uso 4": the "uma" is the pan she was asked about, and only the 4 is about the burners."""
+    if not _asked_for_a_feminine_tool(asked) or any(_THE_OTHERS.search(c.words) for c in sentence):
+        return said
+    rest = [c for c in said if not _THE_TOOL_ONE.search(c.words)]
+    return rest if any(_counts(c, subject, asked, explicit=e) for c in rest for e in (True, False)) else said
+
+
+def _one_tool(sentence: list[_Clause]) -> bool:
+    return any(_THE_TOOL_ONE.search(c.words) for c in sentence)
+
+
+def _answers_the_oven(sentence: list[_Clause], asked: str) -> bool:
+    """ "Tenho um, funciona bem" after both questions is one oven, and "tenho uma" is one pan. Neither tells the burners."""
+    if _asked_for_a_feminine_tool(asked):
+        others = (_ONE.sub(" ", c.words) for c in sentence)
+        if (_one_tool(sentence) or any(_EITHER_ONE.search(c.words) for c in sentence)) and not any(map(_A_COUNT.search, others)):
+            return True
+    oven = catalog.subject("forno", "forno").in_question(norm(asked))
+    counted = any(_A_COUNT.search(c.words) for c in sentence)
+    return oven and not counted and any(_THE_OVEN_ONE.search(c.words) for c in sentence)
 
 
 def _only_offered_prices(sentence: list[_Clause], asked: str) -> bool:
@@ -709,7 +965,8 @@ def chose_price(heard: Heard, price: Decimal, dish: str = "", others: list[str] 
     said = " ".join(c.words for c in clauses)
     if _about_another(said, heard.asked, dish, others):
         return Refusal("ela falava de outro prato", "pergunte o preço deste prato, dizendo o nome dele")
-    if _LATER.search(said) or _WEIGHING.search(said) or _TWO_PRICES.search(heard.message):
+    about_it = _without_other_costs(clauses, dish)
+    if _LATER.search(about_it) or _WEIGHING.search(about_it) or _TWO_PRICES.search(heard.message):
         return Refusal("ela ainda não escolheu um preço", "mostre a conta e espere ela escolher")
     for first, last in _places(clauses, heard.quote):
         touched, _, _ = _around(clauses, first, last)
@@ -727,14 +984,39 @@ def chose_price(heard: Heard, price: Decimal, dish: str = "", others: list[str] 
     ):
         return Refusal(f"ela falou de {brl(price)}, mas não escolheu esse preço", "pergunte por quanto ela quer vender")
     if price in prices(heard.message):
+        if price in _profits(heard.asked) and _only_the_price(said, dish):
+            return Refusal(f"{brl(price)} não é um dos preços que você mostrou", "pergunte por qual dos preços ela quer vender")
         return None
     if (
         _PICK.search(norm(heard.message))
-        and not _negative(norm(heard.quote))
+        and not _negative(_told(_clauses(heard.quote)))
         and price in _picked(heard.asked, norm(heard.message))
     ):
         return None
     return Refusal(f"ela não disse {brl(price)}", "confirme o valor com ela antes de guardar")
+
+
+def _without_other_costs(clauses: list[_Clause], dish: str) -> str:
+    """Her words without a whole sentence about looking at packaging or gas later, when another sentence agrees to a price."""
+    sentences: dict[int, list[_Clause]] = {}
+    for clause in clauses:
+        sentences.setdefault(clause.sentence, []).append(clause)
+
+    def another_cost(sentence: list[_Clause]) -> bool:
+        words = " ".join(c.words for c in sentence)
+        looks = _OTHER_COST.search(words) and _LOOKS_LATER.search(words) and _NOT_NOW.search(words)
+        return bool(looks) and not sentence[0].question and not _CALM_DOWN.search(words) and set(words.split()) <= _IN_A_LOOK
+
+    kept = [s for s in sentences.values() if not another_cost(s)]
+    agreed = any(
+        any(prices(c.raw) for c in s)
+        and not s[0].question
+        and (_GO_AHEAD.search(words) or _FIRM.search(words) or _CHOOSES.search(words))
+        and _only_the_price(words, dish)  # "pode ser R$ 14,90 se a conta fechar" agrees to nothing yet
+        for s in kept
+        for words in [" ".join(c.words for c in s)]
+    )
+    return " ".join(c.words for s in (kept if agreed else sentences.values()) for c in s)
 
 
 def _sets_aside(clause: _Clause, price: Decimal) -> bool:
@@ -759,13 +1041,181 @@ def _picked(asked: str, said: str) -> set[Decimal]:
 
 def _options(asked: str) -> list[Decimal]:
     """The prices offered, in order: the first one of each table row or line that starts with a price, or the sentence that lists them."""
-    rows = [_amounts(line)[0] for line in asked.splitlines() if line.strip().startswith("|") and money_in(line)]
-    lines = rows if len(rows) > 1 else [_amounts(line)[0] for line in asked.splitlines() if _LEADING_PRICE.match(line)]
+    rows = [price for price, _ in _table(asked)]
+    lines = rows if len(rows) > 1 else [line[0] for line in _priced_lines(asked)]
     if len(lines) > 1:
         return lines
     listed = [_amounts(m[1]) for m in _SENTENCES.finditer(asked)]
     longest = max(listed, key=len, default=[])
     return longest if len(longest) > 1 else sorted(money_in(asked))
+
+
+def _offered(asked: str) -> set[Decimal]:
+    """The prices offered, without the profit, the fee and the costs told beside them."""
+    leads = _leads(asked)
+    if len(leads) > 1:
+        return {lead for lead, _ in leads}
+    offered: set[Decimal] = set()
+    for sentence in _SENTENCES.finditer(asked):
+        offered |= _offered_in(sentence[1])
+    return offered - _profits(asked)
+
+
+def _table(asked: str) -> list[tuple[Decimal, list[Decimal]]]:
+    """Each row of a table: its price and the other amounts. The header tells which column is the price, when it can."""
+    header, rows = _grid(asked)
+    named = next((i for i, cell in enumerate(header) if _PRICE_COLUMN.search(cell) and not _PROFIT_COLUMN.search(cell)), None)
+    found = []
+    for row in rows:
+        cells = [(i, amount) for i, cell in enumerate(row) for amount in _amounts(cell)]
+        if not cells:
+            continue
+        likely = [c for c in cells if c[0] == named] or [
+            c for c in cells if c[0] >= len(header) or not _PROFIT_COLUMN.search(header[c[0]])
+        ]
+        lead = (likely or cells)[0]
+        found.append((lead[1], [amount for i, amount in cells if (i, amount) != lead]))
+    return found
+
+
+def _grid(asked: str) -> tuple[list[str], list[list[str]]]:
+    """The header and the rows of a table. With "Lucro" at the start of a row the prices run sideways, so it is turned."""
+    rows = [line.strip().strip("|").split("|") for line in asked.splitlines() if line.strip().startswith("|")]
+    header = [norm(cell) for cell in rows[0]] if rows and not money_in(" ".join(rows[0])) else []
+    labels = [norm(row[0]) for row in rows if money_in(" ".join(row[1:])) and not money_in(row[0])]
+    in_the_header = any(_PRICE_COLUMN.search(cell) or _names_the_profit(cell) for cell in header)
+    if any(_names_the_profit(label) for label in labels) and not in_the_header:
+        width = max(len(row) for row in rows)
+        rows = [[row[i] if i < len(row) else "" for row in rows] for i in range(width)]
+        header = [norm(cell) for cell in rows[0]]
+    return header, rows
+
+
+def _names_the_profit(cell: str) -> bool:
+    """ "Lucro" and "Você recebe", and not the option called "Mais lucro"."""
+    return bool(_PROFIT_COLUMN.search(cell)) and not _COMPARED.search(cell)
+
+
+def _in_profit_columns(asked: str) -> set[Decimal]:
+    header, rows = _grid(asked)
+    columns = [i for i, cell in enumerate(header) if _PROFIT_COLUMN.search(cell) and not _PRICE_COLUMN.search(cell)]
+    return {amount for row in rows for i in columns if i < len(row) for amount in _amounts(row[i])}
+
+
+def _leads(asked: str) -> list[tuple[Decimal, list[Decimal]]]:
+    """The rows of a table, or the lines that start with a price: that price and the other amounts beside it."""
+    rows = _table(asked)
+    if len(rows) > 1:
+        return rows
+    return [(line[0], line[1:]) for line in _priced_lines(asked)]
+
+
+def _priced_lines(asked: str) -> list[list[Decimal]]:
+    """The amounts of each line that starts with a price. "R$ ____", a blank for her to fill, has none."""
+    return [amounts for line in asked.splitlines() if _LEADING_PRICE.match(line) and (amounts := _amounts(line))]
+
+
+def _amounts_in(found: list[re.Match]) -> set[Decimal]:
+    return set().union(*(money_in(m[0]) for m in found))
+
+
+def _profits(asked: str) -> set[Decimal]:
+    """The amounts told as profit, fee or cost. An amount that nothing marks is left out, so a clear price of hers is never lost."""
+    leads = _leads(asked)
+    prices_told = {lead for lead, _ in leads if len(leads) > 1}
+    named = {amount for m in _CALLED_THE_PRICE.finditer(asked) for amount in money_in(m[1])}
+    told = {other for lead, others in leads for other in others if len(leads) > 1 and other < lead}
+    told |= _in_profit_columns(asked)
+    for sentence in _SENTENCES.finditer(asked):
+        text = sentence[1]
+        if text.strip().startswith("|"):
+            continue
+        found = list(_AN_AMOUNT.finditer(text))
+        sold: list[Decimal] = []  # the prices so far in the sentence
+        previous, end = False, 0
+        for i, amount in enumerate(found):
+            before, value = norm(text[end : amount.start()]), min(money_in(amount[0]), default=Decimal(0))
+            following = norm(text[amount.end() : found[i + 1].start()]) if i + 1 < len(found) else ""
+            marked = bool(_IS_PROFIT.search(before)) and not _SELLS_FOR.search(before)
+            priced = any(value < price for price in named - _amounts_in(found))
+            marked = marked and not _is_her_price(text[end : amount.start()], text[amount.end() :], bool(sold), priced)
+            marked = marked or _told_as_profit(text[amount.end() :]) and not _SUGGESTS.search(before)
+            marked = marked or bool(_GIVES.search(before)) and any(value < price for price in sold)
+            opened = norm(text[: found[0].start()]).endswith("com")
+            marked = marked or opened and bool(_LEAVES_HER.fullmatch(before)) and any(value < price for price in sold)
+            pointed = (
+                i == 1 and _POINTS_TO.fullmatch(text[end : amount.start()]) and (len(leads) > 1 or ">" in text or "→" in text)
+            )
+            lowered = bool(_LOWERED.search(norm(text[: found[0].start()])))
+            both = _ON_WHICH_OCCASION.match(text[amount.end() :]) and any(value > price / 2 for price in sold)
+            pointed = pointed and not lowered and not both
+            marked = marked or bool(pointed) and all(value < price for price in sold)
+            earns = _IS_PROFIT.search(following) or _GIVES.search(
+                following
+            )  # "… e R$ 14,90 lucra R$ 4,11": the price of the next pair
+            listed = (
+                previous and not earns and before in ("", "ou", "e") and all(value < price for price in sold)
+            )  # "lucra 4,11, 6,81 ou 9,51"
+            # "Com R$ 17,90, R$ 6,81": the price and, beside it, the profit
+            beside = i == 1 and len(found) == 2 and not before and all(value < price for price in sold)
+            beside = beside and opened
+            previous, end = marked or listed or beside, amount.end()
+            told.add(value) if previous else sold.append(value)
+        prices_told |= set(sold)
+    return told - prices_told
+
+
+def _is_her_price(before: str, rest: str, sold: bool, priced: bool = False) -> bool:
+    """What the client pays, in words that could be a cost: "já com a taxa, R$ 14,90", "a marmita custa R$ 14,90 para o cliente".
+
+    ``before`` and ``rest`` are the text around the amount, and ``sold`` says that a price came before it in the sentence.
+    ``priced`` says that a higher amount is called the price in another place, so this one may be a cost.
+    """
+    words = norm(before)
+    fee = None if sold else _FEE_INSIDE.search(words)
+    if fee and not (priced and _WITH_A_COST.search(fee[0])):
+        return True
+    if _MORE_OR_LESS_PROFIT.search(words) and before.rstrip().endswith(",") and _WHAT_IT_LEAVES.match(rest):
+        return True
+    if not _COSTS.search(words):
+        return False
+    after = re.sub(rf"^(?:\s*(?:,|ou\b|e\b)?\s*(?:{_AN_AMOUNT.pattern}))*", "", rest)
+    clause = re.split(r"\b(?:e|mas)\b", words)[-1]
+    near = f"{clause} {norm(_NEW_CLAUSE.split(after)[0])}"
+    if _FOR_THE_BUYER.search(near):
+        near = _A_PORTION.sub(" ", near)  # "para o cliente, a porção custaria R$ 14,90"
+    if _HER_COST.search(near):
+        return False
+    return bool(_WHO_BUYS.search(near)) or bool(_WOULD_COST.search(words)) and not priced and not _HER_COST.search(norm(rest))
+
+
+def _told_as_profit(rest: str) -> bool:
+    """ "R$ 4,11 de lucro", "R$ 4,11 para o seu bolso"; "R$ 14,90 dá lucro de…" is the price."""
+    return bool(_OF_PROFIT.match(norm(rest))) and not _IT_GIVES.match(rest)
+
+
+def _offered_in(sentence: str) -> set[Decimal]:
+    """ "Com R$ 14,90 você lucra R$ 4,11" and "Com R$ 17,90, R$ 6,81" offer one price each; "R$ 14,90, R$ 17,90 ou R$ 20,90" offers three."""
+    found = list(_AN_AMOUNT.finditer(sentence))
+    runs: list[list[re.Match]] = []
+    for amount in found:
+        gap = norm(sentence[runs[-1][-1].end() : amount.start()]) if runs else "start"
+        if gap in ("", "ou", "e"):
+            runs[-1].append(amount)
+        else:
+            runs.append([amount])
+    offered, start = set(), 0
+    for run in runs:
+        before, after = norm(sentence[start : run[0].start()]), norm(sentence[run[-1].end() :])
+        opens, start = start, run[-1].end()
+        hers = _SELLS_FOR.search(before) or _is_her_price(
+            sentence[opens : run[0].start()], sentence[run[-1].end() :], bool(offered)
+        )
+        if _NOT_THE_PRICE.search(before) and not hers or _OF_PROFIT.match(after):
+            continue
+        beside = len(run) == 2 and not norm(sentence[run[0].end() : run[1].start()])  # the price and, beside it, the profit
+        offered |= set().union(*(money_in(m[0]) for m in (run[:1] if beside else run)))
+    return offered
 
 
 def _amounts(text: str) -> list[Decimal]:
@@ -787,7 +1237,11 @@ def said_price(heard: Heard, price: Decimal) -> Refusal | None:
     """The price is in her message, or in the question she has just answered with a yes."""
     if price in prices(heard.message):
         return _not_todays(heard.message, price)
-    if price in money_in(heard.asked) and _YES.search(norm(plain_speech(heard.quote))) and not _negative(norm(heard.quote)):
+    if (
+        price in money_in(heard.asked)
+        and _YES.search(norm(plain_speech(heard.quote)))
+        and not _negative(_told(_clauses(heard.quote)))
+    ):
         return None
     return Refusal(f"ela não disse {brl(price)}", "use o preço que ela falou, ou pergunte de novo")
 
@@ -856,6 +1310,7 @@ def numbers(text: str) -> set[Decimal]:
 
 def prices(text: str) -> set[Decimal]:
     """Numbers of the text, read also as reais and cents: ``cinco e noventa e nove`` is 5.99, and not 5.90."""
+    text = cents_joined(text)
     found = numbers(text)
     words = join_numbers([w for w in norm(text).split() if w not in ("reais", "real")])
     for (reais, joint), cents in zip(pairwise(words), words[2:], strict=False):
@@ -898,7 +1353,7 @@ def _affirmed(
     again = f"pergunte direto sobre {subject.label} e guarde a resposta"
     if _only_asks(touched, sentence):
         return Refusal("isso é uma pergunta dela, não uma resposta", again)
-    said = " ".join([*_governing(clauses, first), *(c.words for c in touched)])
+    said = " ".join([*_governing(clauses, first), _told(touched)])
     if subject.key == "gas" and _asks_beyond_today(subject, question):
         rest = [words for c in sentence if (words := _NO_SWAP.sub(" ", c.words).strip())]
         if rest and all(_CLEARLY_HAS_GAS.fullmatch(words) for words in rest):
@@ -1132,10 +1587,20 @@ def _limit(
     """A limit may be rounded down, never above the smallest number she gave for this subject."""
     again = "pergunte o número e guarde o que ela responder"
     asked = _asked_for_limit(heard.asked, subject)
+    if (
+        subject.key == "bocas"
+        and len(sentence) == 2
+        and _only_asks_something_else(heard, sentence[-1].sentence)
+        and _ALL_AT_ONCE.fullmatch(sentence[0].words)
+        and _THE_DISH_FITS.fullmatch(sentence[1].words)
+    ):
+        sentence = sentence[:1]
+        touched = [c for c in touched if c in sentence]
     broken = [c for c in sentence if _broken(c.words) and not _WORKING.search(c.words)]
     said = [c for c in sentence if not _negative(c.words) and c not in broken]
     numbered = [c for c in said if _counts(c, subject, heard.asked, explicit=True)]
     doubtful = [*(numbered or touched), *(c for c in sentence if not catalog.mentioned(c.words))]
+    doubtful = [c for c in doubtful if not _DOUBTS_THE_COOKING.fullmatch(c.words)]
     if any(_UNSURE.search(c.words.replace("mais ou menos", "")) or _NOT_ALL.search(c.words) for c in doubtful):
         return Refusal("ela não deu certeza", again)
     found = [f for c in numbered for f in _counts(c, subject, heard.asked, explicit=True) if _is_hers(f, c, heard, asked)]
@@ -1146,11 +1611,17 @@ def _limit(
             for f in figures(c.raw)
             if f.before[-1:] == ("so",) and _is_bare(f) and f.value < 10
         ]
+    if subject.key == "bocas" and _WHOLE_STOVE.fullmatch(" ".join(c.words for c in sentence)):
+        found = [f for f in found if f.value == max(g.value for g in found)]
     if numbered and not found:
         return Refusal(f"esse número é do que a receita usa, não de {subject.label} que ela tem", again)
     values = [f.value for f in found]
     if found and subject.key == "bocas":
+        all_work = any(_ALL_WORK.search(c.words) for c in sentence) and not any(_THE_OTHERS.search(c.words) for c in sentence)
+        said = [c for c in said if not (all_work and _FOR_ONE_DISH.fullmatch(c.words))]
         values += [f.value for c in said if _WORKING.search(c.words) for f in _counts(c, subject, heard.asked, explicit=False)]
+    if subject.key == "bocas":
+        said = _without_the_tool(said, sentence, subject, heard.asked)
     for group in (touched, sentence):
         values = values or [
             f.value
@@ -1163,6 +1634,12 @@ def _limit(
     if value is not None and value <= highest:
         return None
     return Refusal(f"não encontrei esse número para {subject.label} no que ela disse", again)
+
+
+def _only_asks_something_else(heard: Heard, last: int) -> bool:
+    """Nothing she said later can take the number back: "Mas só uso 2 por vez", "As outras duas não acendem"."""
+    rest = [c for c in _clauses(heard.message) if c.sentence > last]
+    return not heard.later and all(c.question and not _MAY_TAKE_IT_BACK.search(c.words) for c in rest)
 
 
 def _asked_for_limit(asked: str, subject: Subject) -> bool:
@@ -1216,7 +1693,8 @@ def _counts(clause: _Clause, subject: Subject, asked: str, explicit: bool) -> li
     if subject.key == "bocas":
         if explicit:
             return [f for f in found if f.unit.startswith(("boca", "queimador"))]
-        return [f for f in found if _is_bare(f) and f.value <= 10]
+        lights = _THAT_LIGHTS.search(clause.words)  # "tenho 4 que acendem"
+        return [f for f in found if (_is_bare(f) or (f.unit == "que" and lights)) and f.value <= 10]
     found = [f for f in found if not _is_clock(f, clause)]
     if explicit:
         return [replace(f, value=_in_minutes(f)) for f in found if _is_time(f.unit)]
@@ -1243,6 +1721,8 @@ def _out_of_order(sentence: list[_Clause], after: list[_Clause], subject: Subjec
     if joined := next((m for c in sentence if (m := _JOINED_FAULT.search(c.words))), None):
         return next((f.value for f in figures(joined[1])), Decimal(1))
     for c in [*sentence, *after]:
+        if _DOUBTS_THE_COOKING.fullmatch(c.words):
+            continue
         told = [f for f in figures(c.raw) if not _is_time(f.unit)]
         working = _WORKING.search(c.words) and all(_is_bare(f) or f.unit.startswith("boca") for f in told)  # "mas só uso 3"
         fine = working or (not told and _YES.search(c.words) and not _negative(c.words))
@@ -1269,7 +1749,10 @@ def _told_apart(clause: _Clause, sentence: list[_Clause]) -> bool:
     if not _ONE_OF_THEM.search(clause.words) or _is_time(next((f.unit for f in figures(clause.raw)), "")):
         return False
     parts = sum(f.value for f in figures(clause.raw))
-    return parts not in [f.value for c in sentence if c != clause for f in figures(c.raw)]
+    others = [f.value for c in sentence if c != clause for f in figures(c.raw)]
+    if not others and _A_COUNT.fullmatch(clause.words):  # "tenho, 4" is the number itself, and "queimaram, 2" is not
+        return not all(_YES_BY_ITSELF.fullmatch(c.words) for c in sentence if c != clause)
+    return parts not in others
 
 
 def _is_bare(figure: Figure) -> bool:
@@ -1376,6 +1859,12 @@ def _lowered_later(heard: Heard, subject: Subject, value: int) -> str:
             if not clause.question and any(f.value < value for f in told):
                 return clause.raw.strip()
     return ""
+
+
+def _told(clauses: list[_Clause]) -> str:
+    """The clauses in one text. "Não é problema" at the end of a clause becomes "sem problema", as the end is lost in the join."""
+    words = (_NO_PROBLEM.sub("sem problema", c.words) for c in clauses)
+    return " ".join(_NONE_OF.sub(", ", w) for w in words)
 
 
 def _negative(words: str) -> bool:

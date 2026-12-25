@@ -1,0 +1,102 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela cozinhou, e o prato rendeu menos
+O que ela viu na panela vale mais que a receita. Conta certa: 20,90 de ingredientes. Para 6
+porções, 3,48 cada, e o mínimo é 3,87. Se rendeu 4, são 5,23 cada, e o mínimo sobe para 5,81. O
+preço de R$ 5,00 que dava lucro passa a dar prejuízo.
+conversa gravada: 15-cozinhou-e-voltou, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg
+  de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora
+  60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, escondidinho de frango! Você já tem quase tudo em casa, só falta comprar 1 item.
+
+  Antes, umas perguntinhas sobre a sua cozinha e eu te passo a lista, para você não gastar à
+  toa.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  O fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e
+  cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50.
+  ⚙ kitchen_confirm, purchase_quote, dish_check
+Consultora
+  Perfeito, a sua cozinha dá conta tranquilo.
+
+  O frango, a batata e a manteiga você já tem. Só falta o creme de leite de 200 g, que custa
+  R$ 4,50. Dos seus R$ 80,00 ainda sobram R$ 75,50.
+
+  As 6 porções custam R$ 20,90 de ingredientes, ou seja, R$ 3,49 cada uma.
+
+  Você quer colocar o escondidinho de frango no cardápio?
+
+Dona Maria
+  Quero sim! Quero colocar o escondidinho de frango no cardápio, e o preço que eu quero cobrar
+  é R$ 5,00 por porção.
+  ⚙ dish_decide, price_choose, price_scenarios
+Consultora
+  Pronto, o escondidinho de frango está no cardápio a R$ 5,00. A sua compra é só o creme de
+  leite.
+
+  De onde vem o custo:
+  Peito de frango: 600 g x R$ 14,00 o quilo = R$ 8,40
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Creme de leite: 200 g x R$ 22,50 o quilo = R$ 4,50
+  Manteiga: R$ 2,00
+  Total: R$ 20,90 ÷ 6 porções = R$ 3,49 por porção
+
+  O aplicativo fica com 10% do preço. Abaixo de R$ 3,88 você paga para trabalhar.
+
+  Para comparar:
+  R$ 5,00: você lucra R$ 1,01 por porção
+  R$ 8,90: você lucra R$ 4,52
+  R$ 10,90: você lucra R$ 6,32
+
+  De R$ 5,00 você recebe R$ 4,50. Tirando os R$ 3,49 dos ingredientes, sobram R$ 1,01. Esse
+  lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Se quiser, você pode mudar o preço quando quiser.
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Fiz o escondidinho ontem. Rendeu só 4 porções e levou uma hora e meia.
+  ⚙ menu_summary, dish_check, dish_feedback, price_scenarios
+  ✗ dish_check recusou: não conheço o prato “d1”
+Consultora
+  Que bom que você fez! Anotei: 4 porções e uma hora e meia.
+
+  Com 4 porções, cada prato agora custa R$ 5,23 de ingredientes. Com os R$ 5,00 de hoje você
+  perde dinheiro. Abaixo de R$ 5,82 você paga para trabalhar.
+
+  Três preços novos, por porção:
+  R$ 13,90: você recebe R$ 12,51 e lucra R$ 7,28
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,08
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,78
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços você quer cobrar?
+
+Dona Maria
+  Nossa, eu não sabia que estava perdendo dinheiro com R$ 5,00! Então vou de R$ 15,90. Acho um
+  preço justo pra porção de escondidinho. Pode colocar esse valor pra mim?
+  ⚙ price_choose
+Consultora
+  Pronto! O escondidinho agora custa R$ 15,90 a porção. Você recebe R$ 14,31 e lucra R$ 9,08
+  em cada uma.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Se quiser, eu calculo quanto sobra depois desses gastos. Para isso, me diga o preço e a
+  quantidade que estão no pacote das suas embalagens de marmita.
+
+resultado da avaliação: passou em 13 de 13 checagens
+

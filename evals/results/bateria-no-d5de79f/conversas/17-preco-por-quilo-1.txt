@@ -1,0 +1,111 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela dá o preço do quilo, e os pacotes têm tamanhos diferentes
+Veio de uma conversa real: "100 reais o kg, tem pacotes diversos de 150 a 300g" virou um pacote
+de 1 kg, passou do orçamento, e o agente perguntou o preço de novo. A despensa tem 200 g de
+parmesão e a receita leva 350 g, então faltam 150 g: 0,15 x 100,00 = 15,00. Espaguete 500 g x
+14,00/kg = 7,00. Ovos 4 x 0,80 = 3,20. Parmesão de casa 200 g x 42,90/kg = 8,58. Bacon 200 g x
+23,90/kg = 4,78. Total 38,56 para 5 porções = 7,712.
+conversa gravada: 17-preco-por-quilo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender espaguete à carbonara. A receita é minha: 500 g de espaguete, 4 ovos, 350 g de
+  queijo parmesão ralado e 200 g de bacon. Dá 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que delícia, carbonara! Quase tudo você já tem em casa. Só falta comprar 1 item.
+
+  Umas perguntinhas da sua cozinha e eu te passo a lista, para você não gastar à toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Tenho 4 bocas do fogão e posso cozinhar 2 horas de cada vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas dão folga para essa receita.
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+  Sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás está cheio e a energia aguenta. Tem espaço na geladeira para as 5 porções também.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Tudo certo na cozinha: dá para fazer a carbonara.
+
+  Você já tem em casa o espaguete, os ovos, o bacon e 200 g de parmesão. Para a receita faltam
+  150 g de parmesão ralado.
+
+  Qual é o preço e o tamanho que estão na etiqueta do parmesão ralado no mercado onde você
+  compra?
+
+Dona Maria
+  100 reais o kg, tem pacotes diversos de 150 a 300g. Eu compro o de 150g mesmo, que é o que
+  falta.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Anotei: R$ 100,00 o quilo. O pacote de 150 g sai por R$ 15,00.
+
+  Os ingredientes da receita toda custam R$ 38,56, ou seja, R$ 7,72 por porção. Comprando o
+  parmesão, sobram R$ 65,00 dos seus R$ 80,00.
+
+  Você quer colocar o espaguete à carbonara no cardápio?
+
+Dona Maria
+  Quero sim, moça! Coloca o espaguete à carbonara no cardápio. Mas quanto eu cobro por porção?
+  Me diz qual preço você acha bom, que eu não entendo muito dessas contas.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a carbonara está no cardápio! Para comprar: 1 pacote de 150 g de parmesão ralado.
+
+  Quanto custa a receita:
+  Queijo parmesão ralado: 350 g x R$ 67,37 o quilo = R$ 23,58
+  Espaguete: 500 g x R$ 13,99 o quilo = R$ 7,00
+  Bacon: 200 g x R$ 23,90 o quilo = R$ 4,78
+  Ovos: R$ 3,20
+  Total: R$ 38,56 ÷ 5 porções = R$ 7,72 por porção
+
+  O aplicativo fica com 10% do preço. Abaixo de R$ 8,58 você paga para trabalhar.
+
+  R$ 19,90: você lucra R$ 10,19 por porção
+  R$ 23,90: você lucra R$ 13,79 por porção
+  R$ 27,90: você lucra R$ 17,39 por porção
+
+  Eu iria de R$ 23,90: sobra uma boa folga para a embalagem e o gás. De R$ 23,90 você recebe
+  R$ 21,51. Tirando os R$ 7,72 dos ingredientes, sobram R$ 13,79. Esse lucro ainda não paga
+  gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Ah, então vou de R$ 23,90 mesmo, moça. Esse eu entendi. Mas o parmesão de 150 g eu compro
+  hoje, então pode deixar anotado.
+  ⚙ price_choose
+Consultora
+  Fechado! A carbonara fica a R$ 23,90 a porção, e você lucra R$ 13,79 em cada uma. Esse lucro
+  ainda não paga gás, embalagem nem o seu trabalho.
+
+  O parmesão de 150 g está anotado na lista, por R$ 15,00. Dos seus R$ 80,00, sobram R$ 65,00.
+  Quando você comprar, me avisa, que eu marco como comprado.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Não precisa, moça, obrigada. Já entendi o preço. Eu compro o parmesão hoje e depois te aviso
+  quando tiver comprado.
+  ⚙ memory
+Consultora
+  Combinado! Quando comprar o parmesão, me avisa.
+
+  Você ainda tem R$ 65,00 para compras e bastante coisa em casa: frango, carne moída, feijão,
+  batata e mais bacon e ovos.
+
+  Quer montar outro prato para o cardápio?
+
+resultado da avaliação: passou em 17 de 17 checagens
+

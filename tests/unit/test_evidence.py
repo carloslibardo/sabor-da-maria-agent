@@ -58,6 +58,20 @@ def test_amounts_come_from_tools_and_from_her(evidence):
     assert Decimal("24.90") in evidence.amounts("s1")
 
 
+@pytest.mark.parametrize(
+    "reply, unknown",
+    [
+        ("Dos R$ 80,00 sobram R$ 65,00 e 10 centavos.", []),
+        ("Dos R$ 80,00 sobram 65,00 reais e 10 centavos.", []),
+        ("Dos R$ 80,00 sobram R$ 65,00.", ["65.00"]),
+        ("Dos R$ 80,00 sobram R$ 65,00 e 20 centavos.", ["65.20"]),
+        ("Dos R$ 80,00 sobram R$ 66,00 e 10 centavos.", ["66.10"]),
+    ],
+)
+def test_cents_told_apart_are_part_of_the_amount(reply, unknown):
+    assert unknown_amounts(reply, {Decimal("80.00"), Decimal("65.10")}) == [Decimal(v) for v in unknown]
+
+
 def test_unknown_amounts():
     known = {Decimal("5.13"), Decimal("24.90")}
     assert unknown_amounts("Custa R$ 5,13 e vende a R$ 24,90", known) == []

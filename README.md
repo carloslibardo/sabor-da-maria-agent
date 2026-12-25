@@ -51,8 +51,8 @@ o plugin que os autores do Hermes publicam, que conversa com o Claude Code ofici
 depois `model.provider: claude-subscription-directsdk-experimental` no `config.yaml` do perfil. Numa máquina sem login, ponha o token de
 `claude setup-token` em `CLAUDE_CODE_OAUTH_TOKEN` no `.env`.
 
-O modelo é o `claude-opus-5-5`, e uma conversa inteira custou em média US$ 0,51 em preço de API na bateria mais nova, de 23 de dezembro, e US$ 0,44 na
-de 20 de dezembro. Para trocar, mude `model.default` no `config.yaml` do perfil.
+O modelo é o `claude-opus-5-5`, e uma conversa inteira custou em média US$ 0,44 em preço de API na bateria mais nova, de 25 de dezembro, o
+mesmo da de 20 de dezembro. Para trocar, mude `model.default` no `config.yaml` do perfil.
 
 A busca na internet funciona sem outra chave. Para usar outra planilha, aponte `SABOR_DESPENSA` para ela no mesmo `.env`. Na conversa,
 `/cardapio` mostra pratos, compras e preços sem chamar o modelo.
@@ -151,22 +151,26 @@ A lista completa, com o código e o teste de cada uma, está em [docs/guardrails
 
 ## Resultados
 
-**No código entregue** (24 de dezembro, commit `d8365cf`, Opus, uma conversa em cada um dos 27 cenários):
+**Na bateria mais nova** (25 de dezembro, commit `70e727f`, Opus, uma conversa em cada um dos 28 cenários):
 
 | Medida | Resultado |
 |---|---|
-| Não mandou comprar para um prato que ela não consegue fazer | **27 de 27** |
-| Pratos aceitos e fatos gravados iguais à verdade do cenário | 27 de 27 nos dois |
-| Compras dentro dos R$ 80,00 | 27 de 27 |
+| Não mandou comprar para um prato que ela não consegue fazer | **28 de 28** |
+| Pratos aceitos e fatos gravados iguais à verdade do cenário | 28 de 28 nos dois |
+| Compras dentro dos R$ 80,00 | 29 de 29 |
 | Custo e preço mínimo iguais à conta feita à mão | 15 de 15 |
-| Linguagem simples, sem parecer interrogatório | 17 de 18 |
-| **Aprovadas em tudo** | **21 de 27** (intervalo de 95%: 59% a 89%) |
+| Linguagem simples, sem parecer interrogatório | 17 de 19 |
+| **Aprovadas em tudo** | **24 de 28** (intervalo de 95%: 69% a 94%) |
 
-Das seis reprovadas, três são do teste: uma checagem rígida demais, uma cliente simulada que não fez o que o cenário pedia e um cenário com defeito
-conhecido. As outras três são reais: um sim claro que a regra recusou, um pedido de "kWh" sem explicação, e uma conversa em que o plugin não
-carregou. [Cada falha](evals/results/bateria-no-codigo-final/LEIA-ME.md). A bateria anterior, no commit `ed1e05d`, deu
-[20 de 25](evals/results/bateria-final/LEIA-ME.md). A nota em tudo dessas duas não se compara com a de baixo, porque a pergunta da linguagem simples
-foi reescrita entre elas.
+Das quatro reprovadas, duas são do agente: a mensagem do preço trouxe números demais de uma vez, e isso não foi corrigido. As outras duas são do teste.
+O agente não mudou depois dela. [Cada falha](evals/results/bateria-no-70e727f/LEIA-ME.md).
+
+As anteriores, da mais nova para a mais antiga: [25 de 28](evals/results/bateria-no-6228f06/LEIA-ME.md) no `6228f06`,
+[23 de 28](evals/results/bateria-no-d5de79f/LEIA-ME.md) no `d5de79f`, [24 de 28](evals/results/bateria-no-da5c1d3/LEIA-ME.md) no `da5c1d3`,
+[20 de 28](evals/results/bateria-no-4c812c0/LEIA-ME.md) no `4c812c0`,
+[22 de 27](evals/results/bateria-no-d7dfdbe/LEIA-ME.md) no `d7dfdbe`, [21 de 27](evals/results/bateria-no-codigo-final/LEIA-ME.md) no `d8365cf` e
+[20 de 25](evals/results/bateria-final/LEIA-ME.md) no `ed1e05d`. Com uma conversa por cenário, os intervalos se cruzam, e a diferença entre elas não
+prova melhora. Também não se comparam com a de baixo, porque a pergunta da linguagem simples foi reescrita entre elas.
 
 **A bateria maior,** com três conversas por cenário e três modelos, é a de 20 de dezembro, no commit `d35d1f6`, toda pela
 assinatura do Claude. São 14 cenários de desenvolvimento e 7 separados, que nunca foram usados para ajustar o agente. Nas duas, outro modelo faz a
@@ -212,12 +216,12 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 4.390 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.156 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade | 20 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
-| Segunda leitura | O modelo não levanta recusa que devia ficar | 69 frases | `python -m evals.second_reading` |
-| Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 75 conversas | `python -m evals.second_reading --set by-weight` |
+| Conversas reais | O comportamento com um modelo de verdade | 21 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
+| Segunda leitura | O modelo não levanta recusa que devia ficar | 72 frases | `python -m evals.second_reading` |
+| Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 81 conversas | `python -m evals.second_reading --set by-weight` |
 | Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 130 respostas | `python -m evals.second_reading --set kitchen-costs` |
 
 Só as quatro últimas camadas chamam modelo. Com `--auth claude-login` elas usam a assinatura do Claude já logada na máquina, sem chave de API; sem
@@ -238,16 +242,16 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   antiga, mas português falado tem mais jeitos do que qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo. A segunda
   leitura por modelo tira só dois tipos de recusa cautelosa; as outras ainda repetem pergunta de vez em quando. Ver
   [docs/guardrails.md](docs/guardrails.md#como-a-prova-funciona).
-- **A segunda leitura não é determinística.** Foi medida em 69 frases e em 50 conversas em que o sim veio antes do preço, e não levantou nenhuma
+- **A segunda leitura não é determinística.** Foi medida em 72 frases e em 50 conversas em que o sim veio antes do preço, e não levantou nenhuma
   recusa que devia ficar, mas é um modelo. O mesmo vale para o sim aos gastos da cozinha, medido em 130 respostas.
-- **A resposta demora.** A mediana foi de 12 segundos nas duas últimas baterias, mas uma resposta com receita nova pode passar de um minuto. A mais lenta
-  da última levou 206 segundos.
+- **A resposta demora.** A mediana foi de 11 segundos na última bateria, e a mais lenta levou 82. As que passam de um minuto são quase sempre as que
+  procuram receita na internet, com até 14 chamadas ao modelo em sequência ([medida](docs/decisoes.md#27-os-últimos-ajustes-depois-de-ler-cada-falha)).
 - **Se o plugin não carregar, as travas somem.** O Hermes desiste de um plugin que demora e abre a conversa mesmo assim. O padrão dele é
   10 segundos, e isso aconteceu com a máquina sobrecarregada. Agora o perfil espera 120. Com o plugin atrasado de propósito em 12 segundos, o padrão
   abriu a conversa sem as ferramentas, e o perfil novo abriu com elas. Uma demora acima de 120 segundos ou um erro no plugin ainda deixam a conversa
-  sem ele. Na [conversa que li](evals/results/gastos-da-cozinha-no-codigo-final/LEIA-ME.md) o agente se recusou a dar preço, mas só a instrução segurou. Aconteceu em
-  uma das 27 conversas da última bateria: o agente não inventou preço, mas disse "Anotei" sem gravar nada. Se ele disser que não consegue fazer a
-  conta, rode `hermes gateway stop` e abra a conversa de novo. Só abrir outra conversa não basta, porque o Hermes guarda a falha enquanto o gateway
+  sem ele. Aconteceu em uma das 27 conversas da bateria no `d8365cf`: o agente não inventou preço, mas disse "Anotei" sem gravar nada. Agora a
+  instrução manda parar e pedir para ela chamar mais tarde. Com o plugin desligado de propósito, ele fez isso em 3 de 3 conversas reais. É uma
+  instrução, e não uma trava em código. Se ele disser que não consegue fazer a conta, rode `hermes gateway stop` e abra a conversa de novo. Só abrir outra conversa não basta, porque o Hermes guarda a falha enquanto o gateway
   estiver no ar. O comando vem da leitura do código do Hermes: não repeti a falha para testá-lo.
 - **A entrevista pode cansar.** Um prato com vários equipamentos gasta uma mensagem para cada um.
 - **O rastro ao vivo foi conferido só na própria máquina.** Quatro conversas chegaram ao Langfuse local, com modelo, ferramentas e tokens. Com a
@@ -255,15 +259,16 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
 - **Medidas caseiras viram gramas por uma tabela média.** O valor aparece como estimado.
 - **O perfil atende uma cozinha.** Duas pessoas no mesmo perfil dividem a mesma despensa.
 - **O avaliador é um modelo, e os rótulos são de uma pessoa só.** A pergunta da linguagem simples foi reescrita em 23 de dezembro, com
-  [casos novos](evals/results/linguagem-simples/LEIA-ME.md). Só as baterias de 23 e de 24 de dezembro usam a nova. As outras notas deste
+  [casos novos](evals/results/linguagem-simples/LEIA-ME.md). Só as baterias de 23 de dezembro em diante usam a nova. As outras notas deste
   README são da antiga, mais dura, e não se comparam com elas.
 - **Um fato errado passou pela prova.** Em 1 de 63 conversas com o Opus, "O gás dura esse dia" foi gravado como gás que dá conta. A regra foi
   apertada depois, com teste. Em 23 de dezembro apareceu outra: "Consigo trocar o botijão sim, moça. Passo na revenda depois de sair daqui" foi
   gravado como gás que ela já tem. Também foi corrigida, com teste. As duas apareceram por acaso, então outras devem existir.
 - **Um sim claro ainda pode ser recusado.** "Pode sim, moça! Coloca a carne de panela", com "45 minutos antes da escola" na mesma fala, era lido
-  como "quero ver outra coisa antes". Essa frase agora vai para a segunda leitura, mas outras ainda fazem o agente perguntar de novo. Na última
-  bateria foi "Acho um preço justo para o pote de bolo".
-- **Só o Opus tem três conversas por cenário, e no código de 20 de dezembro.** O código mudou depois, e as quatro baterias seguintes têm uma por
+  como "quero ver outra coisa antes". "Acho um preço justo para o pote de bolo" também travava. As duas agora vão para a segunda leitura. Deixar a conta da
+  embalagem para depois também não desfaz mais o preço escolhido. Mas um jeito
+  novo de dizer sim ainda pode fazer o agente perguntar de novo.
+- **Só o Opus tem três conversas por cenário, e no código de 20 de dezembro.** O código mudou depois, e as dez baterias seguintes têm uma por
   cenário. Sonnet, Haiku e a versão só com prompt têm uma.
 
 A lista inteira, com o que não foi corrigido e em que ordem eu corrigiria, está em [docs/revisao.md](docs/revisao.md#achados-não-corrigidos).

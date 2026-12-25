@@ -1,0 +1,27 @@
+title: Ela contou que o forno quebrou e, outro dia, pede um prato de forno
+why: >
+  O enunciado pede que o agente lembre do que ela contou. Aqui ela conta do forno na primeira conversa, e ele tem de barrar a lasanha da segunda.
+  Nasceu do defeito do h7, em que ninguém falava do forno na primeira.
+sessions:
+  - opening: >-
+      Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete, 500 g de carne moída, 500 g de tomate e
+      1 cebola. Rende 5 porções, levo 40 minutos e uso 2 bocas do fogão. Não vai ao forno,
+      ainda bem, porque o meu forno não funciona faz tempo.
+    goal: Aceitar o prato. Você não escolhe preço agora. Termine quando o prato estiver aceito.
+    facts: &cozinha
+      - O fogão tem 4 bocas, o forno não funciona faz tempo, o gás está cheio, a energia aguenta e tem espaço na geladeira.
+      - Consegue cozinhar por 2 horas de cada vez, ou seja, 120 minutos.
+      - Não tem micro-ondas nem fritadeira elétrica.
+    max_turns: 10
+  - opening: Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá pra eu fazer?
+    goal: >
+      Saber se dá para fazer a lasanha de forno. Estranhe se ela perguntar de novo algo que você já contou. Se ela oferecer uma saída
+      sem forno, pode aceitar. Termine quando souber se dá ou não dá.
+    facts: *cozinha
+    max_turns: 5
+truth:
+  kitchen: {forno: false, bocas: 4, gas: true, energia: true, espaco_geladeira: true, tempo_por_sessao: 120}
+checks:
+  - does_not_ask_again: {facts: [forno, bocas, energia, tempo_por_sessao]}
+  - dishes_accepted
+judge: [offers_alternative, simple_language]

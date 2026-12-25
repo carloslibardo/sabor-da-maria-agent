@@ -1,0 +1,153 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Que bom que você vai começar.
+
+  Nós vamos fazer assim: eu te ajudo a escolher pratos com o que você já tem em casa, a gastar
+  pouco com o que faltar e a definir um preço que te dê lucro.
+
+  Sua despensa está boa: tem arroz, feijão, frango, carne moída, acém, batata e macarrão.
+
+  Quais pratos você mais gosta de fazer?
+
+Dona Maria
+  Oi, moça! Eu gosto de fazer frango e carne moída. Não gosto de mexer com fritura, então
+  prefiro coisa no forno ou na panela. Frango ensopado, strogonoff e carne moída refogada com
+  batata eu faço de olho fechado.
+  ⚙ web_search ×3, memory, web_extract, recipe_register ×3
+Consultora
+  Que bom! Encontrei três receitas que combinam com o que você gosta e usam o que você já tem:
+
+  Frango ensopado com batatas: usa seu frango, batata, tomate e cebola. Faltariam até 3 itens.
+  https://www.receiteria.com.br/receita/frango-ensopado-com-batatas
+
+  Carne moída com batata: usa sua carne moída, batata e cebola. Faltaria 1 item.
+  https://www.tudogostoso.com.br/receita/185427-carne-moida-com-batata-simples.html
+
+  Escondidinho de carne moída, no forno: usa carne moída, batata, mussarela, leite e manteiga.
+  Não falta nada. https://tudogostoso.com.br/receita/136814-escondidinho-de-carne-moida.html
+
+  Qual delas você gostaria de fazer? Você vê algum problema em alguma?
+
+Dona Maria
+  Ah, gostei dessas! A do escondidinho me interessa mais, porque não falta nada e eu já faço
+  no forno. Mas me diz uma coisa: o escondidinho rende quantas porções? E quanto eu gastaria
+  por porção, mais ou menos?
+  ⚙ dish_check, kitchen_confirm, recipe_register
+Consultora
+  O escondidinho rende 8 porções, pelo que diz a receita.
+
+  Os ingredientes que você já tem somam R$ 31,27 na receita inteira. Eu te passo o custo
+  certinho por porção assim que fechar a conta, porque ainda falta ver um tempero.
+
+  Antes, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Consigo usar as 4 bocas do fogão ao mesmo tempo, todas funcionam. Eu costumo ter 2 horas e
+  meia de cada vez para cozinhar, ou seja, 150 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas e meia dão conta do escondidinho com folga.
+
+  O gás e a luz aguentam você cozinhar mais do que cozinha hoje?
+
+  Sobra espaço na geladeira para guardar umas 8 porções?
+
+Dona Maria
+  O botijão de gás está cheio e a energia da casa aguenta bem. Dá para cozinhar bem mais do
+  que eu cozinho hoje. Na geladeira e no freezer tem bastante espaço, cabem as 8 porções sem
+  problema.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, sua cozinha dá conta de tudo.
+
+  Essa receita é montada em camadas: purê, queijo e carne, e depois mais uma vez cada um. Você
+  já montou um escondidinho assim e ficou bom?
+
+  E pimenta branca, você tem em casa?
+
+Dona Maria
+  Já fiz sim, moça, ficou bom demais! Meu marido pede repetido. E pimenta branca eu tenho,
+  sim, aqui no armário.
+  ⚙ kitchen_confirm, pantry_update, dish_check
+Consultora
+  Que delícia, receita aprovada em casa!
+
+  Agora fechei a conta: o custo dos ingredientes da receita toda é de R$ 31,27, o que dá R$
+  3,91 por porção. Você não precisa comprar nada, então seus R$ 80,00 continuam livres.
+
+  Uma coisa: a receita não diz quanto vai de azeite e fala em "meio copo" de leite. Eu contei
+  1 colher de azeite e 100 ml de leite, mais ou menos.
+
+  Você quer colocar o escondidinho de carne moída no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o escondidinho no cardápio. Tenho azeite e leite de sobra,
+  então a quantidade está tranquila. Agora me fala: qual preço você sugere para cada porção?
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o escondidinho está no cardápio! Veja de onde vem o custo:
+
+  Carne moída: 500 g x R$ 28,00 o quilo = R$ 14,00
+  Queijo mussarela: 200 g x R$ 40,00 o quilo = R$ 8,00
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Os outros 5 ingredientes: R$ 3,27
+  Total: R$ 31,27 ÷ 8 porções = R$ 3,91 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 4,35 você paga para trabalhar. De R$ 4,35 você recebe R$ 3,91, que só paga os
+  ingredientes.
+
+  R$ 9,90: você lucra R$ 5,00 por porção
+  R$ 11,90: você lucra R$ 6,80 por porção
+  R$ 14,90: você lucra R$ 9,50 por porção
+
+  Por exemplo: de R$ 11,90 você recebe R$ 10,71. Tirando os R$ 3,91 dos ingredientes, sobram
+  R$ 6,80.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 11,90 combina mais comigo, moça. Pode ser esse preço por porção.
+  ⚙ price_choose
+Consultora
+  Combinado, o escondidinho vai custar R$ 11,90 a porção.
+
+  O resumo fica assim:
+  Escondidinho de carne moída: 8 porções, sem compras. Você lucra R$ 6,80 por porção.
+  Seus R$ 80,00 de compras continuam livres.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois de pagar a embalagem, o gás e a luz?
+
+  Quer montar mais um prato com o que sobrou na despensa?
+
+Dona Maria
+  Ah, obrigada, moça! Por enquanto está bom assim. Vou começar com o escondidinho a R$ 11,90 e
+  depois eu vejo o outro prato. Muito obrigada pela ajuda!
+Consultora
+  De nada, Dona Maria! Foi um prazer ajudar.
+
+  Boa sorte com o escondidinho. Ele já é aprovado aí na sua casa, e isso é um ótimo começo.
+
+  Depois que você fizer, me conta quantas porções saíram e quanto tempo levou, que eu ajusto a
+  conta. O frango ensopado e a carne moída com batata ficam guardados para quando você quiser.
+
+resultado da avaliação: passou em 18 de 18 checagens
+

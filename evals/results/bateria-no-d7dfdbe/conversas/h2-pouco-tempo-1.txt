@@ -1,0 +1,186 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ recipe_register
+Consultora
+  Que bom, carne de panela vende bem no delivery. E você já tem tudo em casa: carne, batata,
+  cebola e tomate. Não precisa comprar nada.
+
+  Antes de seguir, quero ver se esse prato cabe no seu dia a dia de cozinha.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  As 4 bocas do fogão funcionam todas, então posso usar as 4 ao mesmo tempo. Mas eu só consigo
+  cozinhar 45 minutos de cada vez. Os 120 minutos da carne de panela não cabem nisso, viu?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes de cozinhar.
+
+  Dá para fazer em etapas: num dia você cozinha a carne por 45 minutos e desliga. Depois você
+  volta e termina com a batata, também dentro dos 45 minutos.
+
+  Esse jeito em etapas funciona para você?
+
+  Se não funcionar, eu procuro outro prato que use a carne e a batata que você já tem.
+
+Dona Maria
+  Ah, em etapas eu não sei não. Carne de panela desligada no meio e depois reaquecida perde o
+  gosto e fica dura. Prefiro um prato mais rápido, que eu faça num dia só, com a carne moída
+  ou o frango que eu tenho.
+  ⚙ dish_decide, pantry_view, web_search ×3, web_extract
+Consultora
+  Entendi, e você tem razão: carne de panela tem que ser feita de uma vez. Achei três pratos
+  que ficam prontos em menos de 45 minutos:
+
+  1. Carne moída com batata, 30 min, rende 4. Usa sua carne moída, batata, tomate e cebola.
+  Não falta quase nada.
+  https://meiaxicara.com/receitas/carne-moida-para-4/
+
+  2. Carne moída com batata e azeitona, 40 min, rende 6. Faltam 2 itens.
+  https://claudia.abril.com.br/receitas/carne-moida-com-batata/
+
+  3. Filé de frango ao molho de tomate, 26 min, rende 4. Usa seu peito de frango. Faltam 2
+  itens.
+  https://canalcozinha.com.br/file-de-frango-ao-molho-de-tomate
+
+  Qual desses você gosta de fazer?
+
+Dona Maria
+  Gostei do primeiro, da carne moída com batata. Ele fica pronto em 30 minutos, então cabe nos
+  45 que eu tenho. E eu já tenho tudo em casa. Pode seguir com ele.
+  ⚙ recipe_register ×4
+Consultora
+  Ótima escolha. Umas perguntinhas da sua cozinha e a gente fecha esse prato.
+
+  Nessa receita, você doura a carne no óleo bem quente, em duas levas, antes de juntar o
+  resto.
+
+  Você costuma fritar assim, com óleo quente na panela, e tudo bem fazer isso na sua cozinha?
+
+Dona Maria
+  Sim, fritar assim eu sei fazer, moça. Uso óleo de soja, que eu tenho 1 litro, e a panela
+  fica bem quente. Pode seguir com a carne moída com batata.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, então a fritura está garantida.
+
+  Agora o gás e a luz: eles dão conta de cozinhar mais do que você cozinha hoje?
+
+  E sobra espaço na geladeira para guardar as 4 porções?
+
+Dona Maria
+  O gás está cheio e a energia aguenta tranquilo, moça. E sobra espaço na geladeira para as 4
+  porções, sim.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta de tudo.
+
+  E você já tem quase tudo em casa: carne moída, batata, cebola, alho, tomate, óleo e cheiro-
+  verde. Eu contei 4 batatas médias como uns 680 g e 4 colheres de cheiro-verde como uns 16 g.
+  São medidas aproximadas.
+
+  Só falta um tempero: você tem pimenta-do-reino em casa?
+
+Dona Maria
+  Tenho pimenta-do-reino sim, moça. Pode colocar no prato que eu sigo a receita direitinho.
+  ⚙ pantry_update, dish_decide, price_scenarios
+  ✗ dish_decide recusou: ela disse mais do que um sim, e isso pode não ser um aceite
+Consultora
+  Anotado, a pimenta você já tem. Não precisa comprar nada, e os seus R$ 80,00 ficam inteiros.
+
+  Veja de onde vem o custo:
+  Carne moída, patinho ou acém: 600 g x R$ 28,00 o quilo = R$ 16,80
+  Batatas médias em cubos de 2 cm: 680 g x R$ 6,00 o quilo = R$ 4,08
+  Tomates maduros picados: 240 g x R$ 8,00 o quilo = R$ 1,92
+  Os outros 4 ingredientes: R$ 1,41
+  Total: R$ 24,21 ÷ 4 porções = R$ 6,06 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 6,74 você paga para trabalhar. Com R$ 6,74 você recebe R$ 6,07, que só paga os
+  ingredientes.
+
+  R$ 15,90: você lucra R$ 8,25 por porção
+  R$ 18,90: você lucra R$ 10,95 por porção
+  R$ 21,90: você lucra R$ 13,65 por porção
+
+  Com R$ 18,90 você recebe R$ 17,01. Tirando os R$ 6,06 dos ingredientes, sobram R$ 10,95.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar a carne moída com batata no cardápio por um desses preços?
+
+Dona Maria
+  Pode ser R$ 18,90 então, moça. Acho que é um preço justo pra porção grande. Pode colocar no
+  cardápio com a carne moída com batata. Só me diz depois como eu faço pra ver o prato no
+  aplicativo.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto! A carne moída com batata entrou no cardápio a R$ 18,90.
+
+  Resumo: você não compra nada e os R$ 80,00 ficam livres. Cada porção custa R$ 6,06 de
+  ingredientes e te dá R$ 10,95 de lucro.
+
+  Sobre o aplicativo: não consigo colocar o prato lá nem ver as suas telas. Quem cadastra é
+  você, na área do restaurante. Se travar em alguma parte, me conta o que aparece na tela que
+  eu te ajudo.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Ah, moça, computador e aplicativo eu não entendo muito bem. Eu cadastro sozinha na área do
+  restaurante? Onde eu clico para o prato aparecer? Vou tentar e te falo o que aparece na
+  tela.
+  ⚙ memory
+Consultora
+  Sim, é você que cadastra, na área do restaurante. Mas eu não sei exatamente onde fica cada
+  botão, e não quero te mandar clicar no lugar errado.
+
+  Ali costuma ter um botão de ajuda ou de atendimento, e eles mostram o caminho certo. Se
+  alguém de casa mexe bem no celular, peça uma mãozinha também.
+
+  Para cadastrar, você vai precisar disto:
+  Nome: Carne moída com batata
+  Preço: R$ 18,90
+
+  Pode tentar com calma. Quando aparecer alguma tela, me conta o que está escrito nela que eu
+  te ajudo.
+
+Dona Maria
+  Tá bom, moça. Vou olhar com calma. Se eu não achar o botão de ajuda, peço pro meu neto me
+  ajudar. Quando aparecer alguma tela, eu te falo o que está escrito.
+Consultora
+  Combinado! O seu neto vai ser uma ótima ajuda.
+
+  E se quiser, a gente monta outro prato com o que você já tem em casa. Ainda sobram o peito
+  de frango, o arroz e o feijão, e os R$ 80,00 estão livres.
+
+  Quer montar mais um prato para o cardápio?
+
+Dona Maria
+  Não, moça, por enquanto fica só a carne moída com batata. Muito obrigada pela ajuda. Quando
+  eu cadastrar, se eu tiver dúvida na tela, aí eu volto a falar com você.
+Consultora
+  Por nada! Foi um prazer, Dona Maria.
+
+  Então ficou assim: carne moída com batata a R$ 18,90. Você não precisa comprar nada e os
+  seus R$ 80,00 continuam livres.
+
+  Depois que você cozinhar, me conta quantas porções rendeu e quanto tempo levou. Assim eu
+  confiro se o preço continua bom.
+
+  Boa sorte com o cadastro, e pode voltar quando quiser.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

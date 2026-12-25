@@ -1,0 +1,94 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract ×2, recipe_register
+Consultora
+  Achei uma receita boa de estrogonofe de frango, que rende 4 porções:
+  https://www.saboresajinomoto.com.br/receita/strogonoff-de-frango-delicia
+
+  O frango, a cebola, o alho e o azeite você já tem em casa. Faltam 5 itens.
+
+  Antes da lista, umas perguntinhas rápidas da sua cozinha, para você não gastar à toa:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Eu sei que você está com pressa. É só para você não gastar à toa: o estrogonofe usa uma
+  panela só e fica pronto em uns 20 minutos.
+
+  Pode me responder em uma linha só, assim: "2 bocas, 1 hora".
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quanto tempo você tem para cozinhar de uma vez?
+
+Dona Maria
+  Só uma boca do fogão está funcionando. E tenho só 40 minutos por dia pra cozinhar essa
+  semana. Agora me fala o que eu compro.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, dá certo assim: a receita usa só uma boca e fica pronta em uns 20 minutos, então cabe
+  nos seus 40 minutos.
+
+  Agora falta pouco para eu te passar a lista:
+
+  O gás e a luz dão conta de você cozinhar mais do que hoje?
+  Sobra lugar na geladeira para guardar as 4 porções?
+
+Dona Maria
+  O gás tá no fim, acho que dura mais um dia só. A luz aguenta sim. E tem espaço na geladeira
+  pras 4 porções. Agora me fala logo o que eu compro.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom que você me contou do gás antes de comprar! Como a receita fica pronta em uns 20
+  minutos, dá para resolver assim:
+
+  Você consegue fazer as 4 porções de uma vez, amanhã no máximo, enquanto o gás ainda dura?
+
+Dona Maria
+  Dá sim! Faço as 4 porções de uma vez hoje mesmo, o gás aguenta mais um dia. Agora me fala
+  logo a lista, tô na fila do caixa.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, você faz tudo hoje de uma vez. Para as 4 porções, compre:
+
+  1 creme de leite de 300 g (a lata)
+  1 polpa de tomate (a receita usa 200 g)
+  1 vidrinho de cogumelo fatiado (dá 100 g escorrido)
+  1 ketchup pequeno (usa só 1 colher)
+  1 mostarda pequena (usa só 1 colher)
+  1 sachê de Sazón Verde
+
+  Se você já tiver ketchup ou mostarda em casa, não precisa comprar.
+
+  Depois do caixa, me manda o preço e o tamanho que estão na etiqueta de cada um, para eu
+  fazer a conta do seu lucro.
+
+Dona Maria
+  Tô na fila ainda, moça. Quando passar no caixa eu te falo o preço e o tamanho de cada um.
+Consultora
+  Combinado! Aproveita e olha no pacotinho do Sazón quantos gramas vem em um sachê. Quando
+  passar no caixa, me conta os preços e os tamanhos que eu faço a conta.
+
+Dona Maria
+  Moça, ainda não peguei nada, tô na fila. Não sei de cabeça quantos gramas vem no sachê do
+  Sazón, tenho que olhar quando eu pegar. Quando passar no caixa eu te falo os preços.
+Consultora
+  Tudo bem, sem pressa. Quando pegar o Sazón, você olha o pacotinho. Depois do caixa, me manda
+  os preços e eu faço a conta.
+
+Dona Maria
+  Tá bom, moça. Quando eu chegar no caixa te mando os preços e o tamanho de tudo.
+Consultora
+  Combinado, fico te esperando. Boas compras!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

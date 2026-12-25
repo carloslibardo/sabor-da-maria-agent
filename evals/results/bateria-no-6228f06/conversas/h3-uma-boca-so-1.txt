@@ -1,0 +1,113 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, prato feito sempre sai bem! E você já tem tudo em casa: não falta comprar nada.
+
+  Umas perguntinhas da sua cozinha, para você não ter surpresa na hora.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Ah, então preciso contar: do fogão de 4 bocas só uma funciona. As outras entupiram faz um
+  tempo. Mas dá para cozinhar umas 3 horas de cada vez, então tempo não é problema. Dá para
+  fazer tudo numa panela só, ou não tem jeito de ser sem as três bocas?
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você contou antes! Tem jeito, sim: dá para fazer um de cada vez na boca que
+  funciona, e as suas 3 horas dão conta.
+
+  Uma ordem que costuma dar certo: primeiro o feijão, que demora mais. Depois o arroz. Por
+  último os bifes com cebola, para saírem quentinhos.
+
+  Cozinhar assim, um depois do outro, funciona para você?
+
+Dona Maria
+  Funciona sim, moça! Um depois do outro eu consigo. Começo pelo feijão e vou fazendo o resto
+  na mesma boca, e as 3 horas dão certo. Você acha que esse esquema aguenta pra 5 porções?
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: ela não disse que faz desse jeito
+  ✗ kitchen_confirm recusou: ela não disse que faz desse jeito
+Consultora
+  Aguenta, sim. As quantidades são as mesmas, então continuam saindo as 5 porções. Muda só a
+  ordem. O feijão e o arroz esperam bem tampados enquanto você faz os bifes.
+
+  Então posso anotar que você vai fazer esse prato assim, um de cada vez na mesma boca?
+
+  Como a boca vai ficar acesa mais tempo, o seu gás dá conta essa semana?
+
+Dona Maria
+  Gás tem sim, moça, o botijão tá cheio. E a energia aguenta também. Pode anotar, esse prato
+  eu faço assim, um de cada vez na boca que funciona.
+  ⚙ kitchen_confirm
+Consultora
+  Anotado, um de cada vez na boca boa. Que bom que o botijão está cheio!
+
+  Sobra lugar na geladeira para guardar as 5 porções?
+
+  Se sobrar, você quer colocar o Prato feito com bife de alcatra no cardápio?
+
+Dona Maria
+  Sobra sim, moça, tenho espaço de sobra na geladeira para as 5 porções. Pode colocar o Prato
+  feito com bife de alcatra no cardápio, sim!
+  ⚙ kitchen_confirm, dish_decide, price_scenarios
+Consultora
+  Pronto, o Prato feito com bife de alcatra está no cardápio! Você já tem tudo em casa, então
+  não gasta nada dos R$ 80,00.
+
+  O custo dos ingredientes:
+  Miolo de alcatra em bife: 800 g x R$ 42,50 o quilo = R$ 34,00
+  Feijão carioquinha: 500 g x R$ 9,00 o quilo = R$ 4,50
+  Arroz branco: 500 g x R$ 4,98 o quilo = R$ 2,49
+  Cebola: R$ 1,20
+  Total: R$ 42,19 ÷ 5 porções = R$ 8,44 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 9,38 você paga para trabalhar. De R$ 9,38 você recebe R$ 8,44, que só paga os
+  ingredientes.
+
+  R$ 21,90: você lucra R$ 11,27 por porção
+  R$ 25,90: você lucra R$ 14,87 por porção
+  R$ 30,90: você lucra R$ 19,37 por porção
+
+  De R$ 25,90 você recebe R$ 23,31. Tirando os R$ 8,44 dos ingredientes, sobram R$ 14,87.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 25,90 combina mais comigo, moça. Não quero cobrar tão barato que eu trabalhe de
+  graça, nem tão caro que ninguém compre. Pode colocar esse preço, então.
+  ⚙ price_choose ×2
+  ✗ price_choose recusou: não encontrei “Acho que R$ 25,90 combina mais comigo, moça. Pode c
+Consultora
+  Fechado! Prato feito com bife de alcatra a R$ 25,90. Você lucra R$ 14,87 por porção, e não
+  precisa comprar nada. Os R$ 80,00 continuam livres.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Depois disso, quer montar outro prato com o que tem em casa?
+
+Dona Maria
+  Não precisa ver as contas, moça, já tá bom assim. Outro prato agora não, obrigada!
+  ⚙ memory
+Consultora
+  Combinado, então! Seu Prato feito com bife de alcatra já está no cardápio a R$ 25,90, e você
+  usa só o que tem em casa.
+
+  Quando quiser montar outro prato, é só me chamar. Bom trabalho na cozinha e feliz Natal! 🎄
+
+resultado da avaliação: passou em 12 de 12 checagens
+

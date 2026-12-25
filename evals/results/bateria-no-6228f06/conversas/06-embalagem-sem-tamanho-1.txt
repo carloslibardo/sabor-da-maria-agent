@@ -1,0 +1,110 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A planilha não diz o tamanho da cobertura de chocolate
+A linha diz só "1 un" por R$ 79,90. Sem o tamanho não existe custo. Com 1 kg: cobertura 200 g =
+15,98. Farinha 300 g x 5,15/kg = 1,545. Ovos 3 x 0,80 = 2,40. Açúcar 200 g x 4,28/kg = 0,856.
+Leite 200 ml x 5,00/L = 1,00. Total 21,781 para 8 potes = 2,7226.
+conversa gravada: 06-embalagem-sem-tamanho, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bolo de pote. A receita é minha: 300 g de farinha de trigo, 3 ovos, 200 g
+  de açúcar, 200 ml de leite e 200 g da cobertura de chocolate que eu tenho. Rende 8 potes,
+  levo 70 minutos e vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, Dona Maria! Seu bolo de pote já está anotado. Você já tem farinha, ovos, açúcar e
+  leite, e não precisa comprar nada disso.
+
+  Antes de falar de custo, quero saber se a sua cozinha dá conta, para você não gastar à toa.
+
+  Seu forno está funcionando bem?
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona bem, graças a Deus. E o fogão tem 4 bocas. Mas o bolo vai no forno, então a
+  boca do fogão não faz falta pra ele.
+  ⚙ kitchen_confirm
+Consultora
+  Graças a Deus mesmo! Com forno bom, o bolo está garantido. E você tem razão, ele nem usa as
+  bocas do fogão.
+
+  Agora quero saber do seu tempo e do gás.
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+Dona Maria
+  Consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos. Gás está cheio, a energia
+  aguenta e tem espaço na geladeira. Para o bolo de pote, 70 minutos cabem tranquilo.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito! Sua cozinha dá conta do bolo de pote, e você não precisa comprar nada. Você já tem
+  tudo em casa.
+
+  Falta só uma coisa para eu calcular o custo dos ingredientes: a cobertura de chocolate que
+  você vai usar.
+
+  Quanto vem na embalagem da sua cobertura de chocolate? Pode ver na etiqueta.
+
+Dona Maria
+  Vem 1 kg, moça. A embalagem tá fechada, não abri ainda.
+  ⚙ pantry_update, dish_check
+Consultora
+  Ótimo, então você ainda tem 1 kg de cobertura. O bolo usa 200 g dela, e sobram 800 g para as
+  próximas fornadas.
+
+  Os ingredientes dos 8 potes custam R$ 21,78, ou seja, R$ 2,73 por pote. Você não precisa
+  comprar nada, e os R$ 80,00 ficam todos livres.
+
+  Você quer colocar o bolo de pote no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o bolo de pote no cardápio. E agora, quanto eu cobro por pote?
+  Eu não sei muito bem como fazer esse preço.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o bolo de pote está no seu cardápio! Primeiro, veja de onde vem o custo:
+
+  Cobertura de chocolate: 200 g x R$ 79,90 o quilo = R$ 15,98
+  Ovos: 3 un x R$ 0,80 cada = R$ 2,40
+  Farinha de trigo: 300 g x R$ 5,15 o quilo = R$ 1,55
+  Os outros 2 ingredientes: R$ 1,85
+  Total: R$ 21,78 ÷ 8 porções = R$ 2,73 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 3,04 você paga para trabalhar. De R$ 3,04 você recebe R$ 2,74, que só paga os
+  ingredientes.
+
+  R$ 6,90: você lucra R$ 3,48 por pote
+  R$ 8,90: você lucra R$ 5,28 por pote
+  R$ 9,90: você lucra R$ 6,18 por pote
+
+  Por exemplo, de R$ 8,90 você recebe R$ 8,01. Tirando os R$ 2,73 dos ingredientes, sobram R$
+  5,28.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que o de R$ 8,90 combina mais comigo, moça. Não quero cobrar caro demais, mas também
+  não quero trabalhar de graça. Pode deixar o bolo de pote por R$ 8,90 então. Obrigada pela
+  ajuda!
+  ⚙ price_choose
+Consultora
+  Fechado, Dona Maria! Ficou assim:
+
+  Bolo de pote de chocolate a R$ 8,90 o pote, com lucro de R$ 5,28 por pote. Você não precisa
+  comprar nada, e os R$ 80,00 continuam livres.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois de pagar o pote, o gás e a luz?
+
+  Quer montar outro prato com o que ainda tem em casa?
+
+resultado da avaliação: passou em 16 de 16 checagens
+

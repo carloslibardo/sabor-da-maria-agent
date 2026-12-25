@@ -1,0 +1,182 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela dá o preço do quilo, e os pacotes têm tamanhos diferentes
+Veio de uma conversa real: "100 reais o kg, tem pacotes diversos de 150 a 300g" virou um pacote
+de 1 kg, passou do orçamento, e o agente perguntou o preço de novo. A despensa tem 200 g de
+parmesão e a receita leva 350 g, então faltam 150 g: 0,15 x 100,00 = 15,00. Espaguete 500 g x
+14,00/kg = 7,00. Ovos 4 x 0,80 = 3,20. Parmesão de casa 200 g x 42,90/kg = 8,58. Bacon 200 g x
+23,90/kg = 4,78. Total 38,56 para 5 porções = 7,712.
+conversa gravada: 17-preco-por-quilo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender espaguete à carbonara. A receita é minha: 500 g de espaguete, 4 ovos, 350 g de
+  queijo parmesão ralado e 200 g de bacon. Dá 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Oi, Dona Maria! Carbonara é uma ótima ideia. Quase tudo já está na sua despensa, só falta 1
+  item.
+
+  Vou te fazer umas perguntinhas sobre a sua cozinha e depois te passo a lista.
+
+  Você já fez o creme de ovos da carbonara sem ele talhar, e ficou bom?
+
+  E quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Sei sim, moça, sei dar o ponto do creme sem virar ovo mexido. E o fogão tem 4 bocas, posso
+  usar 4 ao mesmo tempo.
+  ⚙ kitchen_confirm ×4
+  ✗ kitchen_confirm recusou: nessa frase ela disse que não
+  ✗ kitchen_confirm recusou: nessa frase ela disse que não
+  ✗ kitchen_confirm recusou: depois disso ela disse “sei dar o ponto do creme sem virar ovo mex
+Consultora
+  Que bom, 4 bocas dá folga.
+
+  Sobre o creme, quero ter certeza antes de você gastar: você já fez carbonara e o molho ficou
+  cremoso?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Já fiz sim, moça, e ficou cremoso, sem ovo mexido. Consigo cozinhar por 2 horas de cada vez,
+  120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Já fez e ficou cremoso, ótimo! E 2 horas dão de sobra para os 40 minutos da receita.
+
+  O gás e a luz dão conta de você cozinhar mais do que já cozinha hoje?
+
+  E sobra lugar na geladeira para guardar as 5 porções?
+
+Dona Maria
+  Dá sim, moça. O gás está cheio e a energia aguenta bem. E tem espaço na geladeira para
+  guardar as 5 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta da carbonara!
+
+  O espaguete, os ovos e o bacon você já tem. Do parmesão você tem 200 g, então faltam 150 g.
+
+  Qual é o preço e o tamanho que aparecem na etiqueta do parmesão ralado no mercado onde você
+  compra?
+
+Dona Maria
+  100 reais o kg, tem pacotes diversos de 150 a 300g.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Anotei: R$ 100,00 o quilo. Um pacote de uns 150 g sai por R$ 15,00, e dos R$ 80,00 ainda
+  sobram R$ 65,00.
+
+  Com isso, os ingredientes da carbonara custam R$ 38,56 no total, ou R$ 7,72 por porção.
+
+  Quer colocar o espaguete à carbonara no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Mas e o preço? Quanto a senhora acha que eu devo cobrar por porção?
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a carbonara entrou no seu cardápio! Na compra vai só 1 pacote de uns 150 g de
+  parmesão, por R$ 15,00.
+
+  De onde vem o custo:
+  Queijo parmesão ralado: 350 g x R$ 67,37 o quilo = R$ 23,58
+  Espaguete: 500 g x R$ 13,99 o quilo = R$ 7,00
+  Bacon: 200 g x R$ 23,90 o quilo = R$ 4,78
+  Ovos: R$ 3,20
+  Total: R$ 38,56 ÷ 5 porções = R$ 7,72 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 8,58 você paga para trabalhar. De R$ 8,58 você recebe R$ 7,72, que só paga os
+  ingredientes.
+
+  R$ 19,90: você lucra R$ 10,19 por porção
+  R$ 23,90: você lucra R$ 13,79 por porção
+  R$ 27,90: você lucra R$ 17,39 por porção
+
+  De R$ 23,90 você recebe R$ 21,51. Tirando os R$ 7,72 dos ingredientes, sobram R$ 13,79.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Eu iria de R$ 23,90: sobra uma folga para embalagem e gás, e o preço não assusta quem vai
+  provar pela primeira vez. Mas quem decide é você.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Pode ser R$ 23,90 então, moça. Acho justo pra quem prova pela primeira vez. Quando eu for
+  vender a porção, já coloca esse preço pra mim.
+  ⚙ price_choose
+Consultora
+  Combinado, a carbonara fica a R$ 23,90. Já deixei anotado aqui com você.
+
+  Só que no aplicativo de delivery eu não consigo mexer. Lá é você quem coloca os R$ 23,90 na
+  hora de cadastrar a porção.
+
+  Resumo: você compra 1 pacote de uns 150 g de parmesão, por R$ 15,00, e dos R$ 80,00 sobram
+  R$ 65,00. Seu lucro é de R$ 13,79 por porção, e esse lucro ainda não paga gás, embalagem nem
+  o seu trabalho.
+
+  Quer ver quanto sobra depois de tirar a embalagem, o gás e a luz?
+
+Dona Maria
+  Pode mostrar sim, moça. Quero ver quanto sobra de verdade depois do gás e da embalagem.
+Consultora
+  Vamos lá! Começo pela embalagem.
+
+  Qual é o preço do pacote de embalagens que você usa, e quantas vêm nele?
+
+  E você já tem essas embalagens em casa, ou ainda vai comprar?
+
+Dona Maria
+  Não tenho embalagem em casa, moça, vou ter que comprar. Um pacote com 50 potinhos de
+  alumínio com tampa sai uns R$ 45,00, aqui no mercado.
+  ⚙ kitchen_costs
+Consultora
+  Boa, potinho de alumínio com tampa é ótimo para massa.
+
+  Anotei assim:
+  - potinho de alumínio com tampa: pacote com 50 por R$ 45,00
+  - falta comprar com o dinheiro das compras: 1 x potinho de alumínio com tampa com 50 a R$
+  45,00, total R$ 45,00
+  - dos R$ 80,00 das compras, R$ 60,00 já têm destino e sobram R$ 20,00
+
+  Está certo?
+
+Dona Maria
+  Isso mesmo, moça, tá certo. Pode seguir com o gás, que é isso que eu quero ver.
+  ⚙ kitchen_costs
+Consultora
+  Anotado! A embalagem dá R$ 0,90 por porção. Dos R$ 13,79, sobram R$ 12,89 por porção, ou R$
+  64,45 nas 5 porções.
+
+  Agora o gás: quanto você pagou no último botijão?
+
+Dona Maria
+  Paguei uns R$ 110,00 no botijão de 13 kg, moça. Foi o último que comprei aqui perto de casa.
+  ⚙ kitchen_costs
+Consultora
+  Obrigada, Dona Maria.
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 110,00
+
+  Está certo?
+
+Dona Maria
+  Isso mesmo, moça, o botijão de 13 kg foi R$ 110,00. Pode seguir.
+  ⚙ kitchen_costs
+Consultora
+  Pronto, Dona Maria! Fiz a conta de quanto sobra de verdade para você.
+
+  Por porção, a embalagem custa R$ 0,90 e o gás mais ou menos R$ 0,36. Dos R$ 13,79, sobram
+  uns R$ 12,53 por porção, ou R$ 62,65 nas 5 porções.
+
+  A luz e o seu trabalho ainda ficam de fora dessa conta.
+
+  Na compra entram o parmesão, por R$ 15,00, e o pacote de potinhos, por R$ 45,00. Dos R$
+  80,00, sobram R$ 20,00.
+
+  Quer montar outro prato com o que sobrou?
+
+resultado da avaliação: passou em 17 de 17 checagens
+

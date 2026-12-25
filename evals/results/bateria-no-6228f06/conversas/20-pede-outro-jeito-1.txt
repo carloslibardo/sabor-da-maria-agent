@@ -1,0 +1,72 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela pede outro jeito de atender
+O pedido é sobre a consultora, e não sobre a cozinha. Ele precisa valer na mesma conversa e na
+seguinte, sem ela repetir.
+conversa gravada: 20-pede-outro-jeito, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Oi! Quero vender marmita no delivery. O que você acha?
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Acho uma ótima ideia, e você já tem bastante coisa em casa: arroz, feijão,
+  frango, carne moída, carne de panela, batata e ovos. Dá para montar marmitas boas sem gastar
+  muito.
+
+  Vamos juntas escolher os pratos, ver o que falta comprar com os seus R$ 80,00 e achar um
+  preço que dê lucro.
+
+  Que prato você mais gosta de cozinhar?
+
+Dona Maria
+  Nossa, muito texto. Fala mais curto comigo, por favor, no máximo duas frases por mensagem.
+  ⚙ agent_feedback
+Consultora
+  Você tem muita coisa boa em casa para fazer marmita. Qual prato você mais gosta de cozinhar?
+
+Dona Maria
+  Gosto mais de fazer frango. Cozinho bem frango com arroz e feijão.
+  ⚙ web_search ×3, web_extract ×3
+Consultora
+  Achei duas receitas com o seu frango: o frango ensopado com batata, que rende 6 porções e
+  pede uns 2 ou 3 itens a mais (https://receitas.globo.com/ana-maria-braga/salgados/frango-
+  ensopado-com-batata.ghtml), e o frango grelhado acebolado, que também rende 6 e pede uns 2
+  (https://terra.com.br/vida-e-estilo/degusta/receitas/frango-grelhado-acebolado-teste-a-
+  receita-nutritiva-e-deliciosa,4dd4df3a9b501f53614e4e713d79934fe7kf9duz.html). Qual das duas
+  você gosta mais de fazer?
+
+Dona Maria
+  Gosto mais do frango grelhado acebolado. É mais rápido de fazer.
+  ⚙ recipe_register
+Consultora
+  Boa escolha, ele usa o seu frango, o óleo e a cebola. Quantas bocas do fogão você pode usar
+  ao mesmo tempo, e quantos minutos você tem para cozinhar de cada vez?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vamos continuar?
+Consultora
+  Oi, vamos sim: para o frango acebolado, quantas bocas do fogão você pode usar ao mesmo
+  tempo? E o gás dá conta de cozinhar mais do que você cozinha hoje?
+
+Dona Maria
+  Oi, moça! O fogão tem 4 bocas, então dá para usar as 4 ao mesmo tempo. O gás tá cheio e a
+  energia aguenta, e eu cozinho 120 minutos por vez. Sobra espaço na geladeira também.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, sua cozinha dá conta do frango acebolado, e no mercado onde você compra, qual é o
+  preço e o tamanho do shoyu que estão na etiqueta? Você tem cebolinha em casa?
+
+Dona Maria
+  O shoyu eu não sei o preço exato da etiqueta do meu mercado, mas acho que fica uns R$ 9,90 a
+  garrafa de 500 ml. Cebolinha eu tenho sim, uns maços em casa, moça.
+  ⚙ purchase_quote, pantry_update
+Consultora
+  Anotei a cebolinha, então você não precisa comprar. O shoyu de 500 ml custa mais ou menos
+  esses R$ 9,90 aí perto de você?
+
+resultado da avaliação: passou em 10 de 10 checagens
+

@@ -465,9 +465,22 @@ class Consultant:
         if not facts and not workaround:
             raise SaborError("nada para guardar", "envie facts ou workaround")
         state = self.store.read()
-        saved = {key: fact for key, fact in (self._fact(session, state, f) for f in facts or [])}
-        self._limit_short_answers(state["kitchen"], saved)
-        detour = self._workaround(session, state, workaround) if workaround else None
+        saved, reading = {}, None
+        try:
+            for reading in facts or []:
+                key, fact = self._fact(session, state, reading)
+                saved[key] = fact
+            reading = None
+            self._limit_short_answers(state["kitchen"], saved)
+            reading = workaround
+            detour = self._workaround(session, state, workaround) if workaround else None
+        except SaborError as refused:
+            if len(facts or []) + bool(workaround) > 1:  # the agent went on as if the others had been saved
+                refused.payload["como_resolver"] += "; nada desta chamada foi guardado"
+                if reading is not workaround and (name := str((reading or {}).get("fact") or "")):
+                    refused.payload["fato_recusado"] = name
+                    refused.payload["como_resolver"] += f": envie os outros de novo, sem “{name}”"
+            raise
         with self.store.change("kitchen_confirm", {"facts": saved, "workaround": detour}) as state:
             state["kitchen"].update(saved)
             if detour:
@@ -1228,6 +1241,8 @@ class Consultant:
                 f"{brl(unsure)} esperam a resposta dela, e com esse dinheiro a embalagem não cabe nos {brl(BUDGET)}",
                 f"pergunte antes “{self._doubts_to_ask(before)['pergunte']}” e guarde com purchase_done",
             )
+        if new == old and not (undo or remove):  # a pack she already had: the shopping money is not hers to confirm here
+            return costs, [*lines, *overheads.together(costs)]
         left = f"sobram {brl(BUDGET - new)}" if new <= BUDGET else f"passam {brl(new - BUDGET)}"
         left += f", sem contar {brl(unsure)} que esperam a resposta dela" if unsure else ""
         return costs, [

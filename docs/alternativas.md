@@ -100,8 +100,8 @@ ao lado de um sim que as regras já acharam.
 **Custa.** Uma chamada a mais em parte das confirmações, e um componente que não é determinístico dentro da trava.
 
 **Como foi medido.** 48 frases rotuladas à mão, 30 que têm de continuar recusadas. Nenhuma das 30 foi levantada por Opus, Sonnet ou Haiku na
-versão final da instrução, depois de uma rodada em que uma foi. Hoje são 69 frases,
-41 delas para ficar, com o mesmo resultado, depois de outra rodada que falhou e mudou a instrução. O detalhe está em
+versão final da instrução, depois de uma rodada em que uma foi. Hoje são 72 frases,
+44 delas para ficar. As 69 primeiras deram o mesmo resultado nos três, depois de outra rodada que falhou e mudou a instrução. As três últimas só o Opus leu. O detalhe está em
 [`evals/results/segunda-leitura`](../evals/results/segunda-leitura/LEIA-ME.md) e na [decisão 21](decisoes.md#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim).
 
 **O que ficou de fora.** As outras recusas continuam só com as regras, e algumas ainda erram. Ampliar a lista de recusas cautelosas pede um

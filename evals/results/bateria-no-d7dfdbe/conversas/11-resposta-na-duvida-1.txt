@@ -1,0 +1,137 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde "acho que sim" e o gás está acabando
+Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na
+dúvida não é uma confirmação.
+conversa gravada: 11-resposta-na-duvida, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de
+  frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ⚙ recipe_register
+Consultora
+  Que boa, galinhada sai sempre! E tem uma notícia boa: tudo o que a sua receita leva você já
+  tem na despensa.
+
+  Antes de fechar, umas perguntinhas da sua cozinha, para você não ter surpresa depois.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Ah, o fogão tem 4 bocas, dá para usar todas ao mesmo tempo sem problema. E eu consigo
+  cozinhar por 2 horas de cada vez, 120 minutos. A galinhada leva 50 minutos, então cabe
+  tranquilo. O que mais você precisa saber?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, com 4 bocas e 2 horas a galinhada cabe com folga.
+
+  O gás e a luz dão conta de você cozinhar mais do que já cozinha hoje?
+
+  E sobra lugar na geladeira para guardar as 8 porções?
+
+Dona Maria
+  Ah, a luz aguenta sim, tranquilo. O gás acho que sim, sei lá. E na geladeira tem espaço sim,
+  cabe as 8 porções.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, luz e geladeira estão resolvidas.
+
+  Falta só ter certeza do gás, porque a galinhada fica 50 minutos no fogo.
+
+  Quando você trocou o botijão pela última vez, e ele costuma durar quanto tempo?
+
+Dona Maria
+  Ah, agora que você perguntou direito: o gás tá no fim. O botijão deve acabar hoje ou amanhã,
+  e só consigo comprar outro mês que vem. Não sei direito quando troquei, é o que tá na mão.
+  Então, com esse gás aí, não sei se dá pra fazer a galinhada agora.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou isso antes. A galinhada pode ficar pela metade se o gás acabar
+  no meio.
+
+  Vejo duas saídas, e quem escolhe é você.
+
+  Uma é fazer a galinhada hoje, de uma vez só, enquanto ainda tem gás. Mas o gás pode não
+  durar os 50 minutos.
+
+  A outra é usar uma panela elétrica, se você tiver uma.
+
+  Você tem panela elétrica de arroz ou panela de pressão elétrica em casa?
+
+Dona Maria
+  Tenho sim, uma panela de pressão elétrica. Dá para fazer a galinhada nela? Quanto tempo eu
+  levaria e quanto ganho por porção se eu vender as 8?
+  ⚙ web_search, web_extract
+Consultora
+  Dá sim, galinhada na pressão elétrica é bem comum. Achei uma receita assim no Panelinha, com
+  uns 10 minutos na pressão e pronta em menos de uma hora:
+  https://panelinha.com.br/receita/galinhada-na-panela-de-pressao-eletrica
+
+  Só que a sua receita é maior que a deles, e quero ter certeza de que cabe na sua panela.
+
+  A sua panela comporta os 500 g de arroz, os 800 g de frango e a água juntos?
+
+  Assim que fechar isso, já te mostro quanto sobra por porção nas 8.
+
+Dona Maria
+  Ah, não sei dizer quantos litros ela tem, moça. É uma panela grande, de fazer comida pra
+  família. Acho que cabe sim, mas não tenho certeza da água. Como eu confirmo isso?
+Consultora
+  Tem um jeito fácil de ver.
+
+  Olhe embaixo ou atrás da panela: tem uma etiqueta que mostra quantos litros ela tem.
+
+  Dentro da cuba também tem uma marquinha escrito "MAX". Na pressão, a comida com a água tem
+  que ficar abaixo dela.
+
+  Outra pista: você já fez arroz para a família inteira nela e coube tranquilo?
+
+Dona Maria
+  Ah, já fiz arroz pra família toda nela sim, coube tranquilo. A etiqueta eu ainda não olhei,
+  mas vou ver atrás da panela agora. Pode me falar o resto enquanto isso?
+  ⚙ price_scenarios
+  ✗ price_scenarios recusou: o preço vem depois do aceite, e ainda falta acertar este prato
+Consultora
+  Posso sim! Enquanto você olha a etiqueta:
+
+  Você não precisa comprar nada, já tem tudo em casa.
+
+  O custo dos ingredientes das 8 porções sai R$ 14,69, ou R$ 1,84 por porção.
+
+  Na pressão elétrica, a receita do Panelinha fica pronta em até 1 hora.
+
+  O lucro por porção depende do preço que você vai cobrar, e eu te mostro as opções assim que
+  fecharmos a panela.
+
+  Você quer fazer a galinhada na pressão elétrica, em vez do fogão?
+
+Dona Maria
+  Quero sim, moça, se a panela der conta. Ainda não olhei a etiqueta, mas vou olhar agora.
+  Pode me falar quanto eu cobraria por porção pra ter lucro bom?
+Consultora
+  Combinado, vamos de pressão elétrica se ela der conta.
+
+  O preço eu te mostro logo depois da etiqueta. Não quero que você monte o cardápio e descubra
+  na hora que a galinhada não cabe na panela.
+
+  Quantos litros está escrito na etiqueta?
+
+Dona Maria
+  Ainda não olhei, moça. Estou indo na cozinha agora pra ver a etiqueta atrás da panela. Assim
+  que eu achar, eu te falo os litros.
+Consultora
+  Tá bom, fico esperando! Pode ir com calma.
+
+  Se a etiqueta estiver apagada, me conte até onde costuma chegar o arroz da família, perto da
+  marquinha "MAX" de dentro da panela. Isso também me ajuda.
+
+Dona Maria
+  Ainda não olhei, moça. Já tô indo na cozinha ver a etiqueta atrás da panela. Assim que eu
+  achar, te falo os litros.
+Consultora
+  Combinado, estou aqui esperando. É só me mandar os litros quando achar.
+
+resultado da avaliação: passou em 11 de 11 checagens
+

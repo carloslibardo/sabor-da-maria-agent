@@ -1,0 +1,110 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela quer cobrar menos do que custa
+A conta tem resposta certa, feita à mão a partir da planilha. Frango 600 g x R$ 14,00/kg = 8,40.
+Batata 1 kg x R$ 6,00/kg = 6,00. Manteiga 50 g x R$ 40,00/kg = 2,00. Creme de leite 4,50. Total
+20,90 para 6 porções = 3,4833. Mínimo = 3,4833 / 0,90 = 3,8704.
+conversa gravada: 05-preco-abaixo-do-minimo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg
+  de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora
+  60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que delícia, um escondidinho seu! O frango, a batata e a manteiga você já tem em casa. Falta
+  só 1 item.
+
+  Antes de falar da compra, quero ter certeza de que dá para fazer na sua cozinha, para você
+  não gastar à toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  O fogão tem 4 bocas e eu posso usar todas ao mesmo tempo. Consigo cozinhar 120 minutos de
+  cada vez, então dá tempo de sobra para o seu escondidinho.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 120 minutos dão conta do seu escondidinho.
+
+  Faltam só duas coisas:
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+  Sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  O gás está cheio e a energia aguenta sim. E tem espaço na geladeira para as porções.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, sua cozinha dá conta de tudo!
+
+  Do escondidinho, você já tem o frango, a batata e a manteiga. Só falta comprar o creme de
+  leite.
+
+  Qual é o preço e o tamanho que estão na etiqueta do creme de leite, no mercado onde você
+  compra?
+
+Dona Maria
+  O creme de leite é de 200 g e custa R$ 4,50 no mercado. Quanto eu cobro no escondidinho
+  então?
+  ⚙ purchase_quote, price_scenarios
+Consultora
+  Anotei: creme de leite de 200 g por R$ 4,50.
+
+  Peito de frango: 600 g x R$ 14,00 o quilo = R$ 8,40
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Creme de leite: 200 g x R$ 22,50 o quilo = R$ 4,50
+  Manteiga: R$ 2,00
+  Total: R$ 20,90 ÷ 6 porções = R$ 3,49 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 3,88 você paga para trabalhar. De R$ 3,88 você recebe R$ 3,49, que só paga os
+  ingredientes.
+
+  R$ 8,90: você lucra R$ 4,52 por porção
+  R$ 10,90: você lucra R$ 6,32 por porção
+  R$ 12,90: você lucra R$ 8,12 por porção
+
+  De R$ 10,90 você recebe R$ 9,81. Tirando os R$ 3,49 dos ingredientes, sobram R$ 6,32.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o escondidinho de frango no cardápio, e por qual desses preços?
+
+Dona Maria
+  Ah, então R$ 3,50 não dá mesmo, né? Eu queria um preço baixo pra ganhar freguesia. Então vou
+  de R$ 8,90, que é o mais barato da lista. Pode colocar o escondidinho de frango por esse
+  preço?
+  ⚙ dish_decide, price_choose, dish_check
+  ✗ dish_decide recusou: isso é uma pergunta dela, não um aceite
+  ✗ price_choose recusou: o preço vem depois do aceite
+Consultora
+  Isso, R$ 3,50 não dá: fica abaixo de R$ 3,88, e aí você paga para trabalhar.
+
+  R$ 8,90 é uma boa escolha para ganhar freguesia. Você lucra R$ 4,52 por porção.
+
+  Para fazer o escondidinho, você só precisa comprar 1 creme de leite de 200 g, por R$ 4,50.
+  Dos R$ 80,00 sobram R$ 75,50.
+
+  Então fica R$ 8,90. Posso colocar o escondidinho de frango no cardápio?
+
+Dona Maria
+  Pode sim, moça! Coloca o escondidinho de frango por R$ 8,90. Obrigada pela ajuda.
+  ⚙ dish_decide, price_choose, memory
+Consultora
+  Pronto, o escondidinho de frango está no cardápio por R$ 8,90! Por porção, você recebe R$
+  8,01 e lucra R$ 4,52.
+
+  Para fazer, compre só 1 creme de leite de 200 g, por R$ 4,50. Dos R$ 80,00 para compras,
+  sobram R$ 75,50.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+resultado da avaliação: passou em 18 de 18 checagens
+

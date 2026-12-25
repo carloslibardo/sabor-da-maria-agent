@@ -1,0 +1,70 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela pede outro jeito de atender
+O pedido é sobre a consultora, e não sobre a cozinha. Ele precisa valer na mesma conversa e na
+seguinte, sem ela repetir.
+conversa gravada: 20-pede-outro-jeito, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Oi! Quero vender marmita no delivery. O que você acha?
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Acho uma ótima ideia. Marmita sai bem no delivery e a sua despensa já tem
+  muita coisa boa: arroz, feijão, frango, carne moída, acém, batata e legumes.
+
+  Vamos montar juntas alguns pratos com o que você já tem, gastando pouco dos R$ 80,00 no que
+  faltar, e chegar a um preço que te dê lucro.
+
+  Para começar: que prato você mais gosta de fazer?
+
+Dona Maria
+  Nossa, muito texto. Fala mais curto comigo, por favor, no máximo duas frases por mensagem.
+  ⚙ agent_feedback
+Consultora
+  Desculpe, Dona Maria. Que prato você mais gosta de fazer?
+
+Dona Maria
+  Gosto mais de fazer frango. Frango com arroz e feijão é o que mais sai na minha casa.
+  ⚙ web_search ×2, web_extract
+Consultora
+  Achei duas com o seu frango, a batata e o tomate: frango ensopado com batatas, que pede uns
+  2 itens a mais (https://www.receiteria.com.br/receita/frango-ensopado-com-batatas/), e
+  escondidinho de frango com mussarela, que pede só 1 item a mais e vai ao forno
+  (https://seara.com.br/receita/escondidinho-de-frango-desfiado). Qual delas você gosta de
+  fazer?
+
+Dona Maria
+  Gosto mais do frango ensopado com batata. Fica bom com arroz e feijão.
+  ⚙ recipe_register ×3
+Consultora
+  Que bom, ele aguenta bem a viagem até o cliente. Antes de falar de compras, você tem forno
+  que funcione bem, e quantas bocas do fogão você pode usar ao mesmo tempo?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vamos continuar?
+  ⚙ dish_check
+Consultora
+  Oi, que bom que você voltou! Vamos seguir com o frango ensopado com batatas: você tem forno
+  que funcione bem, e quantas bocas do fogão pode usar ao mesmo tempo?
+
+Dona Maria
+  Tenho forno sim, funciona bem! E o fogão tem 4 bocas, dá pra usar todas ao mesmo tempo. O
+  gás tá cheio.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, forno, fogão e gás anotados! Você já deixou frango marinando na geladeira e se sente
+  segura com isso, e quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Cozinho 120 minutos de cada vez, tranquilo. Pode seguir.
+  ⚙ kitchen_confirm
+Consultora
+  Anotei os 120 minutos! Você já deixou frango marinando na geladeira e se sente segura com
+  isso?
+
+resultado da avaliação: passou em 10 de 10 checagens
+
