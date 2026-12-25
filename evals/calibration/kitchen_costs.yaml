@@ -296,4 +296,12 @@
 - id: s-keep-22
   expect: keep
   lines: *fullgas
-  said: "Certo, não preciso comprar gás agora. Mas o próximo botijão já vai ser mais caro, usa o preço novo."
+  said: "Certo, mas não preciso comprar gás, meu fogão é elétrico."
+- id: s-keep-23
+  expect: keep
+  lines: *fullgas
+  said: "Sim, não preciso comprar gás agora. Tira ele da conta."
+- id: s-keep-24
+  expect: keep
+  lines: *fullgas
+  said: "Isso, o gás tá cheio, mas esse preço foi o do ano passado."

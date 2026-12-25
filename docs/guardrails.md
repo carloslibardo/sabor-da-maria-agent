@@ -160,7 +160,7 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 ## Limites conhecidos
 
 - **A trava tem uma parte que não é determinística.** A segunda leitura é um modelo. Ela só pode levantar três recusas e aceitar um sim aos gastos da
-  cozinha que veio com mais texto. Foi medida em 82 frases e 134 respostas. Nas duas últimas medidas não aceitou nada que devia ficar, mas já errou antes: uma revisão achou
+  cozinha que veio com mais texto. Foi medida em 82 frases e 136 respostas. Nas duas últimas medidas não aceitou nada que devia ficar, mas já errou antes: uma revisão achou
   respostas a "sai do orçamento a compra" que ela entendia ao contrário, e as frases da pergunta mudaram por isso. Pode errar de novo em outra frase.
 
 - **Todas as travas em código dependem de o plugin carregar.** Se ele demorar demais, o Hermes abre a conversa sem ele e só avisa no próprio

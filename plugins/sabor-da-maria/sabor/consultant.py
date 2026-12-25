@@ -1594,7 +1594,10 @@ class Consultant:
 def _not_asked(asked: str, question: str) -> str:
     """Why her yes did not count. Without the reason, the agent made one up and repeated the same mistake."""
     if confirm.number_before(asked, question):
-        return "você escreveu um número antes da pergunta, e a resposta dela pode ser para ele. Não ponha a culpa no que ela disse: peça desculpa, sem número"
+        return (
+            "você escreveu um número antes da pergunta, e a resposta dela pode ser para ele. Não ponha a culpa no que ela disse: peça desculpa, sem número. "
+            "Se ela corrigiu algum valor, chame de novo com o valor dela"
+        )
     return "esta pergunta, inteira e sozinha, não foi a sua última mensagem, então o sim dela não vale para ela"
 
 

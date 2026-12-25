@@ -1140,16 +1140,25 @@ def test_a_number_before_the_question_is_refused_with_the_reason(accepted):
     accepted.says("Está certo sim, moça.")
     again = accepted.agent.kitchen_costs("s1", prices=ALL, confirmed=True)
     assert again["guardado"] is False and again["pergunte_assim"] == question
-    assert NO_NUMBER in again["motivo"]
+    assert NO_NUMBER in again["motivo"] and "chame de novo com o valor dela" in again["motivo"]
     accepted.asks(f"Desculpe, pergunto só mais uma vez.\n\n{question}")
     accepted.says("Está certo sim, moça.")
     assert accepted.agent.kitchen_costs("s1", prices=ALL, confirmed=True)["guardado"]
 
 
-@pytest.mark.parametrize("asked", ["Posso guardar?", "Vou anotar 2 coisas. Posso?"])
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "Posso guardar?",
+        "Vou anotar 2 coisas. Posso?",
+        "Rende 6 porções, tudo bem?\n\n{question}",
+        "Rende 6.\n\n{question}\n\nE o arroz?",
+    ],
+)
 def test_a_question_that_was_not_sent_gets_another_reason(accepted, asked):
     accepted.says(HER_WORDS)
-    accepted.asks(asked)
+    question = accepted.agent.kitchen_costs("s1", prices=ALL)["pergunte_assim"]
+    accepted.asks(asked.format(question=question))
     accepted.says("sim")
     again = accepted.agent.kitchen_costs("s1", prices=ALL, confirmed=True)
     assert again["guardado"] is False
