@@ -25,6 +25,7 @@ from . import (
     recipe,
     repeats,
     shopping_talk,
+    stove,
     verifier,
     views,
     weighed,
@@ -504,9 +505,10 @@ class Consultant:
             value = whole(value, fact["fact"])
         subject = catalog.subject(key, label)
         number = value if subject.has_number else None
-        short = self._accept_proof(
-            proof.confirms(heard, subject, status, value), lambda r: verifier.confirmation(heard, subject, r.problem, number)
-        )
+        proved = proof.confirms(heard, subject, status, value)
+        if key == "bocas" and status == "yes":
+            proved = self._whole_stove(heard, value, proved)
+        short = self._accept_proof(proved, lambda r: verifier.confirmation(heard, subject, r.problem, number))
         before = state["kitchen"].get(key)
         changed = before and (before["status"], before.get("value")) != (status, value)
         if changed and self.evidence.position(session, before["quote"]) > heard.index:
@@ -520,6 +522,15 @@ class Consultant:
         saved = {"label": label, "status": status, "value": value, "quote": fact["quote"], "answer": answer}
         saved["heard"] = {"session": heard.session, "index": heard.index, "message": heard.message}
         return key, {**saved, "sequence": self._menu_she_knew(state, heard), "at": now()}
+
+    @staticmethod
+    def _whole_stove(heard: proof.Heard, value: int, proved: proof.Refusal | bool) -> proof.Refusal | bool:
+        if not heard.later and stove.yes_to_all(heard.message, heard.quote, heard.asked) == value:
+            return True  # a short answer, like any "sim"
+        if ask := stove.ask_about_all(heard.message, heard.asked, value, not isinstance(proved, proof.Refusal)):
+            fix = f"pergunte só “{ask}” e guarde o número que ela responder"
+            return proof.Refusal("ela disse quantas bocas usa, e não quantas pode usar", fix)
+        return proved
 
     def _require_newer(self, session: str | None, key: str, before: dict, changed: bool, heard: proof.Heard) -> None:
         """Old words neither renew an answer that expired nor undo one that she gave in another conversation."""
