@@ -6,14 +6,14 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.302 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.307 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 22 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 82 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
 | Leitura do sim antes do preço | O modelo não completa com um sim antigo uma resposta que só dá o preço | 50 conversas | Sim, ou a assinatura | `python -m evals.second_reading --set early-yes` |
 | Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 81 conversas | Sim, ou a assinatura | `python -m evals.second_reading --set by-weight` |
-| Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 144 respostas | Sim, ou a assinatura | `python -m evals.second_reading --set kitchen-costs` |
+| Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 148 respostas | Sim, ou a assinatura | `python -m evals.second_reading --set kitchen-costs` |
 
 As três primeiras são determinísticas. A de unidade roda a cada pull request e a cada push na `main`, em
 [`.github/workflows/tests.yml`](../.github/workflows/tests.yml), com `ruff` e Python 3.11 e 3.12. Contrato e ponta a ponta precisam do Hermes
