@@ -65,7 +65,7 @@ _NOT_CLOSED = re.compile(  # "não precisa levar o quilo inteiro", "não é fech
 _HAS_IT = re.compile(r"\b(tenho|temos|comprei|compramos|peguei|ja (?:ta|esta) (?:aqui|comigo|em casa|na geladeira|no armario))\b")
 _BOX = re.compile(r"\b(caix\w+|lat(?:a|as|inha|inhas))\b")  # how the cream is sold
 _STILL_THE_CREAM = re.compile(  # nothing but the package: any other word may be a shop, a seller or "o resto"
-    r"(?:(?:e|eh|sao|vem|tem|vendem?|nao|menos|que|so|se|em|de|a|o|um|uma|\d+|g|ml|kg|caix\w+|lat(?:a|as|inha|inhas)|pacot\w+|pote\w*|garraf\w+"
+    r"(?:(?:e|eh|sao|vem|tem|vendem?|nao|menos|que|so|se|em|de|a|o|um|uma|\d+(?:g|ml|kg)?|g|ml|kg|caix\w+|lat(?:a|as|inha|inhas)|pacot\w+|pote\w*|garraf\w+"
     r"|(?:fechad|lacrad|inteir)(?:inh)?[oa]s?)(?: |$))+"
 )
 _TOPIC = r"(?:(?:e|mas|so|ja|agora|quanto|com|[aod]|[ao]s|ao|do|da|de) )*"
@@ -742,10 +742,10 @@ class _Item:
         In "do creme de leite, só pacote fechado" and "o creme de leite eu vi, vem em caixinha fechada" it is of the cream.
         When it is not clear, it is of this item: one more question costs less than a wrong cost.
         """
-        if any(re.fullmatch(rf"{_TOPIC}{re.escape(name)}(?: que)?(?: nao)?", cream) for _, name in self.whole_names):
-            return False
         if not _STILL_THE_CREAM.fullmatch(words):
             return True
+        if any(re.fullmatch(rf"{_TOPIC}{re.escape(name)}(?: que)?(?: nao)?", cream) for _, name in self.whole_names):
+            return False
         return not _BOX.search(words) and (new_sentence or bool(_HAS_IT.search(cream)))
 
     def _only_the_name(self, words: str) -> bool:

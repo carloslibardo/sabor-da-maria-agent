@@ -1130,6 +1130,33 @@ def test_the_box_of_cream_she_has_does_not_hide_the_package_of_the_item(said):
     assert refusal and "pacote" in refusal.problem
 
 
+@pytest.mark.parametrize(
+    "asked, said",
+    [
+        ("Já comprou tudo?", "Só o creme de leite. Na peixaria só vende pacote fechado de 400 g"),
+        ("Já comprou tudo?", "Só o creme de leite. O peixeiro só vende caixa fechada de 2 kg"),
+        ("O que falta comprar?", "O creme de leite. E na peixaria só vende pacote fechado de 400 g"),
+        ("O que você já tem em casa?", "O creme de leite. Na peixaria só vende o quilo fechado"),
+        ("Já comprou tudo?", "O creme de leite não, mas na peixaria só vende pacote fechado de 400 g"),
+    ],
+)
+def test_the_name_of_the_cream_alone_does_not_hide_the_package_of_the_shop(asked, said):
+    refusal = shrimp(SHRIMP_PRICE, SHE_CAN, (asked, said))
+    assert refusal and "pacote" in refusal.problem
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Do creme de leite, só tem caixinha fechada de 200 g",
+        "Do creme de leite, só tem caixinha fechada de 200g",
+        "Já o creme de leite não, vem em caixinha fechada",
+    ],
+)
+def test_the_box_of_the_cream_is_still_of_the_cream(said):
+    assert not shrimp(SHRIMP_PRICE, SHE_CAN, ("ok", said))
+
+
 def test_a_very_long_number_does_not_stop_the_agent():
     start = time.monotonic()
     assert not weighed._STILL_THE_CREAM.fullmatch("1" * 60 + " x")
