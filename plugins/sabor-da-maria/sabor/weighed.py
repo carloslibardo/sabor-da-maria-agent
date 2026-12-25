@@ -392,6 +392,8 @@ class _Item:
         self.size, self.unit = size
         self.price = price
         self.mine, self.theirs = _name_stems(name), _others(name, others)
+        # "creme de leite" has only common words, so it is another item when the whole name is said
+        self.whole_names = [s for s in map(_name_stems, others) if len(s) > 1 and s <= _KINDS and not s <= self.mine]
         self.mine_words = set(norm(name).split())
         self.name = re.compile(rf"\b{re.escape(norm(name))}\b") if norm(name) else None
         self.own = self.mine - _KINDS  # "queijo" alone may be another cheese
@@ -458,7 +460,8 @@ class _Item:
         return True
 
     def of_another(self, text: str) -> bool:
-        return bool(_name_stems(text) & self.theirs)
+        stems = _name_stems(text)
+        return bool(stems & self.theirs) or (not stems & self.own and any(whole <= stems for whole in self.whole_names))
 
     def is_about(self, text: str) -> bool:
         return bool(_name_stems(text) & self.own) or not self._unknown(norm(text))
@@ -703,10 +706,9 @@ class _Item:
         """What she says of the bacon says nothing of the cheese. ``strict``: nor does what she says of a food that is on no list."""
         ours = True
         for piece, question in _pieces(text):
-            stems = _name_stems(piece)
-            if stems & self.mine:
+            if _name_stems(piece) & self.mine:
                 ours = True
-            elif stems & self.theirs or (strict and self._names_another(norm(piece))):
+            elif self.of_another(piece) or (strict and self._names_another(norm(piece))):
                 ours = False
             if ours:
                 yield piece, question

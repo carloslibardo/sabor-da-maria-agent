@@ -25,6 +25,13 @@ def test_contains_matches_whole_words_only():
         ("paguei 15 reais e depois 7,50 reais", {"15.00", "7.50"}),
         ("de R$ 19,90 a R$ 25", {"19.90", "25.00"}),
         ("tenho 4 bocas e 90 minutos", set()),
+        ("sobram R$ 65,00 e 10 centavos", {"65.10"}),
+        ("sobram R$ 65 e 10 centavos", {"65.10"}),
+        ("sobram 65 reais e 10 centavos", {"65.10"}),
+        ("são R$ 1.234,00 e 5 centavos", {"1234.05"}),
+        ("R$ 65,20 e 10 centavos de troco", {"65.20"}),
+        ("R$ 65,00 e 10 colheres", {"65.00"}),
+        ("R$ 65,00 e R$ 10,00", {"65.00", "10.00"}),
     ],
 )
 def test_money_in(text, expected):

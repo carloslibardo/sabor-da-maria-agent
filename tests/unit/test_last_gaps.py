@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from sabor import catalog, recipe
+from sabor import catalog, recipe, weighed
 from sabor.proof import Heard, Refusal, accepts, chose_price, confirms
 
 ROOT = Path(__file__).parents[2]
@@ -634,3 +634,48 @@ def test_how_many_portions_is_not_a_question_about_the_burners():
     asked = "Você faz algum prato no fogão?\n\nQuantas porções rende? E tem forno que funcione?"
     assert has_oven("Tenho, 4", asked) is None
     assert has_oven("Rende 4. O forno funciona bem", asked) is None
+
+
+# ------------------------------------------------------------ "creme de leite" has only common words, and it is still another item
+
+
+SHRIMP = "camarão limpo"
+LESS = "Dá para comprar menos de 1 kg de camarão limpo?"
+SHRIMP_PRICE = ("Quanto custa o quilo do camarão limpo?", "O quilo do camarão limpo tá R$ 89,90")
+SHE_CAN = (LESS, "Dá sim, eles pesam na hora")
+CREAM = ("Quanto de creme de leite vai na receita, em gramas ou ml?", "São 2 caixinhas de 200 g cada, então dá 400 g no total")
+
+
+def shrimp(*talk, name=SHRIMP, others=("camarão limpo", "moranga", "creme de leite", "cebola")):
+    at = talk.index(SHRIMP_PRICE)
+    return weighed.said_how_sold(list(talk), at, Decimal(1000), "g", (), name, others, Decimal("89.90"))
+
+
+def test_the_boxes_of_cream_are_not_packages_of_shrimp():
+    refusal = shrimp(CREAM, SHRIMP_PRICE)
+    assert "ainda não disse" in refusal.problem and "pacote de" not in refusal.problem
+    assert shrimp(CREAM, SHRIMP_PRICE, SHE_CAN) is None
+
+
+def test_each_one_with_its_own_package():
+    refusal = shrimp(SHRIMP_PRICE, ("ok", "O creme de leite vem em caixinha de 200 g. O camarão vem em pacote fechado de 400 g"))
+    assert "pacote de 400 g" in refusal.problem and "200" not in refusal.problem
+
+
+@pytest.mark.parametrize(
+    "asked, said",
+    [
+        ("O camarão e o creme de leite vêm em pacote de quantos gramas?", "Pacotes de 400 g"),
+        ("Usa creme de leite. O camarão vem em pacote de quantos gramas?", "400 g, fechado"),
+        ("Quanto de creme de leite tem a caixinha, em gramas? E o camarão, vem em pacote?", "Vem em pacote de 400 g"),
+        ("ok", "Vem em pacote fechado de 400 g"),
+        (LESS, "Não, só vem em pacote fechado de 400 g"),
+    ],
+)
+def test_the_package_of_shrimp_still_counts_beside_the_cream(asked, said):
+    assert "pacote de 400 g" in shrimp(CREAM, SHRIMP_PRICE, SHE_CAN, (asked, said)).problem
+
+
+def test_a_yes_about_the_cream_is_not_about_the_shrimp():
+    about_cream = ("Dá para comprar menos de 1 kg de creme de leite?", "Dá sim, eles pesam na hora")
+    assert shrimp(SHRIMP_PRICE, about_cream) is not None

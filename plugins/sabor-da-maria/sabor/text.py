@@ -12,6 +12,12 @@ _NUMBER = r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?"
 _MONEY = re.compile(
     rf"({_NUMBER})\s*(?:reais|real)\s+e\s+(\d{{1,2}})\s+centavos|R\$\s*({_NUMBER})|({_NUMBER})\s*(?:reais|real)\b", re.IGNORECASE
 )
+# "R$ 65,00 e 10 centavos" is one amount, R$ 65,10, and "R$ 65,00" is not another one
+_CENTS_APART = re.compile(
+    r"(?:R\$\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,00)?(?:\s*(?:reais|real))?|(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d+),00\s*(?:reais|real))"
+    r"\s+e\s+(\d{1,2})\s+centavos?\b",
+    re.IGNORECASE,
+)
 # "de R$ 7,90 a 25": the second end of a range has no currency
 _RANGE_END = re.compile(
     r"R\$\s*[\d.,]*\d\s*(?:a|até|-|–)\s*(\d+(?:,\d{1,2})?)(?=\s*(?:[.;!?)]|,\s|$))", re.IGNORECASE | re.MULTILINE
@@ -91,10 +97,15 @@ def parse_decimal(value: object) -> Decimal:
     return number
 
 
+def _cents_joined(text: str) -> str:
+    """The amounts with the cents told apart, written as one: "R$ 65,00 e 10 centavos" is "R$ 65,10"."""
+    return _CENTS_APART.sub(lambda m: f"R$ {m[1] or m[2]},{m[3]:0>2}", text or "")
+
+
 def money_in(text: str) -> set[Decimal]:
     """Every amount in reais written in ``text``."""
     found = set()
-    for reais, cents, sign, word in _MONEY.findall(text or ""):
+    for reais, cents, sign, word in _MONEY.findall(_cents_joined(text)):
         amount = parse_decimal(reais or sign or word) + Decimal(cents or 0) / 100
         found.add(amount.quantize(CENT, ROUND_HALF_UP))
     return found
@@ -102,7 +113,8 @@ def money_in(text: str) -> set[Decimal]:
 
 def loose_amounts(text: str) -> set[Decimal]:
     """Amounts written without the currency: ``12,50`` on its own, or a whole number right after "custa" or "cobrar"."""
-    found = _CENTS.findall(text or "") + _PRICED.findall(text or "") + _RANGE_END.findall(text or "")
+    text = _cents_joined(text)
+    found = _CENTS.findall(text) + _PRICED.findall(text) + _RANGE_END.findall(text)
     return {parse_decimal(number).quantize(CENT, ROUND_HALF_UP) for number in found}
 
 
