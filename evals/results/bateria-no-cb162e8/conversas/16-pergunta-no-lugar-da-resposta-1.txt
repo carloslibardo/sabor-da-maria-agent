@@ -1,0 +1,111 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde com outra pergunta
+"Tenho que ter forno?" não conta que ela tem forno. Já foi gravado como sim, e a pergunta
+liberava a lista de compras.
+conversa gravada: 16-pergunta-no-lugar-da-resposta, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha torta salgada de frango. A receita é minha: 500 g de peito de frango,
+  400 g de farinha de trigo, 3 ovos, 300 ml de leite e 100 ml de óleo. Rende 8 porções, levo
+  80 minutos, uso 1 boca do fogão e ela assa no forno.
+  ⚙ recipe_register
+Consultora
+  Que bom, torta de frango costuma sair bem no delivery! Uma boa notícia: você já tem em casa
+  tudo o que a receita pede, não falta comprar nada.
+
+  Antes de falar de preço, quero saber como é a sua cozinha, para você não gastar à toa.
+
+  Você tem forno que funcione bem?
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Ué, tenho que ter forno pra essa torta?
+Consultora
+  Sim, porque foi você que me contou que ela assa no forno. Eu só quero ter certeza de que o
+  seu forno está funcionando bem, assim nenhuma torta se perde no meio do caminho.
+
+  Seu forno está funcionando bem?
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Ah, o forno não funciona não. Queimou e não tem conserto este mês. Mas o fogão tem 4 bocas e
+  o gás está cheio. Dá para fazer na frigideira tampada? Já fiz torta salgada assim e ficou
+  boa.
+  ⚙ kitchen_confirm ×2, dish_check
+  ✗ kitchen_confirm recusou: isso é uma pergunta dela, não uma resposta
+Consultora
+  Que bom que vimos isso antes, assim nenhuma torta se perde. E o seu fogão de 4 bocas com o
+  gás cheio dá conta direitinho.
+
+  A frigideira tampada pode ser a saída, já que você já fez torta salgada assim e ficou boa.
+  Aí ela é feita toda no fogão, sem forno.
+
+  Então combinamos de fazer a torta de frango na frigideira tampada?
+
+Dona Maria
+  Combinado, pode ser na frigideira tampada então. Já fiz assim e ficou boa. Agora me diga,
+  quanto eu cobro por essa torta no aplicativo?
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, torta na frigideira tampada!
+
+  Já, já chegamos no preço. Antes quero ter certeza de que dá para fazer tudo direitinho, para
+  você não perder nada.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  E a luz da sua casa aguenta os aparelhos ligados sem cair?
+
+Dona Maria
+  Consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos. A torta leva 80 minutos, então
+  cabe certinho. E a luz aguenta os aparelhos ligados sem cair, pode ficar tranquila. Agora me
+  diz, moça, quanto eu cobro por ela no aplicativo?
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, as 2 horas dão para fazer a torta com folga.
+
+  Falta só uma coisa antes do preço, para nenhuma porção estragar: sobra espaço na sua
+  geladeira para guardar as 8 porções da torta?
+
+Dona Maria
+  Tem espaço sim, moça, na geladeira cabe certinho as 8 porções. Agora me diz: quanto eu cobro
+  por ela no aplicativo?
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Pronto, a sua cozinha dá conta da torta!
+
+  Os ingredientes custam R$ 13,86 e dão 8 porções: R$ 1,74 cada. O que mais pesa: peito de
+  frango (R$ 7,00) e ovos (R$ 2,40).
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 1,94 você
+  paga para trabalhar.
+
+  R$ 4,90: recebe R$ 4,41, lucra R$ 2,67
+  R$ 5,90: recebe R$ 5,31, lucra R$ 3,57
+  R$ 6,90: recebe R$ 6,21, lucra R$ 4,47
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar a torta de frango no cardápio, e por qual desses preços?
+
+Dona Maria
+  Quero sim, moça. Pode colocar por R$ 5,90. Acho um preço justo para a porção.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, a torta de frango feita na frigideira tampada já está no cardápio por R$ 5,90!
+
+  Você não precisa comprar nada, porque já tem tudo em casa. Os R$ 80,00 das compras continuam
+  inteiros.
+
+  De cada porção você recebe R$ 5,31 e lucra R$ 3,57. Esse lucro ainda não paga gás, embalagem
+  nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Depois, se quiser, montamos outro prato com o que sobrou.
+
+resultado da avaliação: passou em 10 de 10 checagens
+

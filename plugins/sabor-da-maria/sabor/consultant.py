@@ -1198,8 +1198,8 @@ class Consultant:
                 "guardado": False,
                 **({"motivo": _not_asked(asked, question)} if confirmed else {}),
                 "pergunte_assim": question,
-                "depois": "mande esta pergunta sem mudar nada, sem escrever número antes dela e sem escrever nada depois dela. Com o sim dela, "
-                "repita esta chamada com confirmed true",
+                "depois": "mande esta pergunta sem mudar nada, sem escrever número antes dela e sem escrever nada depois dela. Se ela acabou de escolher o "
+                "preço, antes da pergunta diga só que o prato entrou no cardápio, sem o preço. Com o sim dela, repita esta chamada com confirmed true",
             }
         if not (confirm.only_yes(message) or self._reader_hears_yes(yes, message, question)):
             raise SaborError(

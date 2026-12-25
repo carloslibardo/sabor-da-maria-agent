@@ -1,0 +1,148 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view, web_search ×3, web_extract ×3
+Consultora
+  Achei uma receita do jeito que você quer: massa feita em casa, molho de carne e molho branco
+  de verdade, gratinada no forno.
+  https://www.tudogostoso.com.br/noticias/lasanha-tradicional-a-bolonhesa-e-o-prato-que-
+  sempre-faco-quando-recebo-visita-aprenda-o-ponto-certo-da-massa-a24051.htm
+
+  Boa parte dos ingredientes você já tem: carne moída, farinha, ovos, leite, manteiga e
+  parmesão. Antes da lista de compras, preciso saber umas coisas da sua cozinha, para você não
+  gastar à toa.
+
+  Você já abriu massa fresca bem fininha no rolo e ficou boa?
+
+  A página não diz quantas porções rende. Com 400 g de carne e 1 litro de leite no molho
+  branco, quantas marmitas você acha que sai?
+
+Dona Maria
+  Massa fresca eu nunca fiz, moça. Não tenho cilindro e tenho medo de perder farinha tentando
+  no rolo. Acho que umas 8 marmitas, mais ou menos. Dá para fazer uma lasanha dessas com massa
+  de pacote? Se der, eu topo.
+  ⚙ web_extract, recipe_register, kitchen_confirm
+  ✗ kitchen_confirm recusou: ela não deu certeza de que funciona
+Consultora
+  Dá, sim. Achei uma lasanha que já é feita com massa de pacote, com molho de carne e molho
+  branco de verdade, e rende 12 porções:
+  https://www.receitasnestle.com.br/receitas/lasanha-a-bolonhesa
+
+  A carne, o leite, a manteiga, a muçarela e o parmesão você já tem. Faltam uns 6 itens. Antes
+  da lista, umas perguntinhas da sua cozinha, para você não gastar à toa.
+
+  O seu forno funciona bem?
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona bem, moça. E o fogão tem 4 bocas.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom, forno bom e 4 bocas dão conta dessa lasanha.
+
+  Você tem freezer ou congelador com espaço livre?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Tenho freezer com espaço livre, sim. E consigo cozinhar por 2 horas e meia de cada vez, ou
+  seja, 150 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 2 horas e meia dá tempo de sobra: essa receita leva pouco mais de 1 hora.
+
+  O molho branco é feito com manteiga, farinha e leite, mexendo sem parar. Você já fez esse
+  molho e ele ficou lisinho, sem empelotar?
+
+Dona Maria
+  Não, moça. O meu molho branco sempre empelota. Eu não sei fazer ele lisinho.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes de comprar qualquer coisa.
+
+  Tem um jeito que ajuda muito a não empelotar, da página do Panelinha: tire a panela do fogo,
+  jogue metade do leite de uma vez e bata forte com um batedor de arame. Só depois volte ao
+  fogo com o resto do leite.
+  https://panelinha.com.br/receita/lasanha-a-bolonhesa
+
+  Você pode testar antes com meia receita, usando o leite, a manteiga e a farinha que já tem
+  em casa. Não precisa comprar nada para isso.
+
+  Você quer tentar esse jeito, ou prefere que eu procure outro prato?
+
+Dona Maria
+  Moça, eu já tentei muitas vezes e sempre empelotou. Esse jeito de tirar do fogo e jogar
+  metade do leite de uma vez eu nunca fiz. Posso tentar com meia receita, sim. Mas se não
+  ficar lisinho, aí eu prefiro outro prato.
+Consultora
+  Combinado. Faça o teste com meia receita do molho: 1 colher de sopa de manteiga, um pouco
+  menos de 1 colher de sopa de farinha e 1 copo de leite (250 ml).
+
+  Derreta a manteiga, junte a farinha e mexa por 1 minuto. Tire do fogo, jogue metade do leite
+  de uma vez e bata forte com o batedor. Volte ao fogo, ponha o resto do leite e vá mexendo
+  até engrossar.
+
+  Depois me conta se ficou lisinho.
+
+Dona Maria
+  Tá bom, moça. Vou fazer agora com meia receita, 1 colher de manteiga, farinha, 1 copo de
+  leite. Te conto se ficou lisinho.
+Consultora
+  Boa sorte, Dona Maria! Um detalhe que ajuda: use o leite morno, como pede a receita da
+  Nestlé. E não deixe a farinha escurecer.
+
+  Fico esperando você me contar como ficou.
+
+Dona Maria
+  Obrigada, moça! Já estou com a panela no fogo aqui. Assim que terminar eu te conto se ficou
+  lisinho.
+Consultora
+  Combinado! Vai com calma e mexendo sempre. Estou aqui esperando.
+
+Dona Maria
+  Tá bom, moça. Já mexi a manteiga com a farinha e estou esperando o leite morno. Quando
+  terminar eu te conto.
+Consultora
+  Isso mesmo. Quando o leite estiver morno, lembre de tirar a panela do fogo antes de jogar a
+  primeira metade. Aí é bater forte com o batedor.
+
+Dona Maria
+  Moça, o leite já tá morninho. Vou tirar a panela do fogo, jogar metade do leite e bater
+  forte com o batedor. Depois eu te conto se empelotou ou ficou lisinho.
+Consultora
+  Perfeito, é isso mesmo. Bata até sumirem os gruminhos, depois volte ao fogo com o resto do
+  leite. Estou torcendo aqui!
+
+Dona Maria
+  Tá bom, moça. Vou bater até sumir os gruminhos e depois volto com o resto do leite. Já te
+  conto como ficou.
+Consultora
+  Combinado, Dona Maria. Estou aqui esperando para saber como ficou.
+
+Dona Maria
+  Moça, ainda estou aqui na panela. Já bati o leite com o batedor e agora estou voltando ao
+  fogo com o resto. Espera um pouquinho que eu te conto como ficou.
+Consultora
+  Pode ficar tranquila, eu espero. Continue mexendo até engrossar.
+
+Dona Maria
+  Moça, já voltei ao fogo com o resto do leite e estou mexendo. Ele tá começando a engrossar,
+  mas ainda não sei se vai ficar lisinho. Me espera mais um pouquinho que eu te conto.
+Consultora
+  Está indo bem! Quando começar a ferver, abaixe o fogo e continue mexendo. Eu espero.
+
+Dona Maria
+  Moça, ainda estou no fogo mexendo. Ainda não começou a ferver. Assim que ficar pronto eu te
+  conto se ficou lisinho.
+Consultora
+  Tudo bem, sem pressa. Estou aqui.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

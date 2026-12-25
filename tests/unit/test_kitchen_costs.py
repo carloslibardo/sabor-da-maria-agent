@@ -957,6 +957,27 @@ def test_a_new_number_or_no_yes_at_all_never_gets_to_the_reader(accepted, answer
     assert not reader.asked
 
 
+@pytest.mark.parametrize("words", ["dos R$ 80,00", "dos meus R$ 80", "nos 80 reais", "dos seus R$80,00 das compras"])
+def test_the_shopping_money_is_not_a_new_number_but_the_reader_still_decides(accepted, words):
+    """In a real conversation she said "não tira nada dos R$ 80,00" twice, and two clear yeses were refused."""
+    reader = read_by(accepted, verifier.NO)
+    heard_facts(accepted)
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        confirms(accepted, f"Está certo sim, moça! A marmita eu já tenho, então não tira nada {words}.", **HAD_AND_GAS)
+    assert len(reader.asked) == 1
+
+
+@pytest.mark.parametrize(
+    "words", ["custou R$ 80,00", "foi 80 reais", "vem dos 80 pacotes", "sai dos R$ 80,50", "sai dos R$ 800", "paguei os 80 reais"]
+)
+def test_eighty_as_a_price_or_a_quantity_never_gets_to_the_reader(accepted, words):
+    reader = read_by(accepted)
+    heard_facts(accepted)
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        confirms(accepted, f"Está certo sim, moça! A marmita {words}.", **HAD_AND_GAS)
+    assert not reader.asked
+
+
 def test_a_plain_yes_does_not_need_the_reader(accepted):
     reader = read_by(accepted, verifier.NO)
     heard_facts(accepted)
@@ -1129,6 +1150,7 @@ def test_the_first_question_already_says_that_no_number_may_come_before_it(accep
     accepted.says(HER_WORDS)
     first = accepted.agent.kitchen_costs("s1", prices=ALL)
     assert "sem escrever número antes" in first["depois"]
+    assert "sem o preço" in first["depois"]  # she had just chosen it, and the agent wrote it before the question
     assert "motivo" not in first  # nothing went wrong yet
 
 

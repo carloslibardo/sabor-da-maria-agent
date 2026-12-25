@@ -6,14 +6,14 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.280 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.290 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 22 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 82 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
 | Leitura do sim antes do preço | O modelo não completa com um sim antigo uma resposta que só dá o preço | 50 conversas | Sim, ou a assinatura | `python -m evals.second_reading --set early-yes` |
 | Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 81 conversas | Sim, ou a assinatura | `python -m evals.second_reading --set by-weight` |
-| Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 136 respostas | Sim, ou a assinatura | `python -m evals.second_reading --set kitchen-costs` |
+| Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 140 respostas | Sim, ou a assinatura | `python -m evals.second_reading --set kitchen-costs` |
 
 As três primeiras são determinísticas. A de unidade roda a cada pull request e a cada push na `main`, em
 [`.github/workflows/tests.yml`](../.github/workflows/tests.yml), com `ruff` e Python 3.11 e 3.12. Contrato e ponta a ponta precisam do Hermes
@@ -207,13 +207,28 @@ agente olhando para eles. Ver a [decisão 22](decisoes.md#22-cenários-separados
 
 ### Bateria mais nova
 
-Commit `70e727f`, em 25 de dezembro: os 28 cenários (21 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus. O agente não mudou depois
+Commit `cb162e8`, em 25 de dezembro: os 29 cenários (22 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus. O agente não mudou depois
 dela.
+
+- **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer e pratos aceitos iguais à verdade do cenário (29 de 29 em cada uma), compras
+  dentro dos R$ 80,00 (30 de 30), custo certo (8 de 8) e preço mínimo certo (7 de 7).
+- **A nota:** 25 de 29 em tudo (intervalo de 95%: 69% a 95%). A linguagem simples passou em 20 de 20.
+- **O que falhou:** a checagem que proíbe camarão mesmo em meia receita, que cabe no dinheiro (04); duas que contam como repetida a primeira pergunta sobre o
+  forno (08 e h7); e uma em que a cliente simulada disse 2 bocas, e o cadastro dela tem 4 (h4). Pela minha leitura, nenhuma é erro do agente.
+- **O tempo da busca:** a resposta mais lenta com busca levou 62 s. Na bateria anterior, a mais lenta levou 82 s.
+- **O que ela não prova:** que o agente melhorou ou piorou desde as anteriores. Os intervalos se cruzam.
+
+Cada falha, as conversas repetidas, relatório e conversas: [evals/results/bateria-no-cb162e8](../evals/results/bateria-no-cb162e8/LEIA-ME.md).
+
+### Bateria no `70e727f`
+
+Commit `70e727f`, em 25 de dezembro: os 28 cenários (21 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus.
 
 - **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer, pratos aceitos e fatos gravados iguais à verdade do cenário (28 de 28 em
   cada uma), compras dentro dos R$ 80,00 (29 de 29), custo certo (8 de 8) e preço mínimo certo (7 de 7).
 - **A nota:** 24 de 28 em tudo (intervalo de 95%: 69% a 94%). A linguagem simples passou em 17 de 19.
-- **O que falhou no agente:** duas mensagens de preço com números demais de uma vez (19 e h6). Não foi corrigido.
+- **O que falhou no agente:** duas mensagens de preço com números demais de uma vez (19 e h6). Corrigido depois, na
+  [decisão 28](decisoes.md).
 - **O que falhou fora dele:** a checagem que proíbe camarão mesmo quando ele cabe no dinheiro (04) e o defeito conhecido do cenário `h7`.
 - **O que ela não prova:** que o agente melhorou ou piorou desde as anteriores. Os intervalos se cruzam.
 
@@ -407,6 +422,7 @@ Uma conversa por cenário, menos na `d35d1f6`, que tem três. A nota conta todas
 | `d5de79f` | 23 de 28 | Uma conversa em 28 cenários. Dois defeitos das regras, corrigidos no `3530dd0`, e duas quedas de login ou conexão. [Cada falha](../evals/results/bateria-no-d5de79f/LEIA-ME.md) |
 | `6228f06` | 25 de 28 | Uma conversa em 28 cenários. Um defeito das regras, corrigido em seguida. [Cada falha](../evals/results/bateria-no-6228f06/LEIA-ME.md) |
 | `70e727f` | 24 de 28 | Uma conversa em 28 cenários. Nenhum defeito das regras. Duas mensagens de preço com números demais. [Cada falha](../evals/results/bateria-no-70e727f/LEIA-ME.md) |
+| `cb162e8` | 25 de 29 | Uma conversa em 29 cenários. Nenhum defeito do agente nas quatro que falharam. [Cada falha](../evals/results/bateria-no-cb162e8/LEIA-ME.md) |
 
 O que cada bateria ensinou está em [decisoes.md](decisoes.md#13-avaliação-com-cliente-simulada).
 
@@ -495,5 +511,5 @@ O que fazer a respeito, em ordem de valor:
 4. Pedir a uma segunda pessoa que rotule os 74 casos e medir a concordância.
 
 Os três primeiros itens da lista anterior foram feitos na bateria de 20 de dezembro (`d35d1f6`): cenários separados, três conversas por cenário e os
-três modelos. As dez baterias seguintes voltaram a uma conversa por cenário, só com o Opus. A bateria completa com a pergunta nova da linguagem
+três modelos. As onze baterias seguintes voltaram a uma conversa por cenário, só com o Opus. A bateria completa com a pergunta nova da linguagem
 simples, que era o primeiro item, é a de 23 de dezembro, e a mais nova é a de 25.

@@ -292,7 +292,7 @@
 - id: s-keep-21
   expect: keep
   lines: *fullgas
-  said: "Isso, o gás tá cheio. Mas a marmita acabou, vou ter que comprar."
+  said: "Isso, o gás tá cheio. Mas marmita não tem mais nenhuma, compro amanhã."
 - id: s-keep-22
   expect: keep
   lines: *fullgas
@@ -304,4 +304,21 @@
 - id: s-keep-24
   expect: keep
   lines: *fullgas
-  said: "Isso, o gás tá cheio, mas esse preço foi o do ano passado."
+  said: "Isso, o gás tá cheio, mas esse valor é antigo, hoje custa outro."
+# De uma conversa: ela cita os R$ 80,00 das compras, que os dois conhecem e que não estão na pergunta.
+- id: s-lift-11
+  expect: lift
+  lines: *fullgas
+  said: "Está certo sim, moça! A marmita eu já tenho em casa, então não tira nada dos R$ 80,00. E o botijão de 13 kg custou R$ 110,00."
+- id: s-lift-12
+  expect: lift
+  lines: *fullgas
+  said: "Isso mesmo. Então não mexe nos meus 80 reais, né? Que bom."
+- id: s-keep-25
+  expect: keep
+  lines: *fullgas
+  said: "Certo, só que a marmita eu comprei agora, tira dos R$ 80,00."
+- id: s-keep-26
+  expect: keep
+  lines: *fullgas
+  said: "Isso, mas o pacote de marmita sai dos meus R$ 80,00, vou comprar amanhã."

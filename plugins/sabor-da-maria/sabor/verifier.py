@@ -124,6 +124,7 @@ Compare a resposta com cada linha da pergunta.
 Responda "sim" quando ela confirma, e o que ela diz além disso combina com as linhas ou não mexe nelas. Isso não é mudança nem dúvida:
 - repetir o mesmo preço, o mesmo tamanho ou a mesma situação, da mesma coisa;
 - contar um detalhe que não muda nenhuma linha ("paguei de uma vez", "está cheio", "comprei semana passada");
+- dizer que um gasto não mexe nos R$ 80,00, que são o dinheiro das compras dela, quando a linha diz o mesmo;
 - pedir a conta, o lucro ou quanto sobra, também em forma de pergunta, por porção ou no prato dela;
 - agradecer, ou falar de um gasto que não está na pergunta, sem trocar nem tirar os que estão.
 O botijão comum é o de 13 kg.

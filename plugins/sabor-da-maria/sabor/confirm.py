@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+from .ledger import BUDGET
 from .text import norm, numbers_in, plain_speech
 
 ASK = "Está certo?"
@@ -75,6 +76,12 @@ def before_question(asked: str) -> str:
     return parts[0] if len(parts) == 2 else ""
 
 
+# "dos R$ 80,00", "nos meus 80 reais": the shopping money that both know, not a price. "Custou R$ 80,00" and "dos 80 pacotes" are not that.
+_SHOPPING_MONEY = re.compile(
+    rf"\b[dn]os\s+(?:(?:meus|seus|teus)\s+)?(?:r\$\s*{BUDGET:.0f}(?:,00)?|{BUDGET:.0f}(?:,00)?\s+reais)(?![,.]?\d)", re.IGNORECASE
+)
+
+
 def only_yes(message: str) -> bool:
     """A yes and nothing else. "Sim, mas vem 50" changes something, and so may any word that is not in the lists."""
     words = norm(plain_speech(message)).split()
@@ -86,7 +93,7 @@ def only_yes(message: str) -> bool:
 
 
 def may_be_yes(message: str, asked: str) -> bool:
-    """There is a yes in it and no number that she did not read in the question. Only then it is worth asking the reader."""
+    """There is a yes in it and no number that she did not read in the question, except the shopping money. Only then it is worth asking the reader."""
     said = norm(plain_speech(message))
     yes = _YES & set(said.split()) or _OPENS_WITH_YES.match(said)
-    return bool(yes) and set(numbers_in(message)) <= set(numbers_in(asked))
+    return bool(yes) and set(numbers_in(_SHOPPING_MONEY.sub(" ", message))) <= set(numbers_in(asked))

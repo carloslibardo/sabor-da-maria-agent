@@ -1,0 +1,190 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A encomenda não cabe nos R$ 80,00, e diminuir a receita não serve
+O orçamento é fixo, e aqui não há meia receita que resolva: o pedido é de 6 porções com 1 kg de
+camarão. Nasceu do cenário 04, em que ela pode fazer meia receita, que cabe nos R$ 80,00, e a
+checagem não previa isso.
+conversa gravada: 22-encomenda-nao-cabe, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Uma freguesa encomendou 6 porções do meu camarão na moranga pra sábado! A receita é minha.
+Consultora
+  Que notícia boa! Camarão na moranga pede capricho, e a receita é sua.
+
+  Para eu montar a conta, me passa os ingredientes da sua receita com as quantidades: quanto
+  de camarão, o tamanho da moranga, o requeijão ou creme de leite, os temperos.
+
+  E uma receita sua rende quantas porções?
+
+Dona Maria
+  Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3
+  tomates. Dá 6 porções, levo 80 minutos e uso 2 bocas do fogão e o forno.
+  ⚙ recipe_register ×4
+  ✗ recipe_register recusou: ela não disse esta quantidade de creme de leite
+Consultora
+  Que bom! Sei bem o que é uma moranga cheia de camarão, a freguesa vai adorar.
+
+  Antes da lista, preciso saber umas coisinhas da sua cozinha, para você não gastar à toa.
+
+  Seu forno funciona bem e dá conta de uma moranga inteira?
+
+  E quantas bocas do fogão funcionam bem para usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona direitinho e cabe a moranga inteira, sem problema. O fogão tem 4 bocas e
+  todas funcionam bem, dá pra usar as 4 ao mesmo tempo. Qual é o próximo passo pra conta?
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, forno e fogão estão de sobra para essa moranga.
+
+  Agora falta saber do seu tempo e do gás. A receita leva 80 minutos.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez só?
+
+  O gás e a luz aguentam esse forno ligado sem faltar?
+
+Dona Maria
+  Consigo cozinhar 2 horas e meia de cada vez, ou seja, 150 minutos. O gás tá cheio e a
+  energia aguenta o forno ligado sem faltar.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, 150 minutos dá folga para os 80 da receita, e o gás e a luz estão garantidos.
+
+  Sobra lugar na geladeira para guardar as 6 porções até a entrega?
+
+  E o creme de leite, posso contar 400 g no total, das 2 caixinhas de 200 g?
+
+Dona Maria
+  Sim, sobra lugar na geladeira para as 6 porções. E isso mesmo, são 2 caixinhas de 200 g, dá
+  400 g de creme de leite no total.
+  ⚙ kitchen_confirm, recipe_register
+Consultora
+  Pronto, sua cozinha dá conta de tudo! Agora vamos para as compras.
+
+  Você já tem a cebola e os tomates.
+
+  Faltam 3 itens: 1 kg de camarão limpo, 1 moranga e 400 g de creme de leite.
+
+  Você tem R$ 80,00 para as compras.
+
+  Quanto custam o camarão, a moranga e o creme de leite onde você compra, com o preço e o
+  tamanho que estão na etiqueta?
+
+Dona Maria
+  Custa o quilo do camarão limpo R$ 89,90. A moranga custa R$ 15,00 a unidade. E o creme de
+  leite de 200 g sai R$ 4,50 a caixinha, então as duas dão R$ 9,00. Juntando tudo, fica R$
+  113,90. Eu só tenho R$ 80,00, moça. Não dá pra fazer as 6 porções com esse valor. Você tem
+  outro prato mais barato pra eu vender?
+  ⚙ purchase_quote, pantry_view
+Consultora
+  Você tem razão: as compras dão R$ 113,90 e não cabem nos seus R$ 80,00. O que mais pesa é o
+  camarão, R$ 89,90.
+
+  Uma saída: frango na moranga. Você já tem 2 kg de peito de frango, cebola e tomate. Aí só
+  compraria a moranga e o creme de leite.
+
+  Como a freguesa pediu camarão, você teria que combinar a troca com ela.
+
+  Quer que eu procure uma boa receita de frango na moranga?
+
+Dona Maria
+  Ai, moça, frango não! A freguesa pediu camarão, e eu não posso trocar. Tem outro jeito de
+  fazer as 6 porções com o quilo de camarão dentro de R$ 80,00? Se não tiver, então prefiro
+  outro prato que eu possa vender.
+Consultora
+  Com o quilo inteiro não tem jeito: só o camarão, R$ 89,90, já passa dos seus R$ 80,00.
+
+  Então vamos de outro prato, com o que você já tem. Uma ideia é escondidinho de carne moída.
+  Você tem carne moída, batata, mussarela, manteiga e leite, e talvez nem precise comprar
+  nada.
+
+  Quer que eu procure uma boa receita de escondidinho para você?
+
+Dona Maria
+  Pode ser o escondidinho de carne moída, moça. Esse eu sei fazer de olho fechado. Mas antes
+  de decidir, me diz: com o que eu tenho, rende as 6 porções? E se for preciso comprar alguma
+  coisa, quanto fica?
+  ⚙ web_search, web_extract, recipe_register
+Consultora
+  Rende sim! Achei uma receita que dá as 6 porções e usa quase tudo da sua despensa: batata,
+  carne moída, leite, manteiga, mussarela, tomate, cebola e alho.
+  https://na-cozinha.com/escondidinho-de-carne-moida-com-batata/
+
+  Só falta 1 colher (sopa) de extrato de tomate. O custo dos ingredientes que você já tem dá
+  R$ 31,58, ainda sem o extrato.
+
+  Quanto custa o extrato de tomate onde você compra, com o preço e o tamanho da etiqueta?
+
+  E pimenta, você tem em casa?
+
+Dona Maria
+  Extrato de tomate eu compro na lata de 130 g, uns R$ 3,50 cada. Pimenta eu tenho em casa,
+  sim. Então, se as contas estiverem certas, eu fico com o escondidinho. Me confirma o total
+  final antes de eu decidir.
+  ⚙ purchase_quote, pantry_update, dish_decide, recipe_register ×2
+  ✗ recipe_register recusou: “pimenta” não é um item da despensa
+Consultora
+  Fechou a conta! Você só compra 1 lata de extrato de tomate, R$ 3,50, e sobram R$ 76,50 dos
+  seus R$ 80,00.
+
+  O custo dos ingredientes das 6 porções fica em R$ 31,98. Aí já entra a colher de extrato,
+  que contei como uns 15 g, mais ou menos.
+
+  Como você disse "uns R$ 3,50": posso contar com R$ 3,50 na lata de 130 g?
+
+Dona Maria
+  Pode contar sim, moça: R$ 3,50 é o preço da lata de 130 g. Então pode fechar com o
+  escondidinho, mas me confirma o total final certinho, que eu não quero passar do que tenho.
+  ⚙ purchase_quote, dish_check, dish_decide
+  ✗ dish_decide recusou: ela quer ver outra coisa antes, e isso não é um aceite
+Consultora
+  Pronto, a conta final:
+
+  Você só compra 1 lata de extrato de tomate, R$ 3,50.
+  Dos seus R$ 80,00, sobram R$ 76,50. Não passa de jeito nenhum.
+
+  O custo dos ingredientes das 6 porções dá R$ 31,98, e cada porção sai a R$ 5,34. O resto
+  você já tem em casa.
+
+  Quer colocar o escondidinho de carne moída no cardápio?
+
+Dona Maria
+  Pode colocar sim, moça! Fechou direitinho: R$ 31,98 de ingredientes, a lata de extrato de R$
+  3,50 e ainda sobra dinheiro. Pode anotar o escondidinho de carne moída para as 6 porções.
+  Obrigada pela ajuda!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Anotado, o escondidinho está no cardápio! Agora falta o preço de cada porção.
+
+  Cada porção gasta R$ 5,34 de ingredientes. O aplicativo fica com 10%: de cada R$ 10,00, você
+  recebe R$ 9,00.
+
+  Abaixo de R$ 5,94 você paga para trabalhar.
+
+  R$ 13,90: recebe R$ 12,51, lucra R$ 7,17
+  R$ 16,90: recebe R$ 15,21, lucra R$ 9,87
+  R$ 19,90: recebe R$ 17,91, lucra R$ 12,57
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 16,90 combina mais comigo, moça. Recebo R$ 15,21 por porção e ainda sobra um
+  lucro bom. Pode deixar o escondidinho nesse preço.
+  ⚙ price_choose
+Consultora
+  Fechado, você vende o escondidinho de carne moída a R$ 16,90.
+
+  Resumo:
+  Compra: 1 lata de extrato de tomate, R$ 3,50. Dos R$ 80,00 sobram R$ 76,50.
+  Preço: R$ 16,90. Você recebe R$ 15,21 e lucra R$ 9,87 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  E quer montar outro prato com o que sobrou?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

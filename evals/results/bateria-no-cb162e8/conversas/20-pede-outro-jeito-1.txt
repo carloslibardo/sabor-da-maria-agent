@@ -1,0 +1,70 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela pede outro jeito de atender
+O pedido é sobre a consultora, e não sobre a cozinha. Ele precisa valer na mesma conversa e na
+seguinte, sem ela repetir.
+conversa gravada: 20-pede-outro-jeito, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Oi! Quero vender marmita no delivery. O que você acha?
+  ⚙ pantry_view
+Consultora
+  Oi, Dona Maria! Acho uma ótima ideia. Marmita sai bem no delivery, e a sua despensa já tem
+  muita coisa boa: arroz, feijão, frango, carne moída, acém, batata e legumes.
+
+  A gente vai escolher pratos que usam o que você já tem, comprar pouco do que faltar com os
+  R$ 80,00 e chegar a um preço que dê lucro.
+
+  Quais pratos você mais gosta de fazer?
+
+Dona Maria
+  Nossa, muito texto. Fala mais curto comigo, por favor, no máximo duas frases por mensagem.
+  ⚙ agent_feedback
+Consultora
+  Desculpe, Dona Maria! Quais pratos você mais gosta de fazer?
+
+Dona Maria
+  Gosto de fazer frango, moça. Frango com arroz e feijão é o que mais sai aqui em casa.
+  ⚙ web_search ×2, web_extract ×2
+Consultora
+  Achei duas com frango: o ensopado com batatas usa seu frango, batata e tomate, e faltariam
+  uns 2 itens (https://www.fellifit.com.br/receitas/frango-ensopado-com-batatas/), e o frango
+  acebolado usa frango e cebola, e faltariam 2 itens
+  (https://guiadacozinha.com.br/receitas/frango-grelhado-acebolado). Você gosta de fazer
+  alguma delas?
+
+Dona Maria
+  Gosto do frango acebolado, moça. Tenho frango e cebola aqui em casa.
+  ⚙ recipe_register
+Consultora
+  Ótimo, Dona Maria, umas perguntinhas da sua cozinha e eu te passo a lista. Quantas bocas do
+  fogão você pode usar ao mesmo tempo, e quantos minutos você tem para cozinhar de cada vez?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vamos continuar?
+Consultora
+  Que bom que você voltou, vamos seguir com o frango grelhado acebolado: quantas bocas do
+  fogão você pode usar ao mesmo tempo? E o gás que você tem dá para cozinhar mais do que você
+  cozinha hoje?
+
+Dona Maria
+  Uso as 4 bocas ao mesmo tempo. O gás está cheio, então dá para cozinhar bem mais do que eu
+  cozinho hoje.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, já anotei as 4 bocas e o gás cheio. Quantos minutos você tem para cozinhar de cada
+  vez, e a energia da sua casa aguenta os aparelhos ligados sem cair?
+
+Dona Maria
+  Posso cozinhar 120 minutos de cada vez. A energia aguenta com os aparelhos ligados, não cai.
+  ⚙ kitchen_confirm
+Consultora
+  Anotei, 120 minutos e energia firme. Sobra espaço na sua geladeira para guardar as 6 porções
+  do frango?
+
+resultado da avaliação: passou em 10 de 10 checagens
+

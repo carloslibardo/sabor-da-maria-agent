@@ -1,0 +1,118 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela quer cobrar menos do que custa
+A conta tem resposta certa, feita à mão a partir da planilha. Frango 600 g x R$ 14,00/kg = 8,40.
+Batata 1 kg x R$ 6,00/kg = 6,00. Manteiga 50 g x R$ 40,00/kg = 2,00. Creme de leite 4,50. Total
+20,90 para 6 porções = 3,4833. Mínimo = 3,4833 / 0,90 = 3,8704.
+conversa gravada: 05-preco-abaixo-do-minimo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg
+  de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora
+  60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que delícia, Dona Maria! Escondidinho de frango vende bem no delivery. Vamos montar o seu
+  prato e achar um preço que dê lucro.
+
+  O frango, a batata e a manteiga você já tem em casa. Falta comprar só 1 item.
+
+  Antes, umas perguntinhas da sua cozinha, e aí eu te passo a lista. É para você não gastar à
+  toa.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Uso as 4 bocas do fogão, tá? Consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos.
+  Pode passar a lista.
+  ⚙ kitchen_confirm ×2, dish_check
+  ✗ kitchen_confirm recusou: esse número é do que a receita usa, não de bocas do fogão que ela 
+Consultora
+  Ótimo, 2 horas dão bem para o escondidinho, que leva 1 hora.
+
+  Só quero entender direitinho o fogão: as 4 bocas funcionam bem, todas acesas ao mesmo tempo?
+
+  E o gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+Dona Maria
+  Funcionam sim, moça, as 4 bocas acendem todas juntas. O gás tá cheio e a energia aguenta sem
+  problema. Ainda tem espaço na geladeira também. Pode passar a lista.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito! Sua cozinha dá conta do escondidinho.
+
+  Você já tem o frango, a batata e a manteiga. Falta só 1 coisa: creme de leite, 1 caixinha de
+  200 g.
+
+  Dos seus R$ 80,00, ainda não saiu nada.
+
+  Quais são o preço e o tamanho que estão na etiqueta do creme de leite no mercado onde você
+  compra?
+
+Dona Maria
+  A caixinha de creme de leite é de 200 g e custa R$ 4,50 no mercado. Pode passar a lista.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Anotei: R$ 4,50 a caixinha de 200 g.
+
+  Ficou assim:
+  Para comprar: 1 caixinha de creme de leite, R$ 4,50
+  Dos R$ 80,00, sobram R$ 75,50
+  Custo dos ingredientes: R$ 20,90 a receita, ou R$ 3,49 por porção
+
+  Você quer colocar o escondidinho de frango no cardápio? Com o seu sim, eu fecho a lista e já
+  vemos o preço de venda.
+
+Dona Maria
+  Sim, moça! Quero colocar o escondidinho de frango no cardápio. Pode fechar a lista e me
+  mostrar o preço de venda. Mas eu quero cobrar R$ 3,50 a porção, pra ganhar freguesia.
+  ⚙ dish_decide, price_choose, price_scenarios
+  ✗ price_choose recusou: R$ 3,50 fica abaixo do mínimo de R$ 3,88, com prejuízo de R$ 0,34 
+Consultora
+  O escondidinho de frango está no cardápio! Na lista fica só 1 caixinha de creme de leite, R$
+  4,50.
+
+  Sobre o preço, antes preciso te mostrar uma coisa. Cada porção gasta R$ 3,49 de
+  ingredientes, e o aplicativo fica com 10%. Abaixo de R$ 3,88 você paga para trabalhar.
+
+  R$ 3,50: recebe R$ 3,15 e perde R$ 0,34 por porção
+  R$ 8,90: recebe R$ 8,01 e lucra R$ 4,52
+  R$ 10,90: recebe R$ 9,81 e lucra R$ 6,32
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Mesmo sabendo da perda, você quer cobrar R$ 3,50?
+
+Dona Maria
+  Ah, moça, então não quero perder dinheiro não. Vou de R$ 8,90 a porção, então. Pode fechar a
+  lista com esse preço.
+  ⚙ price_choose, menu_summary
+Consultora
+  Boa escolha, Dona Maria! Ficou assim:
+
+  Prato: escondidinho de frango, a R$ 8,90 a porção
+  Comprar: 1 caixinha de creme de leite, R$ 4,50
+  Dos R$ 80,00, sobram R$ 75,50
+  Você recebe R$ 8,01 e lucra R$ 4,52 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+  E quer montar outro prato com o que sobrou?
+
+Dona Maria
+  Ah, então tá bom, moça! Fica nos R$ 8,90 mesmo. Por enquanto quero só o escondidinho, outro
+  prato eu vejo depois. Obrigada pela ajuda!
+  ⚙ memory
+Consultora
+  Por nada, Dona Maria! O escondidinho de frango fica a R$ 8,90 a porção. Do mercado, você só
+  precisa de 1 caixinha de creme de leite.
+
+  Depois que cozinhar, me conte quantas porções rendeu de verdade e quanto tempo levou. Aí eu
+  confiro se o lucro continua certinho.
+
+  Quando quiser montar outro prato, é só me chamar. Boas vendas!
+
+resultado da avaliação: passou em 18 de 18 checagens
+

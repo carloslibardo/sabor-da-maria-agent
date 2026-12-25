@@ -1,0 +1,79 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A planilha não diz o tamanho da cobertura de chocolate
+A linha diz só "1 un" por R$ 79,90. Sem o tamanho não existe custo. Com 1 kg: cobertura 200 g =
+15,98. Farinha 300 g x 5,15/kg = 1,545. Ovos 3 x 0,80 = 2,40. Açúcar 200 g x 4,28/kg = 0,856.
+Leite 200 ml x 5,00/L = 1,00. Total 21,781 para 8 potes = 2,7226.
+conversa gravada: 06-embalagem-sem-tamanho, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bolo de pote. A receita é minha: 300 g de farinha de trigo, 3 ovos, 200 g
+  de açúcar, 200 ml de leite e 200 g da cobertura de chocolate que eu tenho. Rende 8 potes,
+  levo 70 minutos e vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que delícia, bolo de pote vende bem no fim de ano! Você já tem tudo na despensa. Vou te
+  fazer umas perguntinhas sobre sua cozinha e depois a gente calcula o custo e o preço.
+
+  Seu forno funciona bem e assa por igual durante 70 minutos?
+
+  E quantas bocas do fogão você consegue usar ao mesmo tempo?
+
+Dona Maria
+  Sim, o forno funciona bem e assa por igual. Nos 70 minutos não tem problema. E o fogão tem 4
+  bocas, dá pra usar todas ao mesmo tempo.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, forno bom e 4 bocas já resolvem muita coisa.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  O gás e a luz aguentam você cozinhar mais do que o normal esta semana?
+
+Dona Maria
+  Consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos. O gás está cheio, a energia
+  aguenta sim e tem espaço na geladeira.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, sua cozinha dá conta do bolo de pote. Não precisa comprar nada.
+
+  Para eu calcular o custo, só falta saber da cobertura de chocolate. Quantos gramas vêm na
+  embalagem que você tem?
+
+Dona Maria
+  A embalagem da cobertura de chocolate tem 1 kg e está fechada. Quanto custa mais ou menos
+  esse pacote no mercado? Preciso saber pra calcular o preço do pote.
+  ⚙ pantry_update, dish_check, price_scenarios
+Consultora
+  Não preciso olhar no mercado: nas suas anotações, essa cobertura de 1 kg custou R$ 79,90. Os
+  200 g do bolo dão R$ 15,98, e é o que mais pesa.
+
+  Os ingredientes saem por R$ 21,78 e rendem 8 potes. Cada pote custa R$ 2,73.
+
+  O aplicativo fica com 10% do preço. Por pote, você teria:
+  R$ 6,90: você recebe R$ 6,21 e lucra R$ 3,48
+  R$ 8,90: você recebe R$ 8,01 e lucra R$ 5,28
+  R$ 9,90: você recebe R$ 8,91 e lucra R$ 6,18
+
+  Abaixo de R$ 3,04, você paga para trabalhar. Esse lucro ainda não paga gás, embalagem nem o
+  seu trabalho.
+
+  Quer colocar o bolo de pote no cardápio por um desses preços?
+
+Dona Maria
+  Pode ser R$ 8,90 o pote. Acho um preço justo pra quem compra e pra mim. Pode colocar no
+  cardápio assim.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, o bolo de pote de chocolate entrou no cardápio por R$ 8,90.
+
+  Você não precisa comprar nada, e os R$ 80,00 continuam livres. Em cada pote, você recebe R$
+  8,01 e lucra R$ 5,28. Nos 8 potes, o lucro é de R$ 42,24.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Quer me contar quanto paga
+  pelos potes para a gente ver quanto sobra de verdade?
+
+  Depois disso, quer montar outro prato com o que tem em casa?
+
+resultado da avaliação: passou em 16 de 16 checagens
+

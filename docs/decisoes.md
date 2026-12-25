@@ -282,6 +282,7 @@ plantei uma mensagem ruim em 12 conversas, e ela reprovou as 12. Ver [linguagem-
 | `d5de79f` | 23 de 28 | Uma conversa em 28 cenários. Dois defeitos das regras, corrigidos no `3530dd0`, e duas quedas de login ou conexão. Ver [bateria-no-d5de79f](../evals/results/bateria-no-d5de79f/LEIA-ME.md) |
 | `6228f06` | 25 de 28 | Uma conversa em 28 cenários. Um defeito das regras, corrigido em seguida. Ver [bateria-no-6228f06](../evals/results/bateria-no-6228f06/LEIA-ME.md) |
 | `70e727f` | 24 de 28 | Uma conversa em 28 cenários. Nenhum defeito das regras. Duas mensagens de preço com números demais. Ver [bateria-no-70e727f](../evals/results/bateria-no-70e727f/LEIA-ME.md) |
+| `cb162e8` | 25 de 29 | Uma conversa em 29 cenários. Nenhum defeito do agente nas quatro que falharam. Ver [bateria-no-cb162e8](../evals/results/bateria-no-cb162e8/LEIA-ME.md) |
 
 Baterias interrompidas porque o código mudou no meio não entram na conta. Antes da `cd94701`, decidi publicar o resultado qualquer que fosse.
 
@@ -527,7 +528,7 @@ O sim só vale se a pergunta foi enviada inteira, sozinha e no fim da mensagem. 
 moça. A marmita eu já tenho, e o gás eu paguei de uma vez. Quanto sobra?" A primeira regra só aceitava o sim puro, e em conversa real ela teve de
 confirmar até cinco vezes. Duas listas de palavras e de frases vieram depois, e as revisões acharam nelas mudança aceita como sim ("a marmita fica pra
 depois, quero ver a conta"). Agora o código barra número que a pergunta não tem, e um leitor diz se o resto muda alguma linha. Só um "sim" dele guarda;
-se ele falhar, o agente pergunta de novo. Em 136 respostas rotuladas, não aceitou nenhuma das 84 que mudavam algo
+se ele falhar, o agente pergunta de novo. Em 140 respostas rotuladas, não aceitou nenhuma das 86 que mudavam algo
 ([resultado](../evals/results/leitura-dos-gastos/LEIA-ME.md)). "Sim, mas vem 50" não guarda nada. Esse sim também não serve de resposta para a cozinha,
 para o preço nem para o prato.
 
@@ -705,16 +706,21 @@ mandava abrir a conta inteira de uma vez.
 - **Os cenários congelados não mudam.** No 04 a cliente pode fazer meia receita, que cabe nos R$ 80,00, e a checagem não previa isso. O
   cenário 22 mede esse caso com uma encomenda que não pode diminuir. O 04 continua como estava, para as baterias seguirem comparáveis. O h7 é separado e
   também fica como está; o que ele mostrou é medido no 21.
+  O 08 tem o mesmo problema do h7: se ela não conta do forno na primeira conversa, a primeira pergunta sobre ele conta como repetida. Também não muda, porque
+  a falha apareceu antes da ideia de mudar.
 - **As bocas, com o que ela diz em volta.** O atalho da decisão 27 ("posso usar as 4 ao mesmo tempo") agora olha a frase de antes e a de depois. "Só duas pegam. Posso
   usar as 4" não grava o 4 direto: vai para a segunda leitura, e sem um "sim" claro o agente pergunta de novo. Antes as regras aceitavam sozinhas. Um número que ela
   não disse nunca chega ao leitor. "Será que vende bem?" não segura, porque não fala do fogão. E o número de bocas do prato nunca vira o limite dela.
 - **O avaliador fica igual.** A revisão apontou um texto do avaliador que descreve a mensagem antiga, com a conta aberta. Mudar o avaliador agora impediria comparar esta
   bateria com as anteriores, então ele não mudou.
 - **Menos idas à internet.** A instrução pede para abrir duas ou três páginas de receita na mesma chamada, e não uma por vez.
-
 - **A recusa do sim aos gastos diz o motivo.** Na repetição do h6, a cliente confirmou a marmita duas vezes e o agente perguntou de novo. Ele tinha escrito um número antes
   da pergunta ("rende 6 porções"), e aí o sim não vale, porque pode ser para esse número. A regra continua. O que faltava era a ferramenta avisar antes e, na recusa,
   dizer a causa: sem ela, o agente inventava uma. Na mesma conversa o leitor achou que o botijão sairia do dinheiro das compras. O gás nunca sai, e a instrução agora diz isso.
+  As repetições do 18 mostraram mais dois casos. O agente anunciava o preço escolhido logo antes da pergunta: agora a ferramenta pede para dizer só que o
+  prato entrou no cardápio. E "não tira nada dos R$ 80,00" era recusado como número novo: agora esse valor, dito como o dinheiro das compras, vai para a segunda
+  leitura, que decide. "Custou R$ 80,00" continua recusado antes dela.
 
-**Limite.** A busca de receita continua sendo a parte lenta: o agente lê páginas de verdade, e isso leva tempo. O tamanho da mensagem depende do modelo seguir a
+**Limite.** A busca de receita continua sendo a parte lenta: o agente lê páginas de verdade, e isso leva tempo. Na bateria do `cb162e8`, as respostas com busca
+levaram 26 s na mediana e 62 s na mais lenta. Na anterior, a resposta mais lenta levou 82 s. O tamanho da mensagem depende do modelo seguir a
 instrução; nenhum código corta o texto.
