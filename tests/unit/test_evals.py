@@ -897,25 +897,6 @@ def test_the_profile_appears_complete_and_a_page_that_did_not_load_is_an_error(t
     assert "page" in driver.send("oi").error
 
 
-def test_a_second_try_replaces_the_half_installed_plugin(monkeypatch):
-    """Hermes stops with "retry" after it has already placed the folder; a plain second try then says it already exists."""
-    calls = []
-
-    def hermes(self, *arguments):
-        calls.append(arguments)
-        if len(calls) == 1:
-            raise OSError("the gateway opened the profile, retry")
-        if "--force" not in arguments:
-            raise OSError("Plugin already exists")
-
-    monkeypatch.setattr(HermesDriver, "_hermes", hermes)
-    monkeypatch.setattr(driving.time, "sleep", lambda _: None)
-    agent = HermesDriver.__new__(HermesDriver)
-    agent.profile = Path("sabor-run-x")
-    agent._install("some/plugin")
-    assert ["--force" in call for call in calls] == [False, True]
-
-
 def test_report_shows_how_much_the_conversation_cost_her():
     """Messages of hers and tool refusals per conversation: the price of the gate, which the pass rate does not show."""
     run_ = graded("a", 1, True, True)

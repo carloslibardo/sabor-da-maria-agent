@@ -152,13 +152,10 @@ class HermesDriver:
             raise
 
     def _install(self, plugin: str) -> None:
-        """Hermes itself asks for another try when its gateway opens the profile during the installation.
-
-        By then the folder is already in place, so another try must replace it.
-        """
+        """Hermes itself asks for another try when its gateway opens the profile during the installation."""
         for attempt in range(3):
             try:
-                return self._hermes("-p", self.profile.name, "plugins", "install", *(["--force"] if attempt else []), plugin)
+                return self._hermes("-p", self.profile.name, "plugins", "install", plugin)
             except OSError as error:
                 if "retry" not in str(error) or attempt == 2:
                     raise
