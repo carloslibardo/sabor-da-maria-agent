@@ -527,6 +527,9 @@ _ALL_AT_ONCE = re.compile(  # she says in so many words how many burners she can
     r"(?:(?:e|sim|claro) )*(?:eu )?(?:posso|consigo|da para|da pra) (?:deixar|usar|acender|ligar) (?:as )?(?:\d|duas|tres|quatro) "
     r"(?:bocas )?(?:acesas |ligadas )?(?:ao mesmo tempo|juntas)"
 )
+_MAY_TAKE_IT_BACK = re.compile(
+    r"\b(?:\d+|uma|duas|tres|quatro|nao|so|bocas?|fogao|gas|acend\w*|funciona\w*|todas|juntas|outras?|mais|menos)\b"
+)
 _THE_DISH_FITS = re.compile(  # "então as 2 da panqueca não são problema": what the dish takes, beside the number above
     r"(?:entao|e|ai|dai) as (?:\d|uma|duas|tres|quatro) (?:bocas )?(?:da|do|dessa|desse|para a|para o|pra) \w+"
     r" (?:nao sao (?:um )?problemas?(?: nenhum| algum)?|cabem)(?: tranquilo| direitinho| sim| bem| folgado)?"
@@ -1587,6 +1590,7 @@ def _limit(
     if (
         subject.key == "bocas"
         and len(sentence) == 2
+        and _only_asks_something_else(heard, sentence[-1].sentence)
         and _ALL_AT_ONCE.fullmatch(sentence[0].words)
         and _THE_DISH_FITS.fullmatch(sentence[1].words)
     ):
@@ -1630,6 +1634,12 @@ def _limit(
     if value is not None and value <= highest:
         return None
     return Refusal(f"não encontrei esse número para {subject.label} no que ela disse", again)
+
+
+def _only_asks_something_else(heard: Heard, last: int) -> bool:
+    """Nothing she said later can take the number back: "Mas só uso 2 por vez", "As outras duas não acendem"."""
+    rest = [c for c in _clauses(heard.message) if c.sentence > last]
+    return not heard.later and all(c.question and not _MAY_TAKE_IT_BACK.search(c.words) for c in rest)
 
 
 def _asked_for_limit(asked: str, subject: Subject) -> bool:

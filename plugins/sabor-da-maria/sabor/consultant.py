@@ -477,7 +477,7 @@ class Consultant:
         except SaborError as refused:
             if len(facts or []) + bool(workaround) > 1:  # the agent went on as if the others had been saved
                 refused.payload["como_resolver"] += "; nada desta chamada foi guardado"
-                if name := str((reading or {}).get("fact") or ""):
+                if reading is not workaround and (name := str((reading or {}).get("fact") or "")):
                     refused.payload["fato_recusado"] = name
                     refused.payload["como_resolver"] += f": envie os outros de novo, sem “{name}”"
             raise

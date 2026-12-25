@@ -1287,6 +1287,42 @@ def test_only_a_plain_number_at_the_same_time_sets_the_dish_aside(said):
     assert burners(said, 4)
 
 
+ALL_FOUR = "Posso usar as 4 bocas ao mesmo tempo"
+
+
+@pytest.mark.parametrize("quote", [ALL_FOUR, "então as 2 da panqueca cabem"])
+@pytest.mark.parametrize(
+    "then",
+    [
+        "Mas só uso 2 por vez.",
+        "Quer dizer, só duas acendem.",
+        "Falei errado, são 2.",
+        "As outras duas não acendem.",
+        "Mais que isso não dá.",
+        "Na verdade só uso 2 por vez.",
+        "Hoje só 2.",
+        "Não tenho certeza.",
+        "Mas todas juntas não.",
+        "Só duas acendem, sabia?",
+        "Quanto custa a panqueca? Mas as outras não acendem, tá?",
+    ],
+)
+def test_what_she_says_next_can_take_the_number_back(then, quote):
+    told = heard(f"{ALL_FOUR}, então as 2 da panqueca cabem. {then}", BURNERS, quote)
+    assert isinstance(confirms(told, catalog.subject("bocas", "bocas do fogão"), "yes", 4), Refusal)
+
+
+def test_a_later_message_can_take_the_number_back():
+    said = f"{ALL_FOUR}, então as 2 da panqueca cabem"
+    told = Heard("s1", 1, ALL_FOUR, said, asked=BURNERS, later=("As outras duas não acendem",))
+    assert isinstance(confirms(told, catalog.subject("bocas", "bocas do fogão"), "yes", 4), Refusal)
+
+
+def test_asking_the_price_next_takes_nothing_back():
+    said = f"{ALL_FOUR}, então as 2 da panqueca cabem. Quanto custa a panqueca por porção, pelo que você está vendo?"
+    assert confirms(heard(said, BURNERS, ALL_FOUR), catalog.subject("bocas", "bocas do fogão"), "yes", 4) is False
+
+
 def test_the_refused_number_is_asked_again():
     assert "pergunte o número" in burners("tenho fogão sim, somos 3 em casa", 4).fix
 
@@ -1317,6 +1353,7 @@ def test_a_refused_workaround_also_says_that_the_facts_were_not_saved(table):
     with pytest.raises(SaborError) as error:
         table.agent.kitchen_confirm("s1", [BLENDER], way)
     assert "nada desta chamada foi guardado" in error.value.payload["como_resolver"]
+    assert "fato_recusado" not in error.value.payload  # the oven itself was not refused
 
 
 def test_a_fact_refused_alone_keeps_the_plain_refusal(table):
