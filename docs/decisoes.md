@@ -302,7 +302,7 @@ diz à cliente simulada quanto frango ela tem, e numa rodada ela contradisse a p
   carrega vira erro da execução, não nota.
 - Como o plugin remove o link que nunca foi aberto, a checagem de links mede o que chega à Dona Maria, e não o que o modelo escreveu.
 
-**Limites.** Os rótulos são meus, de uma pessoa só. Os 21 cenários de desenvolvimento (14 até 22 de dezembro, 20 até 24) serviram para desenvolver e para medir;
+**Limites.** Os rótulos são meus, de uma pessoa só. Os 22 cenários de desenvolvimento (14 até 22 de dezembro, 20 até 24, 22 desde 25) serviram para desenvolver e para medir;
 os 7 separados foram escritos depois dos 14 primeiros, pelo mesmo autor. Cada cenário roda poucas vezes, e por isso o relatório mostra o intervalo de
 confiança.
 
@@ -687,3 +687,27 @@ baterias anteriores são aproximados: há respostas sem contagem e, em algumas, 
 
 **Limite.** A lista de comentários é curta de propósito. Um jeito novo de dizer a mesma coisa ainda faz o agente perguntar de novo. E, logo depois de
 "quantas bocas funcionam?", "as da vizinha funcionam 4 bocas" ainda contaria como resposta dela.
+
+## 28. A mensagem do preço cabe no celular
+
+**Situação.** Na [bateria no `70e727f`](../evals/results/bateria-no-70e727f/LEIA-ME.md), as conversas 19 e h6 falharam por "números demais". A mensagem do
+preço tinha de 135 a 200 palavras, e a instrução geral pede perto de 60, até 90 quando há preços. O agente seguia outra instrução, mais específica, que
+mandava abrir a conta inteira de uma vez.
+
+**Escolha.**
+
+- **Uma frase de custo, e a conta quando ela quiser.** A ferramenta devolve a frase do custo pronta. A mensagem traz essa frase, os 10%, o preço mínimo
+  e as três opções. Se ela pergunta ou duvida, o agente abre a conta. Um teste mede o texto que a instrução pede: até 90 palavras.
+- **Não coube no orçamento, a saída vem junto.** Uma conversa do cenário 22 mostrou o agente mandando a cliente conferir preço no mercado, com a estimativa já
+  acima dos R$ 80,00, sem oferecer nada. Agora ele diz na mesma mensagem quanto dá, o que mais pesa e uma saída com nome: uma troca, meia receita ou outro prato.
+- **Os cenários congelados não mudam.** No 04 a cliente pode fazer meia receita, que cabe nos R$ 80,00, e a checagem não previa isso. O
+  cenário 22 mede esse caso com uma encomenda que não pode diminuir. O 04 continua como estava, para as baterias seguirem comparáveis. O h7 é separado e
+  também fica como está; o que ele mostrou é medido no 21.
+- **As bocas, com o que ela diz em volta.** O atalho da decisão 27 ("posso usar as 4 ao mesmo tempo") agora olha a frase de antes e a de depois. "Só duas pegam" segura
+  o 4. "Será que vende bem?" não segura, porque não fala do fogão. E o número de bocas do prato nunca vira o limite dela.
+- **O avaliador fica igual.** A revisão apontou um texto do avaliador que descreve a mensagem antiga, com a conta aberta. Mudar o avaliador agora impediria comparar esta
+  bateria com as anteriores, então ele não mudou.
+- **Menos idas à internet.** A instrução pede para abrir duas ou três páginas de receita na mesma chamada, e não uma por vez.
+
+**Limite.** A busca de receita continua sendo a parte lenta: o agente lê páginas de verdade, e isso leva tempo. O tamanho da mensagem depende do modelo seguir a
+instrução; nenhum código corta o texto.

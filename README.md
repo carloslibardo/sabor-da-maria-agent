@@ -89,7 +89,7 @@ Em cada mensagem:
 | 2.1 Receitas reais da internet | `web_search` e `web_extract`. `recipe_register` só aceita página que foi aberta e compara ingredientes, quantidades e rendimento com o texto dela |
 | 2.2 Descobrir o que impede o prato | `dish_check` lista cada pendência com a pergunta a fazer. Um catálogo lê o modo de preparo, para "asse por 20 minutos" virar "precisa de forno". `dish_decide` recusa enquanto houver pendência |
 | 2.3 O que tem, o que falta, quanto custa | `dish_check` e `purchase_quote`. Compra é por embalagem, e a sobra serve ao próximo prato |
-| 2.4 CMV, taxa de 10% e preço | `price_scenarios` e `price_choose`. Mostra de onde vem o custo (quantidade x preço dos três itens mais caros, o resto somado e a divisão pelas porções), o preço mínimo e três opções, simula o preço que ela quiser, e ela escolhe |
+| 2.4 CMV, taxa de 10% e preço | `price_scenarios` e `price_choose`. Diz o custo numa frase curta, o preço mínimo e três opções, abre a conta item por item quando ela pergunta ou duvida, simula o preço que ela quiser, e ela escolhe |
 
 O desenho completo, com o que acontece dentro de cada peça, está em [docs/arquitetura.md](docs/arquitetura.md).
 
@@ -219,7 +219,7 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 | Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.156 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade | 21 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
+| Conversas reais | O comportamento com um modelo de verdade | 22 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 72 frases | `python -m evals.second_reading` |
 | Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 81 conversas | `python -m evals.second_reading --set by-weight` |
 | Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 130 respostas | `python -m evals.second_reading --set kitchen-costs` |
