@@ -970,6 +970,24 @@ def test_the_shopping_money_is_not_a_new_number_but_the_reader_still_decides(acc
 @pytest.mark.parametrize(
     "words",
     [
+        "não desconta dos R$ 80,00",
+        "não sai dos meus 80 reais",
+        "não entra nos R$ 80,00",
+        "não mexe em nada dos 80 reais",
+        "não tira mais dos R$ 80",
+    ],
+)
+def test_each_way_to_say_that_it_does_not_come_out_of_the_shopping_money_gets_to_the_reader(accepted, words):
+    reader = read_by(accepted, verifier.NO)
+    heard_facts(accepted)
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        confirms(accepted, f"Isso mesmo. A marmita {words}.", **HAD_AND_GAS)
+    assert len(reader.asked) == 1
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
         "custou R$ 80,00", "foi 80 reais", "vem dos 80 pacotes", "sai dos R$ 80,50", "sai dos R$ 800", "paguei os 80 reais",
         "aqui tá nos 80 reais", "fica na casa dos 80 reais", "vem nos 80 reais", "é dos 80 reais, não o outro", "é dos R$ 80,00 que paguei",
         "sai nos 80 reais", "eu comprei dos 80 reais", "tira 50 dos R$ 80,00",

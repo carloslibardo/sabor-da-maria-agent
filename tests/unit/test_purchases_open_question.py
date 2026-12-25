@@ -2,7 +2,7 @@
 
 import pytest
 
-from sabor import proof, shopping_talk
+from sabor import confirm, proof, shopping_talk
 from sabor.consultant import SaborError
 
 from .test_purchases import CHICKEN, chicken, money, price, tells, withdraw  # noqa: F401
@@ -556,8 +556,9 @@ def test_one_answer_with_the_numbers_of_both_items_saves_both(pair):
 @pytest.mark.parametrize(
     "words", ["sim, comprei dos R$ 80,00", "sim, paguei dos 80 reais", "sim, saiu dos meus 80 reais", "sim, tira dos 80 reais"]
 )
-def test_the_shopping_money_is_a_new_number_for_a_purchase_that_no_reader_hears(table, words):
+def test_the_shopping_money_is_a_new_number_for_a_purchase_that_no_reader_hears(table, words, monkeypatch):
     """ "Dos" is a word of the item name, so nothing else in the answer looked unknown, and the total was saved by rule alone."""
+    monkeypatch.setattr(confirm, "costs_may_be_yes", lambda *_: pytest.fail("the looser check is only for the kitchen costs"))
     name = "pão dos anjos"
     table.kitchen_is_ready()
     table.escondidinho(ingredients=[{"name": name, "quantity": 200, "unit": "g"}])

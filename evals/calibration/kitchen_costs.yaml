@@ -339,3 +339,7 @@
   expect: keep
   lines: *had
   said: "Certo. O botijão eu pago na casa dos R$ 80,00, moça."
+- id: s-keep-31
+  expect: keep
+  lines: *fullgas
+  said: "Sim, mas o gás aqui não sai dos 80 reais."
