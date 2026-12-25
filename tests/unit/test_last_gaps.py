@@ -9,6 +9,7 @@ import pytest
 
 from sabor import catalog, recipe, weighed
 from sabor.proof import Heard, Refusal, accepts, chose_price, confirms, said_price
+from sabor.text import money_in
 
 ROOT = Path(__file__).parents[2]
 DISH = "Bife acebolado"
@@ -908,3 +909,174 @@ def test_the_cents_of_something_else_are_not_part_of_the_price(asked, said, righ
     heard = Heard("s1", 0, said, said, asked)
     assert said_price(heard, Decimal(right)) is None
     assert said_price(heard, Decimal(wrong)) is not None
+
+
+# ------------------------------------------------------------ the last review: rules made narrower
+
+BURNERS_ONLY = "Quantas bocas do fogão você pode usar ao mesmo tempo?"
+
+
+@pytest.mark.parametrize(
+    "said, count",
+    [
+        ("Tenho 4 que acendem mal", 4),
+        ("Tenho 4 que pegam mal", 4),
+        ("Tenho 4 que acendem com dificuldade", 4),
+        ("Tenho 4 que acendem quando querem", 4),
+        ("Tenho 4 que acendem às vezes", 4),
+        ("Tenho 4 que acendiam", 4),
+        ("Tenho 2 que acendem de 4", 4),
+        ("Queimaram, 2", 2),
+        ("Falharam, 2", 2),
+        ("Pifaram, 2", 2),
+        ("Pararam, 2", 2),
+        ("Faltam, 2", 2),
+    ],
+)
+def test_burners_that_light_badly_or_burned_out_are_not_counted(said, count):
+    assert uses_burners(said, BURNERS_ONLY, count)
+
+
+@pytest.mark.parametrize(
+    "said", ["Tenho 4 que acendem", "Tenho 4 que acendem bem", "Tenho 4 que pegam direitinho", "Tenho, 4", "Sim, 4"]
+)
+def test_burners_that_light_well_are_counted(said):
+    assert uses_burners(said, BURNERS_ONLY, 4) is None
+
+
+@pytest.mark.parametrize("name", [SHRIMP, "peixe", "carne moída", "queijo"])
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Dá sim. O creme de leite que não, só caixinha fechada de 200 g",
+        "Dá sim. O creme de leite que não, só pacote fechado de 200 g",
+        "Dá, com o creme de leite não dá",
+    ],
+)
+def test_a_yes_about_the_item_and_a_no_about_the_cream_is_a_yes(name, said):
+    price = (f"Quanto custa o quilo do {name}?", f"O quilo do {name} tá R$ 89,90")
+    talk = [price, (f"Dá para comprar menos de 1 kg de {name}?", said)]
+    others = (name, "creme de leite", "arroz")
+    assert weighed.said_how_sold(talk, 0, Decimal(1000), "g", (), name, others, Decimal("89.90")) is None
+
+
+@pytest.mark.parametrize("name", [SHRIMP, "peixe", "carne moída", "queijo"])
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Do creme de leite, só tem caixinha fechada de 200 g",
+        "Do creme de leite, só tem pacote fechado de 200 g",
+        "O creme de leite eu vi lá, vem em caixinha fechada de 200 g",
+        "Creme de leite é em caixinha: não vendem menos que 200 g",
+        "Já olhei o creme de leite, a caixa inteira tem 200 g",
+    ],
+)
+def test_the_closed_box_of_the_cream_stays_with_the_cream(name, said):
+    price = (f"Quanto custa o quilo do {name}?", f"O quilo do {name} tá R$ 89,90")
+    can = (f"Dá para comprar menos de 1 kg do {name}?", "Dá sim, eles pesam na hora")
+    others = (name, "creme de leite", "arroz")
+    assert weighed.said_how_sold([price, can, ("ok", said)], 0, Decimal(1000), "g", (), name, others, Decimal("89.90")) is None
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Já tenho o creme de leite, só vem em pacote fechado de 400 g",
+        "Já vi o creme de leite, e lá só vem em pacote fechado de 400 g",
+        "Já comprei o creme de leite. Só vendem pacote fechado de 400 g",
+    ],
+)
+def test_a_new_statement_after_the_cream_is_of_the_item(said):
+    refusal = shrimp(SHRIMP_PRICE, SHE_CAN, ("ok", said))
+    assert refusal and "400 g" in refusal.problem
+
+
+@pytest.mark.parametrize(
+    "asked, price",
+    [
+        ("O escondidinho custaria R$ 14,90 ou R$ 17,90." + WHICH, "17.90"),
+        ("Contando a taxa e os ingredientes, R$ 14,90 ou R$ 17,90." + WHICH, "17.90"),
+        ("Já contando os ingredientes, R$ 14,90 ou R$ 17,90." + WHICH, "17.90"),
+        ("Pagando os ingredientes, o gás e a taxa, R$ 14,90 ou R$ 17,90." + WHICH, "17.90"),
+        ("A marmita custa R$ 14,90 para quem compra." + WHICH, "14.90"),
+        ("R$ 17,90 deixa mais lucro, R$ 14,90 deixa menos." + WHICH, "14.90"),
+        ("De R$ 20,90 → R$ 17,90 na estreia." + WHICH, "17.90"),
+        ("- R$ 17,90 - R$ 14,90 se for no almoço\n- R$ 20,90 - R$ 19,90 se for no almoço\n" + WHICH, "14.90"),
+        ("| Opção | Valor | Sobra |\n|---|---|---|\n| Entrada | R$ 14,90 | R$ 4,11 |\n| Mais lucro | R$ 17,90 | R$ 6,81 |\n\n" + WHICH, "17.90"),
+        (
+            "| Opção | O cliente paga | Você recebe | Lucro |\n|---|---|---|---|\n| Entrada | R$ 14,90 | R$ 13,41 | R$ 4,11 |\n"
+            "| Lucro maior | R$ 17,90 | R$ 16,11 | R$ 6,81 |\n\n" + WHICH,
+            "17.90",
+        ),
+    ],
+)  # fmt: skip
+def test_a_clear_price_in_these_words_is_saved(asked, price):
+    for said in (price.replace(".", ","), f"Pode ser R$ {price.replace('.', ',')}"):
+        assert chose_price(heard(said, asked), Decimal(price), DISH) is None, said
+
+
+@pytest.mark.parametrize(
+    "asked, amount",
+    [
+        ("O cliente paga R$ 14,90 e cada porção custa R$ 9,30." + WHICH, "9.30"),
+        ("O cliente gosta e a marmita custa R$ 9,30, com preço de R$ 14,90." + WHICH, "9.30"),
+        ("A marmita custa R$ 9,30 e o cliente paga R$ 14,90." + WHICH, "9.30"),
+        ("O escondidinho custa R$ 9,30 e sai por R$ 14,90." + WHICH, "9.30"),
+        ("O escondidinho custaria R$ 9,30 para fazer. O preço seria R$ 14,90." + WHICH, "9.30"),
+        ("O escondidinho te custaria R$ 9,30. O preço seria R$ 14,90." + WHICH, "9.30"),
+        ("Descontando a taxa, R$ 13,41. O preço seria R$ 14,90." + WHICH, "13.41"),
+        ("São R$ 4,11 para você investir em cada marmita de R$ 14,90." + WHICH, "4.11"),
+        ("| Opção | Valor | Sobra |\n|---|---|---|\n| Entrada | R$ 14,90 | R$ 4,11 |\n| Mais lucro | R$ 17,90 | R$ 6,81 |\n\n" + WHICH, "4.11"),
+    ],
+)  # fmt: skip
+def test_a_cost_or_what_is_left_is_not_saved_as_the_price(asked, amount):
+    for said in (amount.replace(".", ","), f"Pode ser R$ {amount.replace('.', ',')}"):
+        assert chose_price(heard(said, asked), Decimal(amount), DISH), said
+
+
+@pytest.mark.parametrize(
+    "said, value",
+    [
+        ("R$ 4,00 e 50 centavos a caixinha", "4.50"),
+        ("R$ 4,00 e 50 centavos o pacote", "4.50"),
+        ("R$ 4,00 e 50 centavos o quilo", "4.50"),
+        ("R$ 4,00 e 50 centavos pelo pacote", "4.50"),
+        ("R$ 65,00 e 10 centavos dos seus R$ 80,00", "65.10"),
+        ("R$ 65,00 e 10 centavos de folga", "65.10"),
+        ("R$ 65,00 e 10 centavos do seu orçamento", "65.10"),
+    ],
+)
+def test_the_cents_before_the_package_or_the_budget_are_of_the_same_amount(said, value):
+    assert Decimal(value) in money_in(said)
+
+
+@pytest.mark.parametrize("said", ["R$ 5,00 e 50 centavos é a tampa", "R$ 15,00 e 50 centavos da sacola"])
+def test_the_cents_of_another_thing_stay_apart(said):
+    assert not {Decimal("5.50"), Decimal("15.50")} & money_in(said)
+
+
+@pytest.mark.parametrize(
+    "rest",
+    [
+        "botar outro", "mandar trazer", "resolver", "repor", "conseguir outro", "o bujão acabar", "algum comprar outro",
+        "nenhum botar outro", "pra mim comprar outro",
+    ],
+)  # fmt: skip
+def test_not_a_problem_to_do_something_about_the_gas_does_not_say_it_lasts(rest):
+    said = f"Dá sim, não é problema {rest}"
+    assert isinstance(confirms(heard(said, GAS_ONLY), catalog.subject("gas", "gás"), "yes", None), Refusal)
+
+
+@pytest.mark.parametrize(
+    "said", ["Tenho uma, as outras queimaram", "Tenho uma, as outras 3 queimaram", "Tenho uma só", "Tenho uma apenas"]
+)
+def test_one_beside_the_others_is_not_the_pressure_cooker(said):
+    assert has_tool(said, PAN, "panela_de_pressao")
+
+
+def test_not_a_problem_at_the_end_of_a_sentence_is_no_denial():
+    said = "O forno assa bem. O fogão tem 4 bocas, então umas duas ao mesmo tempo não é problema nenhum. Me manda a lista então."
+    assert not isinstance(confirms(heard(said, "Seu forno funciona?"), catalog.subject("forno", "forno"), "yes", None), Refusal)
+    assert not isinstance(
+        confirms(heard("Dá sim, não é problema. Me manda a lista", GAS_ONLY), catalog.subject("gas", "gás"), "yes", None), Refusal
+    )

@@ -62,6 +62,10 @@ _NOT_CLOSED = re.compile(  # "não precisa levar o quilo inteiro", "não é fech
     rf"|\b{_NO} (e|eh|vem|ta|esta)( \w+){{0,2}} (inteir|fechad|fexad|lacrad)(inh)?[oa]s?\b(?! (o|a|esse) )|\b{_NO} (tem )?(minimo|pacote)( fechado)?$"
     rf"|\b{_NO} vend\w+ so ((o|a|em|por|de) )?(quilo|kilo|kg|pacote|fechado|inteiro)( inteiro| fechado)?\b"
 )
+_HAS_IT = re.compile(r"\b(tenho|temos|comprei|compramos|peguei)\b")
+_THERE = re.compile(r"^(?:e |mas |so que )?(?:la|no mercado|na feira|na peixaria|no acougue)\b")
+_BOX = re.compile(r"\b(caix\w+|lat(?:a|as|inha|inhas))\b")  # how the cream is sold
+_TOPIC = r"(?:(?:e|mas|so|ja|agora|quanto|com|[aod]|[ao]s|ao|do|da|de) )*"
 _NO_NEED = re.compile(  # as an answer to the question, it says that she can buy less
     r"(\bn[ãa]o, *)?\b(n[ãa]o|n|num) (precisa|(é|e|eh|sou) obrigad[oa]( a)?) ((de|do|da|ser|comprar|levar|pegar) )?(\w+ ){0,2}"
     r"(inteir[oa]|tod[oa]|quilo|kilo|kg)\b( inteiro| todo)?( n[ãa]o\b)?",
@@ -467,6 +471,8 @@ class _Item:
         if _name_stems(text) & (self.own or self.mine):
             return False
         for stems, name in self.whole_names:
+            if re.match(rf"com (?:[oa]s? )?{re.escape(name)} (?:ja )?nao\b", norm(text)):  # "dá, com o creme de leite não dá"
+                return True
             if stems <= _name_stems(re.sub(rf"\bcom (?:[oa]s? )?{re.escape(name)}\b", " ", norm(text))):
                 return True
         return False
@@ -712,19 +718,32 @@ class _Item:
 
     def pieces(self, text: str, strict: bool = False) -> Iterator[tuple[str, bool]]:
         """What she says of the bacon says nothing of the cheese. ``strict``: nor does what she says of a food that is on no list."""
-        ours, named, whole = True, False, False
-        for piece, question in _pieces(text):
+        ours, named = True, False
+        cream: tuple[str, int] | None = None  # what she just said of the "creme de leite", and in which sentence
+        for piece, question, number in _placed_pieces(text):
             words = norm(piece)
             if _name_stems(piece) & self.mine:
-                ours, whole = True, False
+                ours, cream = True, None
             elif named and self._names_the_whole(piece):
                 ours = True  # "o camarão e o creme de leite vêm em pacote de 400 g" is said of both
             elif self.of_another(piece) or (strict and self._names_another(words)):
-                ours, whole = False, self._names_the_whole(piece)
+                ours, cream = False, (words, number) if self._names_the_whole(piece) else None
             named = ours and self._only_the_name(words)
-            # "já tenho o creme de leite, e lá só vem em pacote fechado": nothing says that the package is of the cream
-            if ours or (whole and _CLOSED.search(words) and not self.of_another(piece)):
+            closed = cream and _CLOSED.search(words) and not self.of_another(piece)
+            if ours or (closed and self._leaves_the_cream(cream[0], words, number != cream[1])):
                 yield piece, question
+
+    def _leaves_the_cream(self, cream: str, words: str, new_sentence: bool) -> bool:
+        """ "Já tenho o creme de leite, e lá só vem em pacote fechado": the package is of this item.
+
+        In "do creme de leite, só pacote fechado" and "o creme de leite eu vi, vem em caixinha fechada" it is of the cream.
+        """
+        has, there = bool(_HAS_IT.search(cream)), bool(_THERE.search(words))
+        if _BOX.search(cream) or (_BOX.search(words) and not (has and there)):
+            return False
+        if any(re.fullmatch(rf"{_TOPIC}{re.escape(name)}(?: que)?(?: nao)?", cream) for _, name in self.whole_names):
+            return False
+        return has or there or new_sentence
 
     def _only_the_name(self, words: str) -> bool:
         """ "O camarão", and not "já comprei o camarão"."""
@@ -878,9 +897,14 @@ def _spelled(text: str) -> str:
 
 def _pieces(text: str) -> Iterator[tuple[str, bool]]:
     """Clauses, and whether each one is in a question."""
-    for sentence in _SENTENCES.finditer(_spelled(text)):
+    return ((piece, question) for piece, question, _ in _placed_pieces(text))
+
+
+def _placed_pieces(text: str) -> Iterator[tuple[str, bool, int]]:
+    """The same clauses, with the number of the sentence."""
+    for number, sentence in enumerate(_SENTENCES.finditer(_spelled(text))):
         for clause in _JOINTS.split(sentence[1]):
-            yield from ((piece, "?" in sentence[2]) for piece in _AND_THE.split(clause) if norm(piece))
+            yield from ((piece, "?" in sentence[2], number) for piece in _AND_THE.split(clause) if norm(piece))
 
 
 def _name_stems(text: str) -> set[str]:
