@@ -40,7 +40,6 @@ _BESIDE_A_YES = set(
     "e eh ta esta tudo bem bom mesmo foi pode anotar anota guardar guarda salvar salva senhora senhor obrigada obrigado brigada querida ai"
     " viu ne ah opa oi maria dona com certeza por favor muito amor continuar moca moco".split()
 )
-PLAIN_YES = frozenset(_YES)
 YES_WORDS = _YES | _BESIDE_A_YES
 _OPENING = "Anotei assim:"
 _NUMBERED = re.compile(r"^\s*\d+[.)]\s+", re.MULTILINE)

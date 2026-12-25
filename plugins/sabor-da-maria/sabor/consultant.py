@@ -525,12 +525,12 @@ class Consultant:
 
     @staticmethod
     def _whole_stove(heard: proof.Heard, value: int, proved: proof.Refusal | bool) -> proof.Refusal | bool:
-        if not heard.later and stove.yes_to_all(heard.message, heard.quote, heard.asked) == value:
-            return True  # a short answer, like any "sim"
-        if ask := stove.ask_about_all(heard.message, heard.asked, value, not isinstance(proved, proof.Refusal)):
-            fix = f"pergunte só “{ask}” e guarde o número que ela responder"
-            return proof.Refusal("ela disse quantas bocas usa, e não quantas pode usar", fix)
-        return proved
+        """Only right after she says it. Once she wrote again, she had the question, and the number that she gave stands."""
+        uses = None if heard.later or stove.asked_for_all(heard.asked) else stove.only_uses(heard.message)
+        if uses is None or (not isinstance(proved, proof.Refusal) and value > uses):
+            return proved
+        fix = f"pergunte “{stove.QUESTION}” e guarde o número que ela responder"
+        return proof.Refusal("ela disse quantas bocas usa, e não quantas pode usar", fix)
 
     def _require_newer(self, session: str | None, key: str, before: dict, changed: bool, heard: proof.Heard) -> None:
         """Old words neither renew an answer that expired nor undo one that she gave in another conversation."""

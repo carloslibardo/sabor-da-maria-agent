@@ -1,65 +1,42 @@
 """How many burners she uses is not how many she can use.
 
 Asked how many she can use at the same time, she may answer for the dish they were talking about: "tem 4 bocas, e eu uso 2 delas". A limit of 2
-hides the dishes that need 3, so the agent asks once about the whole stove. What she answers to that is the number.
+hides the dishes that need 3, so the agent asks for the number once more, about the whole stove. The proof of the number is the same as always.
 """
 
 from __future__ import annotations
 
 import re
 
-from .confirm import PLAIN_YES, YES_WORDS
 from .proof import number_word
-from .text import norm, plain_speech
+from .text import norm
 
-_ALL_OF = "Dá para usar as {} bocas ao mesmo tempo?"
-_HOW_MANY = "Quantas bocas o seu fogão tem, e todas acendem ao mesmo tempo?"
+QUESTION = "Contando todas, quantas bocas do seu fogão acendem ao mesmo tempo?"
 _COUNT = r"(\d+|uma|duas|tres|quatro|cinco|seis)"
-_ASKED_ALL = re.compile(rf"\bda para usar as {_COUNT} bocas ao mesmo tempo\b")
 _HAS = re.compile(rf"\b{_COUNT} bocas\b|\bfogao (?:tem|de|e de) {_COUNT}\b")
 _USES = re.compile(
-    rf"\b(?:uso|costumo usar|vou usar)\s+(?:umas\s+|as\s+)?{_COUNT}\b(?!\s+(?:horas?|minutos?|vez|vezes|kg|g|quilos?|panelas?))"
+    rf"\b(?:uso|costumo usar|vou usar) (?:umas |as )?{_COUNT}\b(?= bocas?\b| delas\b| nes[st][ea]\b| ao mesmo tempo\b| juntas\b| sem problema\b|$)"
 )
 _ALL = re.compile(r"\btodas\b")
-# A limit or a defect: then the smaller number is the answer.
+# A limit, a defect, a reason, or another stove: then the smaller number is the answer.
 _LIMIT = re.compile(
-    r"\b(?:so|somente|apenas|maximo|nem|nao|menos|quebr\w*|entup\w*|estrag\w*|queim(?:ou|ad\w*)|frac[ao]s?|ruim|ruins|outras?|resto)\b"
-)
-
-_BUT = re.compile(r"\b(?:mas|porem|so que|depende|as vezes|acho|talvez)\b")
-_YES_TO_USE = {"da", "dao", "consigo", "posso", "todas"}
-_BESIDE = set(
-    "para pra usar as bocas elas funcionam acendem juntas ao mesmo tempo sem problema tranquilo tranquilamente eu".split()
+    r"\b(?:so|somente|apenas|maximo|nem|nao|mas|porque|pois|por causa|menos|tirando|exceto|quebr\w*|entup\w*|estrag\w*|queim(?:ou|ad\w*)|pif\w*"
+    r"|defeito|falh\w*|vaza\w*|frac[ao]s?|ruim|ruins|outras?|resto|pede|precisa|irma|vizinha|mae|filha|sogra)\b"
 )
 
 
-def ask_about_all(message: str, asked: str, value: int | None, proved: bool) -> str:
-    """The question about the whole stove, or nothing when she already gave a limit, said no smaller number, or was already asked this.
-
-    When her words prove more burners than she uses, "todas funcionam" beside a recipe that takes 2, there is nothing to ask.
-    """
-    if _ASKED_ALL.search(norm(asked)) or norm(_HOW_MANY) in norm(asked):
-        return ""
+def only_uses(message: str) -> int | None:
+    """How many she says she uses, when she has more burners than that and gives no reason for the smaller number."""
     sentences = [norm(s) for s in re.split(r"[.!?;\n]+", message)]
-    about = " ".join(s for s in sentences if re.search(r"\b(?:bocas?|fogao)\b", s) or _USES.search(s))
-    uses = [number_word(n) for n in _USES.findall(about)]
-    if not uses or _LIMIT.search(about) or (proved and value is not None and value > min(uses)):
-        return ""
-    has = [n for n in (number_word(m[1] or m[2]) for m in _HAS.finditer(about)) if n is not None and n > min(uses)]
-    if has:
-        return _ALL_OF.format(max(has))
-    return _HOW_MANY if _ALL.search(about) else ""
-
-
-def yes_to_all(message: str, quote: str, asked: str) -> int | None:
-    """The number in "Dá para usar as 4 bocas ao mesmo tempo?", when a sentence of hers is a yes and nothing else, and no limit is anywhere."""
-    question = _ASKED_ALL.search(norm(asked))
-    if not question or "?" in message or _LIMIT.search(norm(message)) or _BUT.search(norm(message)):
+    uses = [number_word(m[1]) for s in sentences for m in _USES.finditer(s.strip())]
+    if not uses:
         return None
-    allowed = YES_WORDS | _YES_TO_USE | _BESIDE | {question[1]}
-    for sentence in re.split(r"[.!;\n]+", message):
-        words = set(norm(plain_speech(sentence)).split())
-        quoted = norm(quote).strip(" .!") in norm(sentence) or norm(sentence).strip() in norm(quote)
-        if quoted and words & (PLAIN_YES | _YES_TO_USE) and words <= allowed:
-            return number_word(question[1])
-    return None
+    about = " ".join(s for s in sentences if re.search(r"\b(?:bocas?|fogao)\b", s) or _USES.search(s.strip()))
+    fewest = min(uses)
+    more = any((number_word(m[1] or m[2]) or 0) > fewest for m in _HAS.finditer(about))
+    return fewest if (more or _ALL.search(about)) and not _LIMIT.search(about) else None
+
+
+def asked_for_all(asked: str) -> bool:
+    """The question about the whole stove was already asked, also when the agent changed a word of it."""
+    return bool(re.search(r"\bquantas\b[^?]*\b(?:acend|funciona)", norm(asked)))
