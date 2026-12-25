@@ -46,7 +46,7 @@ _NAME = {PACKAGING: "embalagem", GAS: "gás", ENERGY: "luz"}
 _ASK = {
     PACKAGING: "Quanto você paga no pacote de embalagem, e quantas vêm?",
     GAS: "Quanto você pagou no último botijão de gás?",
-    ENERGY: "Na conta de luz, qual foi o valor e quantos kWh deu?",
+    ENERGY: "Na conta de luz, qual foi o valor e quantos kWh deu (o consumo do mês, um número que vem escrito na conta)?",
 }
 
 

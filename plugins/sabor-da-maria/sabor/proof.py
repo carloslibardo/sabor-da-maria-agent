@@ -135,6 +135,11 @@ _FAIR_PRICE = re.compile(
     r"(?:(?:bom|otimo) (?:(?:o|esse|este) )?(?:preco|valor)|(?:preco|valor) (?:(?:e|ta|esta|ficou|bem|muito) )*(?:justo|bom|otimo)"
     r"|(?:bem |muito )?justo(?: (?:o|esse|este) (?:preco|valor))?)\b(?! (?:seria|cobrar|vender|se|so|ou|mas|por|de|pra|para|menos|mais)\b)"
 )
+# "Acho um preço justo para o bolo de pote" praises the price of this dish. For anybody or anything else it is not cut.
+_FAIR_FOR = re.compile(
+    r"(.*\bacho (?:\w+ ){0,5}?(?:justo|bom|otimo)(?: preco| valor)?) (?:para|pra|pro) ((?:(?:o|a|esse|essa|este|esta) )?)(.+)"
+)
+_THIS_DISH = {"prato", "receita", "de", "da", "do", "com", "e"}
 # "Não quero trabalhar de graça" and "quero ver se a freguesia gosta" beside a yes are remarks. They must end the clause:
 # "não quero perder dinheiro com esse prato" is about the dish. "Acho bom" counts when it is the whole clause. The reader still has the last word on them.
 _A_LOSS = r"(?:(?:trabalhar|vender) de graca|perder dinheiro|(?:ter|tomar|levar|sair no) prejuizo)"
@@ -602,6 +607,7 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
     cautious: Refusal | None = None
     for first, last in _places(clauses, heard.quote):
         touched, sentence, _ = _around(clauses, first, last)
+        touched, sentence = (_fair_for_this_dish(part, dish) for part in (touched, sentence))
         remarked = _without_remarks(sentence)
         aside = remarked != sentence
         touched, sentence = _without_remarks(touched) if aside else touched, remarked
@@ -644,6 +650,21 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         if aside or not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
             cautious = cautious or Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix, soft=True)
     return cautious
+
+
+def _fair_for_this_dish(clauses: list[_Clause], dish: str) -> list[_Clause]:
+    """ "Acho um preço justo para o bolo de pote", about the bolo de pote, reads as "acho um preço justo"."""
+
+    def short(words: str) -> str:
+        match = _FAIR_FOR.fullmatch(words)
+        if not match:
+            return words
+        opinion, _, whom = match.groups()
+        hers = whom in ("mim", "nos")
+        this = all(w in _THIS_DISH or (_stems(w) and _stems(w) <= _stems(dish)) for w in whom.split())
+        return opinion if hers or this else words
+
+    return [replace(c, words=short(c.words)) for c in clauses]
 
 
 def _without_remarks(clauses: list[_Clause]) -> list[_Clause]:

@@ -48,7 +48,8 @@ sem definir.
 - Ofereça uma vez, depois que o preço estiver guardado: "Quer ver quanto sobra depois da embalagem, do gás e da luz?" Se ela não quiser, siga em
   frente. Se ela falar desses gastos antes, faça na hora.
 - Comece pela embalagem: quanto custa o pacote e quantas vêm, e se ela já tem ou ainda vai comprar. Depois pergunte o gás e a luz juntos: quanto
-  pagou no botijão, e o valor e os kWh da conta de luz. Se o prato vai ao forno, pergunte se ele é a gás ou elétrico.
+  pagou no botijão, e o valor e os kWh da conta de luz. Na mesma frase, diga que kWh é o consumo do mês, um número que vem escrito na conta. Se o
+  prato vai ao forno, pergunte se ele é a gás ou elétrico.
 - Com os números dela, chame `kitchen_costs`. Nada é guardado ainda: vem uma pergunta pronta em `pergunte_assim`. Mande essa pergunta sem mudar
   nada e termine a mensagem nela. Uma palavra gentil antes pode; outra pergunta ou outro número, não.
 - Com o sim dela, repita a mesma chamada com `confirmed`. Se ela mudar algo ("sim, mas vem 50"), chame de novo com o número novo e pergunte de novo.

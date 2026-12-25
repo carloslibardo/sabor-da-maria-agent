@@ -70,3 +70,10 @@ def test_the_same_product_is_linked_to_the_pantry_in_the_first_registration():
 def test_no_link_without_an_opened_page_and_no_note_to_self():
     assert "Se não abriu, explique sem link. Nunca escreva na mensagem um lembrete seu" in skill("pesquisa-receitas")
     assert "Receita ou dica da internet tem link de uma página que você abriu" in (ROOT / "SOUL.md").read_text(encoding="utf-8")
+
+
+def test_without_the_plugin_the_agent_stops_instead_of_talking_without_the_rules():
+    """SOUL.md is the only text of the profile that is there when the plugin did not load. A recorded conversation went on for 13 messages."""
+    soul = " ".join((ROOT / "SOUL.md").read_text(encoding="utf-8").split())
+    assert "sem esse bloco **e** você não tem a ferramenta `dish_check`, suas contas estão fora do ar" in soul
+    assert "Não entreviste, não sugira prato, compra nem preço, e não guarde nada" in soul

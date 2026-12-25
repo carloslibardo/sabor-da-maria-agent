@@ -393,3 +393,50 @@ def test_not_a_problem_is_not_a_problem(said):
 )
 def test_a_real_problem_with_the_gas_still_counts(said):
     assert gas_lasts(said, "O gás está cheio")
+
+
+# ------------------------------------------------------------ "acho um preço justo para o pote de bolo", and a kWh explained
+CAKE = "Bolo de pote de chocolate com cobertura"
+WHICH_CAKE = (
+    "Com R$ 8,90 você lucra R$ 3,01. Com R$ 9,90, R$ 3,91. Com R$ 10,90, R$ 4,81.\n\n"
+    "Quer colocar o Bolo de pote de chocolate com cobertura no cardápio, e por qual desses preços?"
+)
+
+
+@pytest.mark.parametrize(
+    "whom",
+    ["para o pote de bolo com cobertura", "para o bolo", "pro bolo", "pra esse prato", "para este bolo de pote", "pra mim"],
+)
+def test_a_fair_price_for_this_dish_is_praise_and_goes_to_the_second_reading(whom):
+    """The first one is what she said in a recorded conversation, where a clear yes was refused for good."""
+    order = heard(f"Pode ser R$ 8,90, minha filha. Acho um preço justo {whom}. Coloca aí no cardápio.", WHICH_CAKE)
+    refusal = accepts(order, CAKE)
+    assert refusal is None or refusal.soft
+    assert chose_price(order, Decimal("8.90"), CAKE) is None
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Acho um preço justo para quem tem dinheiro. Coloca aí no cardápio.",
+        "Acho um preço justo para o strogonoff. Coloca aí no cardápio.",
+        "Acho um preço justo para outro prato. Coloca aí no cardápio.",
+        "Acho um preço justo para vender no centro. Coloca aí no cardápio.",
+        "Acho um preço justo para o bolo, mas vou pensar.",
+        "Não acho um preço justo para o bolo. Coloca aí no cardápio.",
+        "Acho um preço justo para o bolo, não sei se quero.",
+        "Acho um preço justo para o bolo.",
+    ],
+)
+def test_a_fair_price_for_something_else_or_beside_a_doubt_stays_refused(said):
+    refusal = accepts(heard(said, WHICH_CAKE), CAKE)
+    assert refusal is not None and not refusal.soft
+
+
+def test_the_energy_question_says_what_a_kwh_is():
+    """She was asked for "os kWh" and nobody told her what that is."""
+    from sabor import overheads
+
+    assert "o consumo do mês, um número que vem escrito na conta" in overheads._ASK[overheads.ENERGY]
+    skill = " ".join((ROOT / "skills/precificacao-delivery/SKILL.md").read_text(encoding="utf-8").split())
+    assert "diga que kWh é o consumo do mês, um número que vem escrito na conta" in skill
