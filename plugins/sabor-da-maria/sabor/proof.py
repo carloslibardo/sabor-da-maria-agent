@@ -15,7 +15,7 @@ from itertools import pairwise
 
 from . import catalog, pantry
 from .catalog import Subject
-from .text import brl, money_in, norm, numbers_in, plain_speech
+from .text import brl, cents_joined, money_in, norm, numbers_in, plain_speech
 
 SHORT_ANSWERS = 2  # facts that one answer without a subject ("sim", "dá") may confirm
 
@@ -1229,6 +1229,7 @@ def numbers(text: str) -> set[Decimal]:
 
 def prices(text: str) -> set[Decimal]:
     """Numbers of the text, read also as reais and cents: ``cinco e noventa e nove`` is 5.99, and not 5.90."""
+    text = cents_joined(text)
     found = numbers(text)
     words = join_numbers([w for w in norm(text).split() if w not in ("reais", "real")])
     for (reais, joint), cents in zip(pairwise(words), words[2:], strict=False):

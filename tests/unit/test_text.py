@@ -31,6 +31,12 @@ def test_contains_matches_whole_words_only():
         ("são R$ 1.234,00 e 5 centavos", {"1234.05"}),
         ("R$ 65,20 e 10 centavos de troco", {"65.20"}),
         ("R$ 65,00 e 10 colheres", {"65.00"}),
+        ("R$ 5,00 e 50 centavos é a tampa", {"5.00"}),
+        ("R$ 14,00 e 50 centavos pela sacola", {"14.00"}),
+        ("R$ 4,00 e 50 centavos a tampa", {"4.00"}),
+        ("R$ 5,00 e 13 centavos por porção", {"5.13"}),
+        ("R$ 5,00 e 13 centavos a porção", {"5.13"}),
+        ("R$ 5,00 e 13 centavos de lucro", {"5.13"}),
         ("R$ 65,00 e R$ 10,00", {"65.00", "10.00"}),
     ],
 )

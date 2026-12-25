@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from sabor import catalog, recipe, weighed
-from sabor.proof import Heard, Refusal, accepts, chose_price, confirms
+from sabor.proof import Heard, Refusal, accepts, chose_price, confirms, said_price
 
 ROOT = Path(__file__).parents[2]
 DISH = "Bife acebolado"
@@ -869,3 +869,42 @@ def test_not_a_problem_to_get_more_gas_does_not_say_it_lasts(said):
 )
 def test_not_a_problem_alone_still_says_it_lasts(said):
     assert not isinstance(confirms(heard(said, GAS_ONLY), catalog.subject("gas", "gás"), "yes", None), Refusal)
+
+
+@pytest.mark.parametrize(
+    "name, asked, said",
+    [
+        ("peixe", "Dá para comprar menos de 1 kg do peixe, para o molho com creme de leite?", "Não, só pacote fechado de 400 g"),
+        ("peixe", "o peixe e o creme de leite vêm em pacote de quantos gramas?", "Pacotes de 400 g"),
+        (SHRIMP, "ok", "Olhei lá: o camarão limpo e o creme de leite vêm em pacote fechado de 400 g"),
+        (SHRIMP, "ok", "Já tenho o creme de leite, e lá só vem em pacote fechado de 400 g"),
+        (SHRIMP, "Para pôr com o creme de leite, vem em pacote de quantos gramas?", "400 g, fechado"),
+    ],
+)
+def test_the_closed_package_counts_when_the_cream_is_in_the_sentence(name, asked, said):
+    price = (f"Quanto custa o quilo do {name}?", f"O quilo do {name} tá R$ 89,90")
+    can = (f"Dá para comprar menos de 1 kg do {name}?", "Dá sim, eles pesam na hora")
+    others = (name, "creme de leite", "arroz")
+    assert weighed.said_how_sold([price, can], 0, Decimal(1000), "g", (), name, others, Decimal("89.90")) is None
+    refusal = weighed.said_how_sold([price, can, (asked, said)], 0, Decimal(1000), "g", (), name, others, Decimal("89.90"))
+    assert refusal and "400 g" in refusal.problem
+
+
+def test_the_box_of_cream_after_the_shrimp_is_bought_is_not_of_the_shrimp():
+    said = "Já comprei o camarão limpo e o creme de leite vem em caixinha fechada de 200 g"
+    assert shrimp(SHRIMP_PRICE, SHE_CAN, ("ok", said)) is None
+
+
+@pytest.mark.parametrize(
+    "asked, said, right, wrong",
+    [
+        ("O pacote é R$ 5,00 e 50 centavos é a tampa, certo?", "Certo, sim", "5.00", "5.50"),
+        ("E o pacote, quanto custa?", "R$ 15,00 e 50 centavos", "15.50", "15.00"),
+        ("O pacote é R$ 15,00 e 50 centavos, certo?", "Certo, sim", "15.50", "15.00"),
+        ("E o pacote, quanto custa?", "R$ 15,00 e 50 centavos da sacola", "15.00", "15.50"),
+    ],
+)
+def test_the_cents_of_something_else_are_not_part_of_the_price(asked, said, right, wrong):
+    heard = Heard("s1", 0, said, said, asked)
+    assert said_price(heard, Decimal(right)) is None
+    assert said_price(heard, Decimal(wrong)) is not None

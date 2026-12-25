@@ -393,7 +393,7 @@ class _Item:
         self.price = price
         self.mine, self.theirs = _name_stems(name), _others(name, others)
         # "creme de leite" has only common words, so it is another item when the whole name is said
-        self.whole_names = [s for s in map(_name_stems, others) if len(s) > 1 and s <= _KINDS and not s <= self.mine]
+        self.whole_names = [(s, norm(o)) for o in others if len(s := _name_stems(o)) > 1 and s <= _KINDS and not s <= self.mine]
         self.mine_words = set(norm(name).split())
         self.name = re.compile(rf"\b{re.escape(norm(name))}\b") if norm(name) else None
         self.own = self.mine - _KINDS  # "queijo" alone may be another cheese
@@ -460,8 +460,16 @@ class _Item:
         return True
 
     def of_another(self, text: str) -> bool:
-        stems = _name_stems(text)
-        return bool(stems & self.theirs) or (not stems & self.own and any(whole <= stems for whole in self.whole_names))
+        return bool(_name_stems(text) & self.theirs) or self._names_the_whole(text)
+
+    def _names_the_whole(self, text: str) -> bool:
+        """It speaks of the "creme de leite", and not of this item "com o creme de leite"."""
+        if _name_stems(text) & (self.own or self.mine):
+            return False
+        for stems, name in self.whole_names:
+            if stems <= _name_stems(re.sub(rf"\bcom (?:[oa]s? )?{re.escape(name)}\b", " ", norm(text))):
+                return True
+        return False
 
     def is_about(self, text: str) -> bool:
         return bool(_name_stems(text) & self.own) or not self._unknown(norm(text))
@@ -704,14 +712,24 @@ class _Item:
 
     def pieces(self, text: str, strict: bool = False) -> Iterator[tuple[str, bool]]:
         """What she says of the bacon says nothing of the cheese. ``strict``: nor does what she says of a food that is on no list."""
-        ours = True
+        ours, named, whole = True, False, False
         for piece, question in _pieces(text):
+            words = norm(piece)
             if _name_stems(piece) & self.mine:
-                ours = True
-            elif self.of_another(piece) or (strict and self._names_another(norm(piece))):
-                ours = False
-            if ours:
+                ours, whole = True, False
+            elif named and self._names_the_whole(piece):
+                ours = True  # "o camarão e o creme de leite vêm em pacote de 400 g" is said of both
+            elif self.of_another(piece) or (strict and self._names_another(words)):
+                ours, whole = False, self._names_the_whole(piece)
+            named = ours and self._only_the_name(words)
+            # "já tenho o creme de leite, e lá só vem em pacote fechado": nothing says that the package is of the cream
+            if ours or (whole and _CLOSED.search(words) and not self.of_another(piece)):
                 yield piece, question
+
+    def _only_the_name(self, words: str) -> bool:
+        """ "O camarão", and not "já comprei o camarão"."""
+        listed = set(words.split())
+        return bool(self.mine_words & listed) and listed <= self.mine_words | _ARTICLES
 
 
 def _of_the_pantry(sentences: list[tuple[str, bool]]) -> bool:
