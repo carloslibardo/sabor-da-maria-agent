@@ -529,9 +529,29 @@ _ALL_AT_ONCE = re.compile(  # she says in so many words how many burners she can
 )
 _MAY_TAKE_IT_BACK = re.compile(
     r"\b(?:\d+|uma|duas|tres|quatro|nao|so|bocas?|fogao|gas|acend\w*|funciona\w*|todas|juntas|outras?|mais|menos"
-    r"|acho|sera|sei|nem|metade)\b"
+    r"|nem|metade)\b"
+)
+_DOUBTS_IT = re.compile(r"\b(acho|sera|sei)\b")
+_ABOUT_SELLING = re.compile(  # "será que vende bem?" doubts the sale, and not the stove
+    r"\b(vend\w+|compr\w+|preco|cobr\w+|cust\w+|lucr\w+|car[oa]s?|barat\w+|client\w+|vizinh\w+|pessoal|povo|gost\w+|receita|sabor|entreg\w+)\b"
 )
 _ABOUT_BURNERS = re.compile(r"\b(bocas?|queimador(?:es)?|fogao|acend\w*|(?:d[ae]|as) (?:frente|tras)|(?:as|a) outras?)\b")
+_WORK = r"(?:funciona\w*|acend\w*|peg(?:a|am|ando)|prest(?:a|am)|lig(?:a|am)|dao chama|esta[om]? (?:boas?|livres?))"
+_FEWER_WORK = re.compile(  # how many burners she has or can use, and not "uso 2 bocas no arroz", one dish of hers
+    rf"\b(?:(?:so|apenas|somente) (?:\w+ ){{0,4}}?(?P<only>\d+|uma|duas|tres)\b(?! (?!bocas?|queimador|{_WORK}|por vez|de cada vez|ao mesmo|juntas|delas)\w)"
+    rf"|(?:tenho|tem|sao|com) (?P<has>\d+|uma|duas|tres) (?:bocas?|queimador(?:es)?)\b"
+    rf"|(?P<work>\d+|uma|duas|tres) (?:bocas? )?(?:so )?{_WORK})"
+)
+_ONE_PART_ONLY = re.compile(
+    r"\b(?:so|apenas|somente) (?:\w+ ){0,3}?(?:as|a|na|nas|da|das) (?:d[ae] )?(?:frente|tras|esquerda|direita|metade)\b"
+)
+_SOME_DO_NOT = re.compile(  # "duas não pegam", "uma queimou", "as de trás nem ligam"
+    rf"^(?:(?:mas|so que|porem|e|ai|que|tem) )*(?:\d|uma|duas|tres|metade|nem todas|(?:a|as) (?:outras?|de tras|da frente))\b.*\b"
+    rf"(?:(?:nao|nem|nunca) (?:\w+ )?{_WORK}|queimou|queimaram|quebrou|quebraram|quebradas?|queimadas?|pifou|pifaram|estragou|estragaram|estragadas?)\b|^nem todas\b"
+)
+_NOT_ALL_BURNERS = re.compile(
+    rf"\bnao (?:\w+ ){{0,3}}?(?:(?:todas|as) .*|{_WORK}|(?:posso|consigo|da para|da pra) (?:usar|acender|ligar).*)$"
+)
 _THE_DISH_FITS = re.compile(  # "então as 2 da panqueca não são problema": what the dish takes, beside the number above
     r"(?:entao|e|ai|dai) as (?:\d|uma|duas|tres|quatro) (?:bocas )?(?:da|do|dessa|desse|para a|para o|pra) \w+"
     r" (?:nao sao (?:um )?problemas?(?: nenhum| algum)?|cabem)(?: tranquilo| direitinho| sim| bem| folgado)?"
@@ -1589,14 +1609,16 @@ def _limit(
     """A limit may be rounded down, never above the smallest number she gave for this subject."""
     again = "pergunte o número e guarde o que ela responder"
     asked = _asked_for_limit(heard.asked, subject)
+    if subject.key == "bocas" and sentence and _ALL_AT_ONCE.fullmatch(sentence[0].words) and _limited_before(heard, sentence[0]):
+        return Refusal("ela disse mais alguma coisa sobre as bocas além desse número", again)
     if (
         subject.key == "bocas"
         and len(sentence) == 2
-        and _only_asks_something_else(heard, sentence[-1].sentence)
-        and not _limited_before(heard, sentence[0])
         and _ALL_AT_ONCE.fullmatch(sentence[0].words)
         and _THE_DISH_FITS.fullmatch(sentence[1].words)
     ):
+        if not _only_asks_something_else(heard, sentence[-1].sentence):  # the dish's number is not the limit either
+            return Refusal("ela disse mais alguma coisa sobre as bocas além desse número", again)
         sentence = sentence[:1]
         touched = [c for c in touched if c in sentence]
     broken = [c for c in sentence if _broken(c.words) and not _WORKING.search(c.words)]
@@ -1642,17 +1664,31 @@ def _limit(
 def _only_asks_something_else(heard: Heard, last: int) -> bool:
     """Nothing she said later can take the number back: "Mas só uso 2 por vez", "As outras duas não acendem"."""
     rest = [c for c in _clauses(heard.message) if c.sentence > last]
-    return not heard.later and all(c.question and not _MAY_TAKE_IT_BACK.search(c.words) and not _faulty(c.words) for c in rest)
+    return not heard.later and all(
+        c.question
+        and not _MAY_TAKE_IT_BACK.search(c.words)
+        and not (_DOUBTS_IT.search(c.words) and not _ABOUT_SELLING.search(c.words))
+        and not _faulty(c.words)
+        for c in rest
+    )
 
 
 def _limited_before(heard: Heard, claim: _Clause) -> bool:
     """ "Só 2 acendem. Posso usar as 4…": what she said about the stove just before does not fit the number."""
     number = max((f.value for f in figures(claim.raw)), default=Decimal(0))
     for c in _clauses(heard.message):
-        if c.sentence >= claim.sentence or catalog.mentioned(c.words) - {"bocas"} or not _ABOUT_BURNERS.search(c.words):
+        if c.sentence >= claim.sentence or catalog.mentioned(c.words) - {"bocas", "forno"}:
             continue
-        fewer = any(f.value < number for f in figures(c.raw) if not _is_time(f.unit))
-        if fewer or _negative(c.words) or _faulty(c.words):
+        told = _FEWER_WORK.search(c.words)
+        fewer = (
+            told
+            and not _FOR_ONE_DISH.fullmatch(c.words)
+            and _number_at([told["only"] or told["has"] or told["work"]], 0)[0] < number
+        )
+        if fewer or _ONE_PART_ONLY.search(c.words) or _SOME_DO_NOT.search(c.words):
+            return True
+        words = re.sub(r"\bnao sao (?:um )?problemas?\b", " ", c.words)
+        if _ABOUT_BURNERS.search(words) and (_faulty(words) or _NOT_ALL_BURNERS.search(words)):
             return True
     return False
 
