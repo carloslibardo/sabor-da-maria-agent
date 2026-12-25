@@ -62,7 +62,7 @@ _NOT_CLOSED = re.compile(  # "não precisa levar o quilo inteiro", "não é fech
     rf"|\b{_NO} (e|eh|vem|ta|esta)( \w+){{0,2}} (inteir|fechad|fexad|lacrad)(inh)?[oa]s?\b(?! (o|a|esse) )|\b{_NO} (tem )?(minimo|pacote)( fechado)?$"
     rf"|\b{_NO} vend\w+ so ((o|a|em|por|de) )?(quilo|kilo|kg|pacote|fechado|inteiro)( inteiro| fechado)?\b"
 )
-_HAS_IT = re.compile(r"\b(tenho|temos|comprei|compramos|peguei)\b")
+_HAS_IT = re.compile(r"\b(tenho|temos|comprei|compramos|peguei|ja (?:ta|esta) (?:aqui|comigo|em casa|na geladeira|no armario))\b")
 _THERE = re.compile(r"^(?:e |mas |so que )?(?:la|no mercado|na feira|na peixaria|no acougue)\b")
 _BOX = re.compile(r"\b(caix\w+|lat(?:a|as|inha|inhas))\b")  # how the cream is sold
 _TOPIC = r"(?:(?:e|mas|so|ja|agora|quanto|com|[aod]|[ao]s|ao|do|da|de) )*"
@@ -739,7 +739,7 @@ class _Item:
         In "do creme de leite, só pacote fechado" and "o creme de leite eu vi, vem em caixinha fechada" it is of the cream.
         """
         has, there = bool(_HAS_IT.search(cream)), bool(_THERE.search(words))
-        if _BOX.search(cream) or (_BOX.search(words) and not (has and there)):
+        if (_BOX.search(cream) and not has) or (_BOX.search(words) and not (has and there)):
             return False
         if any(re.fullmatch(rf"{_TOPIC}{re.escape(name)}(?: que)?(?: nao)?", cream) for _, name in self.whole_names):
             return False

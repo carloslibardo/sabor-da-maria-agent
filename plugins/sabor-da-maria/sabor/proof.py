@@ -28,6 +28,7 @@ _NOT_A_PROBLEM = (  # what follows may be "trocar o botijão", so only the end o
     r"(?: nao| hoje| agora| (?:esta|essa) semana)*"
 )
 _NO_PROBLEM = re.compile(rf"\b{_NOT_A_PROBLEM}$")
+_NONE_OF = re.compile(r"^(?=(?:nenhum|algum))")  # "não é problema, nenhuma funciona": the second clause has a no of its own
 _HARMLESS = re.compile(
     r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhuma? )?(problemas?|medo|duvidas?|erro|dificuldades?|defeito|restric\w+|limites?|aperto)( nenhum\w?| algum\w?)?"
     r"|nao (tenho|tem|sobra\w?|consigo|posso|passa|da) (de )?mais (do )?(que|de)(?= (\d+|uma?|dois|duas|tres|quatro|meia|trinta|quarenta|cinquenta|sessenta)\b)"
@@ -407,7 +408,7 @@ _NOT_THE_PRICE = re.compile(  # the words before an amount that is profit, fee o
 )
 _SELLS_FOR = re.compile(r"\b(vend\w+|cobr\w+|preco) (a|por|de)$")
 _OF_PROFIT = re.compile(
-    r"(de|do|da|no|pra|para) (?:(?:o|a) )?(?:seu |sua )?(lucro|taxa|custo|ingredientes?|bolso|voce(?! (?:\w+ )?(?:comecar|vender|cobrar|testar|experimentar|estrear|escolher)\b))\b"
+    r"(de|do|da|no|pra|para) (?:(?:o|a) )?(?:seu |sua )?(lucro|taxa|custo|ingredientes?|bolso|voce(?! (?!(?:\w+ )?(?:guardar|investir|reinvestir|gastar|juntar|poupar|ficar|receber)\b)(?:\w+ )?\w+[aei]r\b))\b"
 )
 _IS_PROFIT = re.compile(  # right before an amount: "você lucra R$ 4,11", "lucro de R$ 4,11", "R$ 14,90 dá R$ 4,11"
     r"\b(?:(?:lucr\w+|sobr\w+|receb\w+|ganh\w+|cust\w+|gast\w+|taxa|ingredientes?)(?: (?:e|sao|seria|de|da|por porcao|voce|so))*"
@@ -415,20 +416,26 @@ _IS_PROFIT = re.compile(  # right before an amount: "você lucra R$ 4,11", "lucr
 )
 _A_COST = r"(?:[oa]s? )?(?:ingredientes?|taxa(?: do ifood)?|gas|luz|energia|embalage(?:m|ns)|custos?|compras?)"
 _FEE_INSIDE = re.compile(  # "já com a taxa, R$ 14,90". "Com os ingredientes, R$ 9,30" is what she spends
-    rf"\b(?:(?:contando|incluindo|considerando|pagando)(?: ja)? {_A_COST}(?: (?:e )?{_A_COST})*"
+    rf"\b(?:(?:contando|incluindo|considerando|pagando|descontando)(?: ja)? {_A_COST}(?: (?:e )?{_A_COST})*"
     r"|com(?: ja)?(?: os ingredientes e)? a taxa(?: do ifood)?)$"
 )
 _COSTS = re.compile(r"\bcust\w+$")  # "para o cliente a marmita custaria R$ 14,90"
 _WOULD_COST = re.compile(r"\bcustari\w+$")  # "o escondidinho custaria R$ 14,90" proposes a price
+_FOR_THE_BUYER = re.compile(r"\b(?:para|pra|pro) (?:o |a )?(?:cliente|quem)\b")
 _WHO_BUYS = re.compile(r"\b(clientes?|quem (compra|pede|come))\b")
 _HER_COST = re.compile(
     r"\b(ingredientes?|taxa|(?<!quem )compras?|gas|luz|energia|embalage\w+|voce|te|lhe|porcao|porcoes|fazer|preparar|produzir|vend\w+)\b"
 )
+_A_PORTION = re.compile(r"\bporc(?:ao|oes)\b")
 _NEW_CLAUSE = re.compile(r"[,;:.]|\be\b|\bmas\b")
 _MORE_OR_LESS_PROFIT = re.compile(r"\b(?:mais|menos|maior|menor) (?:lucro|sobra|ganho)$")
-_WHAT_IT_LEAVES = re.compile(r"\s*(?:deixa|dá|rende|sobra|tem|é|fica)\b", re.IGNORECASE)  # "… mais lucro, R$ 14,90 deixa menos"
-_WHEN = re.compile(  # "R$ 14,90 se for no almoço"
+_WHAT_IT_LEAVES = re.compile(r"\s*(?:deixa|dá|rende|sobra|tem)\b", re.IGNORECASE)  # "… mais lucro, R$ 14,90 deixa menos"
+_ON_WHICH_OCCASION = re.compile(  # "R$ 14,90 se for no almoço"
     r"\s*(?:se\b|quando\b|(?:n[oa]|(?:para|pra) [oa]) (?:almoço|jantar|semana|fim|estreia|promoção|começo|início)\b)",
+    re.IGNORECASE,
+)
+_CALLED_THE_PRICE = re.compile(  # "o preço do prato seria R$ 14,90"
+    r"\bpreço(?! m[ií]nimo)(?:\s+(?:d[oa]|de|final|sugerido|seria|é|fica(?:ria)?|sai|\w+(?=\s+(?:seria|é|fica))))*\s*:?\s*(R\$\s*\d+(?:,\d{2})?)",
     re.IGNORECASE,
 )
 _SUGGESTS = re.compile(r"\b(que tal|sugiro|sugeriria|recomendo|iria de)$")
@@ -1095,10 +1102,15 @@ def _priced_lines(asked: str) -> list[list[Decimal]]:
     return [amounts for line in asked.splitlines() if _LEADING_PRICE.match(line) and (amounts := _amounts(line))]
 
 
+def _amounts_in(found: list[re.Match]) -> set[Decimal]:
+    return set().union(*(money_in(m[0]) for m in found))
+
+
 def _profits(asked: str) -> set[Decimal]:
     """The amounts told as profit, fee or cost. An amount that nothing marks is left out, so a clear price of hers is never lost."""
     leads = _leads(asked)
     prices_told = {lead for lead, _ in leads if len(leads) > 1}
+    named = {amount for m in _CALLED_THE_PRICE.finditer(asked) for amount in money_in(m[1])}
     told = {other for lead, others in leads for other in others if len(leads) > 1 and other < lead}
     told |= _in_profit_columns(asked)
     for sentence in _SENTENCES.finditer(asked):
@@ -1112,7 +1124,8 @@ def _profits(asked: str) -> set[Decimal]:
             before, value = norm(text[end : amount.start()]), min(money_in(amount[0]), default=Decimal(0))
             following = norm(text[amount.end() : found[i + 1].start()]) if i + 1 < len(found) else ""
             marked = bool(_IS_PROFIT.search(before)) and not _SELLS_FOR.search(before)
-            marked = marked and not _is_her_price(text[end : amount.start()], text[amount.end() :], bool(sold))
+            priced = any(value < price for price in named - _amounts_in(found))
+            marked = marked and not _is_her_price(text[end : amount.start()], text[amount.end() :], bool(sold), priced)
             marked = marked or _told_as_profit(text[amount.end() :]) and not _SUGGESTS.search(before)
             marked = marked or bool(_GIVES.search(before)) and any(value < price for price in sold)
             opened = norm(text[: found[0].start()]).endswith("com")
@@ -1120,10 +1133,9 @@ def _profits(asked: str) -> set[Decimal]:
             pointed = (
                 i == 1 and _POINTS_TO.fullmatch(text[end : amount.start()]) and (len(leads) > 1 or ">" in text or "→" in text)
             )
-            lowered = norm(text[: found[0].start()]).split()[-1:] == [
-                "de"
-            ]  # "de R$ 20,90 → R$ 17,90": the old price and the new one
-            pointed = pointed and not lowered and not _WHEN.match(text[amount.end() :])
+            lowered = norm(text[: found[0].start()]) == "de"  # "de R$ 20,90 → R$ 17,90": the old price and the new one
+            both = _ON_WHICH_OCCASION.match(text[amount.end() :]) and any(value > price / 2 for price in sold)
+            pointed = pointed and not lowered and not both
             marked = marked or bool(pointed) and all(value < price for price in sold)
             earns = _IS_PROFIT.search(following) or _GIVES.search(
                 following
@@ -1140,13 +1152,14 @@ def _profits(asked: str) -> set[Decimal]:
     return told - prices_told
 
 
-def _is_her_price(before: str, rest: str, sold: bool) -> bool:
+def _is_her_price(before: str, rest: str, sold: bool, priced: bool = False) -> bool:
     """What the client pays, in words that could be a cost: "já com a taxa, R$ 14,90", "a marmita custa R$ 14,90 para o cliente".
 
     ``before`` and ``rest`` are the text around the amount, and ``sold`` says that a price came before it in the sentence.
+    ``priced`` says that a higher amount is called the price in another place, so this one may be a cost.
     """
     words = norm(before)
-    if not sold and _FEE_INSIDE.search(words):
+    if not sold and not priced and _FEE_INSIDE.search(words):
         return True
     if _MORE_OR_LESS_PROFIT.search(words) and before.rstrip().endswith(",") and _WHAT_IT_LEAVES.match(rest):
         return True
@@ -1155,9 +1168,11 @@ def _is_her_price(before: str, rest: str, sold: bool) -> bool:
     after = re.sub(rf"^(?:\s*(?:,|ou\b|e\b)?\s*(?:{_AN_AMOUNT.pattern}))*", "", rest)
     clause = re.split(r"\b(?:e|mas)\b", words)[-1]
     near = f"{clause} {norm(_NEW_CLAUSE.split(after)[0])}"
+    if _FOR_THE_BUYER.search(near):
+        near = _A_PORTION.sub(" ", near)  # "para o cliente, a porção custaria R$ 14,90"
     if _HER_COST.search(near):
         return False
-    return bool(_WHO_BUYS.search(near)) or bool(_WOULD_COST.search(words)) and not _HER_COST.search(norm(rest))
+    return bool(_WHO_BUYS.search(near)) or bool(_WOULD_COST.search(words)) and not priced and not _HER_COST.search(norm(rest))
 
 
 def _told_as_profit(rest: str) -> bool:
@@ -1819,7 +1834,8 @@ def _lowered_later(heard: Heard, subject: Subject, value: int) -> str:
 
 def _told(clauses: list[_Clause]) -> str:
     """The clauses in one text. "Não é problema" at the end of a clause becomes "sem problema", as the end is lost in the join."""
-    return " ".join(_NO_PROBLEM.sub("sem problema", c.words) for c in clauses)
+    words = (_NO_PROBLEM.sub("sem problema", c.words) for c in clauses)
+    return " ".join(_NONE_OF.sub(", ", w) for w in words)
 
 
 def _negative(words: str) -> bool:

@@ -1080,3 +1080,86 @@ def test_not_a_problem_at_the_end_of_a_sentence_is_no_denial():
     assert not isinstance(
         confirms(heard("Dá sim, não é problema. Me manda a lista", GAS_ONLY), catalog.subject("gas", "gás"), "yes", None), Refusal
     )
+
+
+@pytest.mark.parametrize("start", ["Não é problema", "Tenho, não é problema", "Não é problema nenhum", "Sem problema"])
+@pytest.mark.parametrize("rest", ["nenhuma das duas funciona", "nenhuma funciona"])
+def test_none_of_them_after_not_a_problem_is_a_no(start, rest):
+    asked = "Você tem panela de pressão que funcione?"
+    said = f"{start}, {rest}"
+    pan = catalog.subject("panela_de_pressao", "panela de pressão")
+    assert isinstance(confirms(heard(said, asked), pan, "yes", None), Refusal)
+
+
+@pytest.mark.parametrize("rest", ["nenhum desses eu quero", "nenhum dos dois eu quero"])
+@pytest.mark.parametrize("start", ["Não é problema nenhum", "Não é problema", "Sem problema"])
+def test_none_of_the_dishes_after_not_a_problem_is_not_accepted(start, rest):
+    assert accepts(heard(f"{start}, {rest}", "Quer colocar o escondidinho no cardápio?"), DISH)
+
+
+def test_no_oven_works_is_no_oven():
+    assert has_oven("Não é problema, nenhum forno aqui funciona", "Você tem forno que funcione bem?")
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Comprei 1 caixinha de creme de leite. Na peixaria só vende pacote fechado de 400 g",
+        "Comprei a caixinha de creme de leite, e lá só vem em pacote fechado de 400 g",
+        "O creme de leite já tá aqui, e só vem em pacote fechado de 400 g",
+        "Comprei 1 creme de leite. Na peixaria só vende pacote fechado de 400 g",
+        "Tenho 2 caixinhas de creme de leite. Só vendem pacote fechado de 400 g",
+    ],
+)
+def test_the_box_of_cream_she_has_does_not_hide_the_package_of_the_item(said):
+    refusal = shrimp(SHRIMP_PRICE, SHE_CAN, ("ok", said))
+    assert refusal and "pacote" in refusal.problem
+
+
+@pytest.mark.parametrize(
+    "asked, price",
+    [
+        ("O preço seria R$ 14,90 para você atrair clientes, ou R$ 17,90 para lucrar mais." + WHICH, "14.90"),
+        ("Ficaria R$ 14,90 para você oferecer no almoço." + WHICH, "14.90"),
+        ("Eu colocaria R$ 14,90 para você ganhar freguesia." + WHICH, "14.90"),
+        ("O preço seria R$ 14,90 para você colocar no iFood." + WHICH, "14.90"),
+        ("Já descontando a taxa, R$ 14,90 ou R$ 17,90." + WHICH, "17.90"),
+        ("Já descontando a taxa, R$ 14,90 ou R$ 17,90. O preço de R$ 17,90 deixa mais folga." + WHICH, "14.90"),
+        ("Já com a taxa, R$ 14,90 ou R$ 17,90. O preço mínimo é R$ 10,33." + WHICH, "14.90"),
+        ("Para o cliente, a porção custaria R$ 14,90 ou R$ 17,90." + WHICH, "17.90"),
+    ],
+)
+def test_a_price_with_what_it_is_for_is_saved(asked, price):
+    for said in (price.replace(".", ","), f"Pode ser R$ {price.replace('.', ',')}"):
+        assert chose_price(heard(said, asked), Decimal(price), DISH) is None, said
+
+
+@pytest.mark.parametrize(
+    "asked, amount",
+    [
+        ("- Preço de R$ 14,90 → R$ 4,11\n- Preço de R$ 17,90 → R$ 6,81\n" + WHICH, "4.11"),
+        ("O escondidinho custaria R$ 9,30. O preço seria R$ 14,90." + WHICH, "9.30"),
+        ("Contando os ingredientes, R$ 9,30. O preço seria R$ 14,90." + WHICH, "9.30"),
+        ("R$ 17,90 dá mais lucro, R$ 6,81 fica com você." + WHICH, "6.81"),
+        ("- A partir de R$ 14,90 → R$ 4,11\n- A partir de R$ 17,90 → R$ 6,81\n" + WHICH, "4.11"),
+        ("- R$ 14,90 → R$ 4,11 no almoço\n- R$ 17,90 → R$ 6,81 no almoço\n" + WHICH, "4.11"),
+    ],
+)
+def test_a_cost_is_not_the_price_when_the_price_is_told_too(asked, amount):
+    for said in (amount.replace(".", ","), f"Pode ser R$ {amount.replace('.', ',')}"):
+        assert chose_price(heard(said, asked), Decimal(amount), DISH), said
+
+
+@pytest.mark.parametrize("package", ["a garrafa", "a bandeja", "o saco", "o maço", "a peça", "o kg"])
+def test_the_cents_before_any_package_are_of_its_price(package):
+    assert Decimal("4.50") in money_in(f"R$ 4,00 e 50 centavos {package}")
+
+
+@pytest.mark.parametrize("said", ["R$ 65,00 e 10 centavos do dinheiro", "R$ 65,00 e 10 centavos a menos"])
+def test_the_cents_of_the_money_left_are_of_the_same_amount(said):
+    assert Decimal("65.10") in money_in(said)
+
+
+@pytest.mark.parametrize("other", ["da caixa", "do pacote de sacola"])
+def test_the_cents_of_another_package_stay_apart(other):
+    assert Decimal("15.50") not in money_in(f"R$ 15,00 e 50 centavos {other}")

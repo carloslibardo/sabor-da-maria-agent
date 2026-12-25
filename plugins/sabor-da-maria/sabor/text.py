@@ -16,8 +16,9 @@ _MONEY = re.compile(
 _CENTS_APART = re.compile(
     r"(?:R\$\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,00)?(?:\s*(?:reais|real))?|(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d+),00\s*(?:reais|real))"
     r"\s+e\s+(\d{1,2})\s+centavos?\b"
-    r"(?!\s+(?:(?:é|são)\s|(?:pel[ao]s?|[ao]s?|d[aeo]s?)\s(?!\s*(?:lucro|sobra|custo|orçamento|porção|prato|unidade|pote|marmita"
-    r"|pacote|caixa|caixinha|quilo|litro|lata|dúzia|folga|troco|seus?|suas?)\b)))",
+    r"(?!\s+(?:(?:é|são)\s|(?:pel[ao]s?|[ao]s?)\s(?!\s*(?:lucro|sobra|custo|porção|prato|unidade|pote|marmita|menos|mais|pacote|caixa"
+    r"|caixinha|quilo|kg|litro|lata|dúzia|garrafa|bandeja|saco|maço|peça)\b)"
+    r"|d[aeo]s?\s(?!\s*(?:lucro|sobra|custo|orçamento|dinheiro|porção|prato|unidade|marmita|folga|troco|seus?|suas?)\b)))",
     re.IGNORECASE,
 )
 # "de R$ 7,90 a 25": the second end of a range has no currency
