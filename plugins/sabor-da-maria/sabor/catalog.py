@@ -271,8 +271,7 @@ def asking(key: str, label: str) -> str:
 
 
 def mentioned(words: str) -> set[str]:
-    """Catalogue facts that a piece of her message names. "Ao mesmo tempo" is about the burners, and not about how long she can cook."""
-    words = words.replace("ao mesmo tempo", " ")
+    """Catalogue facts that a piece of her message names."""
     return {key for key, item in _SUBJECTS.items() if item.in_speech(words)}
 
 
