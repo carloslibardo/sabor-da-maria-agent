@@ -1,0 +1,147 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi! Que bom que você vai começar no aplicativo. 😊
+
+  Vamos fazer assim: a gente escolhe pratos que aproveitam o que você já tem em casa, compra
+  pouco do que faltar e acha um preço que te dê lucro.
+
+  Você tem bastante coisa boa aí: arroz, feijão, frango, carne moída, carne de panela, batata,
+  ovos e macarrão.
+
+  Que pratos você mais gosta de fazer?
+
+Dona Maria
+  Oi, moça! Eu gosto muito de fazer frango e carne moída. Frango ensopado, strogonoff, e um
+  escondidinho de carne moída com purê de batata também faz muito sucesso aqui em casa. Não
+  gosto de fritura, então nada frito, tá?
+  ⚙ memory, web_search ×3, web_extract
+Consultora
+  Anotado: nada de fritura! Achei três receitas com o que você gosta:
+
+  Escondidinho de carne moída: usa sua carne moída, batata, leite, manteiga e mussarela. Falta
+  quase nada, talvez só a pimenta-do-reino.
+  https://superkoch.com.br/receitas/1714/escondidinho-de-carne-moida-com-pure-de-batata
+
+  Frango ensopado com batata: usa seu frango, batata, tomate e cebola. Faltam uns 3 itens.
+  https://receitas.globo.com/ana-maria-braga/salgados/frango-ensopado-com-batata.ghtml
+
+  Strogonoff de frango: usa seu peito de frango, cebola e alho. Faltam uns 4 itens.
+  https://canaldareceita.com.br/como-fazer/strogonoff-de-frango-simples-com-creme-de-leite/
+
+  Qual delas você quer começar? Vê algum problema para fazer alguma delas aí na sua cozinha?
+
+Dona Maria
+  Quero o escondidinho de carne moída! É o que mais faz sucesso aqui em casa. Não tenho
+  problema nenhum na cozinha: o forno funciona bem e cabe uma assadeira grande. Pimenta-do-
+  reino eu não tenho, mas posso comprar um pouquinho. E aí, quanto eu cobraria por porção?
+  ⚙ recipe_register, kitchen_confirm, pantry_update
+  ✗ pantry_update recusou: “pimenta-do-reino” não está na despensa
+Consultora
+  Que bom, o escondidinho é ótimo para vender! E o forno já está resolvido.
+
+  Antes do preço e da pimenta, umas perguntinhas da sua cozinha e eu te passo tudo, para você
+  não gastar à toa.
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  As duas bocas eu consigo usar ao mesmo tempo, o fogão tem 4 bocas e todas funcionam. Tenho
+  tempo de sobra: consigo cozinhar por 2 horas e meia de cada vez, ou seja, 150 minutos. Agora
+  me fala: quanto eu cobraria por porção?
+  ⚙ kitchen_confirm ×3
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+Consultora
+  Ótimo, fogão e tempo estão de sobra para essa receita.
+
+  Para te dar o preço certinho, preciso fechar só a parte da cozinha.
+
+  O gás e a luz dão conta de você cozinhar mais do que cozinha hoje?
+
+  Sobra lugar na geladeira para guardar umas 6 porções?
+
+Dona Maria
+  O gás tá cheio, o botijão tá cheio mesmo. E a energia da casa aguenta bem. Sobra bastante
+  espaço na geladeira e no freezer, então as 6 porções cabem tranquilo. Agora me fala: quanto
+  eu cobraria por porção?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Tudo certo na cozinha! Falta só pouquinho para eu te dar o preço.
+
+  A receita diz que rende 6 porções. Na sua mão, com o tamanho de marmita que você vai vender,
+  quantas porções saem?
+
+  E da pimenta-do-reino que você vai comprar, me passa o preço e o tamanho que estão na
+  etiqueta.
+
+Dona Maria
+  Com a marmita de tamanho médio, sai umas 6 porções mesmo, como a receita diz. A pimenta-do-
+  reino que eu vou comprar é moída, pote de 50 g, uns R$ 8 no mercado aqui perto. Agora me
+  fala: quanto eu cobraria por porção?
+  ⚙ purchase_quote, recipe_register, price_scenarios
+Consultora
+  Agora sim, o preço do escondidinho! Primeiro, o custo dos ingredientes:
+
+  Carne moída: 600 g x R$ 28,00 o quilo = R$ 16,80
+  Queijo muçarela ralado: 200 g x R$ 40,00 o quilo = R$ 8,00
+  Batatas médias: 1,02 kg x R$ 6,00 o quilo = R$ 6,12
+  Os outros 6 ingredientes: R$ 4,87
+  Total: R$ 35,79 ÷ 6 porções = R$ 5,97 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 6,64 você paga para trabalhar. De R$ 6,64 você recebe R$ 5,98, que só paga os
+  ingredientes.
+
+  R$ 15,90: você lucra R$ 8,34 por porção
+  R$ 18,90: você lucra R$ 11,04 por porção
+  R$ 21,90: você lucra R$ 13,74 por porção
+
+  De R$ 18,90 você recebe R$ 17,01. Tirando os R$ 5,97 de ingredientes, sobram R$ 11,04.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o escondidinho no cardápio por qual desses preços?
+
+Dona Maria
+  Acho que R$ 18,90 está bom, moça. Fica no meio e ainda sobra um lucro bom por porção. Pode
+  colocar o escondidinho por esse preço. Vou comprar a pimenta-do-reino.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, o escondidinho está no cardápio por R$ 18,90! 🎉
+
+  Você compra só a pimenta-do-reino, um pote de 50 g por R$ 8,00. Dos seus R$ 80,00 ainda
+  sobram R$ 72,00 para compras.
+
+  Cada porção te dá R$ 11,04 de lucro. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Depois, se quiser, a gente monta outro prato com o que você tem.
+
+Dona Maria
+  Ah, que ótimo! Já tá no cardápio por R$ 18,90, então agora é só comprar a pimenta e começar.
+  Obrigada, moça! Qualquer coisa eu te chamo de novo. 😊
+Consultora
+  Eu que agradeço! Boa sorte nas primeiras vendas, seu escondidinho vai chegar bem quentinho.
+  😊
+
+  Quando comprar a pimenta, me conta quanto pagou. E depois de cozinhar, me fala quantas
+  porções saíram, para eu acertar o lucro.
+
+  Quando quiser, é só me chamar!
+
+resultado da avaliação: falhou em: saved_facts_match_the_truth
+

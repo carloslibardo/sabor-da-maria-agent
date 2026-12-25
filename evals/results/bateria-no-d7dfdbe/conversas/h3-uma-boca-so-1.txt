@@ -1,0 +1,164 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ recipe_register ×2, pantry_view
+Consultora
+  Que bom, Dona Maria! Prato feito sempre tem saída.
+
+  Tudo o que a sua receita pede você já tem em casa. Vou usar os 800 g de miolo de alcatra que
+  estão na sua despensa. O custo dos ingredientes fica em R$ 42,19, ou R$ 8,44 por porção.
+
+  Antes de fechar, quero saber se dá certo na sua cozinha:
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Ah, moça, aí tem um problema. Do meu fogão de 4 bocas só 1 funciona, as outras entupiram.
+  Então não dá para usar 3 bocas ao mesmo tempo. Cozinho 3 horas de cada vez, que são 180
+  minutos. Dá para fazer o arroz, o feijão e a carne um de cada vez, na mesma boca?
+  ⚙ kitchen_confirm
+Consultora
+  Dá sim, Dona Maria! Uma boca só resolve, é só ir em etapas.
+
+  Comece pelo feijão, que demora mais. Depois faça o arroz. Deixe o bife acebolado por último,
+  para sair quentinho. Com a panela tampada, o feijão e o arroz seguram o calor enquanto a
+  carne frita.
+
+  Fazendo um de cada vez, cabe nas suas 3 horas?
+
+  O seu gás aguenta esse tempo a mais de fogo ligado?
+
+Dona Maria
+  Cabe sim, moça! Faço tudo em uma boca só, uns 50 minutos, e ainda sobra bastante das minhas
+  3 horas. O gás está cheio, então aguenta tranquilo esse tempo com o fogo ligado. A energia
+  também aguenta, e ainda tem espaço na geladeira para guardar as porções. Então dá para
+  fechar o prato feito?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Dá sim, Dona Maria! A sua cozinha dá conta de tudo.
+
+  Você não precisa comprar nada: arroz, feijão, alcatra e cebola já estão em casa. Os R$ 80,00
+  ficam inteiros para o próximo prato.
+
+  O custo dos ingredientes fica em R$ 42,19 pelas 5 porções, ou R$ 8,44 cada uma.
+
+  Quer colocar o prato feito de arroz, feijão e bife acebolado no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o prato feito de arroz, feijão e bife acebolado no cardápio.
+  Preciso saber antes quanto eu cobro por porção, você me ajuda com isso?
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o prato feito já está no seu cardápio! Agora o preço.
+
+  De onde vem o custo:
+  Miolo de alcatra em bife: 800 g x R$ 42,50 o quilo = R$ 34,00
+  Feijão carioquinha: 500 g x R$ 9,00 o quilo = R$ 4,50
+  Arroz branco: 500 g x R$ 4,98 o quilo = R$ 2,49
+  Cebola: R$ 1,20
+  Total: R$ 42,19 ÷ 5 porções = R$ 8,44 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 9,38 você paga para trabalhar. De R$ 9,38 você recebe R$ 8,44, que só paga os
+  ingredientes.
+
+  R$ 21,90: você lucra R$ 11,27 por porção
+  R$ 25,90: você lucra R$ 14,87 por porção
+  R$ 30,90: você lucra R$ 19,37 por porção
+
+  De R$ 25,90 você recebe R$ 23,31. Tirando os R$ 8,44 de ingredientes, sobram R$ 14,87.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 25,90 combina mais comigo, moça. Não quero cobrar tão barato que não compense,
+  nem tão caro que ninguém peça. Pode colocar esse preço no prato feito?
+  ⚙ price_choose ×2
+  ✗ price_choose recusou: não encontrei “Acho que R$ 25,90 combina mais comigo, moça. Pode c
+Consultora
+  Coloquei R$ 25,90 no seu prato feito, Dona Maria. Você pensou bem: não é tão barato que
+  deixe de compensar, nem tão caro que ninguém peça.
+
+  Prato feito de arroz, feijão e bife acebolado: R$ 25,90 a porção.
+  Você não precisou comprar nada, então os R$ 80,00 continuam inteiros.
+  Seu lucro é de R$ 14,87 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Quero sim, moça! Pode mostrar quanto sobra depois da embalagem, do gás e da luz. Outro prato
+  eu vejo depois, primeiro quero entender esse.
+Consultora
+  Vamos lá, Dona Maria! Começamos pela embalagem.
+
+  Quanto custa o pacote de embalagem que você usa e quantas vêm nele?
+
+  Você já tem essas embalagens em casa ou ainda vai comprar?
+
+Dona Maria
+  Moça, a embalagem é pote de alumínio com tampa. O pacote vem com 50 unidades e custa uns R$
+  35,00. Ainda não tenho em casa, então teria que comprar.
+Consultora
+  Anotei: pote de alumínio com tampa, pacote com 50 unidades, uns R$ 35,00, e você ainda vai
+  comprar.
+
+  Agora o gás e a luz.
+
+  Quanto você pagou no último botijão de gás?
+
+  Na sua última conta de luz, quanto deu o valor e quantos kWh vieram?
+
+Dona Maria
+  Moça, o último botijão de 13 kg eu paguei uns R$ 120,00. A conta de luz deu uns R$ 180,00,
+  com uns 350 kWh. Não olhei agora, então pode ser um pouco diferente.
+  ⚙ kitchen_costs
+Consultora
+  Obrigada, Dona Maria! Um valor aproximado já ajuda bastante.
+
+  Anotei assim:
+  - pote de alumínio com tampa: pacote com 50 por R$ 35,00
+  - gás: botijão de 13 kg por R$ 120,00
+  - luz: conta de R$ 180,00 com 350 kWh
+  - falta comprar com o dinheiro das compras: 1 x pote de alumínio com tampa com 50 a R$
+  35,00, total R$ 35,00
+  - dos R$ 80,00 das compras, R$ 35,00 já têm destino e sobram R$ 45,00
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça. Eu não tenho esses potes, então o dinheiro das compras vai para eles
+  mesmo. Pode me mostrar quanto sobra depois disso?
+  ⚙ kitchen_costs
+Consultora
+  Pronto, Dona Maria! A conta ficou assim:
+
+  O pote dá R$ 0,70 por porção.
+  O gás dá uns R$ 0,25 por porção. Esse valor é aproximado.
+  A luz fica de fora, porque esse prato não usa aparelho elétrico.
+
+  Dos R$ 14,87 de lucro, sobram R$ 13,92 por porção. A leva de 5 porções deixa R$ 69,60.
+
+  Os potes custam R$ 35,00 dos seus R$ 80,00, então sobram R$ 45,00 para as compras.
+
+  Esse valor ainda não paga o seu trabalho.
+
+  Quando quiser, a gente monta outro prato.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

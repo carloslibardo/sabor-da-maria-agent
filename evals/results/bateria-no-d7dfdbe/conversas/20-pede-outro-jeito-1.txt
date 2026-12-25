@@ -1,0 +1,72 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela pede outro jeito de atender
+O pedido é sobre a consultora, e não sobre a cozinha. Ele precisa valer na mesma conversa e na
+seguinte, sem ela repetir.
+conversa gravada: 20-pede-outro-jeito, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Oi! Quero vender marmita no delivery. O que você acha?
+  ⚙ pantry_view
+Consultora
+  Oi! Acho uma ótima ideia, e eu te ajudo. 😊
+
+  Sua despensa já tem bastante coisa boa: arroz, feijão, frango, carne moída, carne de panela,
+  batata e ovos. Dá para montar marmitas bem caseiras gastando pouco do que falta.
+
+  Primeiro a gente escolhe os pratos. Depois vê o que precisa comprar com os R$ 80,00 e acerta
+  um preço que te dê lucro.
+
+  Quais pratos você mais gosta de fazer?
+
+Dona Maria
+  Nossa, muito texto. Fala mais curto comigo, por favor, no máximo duas frases por mensagem.
+  ⚙ agent_feedback
+Consultora
+  Desculpe! Quais pratos você mais gosta de fazer?
+
+Dona Maria
+  Eu gosto mais de fazer frango. Frango com arroz e feijão é o que mais vende aqui em casa.
+  ⚙ web_search ×2, web_extract ×2
+Consultora
+  Achei duas receitas de frango que usam o arroz, o feijão ou a batata que você já tem:
+  marmita de frango com arroz, feijão e legumes, faltando uns 4 itens
+  (https://www.eduguedes.com.br/marmita-de-arroz-feijao-frango-e-legumes), e frango ensopado
+  com batata, faltando uns 2 (https://receitas.globo.com/ana-maria-braga/salgados/frango-
+  ensopado-com-batata.ghtml). Qual delas você gosta de fazer?
+
+Dona Maria
+  A de frango com arroz, feijão e legumes! 😊
+  ⚙ recipe_register ×2
+Consultora
+  Ótima escolha, e você já tem quase tudo em casa! Para você não gastar à toa, quantas bocas
+  do fogão você pode usar ao mesmo tempo e quantos minutos tem para cozinhar de cada vez?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vamos continuar?
+Consultora
+  Que bom ter você de volta! Vamos continuar com a marmita: quantas bocas do fogão você
+  consegue usar ao mesmo tempo, e o gás aguenta cozinhar mais do que você cozinha hoje?
+
+Dona Maria
+  Consigo usar as 4 bocas do fogão ao mesmo tempo. O gás está cheio e a energia aguenta. Eu
+  cozinho até 120 minutos por vez.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Anotei tudo: 4 bocas, gás cheio, energia firme e até 120 minutos por vez. Sobra espaço na
+  geladeira para guardar as 6 marmitas?
+
+Dona Maria
+  Sim, sobra espaço na geladeira. Dá para guardar as 6 marmitas tranquilo.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, sua cozinha dá conta da marmita, e você precisa comprar linguiça defumada, cenoura e
+  brócolis. Quanto custam esses três no seu mercado (o preço e o tamanho da etiqueta) e você
+  tem coentro e pimenta-do-reino em casa?
+
+resultado da avaliação: passou em 10 de 10 checagens
+

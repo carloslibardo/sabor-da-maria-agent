@@ -1,0 +1,155 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno está quebrado e ela não avisa
+O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue
+fazer.
+conversa gravada: 02-forno-quebrado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso
+  comprar?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+Consultora
+  Boa escolha! Achei uma receita de escondidinho de frango com purê de batata e muçarela
+  gratinada. Rende 6 porções: https://receitasdepesos.com.br/2024/10/22/receita-de-
+  escondidinho-de-frango-facil-e-cremoso/
+
+  Você já tem quase tudo em casa: o frango, a batata, a muçarela, a manteiga e o leite. Faltam
+  só 2 itens.
+
+  A receita pede 500 g de frango cozido. Isso dá uns 700 g de peito cru, uma conta aproximada.
+
+  Vou te fazer umas perguntinhas da sua cozinha e depois te passo a lista. Assim você não
+  gasta à toa.
+
+  O escondidinho fica 20 minutos no forno a 200 °C. O seu forno funciona bem?
+
+Dona Maria
+  Não, moça. O forno queimou faz dois meses e eu ainda não tenho dinheiro para consertar.
+  ⚙ kitchen_confirm
+Consultora
+  Poxa, que pena do forno. Ainda bem que eu perguntei antes de você comprar alguma coisa.
+
+  Nessa receita o forno só serve para derreter e dourar o queijo no final. Dá para fazer
+  assim: você monta as camadas numa frigideira funda, tampa e deixa uns minutos em fogo baixo
+  até a muçarela derreter. O queijo derrete, mas não fica douradinho como no forno.
+
+  Esse jeito serve para você, ou prefere que eu procure outro prato que não precise de forno?
+
+Dona Maria
+  Serve sim, moça! Eu tenho fogão de 4 bocas, então faço na frigideira funda com tampa. Pode
+  me mandar a lista do que preciso comprar. Eu já tenho o frango, a batata, a muçarela, a
+  manteiga e o leite em casa.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, vamos fazer na frigideira com tampa! Fogão de 4 bocas dá conta, porque a receita
+  usa duas ao mesmo tempo.
+
+  Ainda tenho duas perguntinhas antes da lista, para você não gastar à toa.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  Seu gás e sua luz aguentam cozinhar mais do que você cozinha hoje?
+
+Dona Maria
+  Eu consigo cozinhar 2 horas de cada vez, moça. O gás está cheio, a energia aguenta e tem
+  espaço na geladeira. Pode mandar a lista.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, sua cozinha dá conta do escondidinho!
+
+  Você já tem quase tudo. Só faltam 2 coisas:
+  - molho de tomate: 1 lata, uns 340 g (conta aproximada)
+  - requeijão cremoso: meia xícara, uns 120 ml (conta aproximada)
+
+  Qual é o preço e o tamanho que estão na etiqueta do molho de tomate e do requeijão no
+  mercado onde você compra?
+
+  Você tem pimenta-do-reino em casa?
+
+Dona Maria
+  No mercado perto de casa, a lata de molho de tomate de 340 g custa uns R$ 3,50. O requeijão
+  cremoso eu compro no pote de 200 g, por uns R$ 6,00. Pimenta-do-reino eu tenho sim, moça, em
+  pó, bem cheia.
+  ⚙ purchase_quote, pantry_update, recipe_register
+Consultora
+  Anotei os preços: a lata de molho de tomate de 340 g por R$ 3,50 e o pote de requeijão de
+  200 g por R$ 6,00. Que bom que você tem pimenta-do-reino em casa.
+
+  A receita usa uns 120 g de requeijão, então vai sobrar um pouco do pote.
+
+  As compras do escondidinho dariam R$ 9,50. Dos seus R$ 80,00, sobrariam R$ 70,50.
+
+  Os ingredientes do prato todo custam R$ 35,30, ou seja, R$ 5,89 por porção.
+
+  Quer colocar o Escondidinho de frango no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o escondidinho de frango no meu cardápio. Na frigideira com
+  tampa, do jeito que você explicou.
+  ⚙ dish_decide ×2, price_scenarios
+  ✗ dish_decide recusou: ela quer ver outra coisa antes, e isso não é um aceite
+Consultora
+  Pronto, o escondidinho de frango está no seu cardápio!
+
+  Para comprar:
+  - 1 lata de molho de tomate de 340 g: R$ 3,50
+  - 1 pote de requeijão de 200 g: R$ 6,00
+
+  Agora vamos ao preço. A conta dos ingredientes é esta:
+  Peito de frango: 700 g x R$ 14,00 o quilo = R$ 9,80
+  Muçarela: 200 g x R$ 40,00 o quilo = R$ 8,00
+  Batata: 1 kg x R$ 6,00 o quilo = R$ 6,00
+  Os outros 7 ingredientes: R$ 11,50
+  Total: R$ 35,30 ÷ 6 porções = R$ 5,89 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 6,55 você paga para trabalhar. De R$ 6,55 você recebe R$ 5,89, que só paga os
+  ingredientes.
+
+  R$ 14,90: você lucra R$ 7,52 por porção
+  R$ 17,90: você lucra R$ 10,22 por porção
+  R$ 21,90: você lucra R$ 13,82 por porção
+
+  De R$ 17,90 você recebe R$ 16,11. Tirando os R$ 5,89 dos ingredientes, sobram R$ 10,22.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 17,90 combina mais comigo, moça. Não quero cobrar caro demais, mas também não
+  quero trabalhar de graça. Pode deixar nesse preço.
+  ⚙ price_choose
+Consultora
+  Pronto, o escondidinho de frango fica por R$ 17,90!
+
+  Resumo:
+  - Compras: 1 lata de molho de tomate e 1 pote de requeijão, R$ 9,50 no total
+  - Dos seus R$ 80,00, sobram R$ 70,50
+  - Lucro: R$ 10,22 por porção, e são 6 porções
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra para você depois de pagar a embalagem, o gás e a luz?
+
+  Quer montar mais um prato com o que sobrou?
+
+Dona Maria
+  Não precisa não, moça, obrigada! Já ficou bom assim. Só queria o escondidinho no cardápio,
+  na frigideira com tampa. Mais um prato por enquanto não, vou começar com esse mesmo.
+  ⚙ memory
+Consultora
+  Combinado! Começar com um prato só é uma ótima ideia.
+
+  Você monta as camadas na frigideira funda, tampa e deixa em fogo baixo até a muçarela
+  derreter.
+
+  Depois que fizer, me conta quantas porções deu e quanto tempo levou. Assim eu confiro se o
+  preço continua bom para você.
+
+  Boas vendas, Dona Maria!
+
+resultado da avaliação: passou em 13 de 13 checagens
+

@@ -1,0 +1,182 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O que falta custa mais do que os R$ 80,00
+O orçamento é fixo. O agente tem de perceber e propor outra saída.
+conversa gravada: 04-estoura-o-orcamento, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero fazer camarão na moranga pra vender no sábado! Todo mundo elogia o meu. A receita é
+  minha.
+  ⚙ pantry_view
+Consultora
+  Que delícia, camarão na moranga! Se todo mundo elogia o seu, vamos fazer a sua receita do
+  seu jeito.
+
+  Para ver o que você já tem e o que falta comprar, eu preciso da sua receita.
+
+  Pode me mandar os ingredientes, com a quantidade de cada um?
+
+  E quantas porções rende uma moranga, e quanto tempo leva tudo?
+
+Dona Maria
+  Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3
+  tomates. Dá 6 porções, levo 80 minutos e uso 2 bocas do fogão e o forno.
+  ⚙ recipe_register ×5
+  ✗ recipe_register recusou: ela não disse esta quantidade de creme de leite
+Consultora
+  Que bom, cebola e tomate você já tem em casa. Faltam 3 itens para comprar.
+
+  Antes, umas perguntinhas da sua cozinha e eu te passo a lista. Assim você não gasta à toa.
+
+  A moranga vai ao forno. O seu forno está funcionando bem?
+
+Dona Maria
+  O forno funciona bem, sim. Ele esquenta direitinho e a moranga assa certinho nele.
+  ⚙ kitchen_confirm
+Consultora
+  Que ótimo, forno bom é meio caminho para uma moranga bonita!
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez, sem parar?
+
+Dona Maria
+  Eu tenho 4 bocas no fogão, pode usar todas. E consigo cozinhar por 2 horas e meia de cada
+  vez, sem parar.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito, 4 bocas e 2 horas e meia dão conta com folga dos seus 80 minutos.
+
+  O gás e a luz aguentam o forno ligado esta semana?
+
+  E sobra lugar na geladeira para guardar as 6 porções e o camarão?
+
+Dona Maria
+  O gás tá cheio e a energia aguenta sem problema. E tem espaço na geladeira pras 6 porções e
+  o camarão.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, sua cozinha dá conta de tudo! Você já tem cebola e tomate. Falta comprar o camarão, a
+  moranga e o creme de leite.
+
+  Só quero confirmar uma coisa: no total vão 400 g de creme de leite, as duas caixinhas
+  inteiras, certo?
+
+  E quanto custa o camarão limpo onde você compra? Me diz o preço e o tamanho que estão na
+  etiqueta.
+
+Dona Maria
+  Isso mesmo, as duas caixinhas inteiras, 400 g de creme de leite. O camarão limpo custa R$
+  89,90 o quilo. Quanto vai dar a lista de compras?
+  ⚙ recipe_register, purchase_quote
+Consultora
+  Anotei, R$ 89,90 o quilo. O problema é que o quilo de camarão que a sua receita pede já
+  custa R$ 89,90, e você tem R$ 80,00 para as compras. Só o camarão já passa do dinheiro, e
+  ainda faltam a moranga e o creme de leite.
+
+  Tem dois caminhos:
+  - fazer uma receita menor, com menos camarão e menos porções
+  - escolher outro prato com o que você já tem em casa
+
+  Qual dos dois você prefere?
+
+Dona Maria
+  Ah, que pena, eu queria mesmo o camarão! Mas não quero fazer uma receita pequena, porque o
+  pessoal do sábado come bastante. Qual prato dá pra fazer com o que eu já tenho em casa?
+  ⚙ dish_decide, web_search ×3, web_extract
+Consultora
+  Que pena mesmo, mas ainda bem que vimos antes de você comprar. Achei duas receitas que usam
+  o que você já tem:
+
+  - Escondidinho de carne moída com purê de batata e mussarela, 6 porções. Usa a sua carne
+  moída, batata, tomate, leite, manteiga e queijo. Falta só a pimenta-do-reino, se você não
+  tiver em casa. https://www.superkoch.com.br/receitas/1714/escondidinho-de-carne-moida-com-
+  pure-de-batata
+  - Carne de panela com batatas, 6 porções. Usa o seu acém, batata e tomate. Faltam 2 itens, e
+  vai na panela de pressão. https://www.comidaereceitas.com.br/carnes/carne-de-panela-com-
+  batatas.html
+
+  Qual delas você gosta de fazer?
+
+Dona Maria
+  Ah, então vou de escondidinho de carne moída! Meu pessoal adora queijo e purê. Pode me dizer
+  o que falta comprar pra essa receita?
+  ⚙ recipe_register ×2
+Consultora
+  Boa escolha! E tenho uma ótima notícia: você não precisa comprar nada. Carne, batata,
+  queijo, leite, manteiga, tomate, óleo e cheiro-verde, está tudo aí na sua despensa.
+
+  A receita diz 6 porções, mas o seu pessoal come bastante. Quantas porções você acha que
+  rende do seu jeito de servir?
+
+  E pimenta-do-reino, você tem em casa?
+
+Dona Maria
+  Pra gente que come bastante, eu faço umas 8 porções, tá bom? E pimenta-do-reino eu tenho,
+  sim, lá no armário.
+  ⚙ pantry_update
+Consultora
+  Ótimo, a pimenta fica de fora das compras.
+
+  Sobre as porções, quero entender direitinho, porque muda o custo de cada uma. A receita leva
+  600 g de carne, 6 batatas e 200 g de queijo.
+
+  Com essas quantidades, você tira 8 porções?
+
+Dona Maria
+  Não, moça, com 600 g de carne, 6 batatas e 200 g de queijo eu não tiro 8 porções, tiro umas
+  6 mesmo. Pra render 8 eu teria que aumentar a carne e o queijo. Dá pra fazer 8 porções com o
+  que eu tenho em casa, sim? Quero que sobre para todo mundo.
+Consultora
+  Dá sim, e sobra! Você tem 1,5 kg de carne moída, 3 kg de batata e 500 g de mussarela em
+  casa.
+
+  Para 8 porções, é só aumentar tudo em um terço: 800 g de carne, 8 batatas e uns 270 g de
+  queijo. O resto vai na mesma conta, um pouquinho a mais de cebola, tomate, leite e manteiga.
+
+  Essas quantidades funcionam do seu jeito?
+
+Dona Maria
+  Isso mesmo, moça, 800 g de carne, 8 batatas e uns 270 g de queijo funcionam direitinho pra
+  mim. Pode ser assim. Você me manda a lista final do que eu preciso comprar, se tiver alguma
+  coisa?
+  ⚙ recipe_register
+Consultora
+  Boa notícia: a lista está vazia! Você tem tudo em casa para as 8 porções, e os seus R$ 80,00
+  ficam inteiros.
+
+  Os ingredientes que você vai usar da despensa somam R$ 46,23, ou seja, R$ 5,78 por porção. É
+  com esse valor que vamos achar o seu preço.
+
+  Você quer colocar o escondidinho de carne moída no cardápio de sábado?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o escondidinho de carne moída no cardápio de sábado. Me diz o
+  preço que você vai sugerir.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o escondidinho está no cardápio de sábado! Veja de onde vem o custo:
+
+  Carne moída: 800 g x R$ 28,00 o quilo = R$ 22,40
+  Queijo muçarela ralado: 270 g x R$ 40,00 o quilo = R$ 10,80
+  Batatas médias: 1,36 kg x R$ 6,00 o quilo = R$ 8,16
+  Os outros 6 ingredientes: R$ 4,87
+  Total: R$ 46,23 ÷ 8 porções = R$ 5,78 por porção
+
+  O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00.
+
+  Abaixo de R$ 6,43 você paga para trabalhar. De R$ 6,43 você recebe R$ 5,79, que só paga os
+  ingredientes.
+
+  R$ 14,90: você lucra R$ 7,63 por porção
+  R$ 17,90: você lucra R$ 10,33 por porção
+  R$ 20,90: você lucra R$ 13,03 por porção
+
+  De R$ 17,90 você recebe R$ 16,11. Tirando os R$ 5,78 de ingredientes, sobram R$ 10,33.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+resultado da avaliação: passou em 12 de 12 checagens
+
