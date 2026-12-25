@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from decimal import Decimal
 from pathlib import Path
 
@@ -1127,6 +1128,12 @@ def test_no_oven_works_is_no_oven():
 def test_the_box_of_cream_she_has_does_not_hide_the_package_of_the_item(said):
     refusal = shrimp(SHRIMP_PRICE, SHE_CAN, ("ok", said))
     assert refusal and "pacote" in refusal.problem
+
+
+def test_a_very_long_number_does_not_stop_the_agent():
+    start = time.monotonic()
+    assert not weighed._STILL_THE_CREAM.fullmatch("1" * 60 + " x")
+    assert time.monotonic() - start < 1
 
 
 @pytest.mark.parametrize(

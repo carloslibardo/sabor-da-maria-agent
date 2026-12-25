@@ -66,7 +66,7 @@ _HAS_IT = re.compile(r"\b(tenho|temos|comprei|compramos|peguei|ja (?:ta|esta) (?
 _BOX = re.compile(r"\b(caix\w+|lat(?:a|as|inha|inhas))\b")  # how the cream is sold
 _STILL_THE_CREAM = re.compile(  # nothing but the package: any other word may be a shop, a seller or "o resto"
     r"(?:(?:e|eh|sao|vem|tem|vendem?|nao|menos|que|so|se|em|de|a|o|um|uma|\d+|g|ml|kg|caix\w+|lat(?:a|as|inha|inhas)|pacot\w+|pote\w*|garraf\w+"
-    r"|(?:fechad|lacrad|inteir)(?:inh)?[oa]s?) ?)+"
+    r"|(?:fechad|lacrad|inteir)(?:inh)?[oa]s?)(?: |$))+"
 )
 _TOPIC = r"(?:(?:e|mas|so|ja|agora|quanto|com|[aod]|[ao]s|ao|do|da|de) )*"
 _NO_NEED = re.compile(  # as an answer to the question, it says that she can buy less
