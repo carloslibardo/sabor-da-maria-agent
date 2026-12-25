@@ -131,10 +131,18 @@ def _glued(of_page: str, line: str) -> bool:
     The space between two digits stays, so "1,5" is never "15".
     """
     whole, start = _squeezed(of_page), _squeezed(line)
-    if not start or not whole.startswith(start):
+    if not start or not whole.startswith(start) or _cuts_a_word(of_page, line):
         return False
     rest, last = whole[len(start) :], norm(line).split()[-1]
     return not rest or (len(last) >= 4 and not (last[-1].isdigit() and rest[0].isdigit()))  # "5 g" is not "5garrafas"
+
+
+def _cuts_a_word(of_page: str, line: str) -> bool:
+    """ "300 g pimenta" is not "300 g pimentão". Only a page that lost spaces before that point may go on without one after it."""
+    page, asked = (re.sub(r"(?<=\d)(?=[a-z])", " ", norm(text)) for text in (of_page, line))
+    end = next(i for i in range(1, len(page) + 1) if len(_squeezed(page[:i])) >= len(_squeezed(line)))
+    inside = page[end - 1 : end + 1].isalpha() and len(page) > end
+    return inside and page[:end].count(" ") >= asked.count(" ")
 
 
 def _squeezed(text: str) -> str:

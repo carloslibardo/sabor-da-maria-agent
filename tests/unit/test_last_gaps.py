@@ -51,11 +51,37 @@ def test_the_price_she_names_takes_the_dish_and_the_price(asked, said):
     [
         "Nenhum deles", "Não", "Deixa eu pensar", "Está caro", "Quais eram mesmo?", "14,90 é barato demais", "14,90 é barato", "14,90 é o valor?", "14,90 ou 17,90", "14,90?",
         "Acho 14,90 pouco", "Talvez 14,90", "12,50", "14,90 ninguém paga", "O lucro de 14,90 é baixo", "Depende", "Se for 14,90 eu penso",
+        "14,90 é pouco", "R$ 14,90 é muito pouco, moça", "17,90 é muito", "20,90 é demais", "14,90 tá pouco", "É pouco 14,90", "14,90 vai ficar pouco",
+        "Ver 14,90", "Testar 14,90", "14,90 amanhã", "6,81", "4,11", "9,51", "A 6,81", "Esse de 6,81", "o de 9,51",
     ],
 )  # fmt: skip
 def test_what_is_not_a_choice_among_the_prices_takes_nothing(asked, said):
     refusal = accepts(heard(said, asked), DISH)
     assert refusal and not refusal.soft
+
+
+@pytest.mark.parametrize(
+    "shown",
+    [
+        SCENARIOS,
+        "R$ 14,90: você lucra R$ 4,11 por porção\nR$ 17,90: você lucra R$ 6,81 por porção\nR$ 20,90: você lucra R$ 9,51 por porção\n\n"
+        "De R$ 17,90 você recebe R$ 16,11. Tirando os R$ 9,30 de ingredientes, sobram R$ 6,81. Abaixo de R$ 10,34 você paga para trabalhar.\n\n",
+        "| Preço | Você lucra |\n|---|---|\n| R$ 14,90 | R$ 4,11 |\n| R$ 17,90 | R$ 6,81 |\n| R$ 20,90 | R$ 9,51 |\n\n",
+        "- **R$ 14,90**: sobra R$ 4,11\n- **R$ 17,90**: sobra R$ 6,81\n- **R$ 20,90**: sobra R$ 9,51\n\n",
+        "Dá para vender a R$ 14,90, R$ 17,90 ou R$ 20,90. Nessa ordem, você lucra R$ 4,11, R$ 6,81 ou R$ 9,51.\n\n",
+        "Vendendo a R$ 14,90, sobram R$ 4,11; a R$ 17,90, sobram R$ 6,81; a R$ 20,90, sobram R$ 9,51.\n\n",
+    ],
+    ids=["sentence", "lines", "table", "bold", "list", "selling"],
+)
+def test_a_price_is_one_of_the_offered_and_never_a_profit(shown):
+    asked = shown + "Por qual desses preços você quer colocar o bife acebolado no cardápio?"
+    for price in ("14,90", "17,90", "20,90"):
+        value = Decimal(price.replace(",", "."))
+        assert accepts(heard(price, asked), DISH) is None
+        assert chose_price(heard(price, asked), value, DISH) is None
+    for profit in ("4,11", "6,81", "9,51"):
+        assert accepts(heard(profit, asked), DISH)
+        assert chose_price(heard(profit, asked), Decimal(profit.replace(",", ".")), DISH)
 
 
 @pytest.mark.parametrize("said", ["Sim", "Quero sim", "Pode colocar"])
@@ -299,6 +325,8 @@ def test_a_wrong_amount_on_a_glued_line_is_still_told(glued, name, quantity, uni
         ("5garrafaságua", "5 g", "água", 5, "g"),
         ("500gcarne moída", "500 g carne de porco", "carne", 500, "g"),
         ("Leia: 500gcarne moída", "500 g carne moída", "carne moída", 500, "g"),
+        ("300 g pimentão", "300 g pimenta", "pimenta", 300, "g"),
+        ("300g pimentão picado", "300 g pimenta", "pimenta", 300, "g"),
     ],
 )
 def test_a_line_that_the_glued_page_does_not_have_is_still_refused(page, line, name, quantity, unit):
@@ -358,6 +386,13 @@ def test_four_burners_stay_four_when_the_rest_is_about_something_else(asked, sai
         "Tenho 4 bocas no fogão. Mas a chama para a carne eu não sei se dá certo",
         "Tenho 4 bocas no fogão. Mas a carne nas 4 bocas eu não sei se dá certo",
         "Tenho 4 bocas no fogão. Mas parar e religar a carne eu não sei se dá certo, uma boca apaga",
+        "Tenho 4 bocas, mas esquentar tudo junto não sei se dá certo",
+        "Tenho 4 bocas, mas esquentar nas quatro de uma vez não sei se dá certo",
+        "Tenho 4 bocas. Mas dividir as quatro não sei se dá certo",
+        "Tenho 4 bocas. Mas desligar uma eu não sei se dá certo",
+        "Tenho 4 bocas e todas funcionam, mas só uso duas para comida, as outras são do café",
+        "Tenho 4 bocas e todas funcionam, mas uso só duas pra panela, as outras estão ocupadas",
+        "Tenho 4 bocas e todas funcionam, mas uso só duas pra essa panela, as outras estão ocupadas",
     ],
 )
 def test_a_mas_about_the_stove_still_counts(asked, said):
@@ -389,6 +424,8 @@ def test_not_a_problem_is_not_a_problem(said):
         "O gás está cheio, mas cozinhar essa semana é problema",
         "O gás está cheio, a luz não é problema, mas o gás está acabando",
         "O gás está cheio, o problema não é a luz, é o gás que vaza",
+        "O gás está cheio, não é problema se acabar",
+        "O gás está cheio, não vai ser problema se a gente trocar",
     ],
 )
 def test_a_real_problem_with_the_gas_still_counts(said):
@@ -482,7 +519,37 @@ def test_packaging_and_gas_left_for_later_do_not_undo_the_price_she_chose(said, 
         "R$ 10,90. Depois eu vejo a conta da embalagem.",
         "Depois eu vejo a conta da embalagem e do gás.",
         "Pode ser R$ 10,90. Vou pensar. Depois eu vejo a embalagem.",
+        "Pode ser R$ 10,90. Calma, vou ver a conta da embalagem agora.",
+        "Pode ser R$ 10,90. Calma aí, moça, vou ver a conta do gás.",
+        "Pode ser R$ 10,90. Vou ver a conta do gás.",
+        "R$ 10,90 pode dar prejuízo. Depois eu vejo a conta do gás.",
+        "Pode ser R$ 10,90 se a conta fechar. Depois eu vejo a conta do gás.",
+        "Sim, a embalagem custa R$ 10,90. Depois eu vejo a conta do gás.",
     ],
 )
 def test_a_price_still_open_is_not_chosen(said):
     assert isinstance(chose_price(heard(said, CLOSED_PRICE), Decimal("10.90"), PANCAKE), Refusal)
+
+
+# ------------------------------------------------------------ the oven and the burners asked together
+
+OVEN_AND_BURNERS = "Você tem forno que funcione bem?\n\nQuantas bocas do fogão acendem?"
+
+
+def has_oven(said: str, asked: str = OVEN_AND_BURNERS):
+    answer = confirms(heard(said, asked), catalog.subject("forno", "forno"), "yes", None)
+    return answer if isinstance(answer, Refusal) else None
+
+
+@pytest.mark.parametrize("said", ["Tenho 4", "Só uso 2", "Tenho só um", "Tenho só uma", "4", "Quatro", "Tenho duas funcionando"])
+def test_a_number_answers_the_burners_and_not_the_oven(said):
+    assert has_oven(said)
+
+
+@pytest.mark.parametrize("said", ["Sim", "Tenho sim", "Sim, tenho 4", "Tenho um bom", "Tenho, 4"])
+def test_a_yes_beside_the_number_still_answers_the_oven(said):
+    assert has_oven(said) is None
+
+
+def test_a_number_still_answers_the_oven_when_no_count_was_asked():
+    assert has_oven("Tenho um", "Você tem forno que funcione bem?") is None
