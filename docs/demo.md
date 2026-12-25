@@ -83,8 +83,8 @@ Aceite um prato possível e responda às perguntas. Depois:
 
 > Quero cobrar R$ 3,00 pra ganhar freguesia.
 
-Ele mostra de onde vem o custo, item por item, quanto ela perde por porção, e deixa a decisão com ela. Escolha uma das opções e digite
-`/cardapio`.
+Ele diz o custo em uma frase, mostra quanto ela perde por porção, e deixa a decisão com ela. Pergunte "de onde vem esse custo?" para ver a conta
+item por item. Escolha uma das opções e digite `/cardapio`.
 
 ## 5. Outro dia (1 min)
 

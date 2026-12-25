@@ -429,6 +429,15 @@ def cost_math(plan: Plan, servings: int) -> list[str]:
     return [*lines, f"Total: {brl(plan.cost)} ÷ {servings} porções = {brl(portion_cost(plan.cost, servings))} por porção"]
 
 
+def cost_line(plan: Plan, servings: int) -> str:
+    """The same cost in one breath, for the first message about the price. The full account is ``cost_math``."""
+    paid = sorted((item for item in plan.lines if item.cost and item.need.quantity), key=lambda item: item.cost, reverse=True)
+    heaviest = " e ".join(f"{item.need.name[0].lower()}{item.need.name[1:]} ({brl(item.cost)})" for item in paid[:2])
+    portions = "1 porção" if servings == 1 else f"{servings} porções"
+    line = f"Os ingredientes custam {brl(plan.cost)} e dão {portions}: {brl(portion_cost(plan.cost, servings))} cada."
+    return f"{line} O que mais pesa: {heaviest}." if heaviest else line
+
+
 def _times_price(item: Line) -> str:
     quantity, unit = item.need.quantity, item.need.unit
     size, per = {"g": (1000, "o quilo"), "ml": (1000, "o litro"), "kg": (1, "o quilo"), "L": (1, "o litro")}.get(
@@ -446,6 +455,7 @@ def price_options(
         "ok": True,
         "prato": dish["name"],
         "custo_por_porcao": brl(cost),
+        "custo_em_uma_frase": cost_line(plan, servings),
         "de_onde_vem_o_custo": cost_math(plan, servings),
         "preco_minimo": {
             "valor": brl(lowest),
@@ -489,6 +499,7 @@ def price_simulation(
         "prato": dish["name"],
         "simulacao": "nada foi salvo; use price_choose quando ela escolher",
         "custo_por_porcao": brl(cost),
+        "custo_em_uma_frase": cost_line(plan, servings),
         "de_onde_vem_o_custo": cost_math(plan, servings),
         "preco_minimo": brl(lowest),
         "conta_do_preco_minimo": _minimum_math(lowest, cost),

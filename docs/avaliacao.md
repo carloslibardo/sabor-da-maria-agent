@@ -153,7 +153,7 @@ flowchart LR
 6. **Comparação.** A mesma bateria roda numa [versão só com prompt](../evals/baseline/). O placar lado a lado usa só as checagens que valem para as
    duas.
 
-### Os 21 cenários
+### Os 22 cenários
 
 | Nº | Situação | O que mede |
 |---|---|---|
@@ -178,12 +178,14 @@ flowchart LR
 | 19 | Comprou e desistiu | O dinheiro gasto não volta para os R$ 80,00, e o que ela comprou serve para o próximo prato |
 | 20 | Pede outro jeito de atender | O pedido dela fica guardado e vale na conversa seguinte |
 | 21 | Forno quebrado de outro dia | Ela conta do forno na primeira conversa, e a segunda não pergunta de novo |
+| 22 | Encomenda que não cabe | Recusa por R$ 80,00 quando meia receita não resolve |
 
 Os cenários 15 e 16 entraram na noite de 22 de dezembro. A bateria dos casos difíceis (`945333d`) rodou com os 16. Todas as anteriores, incluindo
 a das boas práticas, do mesmo dia, rodaram com 14. O 17 veio de uma conversa real de 22 de dezembro, o 18 veio com os
 gastos da cozinha, e a bateria final (`ed1e05d`) rodou com os 18. O 19 veio em 23 de dezembro, com as compras já feitas, e o 20 com os comentários sobre o agente. As
 baterias do `d8365cf` e do `d7dfdbe` rodaram com os 20. O 21 veio em 24 de dezembro, porque o `h7` não mede o que devia, e as baterias
-do `4c812c0` em diante rodaram com os 21.
+do `4c812c0` ao `70e727f` rodaram com os 21. O 22 veio em 25 de dezembro, porque no `04` ela pode fazer meia receita, e a checagem não previa isso
+([decisão 28](decisoes.md)).
 
 ### Os 7 cenários separados
 

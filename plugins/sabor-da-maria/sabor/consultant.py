@@ -1001,7 +1001,10 @@ class Consultant:
             "alertas": self.alerts(books),
         }
         if decision == "accept":
-            result |= {"compras": views.shopping(books), "proximo_passo": "mostre a lista de compras e siga para price_scenarios"}
+            result |= {
+                "compras": views.shopping(books),
+                "proximo_passo": "siga para price_scenarios. A lista de compras vai no resumo, depois do preço, ou antes se ela pedir",
+            }
         return result | (self._left_open(books, held) if decision == "withdraw" else {})
 
     def _leaves_the_menu(self, state: dict, before: Books, key: str, heard: proof.Heard) -> bool:

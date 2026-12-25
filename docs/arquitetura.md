@@ -93,7 +93,7 @@ A dependência corre em um sentido só: `consultant` usa os outros, e nenhum del
 | 2.1 Receitas reais | `web_search` e `web_extract`, guiados pela skill `pesquisa-receitas` | `recipe_register` só aceita página aberta, e compara linha, quantidade e rendimento com o texto dela |
 | 2.2 Restrições | Skill `entrevista-cozinha`: no máximo duas perguntas por mensagem, começando pelo que derruba o prato | `dish_check` lista cada pendência. O catálogo lê o modo de preparo: "asse por 20 minutos" vira "precisa de forno" |
 | 2.3 Ingredientes | `dish_check` mostra o que ela tem, o que falta e quanto custa | Compra por embalagem inteira, sobra reaproveitada, orçamento de R$ 80,00 conferido a cada aceite |
-| 2.4 CMV e preço | Skill `precificacao-delivery`: custo, taxa, mínimo, opções e a escolha dela | `price_scenarios` faz a conta e mostra de onde vem o custo, item por item. `price_choose` só grava o preço que ela escreveu, ou que ela apontou entre os que viu, como "a do meio" |
+| 2.4 CMV e preço | Skill `precificacao-delivery`: custo, taxa, mínimo, opções e a escolha dela | `price_scenarios` faz a conta. O custo sai em uma frase, com o que mais pesa, e a conta item por item vem se ela perguntar. `price_choose` só grava o preço que ela escreveu, ou que ela apontou entre os que viu, como "a do meio" |
 
 ## As três regras de desenho
 

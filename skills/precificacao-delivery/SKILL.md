@@ -11,14 +11,16 @@ Se ela quiser saber o preço antes de aceitar, mostre na hora, com a cozinha e a
 
 ## Ordem da explicação
 
-1. **Custo, com a conta**: na primeira vez que falar do preço de um prato, copie as linhas de `de_onde_vem_o_custo`, uma por linha, como vieram.
-   Elas já trazem quantidade, preço e a divisão pelas porções. Depois disso, basta "Cada porção gasta R$ X".
+Na primeira vez que falar do preço de um prato, a mensagem inteira cabe em umas 90 palavras, nesta ordem:
+
+1. **Custo**: copie `custo_em_uma_frase` como veio. Depois disso, basta "Cada porção gasta R$ X".
 2. **Taxa**: "O aplicativo fica com 10% do preço. De cada R$ 10,00, você recebe R$ 9,00."
-3. **Mínimo**: "Abaixo de R$ Y você paga para trabalhar." Depois, a `conta` de `preco_minimo` como veio: "De R$ 3,88 você recebe R$ 3,49, que só
-   paga os ingredientes." Não escreva a divisão.
-4. **Opções**: uma linha curta para cada, só com o preço e o lucro: "R$ 14,90: você lucra R$ 9,92 por porção". Depois delas, a conta de uma só,
-   em uma frase: "De R$ 14,90 você recebe R$ 13,41; tirando os R$ 3,49 de ingredientes, sobram R$ 9,92." A das outras vem se ela pedir.
-5. **O que falta**: diga sempre a frase de `diga_sempre` sobre o que o lucro ainda não paga.
+3. **Mínimo**: "Abaixo de R$ Y você paga para trabalhar."
+4. **Opções**: uma linha curta para cada: "R$ 14,90: você recebe R$ 13,41 e lucra R$ 9,92".
+5. **O que falta**: a frase de `diga_sempre` sobre o que o lucro ainda não paga.
+
+Só se ela perguntar de onde vem o custo ou mostrar dúvida, mostre a conta: as linhas de `de_onde_vem_o_custo`, uma por linha, como vieram, ou a
+`conta` do preço mínimo ou da opção que ela não entendeu. Uma conta por mensagem. Não escreva a divisão do mínimo.
 
 Nessa mensagem vão só o custo e os preços. A lista de compras e o que sobra dos R$ 80,00 ficam para o resumo, a não ser que ela pergunte.
 

@@ -528,8 +528,10 @@ _ALL_AT_ONCE = re.compile(  # she says in so many words how many burners she can
     r"(?:bocas )?(?:acesas |ligadas )?(?:ao mesmo tempo|juntas)"
 )
 _MAY_TAKE_IT_BACK = re.compile(
-    r"\b(?:\d+|uma|duas|tres|quatro|nao|so|bocas?|fogao|gas|acend\w*|funciona\w*|todas|juntas|outras?|mais|menos)\b"
+    r"\b(?:\d+|uma|duas|tres|quatro|nao|so|bocas?|fogao|gas|acend\w*|funciona\w*|todas|juntas|outras?|mais|menos"
+    r"|acho|sera|sei|nem|metade)\b"
 )
+_ABOUT_BURNERS = re.compile(r"\b(bocas?|queimador(?:es)?|fogao|acend\w*|(?:d[ae]|as) (?:frente|tras)|(?:as|a) outras?)\b")
 _THE_DISH_FITS = re.compile(  # "então as 2 da panqueca não são problema": what the dish takes, beside the number above
     r"(?:entao|e|ai|dai) as (?:\d|uma|duas|tres|quatro) (?:bocas )?(?:da|do|dessa|desse|para a|para o|pra) \w+"
     r" (?:nao sao (?:um )?problemas?(?: nenhum| algum)?|cabem)(?: tranquilo| direitinho| sim| bem| folgado)?"
@@ -1591,6 +1593,7 @@ def _limit(
         subject.key == "bocas"
         and len(sentence) == 2
         and _only_asks_something_else(heard, sentence[-1].sentence)
+        and not _limited_before(heard, sentence[0])
         and _ALL_AT_ONCE.fullmatch(sentence[0].words)
         and _THE_DISH_FITS.fullmatch(sentence[1].words)
     ):
@@ -1639,7 +1642,23 @@ def _limit(
 def _only_asks_something_else(heard: Heard, last: int) -> bool:
     """Nothing she said later can take the number back: "Mas só uso 2 por vez", "As outras duas não acendem"."""
     rest = [c for c in _clauses(heard.message) if c.sentence > last]
-    return not heard.later and all(c.question and not _MAY_TAKE_IT_BACK.search(c.words) for c in rest)
+    return not heard.later and all(c.question and not _MAY_TAKE_IT_BACK.search(c.words) and not _faulty(c.words) for c in rest)
+
+
+def _limited_before(heard: Heard, claim: _Clause) -> bool:
+    """ "Só 2 acendem. Posso usar as 4…": what she said about the stove just before does not fit the number."""
+    number = max((f.value for f in figures(claim.raw)), default=Decimal(0))
+    for c in _clauses(heard.message):
+        if c.sentence >= claim.sentence or catalog.mentioned(c.words) - {"bocas"} or not _ABOUT_BURNERS.search(c.words):
+            continue
+        fewer = any(f.value < number for f in figures(c.raw) if not _is_time(f.unit))
+        if fewer or _negative(c.words) or _faulty(c.words):
+            return True
+    return False
+
+
+def _faulty(words: str) -> bool:
+    return bool(_FAULT.search(words) or _broken(words) or _poorly(words))
 
 
 def _asked_for_limit(asked: str, subject: Subject) -> bool:
@@ -1727,7 +1746,7 @@ def _out_of_order(sentence: list[_Clause], after: list[_Clause], subject: Subjec
         working = _WORKING.search(c.words) and all(_is_bare(f) or f.unit.startswith("boca") for f in told)  # "mas só uso 3"
         fine = working or (not told and _YES.search(c.words) and not _negative(c.words))
         but = c.words.startswith(_BUT) and not c.question and (not fine if c in sentence or told else _has_a_catch(c, subject))
-        faulty = _FAULT.search(c.words) or _broken(c.words) or _poorly(c.words)
+        faulty = _faulty(c.words)
         counted = working and told and not _negative(c.words)  # "3 funcionam" is already one of her numbers
         apart = c != sentence[0] and not counted and _told_apart(c, sentence)
         others = catalog.mentioned(c.words) - {subject.key} - ({"gas"} if apart or "vaza" in c.words else set())

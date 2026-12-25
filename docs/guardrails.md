@@ -180,8 +180,8 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
   e pode barrar.
 - **Preço no meio de uma conta.** "Contando os ingredientes e a taxa, R$ 14,90 ou R$ 17,90" pode ser lido como custo, e o agente pergunta o preço de
   novo. E, se ela responder com o número do lucro ou do custo que apareceu na lista, algumas frases ainda aceitam esse número como preço.
-- **"As 4 ao mesmo tempo, então as 2 do prato cabem".** Grava 4, e uma correção depois dela derruba o 4. O que ela disse antes não é olhado: "Só 2
-  acendem", dito logo antes dessa mesma frase, não derruba. Uma dúvida em forma de pergunta logo depois, como "será que dá mesmo?", também não.
+- **"As 4 ao mesmo tempo, então as 2 do prato cabem".** Grava 4. Uma correção, uma dúvida em forma de pergunta logo depois ("será que dá mesmo?") ou um
+  limite dito logo antes ("só 2 acendem") derruba o 4, desde 25 de dezembro. A leitura é por lista de palavras: um limite dito de um jeito novo passa.
 - **O aviso de valor confere o número, e não o lugar.** Um valor verdadeiro usado no lugar errado passa.
 - **Recusar e desistir não pedem prova de sentido.** `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela. São a direção segura: nada é
   comprado. Mas um `withdraw` indevido apaga o preço escolhido.
