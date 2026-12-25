@@ -224,8 +224,13 @@ class HermesDriver:
                 row = database.execute(f"SELECT {columns} FROM sessions WHERE id = ?", (session_id,)).fetchone()
         except sqlite3.Error:
             return {}
-        total = {kind: count or 0 for kind, count in zip(kinds, row or (), strict=False)}
-        return total | {"total": sum(total.values())} if any(total.values()) else {}
+        stored = {kind: count or 0 for kind, count in zip(kinds, row or (), strict=False)}
+        if not any(stored.values()):
+            return {}
+        cached = (
+            stored["cache_read"] + stored["cache_write"]
+        )  # the database keeps them out of the input; the printed count does not
+        return stored | {"input": stored["input"] + cached, "total": sum(stored.values())}
 
     def send(self, text: str, session_id: str | None = None) -> Turn:
         command = ["hermes", "-p", self.profile.name, "chat", "-q", text, "--format", "stream-json"]

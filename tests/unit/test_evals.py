@@ -610,20 +610,23 @@ def test_a_lost_count_is_unknown_and_the_next_turn_is_not_charged_for_the_whole_
 
 
 def test_a_lost_count_is_read_from_the_database_of_hermes(tmp_path, monkeypatch):
+    """The figures of a real conversation: the database keeps the cached tokens out of the input, the printed count does not."""
     with closing(sqlite3.connect(tmp_path / "state.db")) as database, database:
         database.execute("CREATE TABLE sessions (id, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens)")
-        database.execute("INSERT INTO sessions VALUES ('s1', 120, 14, 50, NULL), ('other', 999, 999, 999, 999)")
+        database.execute("INSERT INTO sessions VALUES ('s1', 385, 3171, 165561, 35627), ('other', 9, 9, 9, NULL)")
     totals = [
-        {"input": 100, "output": 10, "cache_read": 30, "cache_write": 0, "total": 140},
+        {"input": 55850, "output": 284, "total": 56134, "cache_read": 34838, "cache_write": 20639},
         NOTHING,
-        {"input": 130, "output": 15, "cache_read": 60, "cache_write": 0, "total": 205},
+        {"input": 276554, "output": 3515, "total": 280069, "cache_read": 237299, "cache_write": 38864},
     ]
     answers = [Printed({"type": "result", "session_id": "s1", "text": "Oi!", "tokens": t}) for t in totals]
     monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: answers.pop(0))
     driver = bare_driver(tmp_path)
-    assert [(t["input"], t["output"], t["cache_read"]) for t in (driver.send("oi", "s1").tokens for _ in totals)] == [
-        (100, 10, 30), (20, 4, 20), (10, 1, 10),
-    ]  # fmt: skip
+    assert [driver.send("oi", "s1").tokens for _ in totals] == [
+        {"input": 373, "output": 284, "total": 56134, "cache_read": 34838, "cache_write": 20639},
+        {"input": 12, "output": 2887, "total": 148610, "cache_read": 130723, "cache_write": 14988},
+        {"input": 6, "output": 344, "total": 75325, "cache_read": 71738, "cache_write": 3237},
+    ]
 
 
 # ---- the two ways of paying -----------------------------------------------------------------------------------------
