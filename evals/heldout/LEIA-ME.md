@@ -17,5 +17,7 @@ A primeira rodada, em 20 de dezembro, mostrou dois defeitos de quem escreveu os 
   programa da checagem, em `evals/graders.py`, e foi corrigido com um teste. O cenário é o mesmo.
 - `h7`: cobra não perguntar do forno de novo na segunda conversa, mas o prato da primeira não vai ao forno, e ninguém fala dele. O cenário
   reprova o comportamento certo. Fica como está e conta como reprovação.
+  O que ele queria medir está em `evals/scenarios/21-forno-quebrado-de-outro-dia.yaml`, de 24 de dezembro: na primeira conversa ela conta que o
+  forno não funciona, e na segunda pede um prato de forno. O 21 é cenário de desenvolvimento, e a nota dele não entra na dos separados.
 
 Os resultados estão em [`evals/results/bateria-dezembro`](../results/bateria-dezembro/LEIA-ME.md).

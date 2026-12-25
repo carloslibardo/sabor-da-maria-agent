@@ -50,3 +50,23 @@ def test_the_terminal_does_not_show_the_model_thinking_in_english():
 def test_a_busy_computer_gets_time_to_load_the_plugin():
     """Past this deadline Hermes opens the conversation without the plugin, so without any of the rules in code."""
     assert CONFIG["plugins"]["load_timeout_seconds"] == 120
+
+
+def skill(name: str) -> str:
+    return " ".join((ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8").split())
+
+
+def test_a_rough_price_is_confirmed_right_away():
+    """She said "uns R$ 8,00", the agent told her to come back with the label, and she never saw a price for the dish."""
+    assert "Se o preço é aproximado, seu ou dela" in skill("consultoria-cardapio")
+    assert "Não espere ela ir ao mercado para ver a etiqueta" in skill("consultoria-cardapio")
+
+
+def test_the_same_product_is_linked_to_the_pantry_in_the_first_registration():
+    """The texts sent the model to a second call for it, and each registration takes some 15 seconds."""
+    assert "preencha `pantry_item` já no primeiro registro. Se é só parecido, deixe vazio" in skill("pesquisa-receitas")
+
+
+def test_no_link_without_an_opened_page_and_no_note_to_self():
+    assert "Se não abriu, explique sem link. Nunca escreva na mensagem um lembrete seu" in skill("pesquisa-receitas")
+    assert "Receita ou dica da internet tem link de uma página que você abriu" in (ROOT / "SOUL.md").read_text(encoding="utf-8")

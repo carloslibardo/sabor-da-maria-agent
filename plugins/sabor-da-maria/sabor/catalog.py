@@ -225,7 +225,11 @@ def resolve(name: str, kind: str = "equipment") -> Requirement:
 
 
 def declared(equipment: list[str], techniques: list[str], text: str) -> dict[str, dict]:
-    """Union of what the model listed and what the text shows, without the basic tools every kitchen has."""
+    """Union of what the model listed and what the text shows, without the basic tools every kitchen has.
+
+    In the order she is asked: the known tools, then the techniques, then the other tools. A rolling pin has a way around it, and
+    never having made fresh pasta changes the whole dish.
+    """
     found: dict[str, dict] = {}
     listed = [(resolve(n, "equipment"), n) for n in equipment] + [(resolve(n, "technique"), n) for n in techniques]
     for item, name in listed:
@@ -236,7 +240,8 @@ def declared(equipment: list[str], techniques: list[str], text: str) -> dict[str
             found[item.key] = _entry(item, "declared")
     for item in detect(text):
         found.setdefault(item.key, _entry(item, "detected"))
-    return {k: v for k, v in found.items() if k not in OPERATIONAL}
+    minor = {k: (v["kind"] == "technique") + 2 * (v["kind"] == "equipment" and k not in _BY_KEY) for k, v in found.items()}
+    return {k: found[k] for k in sorted(found, key=minor.get) if k not in OPERATIONAL}
 
 
 def _entry(item: Requirement, origin: str) -> dict:

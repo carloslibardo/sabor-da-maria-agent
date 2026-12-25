@@ -629,6 +629,37 @@ def test_a_lost_count_is_read_from_the_database_of_hermes(tmp_path, monkeypatch)
     ]
 
 
+TOTALS = {"input": 100, "output": 10, "total": 110}
+LATER = {"input": 160, "output": 25, "total": 185}
+LAST = {"input": 170, "output": 30, "total": 200}
+
+
+@pytest.mark.parametrize(
+    ("reads", "counted"),
+    [
+        (
+            [TOTALS, TOTALS, LAST, LAST],
+            {"input": 70, "output": 20, "total": 90},
+        ),  # the answer came out before the count was written
+        ([LATER, LAST, LAST], {"input": 70, "output": 20, "total": 90}),  # the call before the last one was written first
+        ([TOTALS] * 50, {}),  # it never came: unknown, and not zero
+    ],
+)
+def test_the_count_in_the_database_is_read_only_after_hermes_writes_it(tmp_path, monkeypatch, reads, counted):
+    (tmp_path / "state.db").touch()
+    clock = iter(range(1000))
+    monkeypatch.setattr(driving.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(driving.time, "sleep", lambda _: None)
+    answers = [Printed({"type": "result", "session_id": "s1", "text": "Oi!", "tokens": t}) for t in (TOTALS, NOTHING, LAST)]
+    monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: answers.pop(0))
+    driver = bare_driver(tmp_path)
+    monkeypatch.setattr(driver, "_stored_tokens", lambda _: reads.pop(0))
+    first, lost, after = (driver.send("oi", "s1").tokens for _ in range(3))
+    assert first == TOTALS and lost == counted
+    left = {kind: LAST[kind] - TOTALS[kind] - counted.get(kind, 0) for kind in LAST}
+    assert after == left  # and no token is charged twice
+
+
 # ---- the two ways of paying -----------------------------------------------------------------------------------------
 
 

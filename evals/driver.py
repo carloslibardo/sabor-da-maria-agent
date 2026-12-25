@@ -27,6 +27,7 @@ CLAUDE_PLAN = ("subscription", "claude-login")  # with a token of `claude setup-
 FIXED_PAGE = Path(__file__).resolve().parent / "fixed_page"
 NO_CONNECTION, CONNECTIONS, WAIT = "Gateway connection failed", 4, 10  # tries, and seconds between them
 SIGNED_OUT = "HTTP 401: Claude Code isn't signed in"
+COUNT_LIMIT, COUNT_PAUSE = 10, 1  # seconds to wait for a token count that Hermes writes after the answer
 NOT_LOADED = "no registered web"  # what Hermes answers when the plugin of the page is missing
 
 # US$ per million tokens: input, output, cache read, cache write. From platform.claude.com/docs/en/about-claude/pricing, 2026-12-16.
@@ -208,6 +209,20 @@ class HermesDriver:
             return []
         return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
+    def _settled_tokens(self, session_id: str, before: dict) -> dict:
+        """The stored totals once they grew and stopped growing: Hermes writes each count from a queue, after the answer is out.
+
+        Empty when nothing new arrives in time. The old total is not the count of this turn, so it must not read as a free one.
+        """
+        limit, last = time.monotonic() + COUNT_LIMIT, None
+        while True:
+            now = self._stored_tokens(session_id)
+            grew = any(now.get(kind, 0) > before.get(kind, 0) for kind in now)
+            if (grew and now == last) or not (self.profile / "state.db").exists() or time.monotonic() >= limit:
+                return now if grew else {}
+            last = now
+            time.sleep(COUNT_PAUSE)
+
     def _stored_tokens(self, session_id: str) -> dict:
         """The totals of the session in the database of Hermes, for a turn that came back with only zeros.
 
@@ -275,8 +290,8 @@ class HermesDriver:
             turn.exit_code = turn.exit_code or run.returncode
         if signed_out(turn):
             raise SignedOut(turn.error)
-        total = turn.tokens if any(turn.tokens.values()) else self._stored_tokens(turn.session_id)
         before = self._spent.get(turn.session_id, {})
+        total = turn.tokens if any(turn.tokens.values()) else self._settled_tokens(turn.session_id, before)
         self._spent[turn.session_id] = total or before
         turn.tokens = without_cached({k: max(0, v - before.get(k, 0)) for k, v in total.items()})
         return turn
