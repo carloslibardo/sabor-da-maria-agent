@@ -476,9 +476,10 @@ class Consultant:
             detour = self._workaround(session, state, workaround) if workaround else None
         except SaborError as refused:
             if len(facts or []) + bool(workaround) > 1:  # the agent went on as if the others had been saved
-                refused.payload["como_resolver"] += "; nada desta chamada foi guardado: envie de novo os outros fatos, sem este"
-                if reading:
-                    refused.payload["fato_recusado"] = str(reading.get("fact") or "")
+                refused.payload["como_resolver"] += "; nada desta chamada foi guardado"
+                if name := str((reading or {}).get("fact") or ""):
+                    refused.payload["fato_recusado"] = name
+                    refused.payload["como_resolver"] += f": envie os outros de novo, sem “{name}”"
             raise
         with self.store.change("kitchen_confirm", {"facts": saved, "workaround": detour}) as state:
             state["kitchen"].update(saved)

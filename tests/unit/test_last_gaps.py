@@ -1270,11 +1270,25 @@ def test_the_words_the_agent_quoted_from_a_long_answer_are_enough():
     assert quoted_burners(weak, "Posso deixar as 4 bocas acesas ao mesmo tempo", 4)
 
 
-def test_the_refused_number_says_which_one_can_be_saved():
-    refusal = burners("Mas o fogão tem 4 bocas e todas funcionam, então posso usar 2 sem problema.", 4)
-    assert "até 2" in refusal.fix
-    assert burners("Mas o fogão tem 4 bocas e todas funcionam, então posso usar 2 sem problema.", 2) is None
-    assert "até" not in burners("tenho fogão sim", 4).fix
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Tenho 4 bocas, então as 2 da panqueca cabem. As outras duas não acendem.",
+        "Tenho 4 bocas, então as 2 da panqueca não são problema, mais que isso não dá",
+        "Tenho 4 bocas, então as 2 da panqueca não são problema, as outras duas estão quebradas",
+        "Tenho 4 bocas, então as 2 da panqueca cabem, mais de 2 o gás não aguenta",
+        "Tenho 4 bocas, só não dá pra usar todas juntas, então as 2 da panqueca cabem",
+        "Tenho 4 bocas, então as 2 da panqueca cabem, as outras ficam pro almoço",
+        "O fogão tem 4 bocas, então as 2 da ponta não são problema",
+        "Meu fogão tem 4 bocas, então as 2 do cooktop não são problema",
+    ],
+)
+def test_only_a_plain_number_at_the_same_time_sets_the_dish_aside(said):
+    assert burners(said, 4)
+
+
+def test_the_refused_number_is_asked_again():
+    assert "pergunte o número" in burners("tenho fogão sim, somos 3 em casa", 4).fix
 
 
 # ------------------------------------------------------------ one refused fact takes the whole call with it, and the agent is told
@@ -1289,7 +1303,9 @@ def test_the_refusal_says_that_the_other_facts_were_not_saved(table):
         table.agent.kitchen_confirm("s1", [BLENDER, STOVE])
     assert table.store.read()["kitchen"] == {}
     assert error.value.payload["fato_recusado"] == "bocas do fogão"
-    assert "nada desta chamada foi guardado" in error.value.payload["como_resolver"]
+    assert (
+        "nada desta chamada foi guardado: envie os outros de novo, sem “bocas do fogão”" in error.value.payload["como_resolver"]
+    )
     assert table.agent.kitchen_confirm("s1", [BLENDER])["ok"]
     assert table.store.read()["kitchen"]["liquidificador"]["status"] == "no"
 
