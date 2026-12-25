@@ -978,7 +978,7 @@ SECOND_READING = second_reading.load()
 
 def test_the_calibration_of_the_second_reading_has_more_to_keep_than_to_lift():
     kept = [c for c in SECOND_READING if c["expect"] == "keep"]
-    assert len(SECOND_READING) == 72 and len(kept) == 44
+    assert len(SECOND_READING) == 82 and len(kept) == 51
     assert len({c["id"] for c in SECOND_READING}) == len(SECOND_READING)
     assert all(c["kind"] in ("accept", "confirm") and c["asked"] and c["said"] for c in SECOND_READING)
     reaches = [c for c in kept if second_reading.question(c)[1] == "reader"]
@@ -994,7 +994,7 @@ def test_one_lifted_refusal_fails_the_measure_of_the_second_reading():
     wrong = next(c["said"] for c in SECOND_READING if c["expect"] == "keep")
     loose = second_reading.measure(_FixedReader(right | {wrong}), SECOND_READING, parallel=1)
     assert not second_reading.passed(loose)
-    assert "| 1 de 44 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
+    assert "| 1 de 51 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
 
 
 BY_WEIGHT = second_reading.load(second_reading.BY_WEIGHT) + second_reading.load(second_reading.UNSEEN)

@@ -139,7 +139,7 @@ Gás e espaço na geladeira têm validade de uma semana. Forno e técnica não v
 |---|---|
 | Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. Enquanto a cozinha não estiver confirmada, a ferramenta diz quantos itens faltam, e não quais |
 | O modelo dizer "sim" por ela | A confirmação leva uma frase dela, sem negação e sem dúvida, que fala daquele assunto |
-| Recusar um sim claro por causa de uma palavra a mais | Em duas recusas cautelosas, uma segunda leitura por modelo pode levantar a recusa. Ela nunca inventa um sim |
+| Recusar um sim claro por causa de uma palavra a mais | Em três recusas cautelosas, uma segunda leitura por modelo pode levantar a recusa. Ela nunca inventa um sim |
 | Comprar o que ela já tem com outro nome | A receita diz "frango" e a despensa tem "Peito de frango": o prato só é aceito depois de ela dizer se usa o dela |
 | Resumo da conversa valer como fala dela | Resumo que o Hermes escreve em conversa longa não conta como prova |
 | Receita ou link inventado | A página precisa ter sido aberta, e a receita é comparada com o texto dela. Link que não foi aberto sai da resposta |
@@ -216,11 +216,11 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.156 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.271 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade | 22 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
-| Segunda leitura | O modelo não levanta recusa que devia ficar | 72 frases | `python -m evals.second_reading` |
+| Segunda leitura | O modelo não levanta recusa que devia ficar | 82 frases | `python -m evals.second_reading` |
 | Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 81 conversas | `python -m evals.second_reading --set by-weight` |
 | Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 130 respostas | `python -m evals.second_reading --set kitchen-costs` |
 
@@ -242,7 +242,7 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   antiga, mas português falado tem mais jeitos do que qualquer lista. Na dúvida, a ferramenta recusa e o agente pergunta de novo. A segunda
   leitura por modelo tira só dois tipos de recusa cautelosa; as outras ainda repetem pergunta de vez em quando. Ver
   [docs/guardrails.md](docs/guardrails.md#como-a-prova-funciona).
-- **A segunda leitura não é determinística.** Foi medida em 72 frases e em 50 conversas em que o sim veio antes do preço, e não levantou nenhuma
+- **A segunda leitura não é determinística.** Foi medida em 82 frases e em 50 conversas em que o sim veio antes do preço, e não levantou nenhuma
   recusa que devia ficar, mas é um modelo. O mesmo vale para o sim aos gastos da cozinha, medido em 130 respostas.
 - **A resposta demora.** A mediana foi de 11 segundos na última bateria, e a mais lenta levou 82. As que passam de um minuto são quase sempre as que
   procuram receita na internet, com até 14 chamadas ao modelo em sequência ([medida](docs/decisoes.md#27-os-últimos-ajustes-depois-de-ler-cada-falha)).

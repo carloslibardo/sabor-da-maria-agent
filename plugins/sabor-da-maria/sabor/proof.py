@@ -533,28 +533,46 @@ _MAY_TAKE_IT_BACK = re.compile(
 )
 _DOUBTS_IT = re.compile(r"\b(acho|sera|sei)\b")
 _ABOUT_SELLING = re.compile(  # "será que vende bem?" doubts the sale, and not the stove
-    r"\b(vend\w+|compr\w+|preco|cobr\w+|cust\w+|lucr\w+|car[oa]s?|barat\w+|client\w+|vizinh\w+|pessoal|povo|gost\w+|receita|sabor|entreg\w+)\b"
+    r"\b(vend\w+|compr\w+|preco|cobr\w+|cust\w+|lucr\w+|car[oa]s?|barat\w+|client\w+|vizinh\w+|pessoal|povo|gost\w+|receita|sabor|entreg\w+"
+    r"|sucesso|fica\w* (?:bo[am]s?|gostos\w+))\b"
 )
+_JUST_TALKING = re.compile(r"(?:ai |ah |bom )?sei la")  # "sei lá, será que vende?": the doubt is what comes next
 _ABOUT_BURNERS = re.compile(r"\b(bocas?|queimador(?:es)?|fogao|acend\w*|(?:d[ae]|as) (?:frente|tras)|(?:as|a) outras?)\b")
-_WORK = r"(?:funciona\w*|acend\w*|peg(?:a|am|ando)|prest(?:a|am)|lig(?:a|am)|dao chama|esta[om]? (?:boas?|livres?))"
+_WORK = r"(?:funciona\w*|acend\w*|peg(?:a|am|ando)|prest(?:a|am)|lig(?:a|am)|dao chama|(?:es)?ta[om]? (?:boas?|livres?))"
+_SIZE = r"(?:grandes?|pequenas?|maior(?:es)?|menor(?:es)?|medias?|rapidas?)"
 _FEWER_WORK = re.compile(  # how many burners she has or can use, and not "uso 2 bocas no arroz", one dish of hers
-    rf"\b(?:(?:so|apenas|somente) (?:\w+ ){{0,4}}?(?P<only>\d+|uma|duas|tres)\b(?! (?!bocas?|queimador|{_WORK}|por vez|de cada vez|ao mesmo|juntas|delas)\w)"
-    rf"|(?:tenho|tem|sao|com) (?P<has>\d+|uma|duas|tres) (?:bocas?|queimador(?:es)?)\b"
-    rf"|(?P<work>\d+|uma|duas|tres) (?:bocas? )?(?:so )?{_WORK})"
+    r"\b(?:(?<!receita )(?<!prato )(?:so|apenas|somente|no maximo) (?:\w+ ){0,4}?(?P<only>\d+|uma|duas|tres)\b"
+    rf"(?! (?!bocas?|queimador|boas?|{_WORK}|por vez|de cada vez|ao mesmo|juntas|delas)\w)"
+    r"|(?:tenho|tem|sao|com|de) (?P<has>\d+|uma|duas|tres) (?:bocas?|queimador(?:es)?)\b"
+    rf"(?: {_SIZE} e (?P<more>\d+|uma|duas|tres) (?:bocas? )?{_SIZE}\b)?"
+    rf"|(?P<work>\d+|uma|duas|tres) (?:bocas? )?(?:so )?(?:{_WORK}|por vez|de cada vez))"
+)
+_THE_DISH_TAKES = re.compile(  # "a panqueca só precisa de 2", "pra panqueca só uso 2": not a word about the stove
+    r"(?:mas |e |ai )?(?:(?:a|o|essa|esse|esta|este) (?!boca|fogao|gas|queimador)\w+(?: d[aeo] \w+)? (?:so|apenas) (?:usa|precisa|gasta|ocupa|leva|pede)\b.*"
+    r"|(?:pra|para) (?:a |o |essa |esse )?(?!mim|cozinhar|usar|tudo|todas?|todos?|trabalhar|acender|ligar)\w+ (?:eu )?(?:so|apenas) (?:uso|vou usar|preciso)\b.*)"
 )
 _ONE_PART_ONLY = re.compile(
-    r"\b(?:so|apenas|somente) (?:\w+ ){0,3}?(?:as|a|na|nas|da|das) (?:d[ae] )?(?:frente|tras|esquerda|direita|metade)\b"
+    r"\b(?:so|apenas|somente) (?:\w+ ){0,3}?(?:(?:as|a|na|nas|da|das) (?:d[ae] )?(?:frente|tras|esquerda|direita)|metade(?! d[aeo]s? (?!bocas|fogao|queimador)))\b"
 )
-_SOME_DO_NOT = re.compile(  # "duas não pegam", "uma queimou", "as de trás nem ligam"
-    rf"^(?:(?:mas|so que|porem|e|ai|que|tem) )*(?:\d|uma|duas|tres|metade|nem todas|(?:a|as) (?:outras?|de tras|da frente))\b.*\b"
-    rf"(?:(?:nao|nem|nunca) (?:\w+ )?{_WORK}|queimou|queimaram|quebrou|quebraram|quebradas?|queimadas?|pifou|pifaram|estragou|estragaram|estragadas?)\b|^nem todas\b"
+_SOME_DO_NOT = re.compile(  # "duas não pegam", "uma queimou", "as de trás nem ligam", "tá com duas ruins"
+    r"^(?:(?:mas|so que|porem|e|ai|que|tem|tenho|ta|esta|com) )*(?:\d|uma|duas|tres|metade|nem todas"
+    r"|(?:a|as) (?:(?:bocas?|queimador(?:es)?) )?(?:outras?|d[aeo] tras|da frente))\b"
+    r"(?: (?:bocas?|queimador(?:es)?|delas|das (?:quatro|4|bocas|outras)|d[aeo] (?:tras|frente|fogao|meu)|fogao|ja|ainda|tambem"
+    r"|quase|sempre|eu|ate|que|hoje|agora|grandes?|pequenas?|esta|estao|ta|tao|foi|ficou|com|meio))* "
+    rf"(?:(?:nao|nem|nunca) (?:\w+ )?{_WORK}|par(?:ou|aram)|entupi\w+|ruim|ruins|problemas?|defeitos?|queimou|queimaram"
+    r"|quebrou|quebraram|quebradas?|queimadas?|pifou|pifaram|estragou|estragaram|estragadas?)\b"
+    r"|^nem todas\b(?! as (?!bocas|quatro|4)| \w+ (?:eu |ela )?(?:gost|fac|vend))"
 )
 _NOT_ALL_BURNERS = re.compile(
-    rf"\bnao (?:\w+ ){{0,3}}?(?:(?:todas|as) .*|{_WORK}|(?:posso|consigo|da para|da pra) (?:usar|acender|ligar).*)$"
+    rf"\bnao (?!vou usar)(?:\w+ ){{0,3}}?(?:(?:todas|as) .*|{_WORK}|(?:posso|consigo|da para|da pra) (?:usar|acender|ligar).*)$"
 )
 _THE_DISH_FITS = re.compile(  # "então as 2 da panqueca não são problema": what the dish takes, beside the number above
     r"(?:entao|e|ai|dai) as (?:\d|uma|duas|tres|quatro) (?:bocas )?(?:da|do|dessa|desse|para a|para o|pra) \w+"
     r" (?:nao sao (?:um )?problemas?(?: nenhum| algum)?|cabem)(?: tranquilo| direitinho| sim| bem| folgado)?"
+)
+_SHE_DENIES_A_FAULT = re.compile(
+    r"\bnao sao (?:um )?problemas?\b|\b(?:nao tenho|nunca (?:tive|deu|deram)) (?:nenhum )?problemas?\b"
+    r"|\bnunca (?:quebr|queim|estrag|pif|falh)\w+\b"
 )
 _THE_OTHERS = re.compile(r"\b(outras?|resto|demais)\b")  # "... as outras estão ocupadas" is about the stove after all
 _DOUBTS_THE_COOKING = (
@@ -623,8 +641,9 @@ class Heard:
 class Refusal:
     """Why a quote proves nothing.
 
-    ``soft`` marks the two refusals where the rules did find her yes and stumbled on something else in the sentence:
-    words that are not part of a yes (unknown ones, her routine, praise for the price), or what looks like a catch.
+    ``soft`` marks the three refusals where the rules did find her answer and stumbled on something else beside it: words
+    that are not part of a yes (unknown ones, her routine, praise for the price), what looks like a catch, or something
+    she said about the stove just before the number of burners.
     A second reading may lift those. It can never make up a yes.
     """
 
@@ -1609,8 +1628,12 @@ def _limit(
     """A limit may be rounded down, never above the smallest number she gave for this subject."""
     again = "pergunte o número e guarde o que ela responder"
     asked = _asked_for_limit(heard.asked, subject)
-    if subject.key == "bocas" and sentence and _ALL_AT_ONCE.fullmatch(sentence[0].words) and _limited_before(heard, sentence[0]):
-        return Refusal("ela disse mais alguma coisa sobre as bocas além desse número", again)
+    contradicted = (
+        subject.key == "bocas"
+        and bool(sentence)
+        and _ALL_AT_ONCE.fullmatch(sentence[0].words)
+        and _limited_before(heard, sentence[0])
+    )
     if (
         subject.key == "bocas"
         and len(sentence) == 2
@@ -1618,7 +1641,7 @@ def _limit(
         and _THE_DISH_FITS.fullmatch(sentence[1].words)
     ):
         if not _only_asks_something_else(heard, sentence[-1].sentence):  # the dish's number is not the limit either
-            return Refusal("ela disse mais alguma coisa sobre as bocas além desse número", again)
+            return Refusal("ela disse mais alguma coisa depois desse número", again)
         sentence = sentence[:1]
         touched = [c for c in touched if c in sentence]
     broken = [c for c in sentence if _broken(c.words) and not _WORKING.search(c.words)]
@@ -1656,14 +1679,16 @@ def _limit(
             if _is_hers(f, c, heard, asked)
         ]
     highest = min(values, default=Decimal(0)) - (_out_of_order(sentence, after, subject) if subject.key == "bocas" else 0)
-    if value is not None and value <= highest:
-        return None
+    if value is not None and value <= highest:  # only now, so the reader never sees a number she did not say
+        return Refusal("antes desse número ela falou do fogão, e pode não caber nele", again, soft=True) if contradicted else None
     return Refusal(f"não encontrei esse número para {subject.label} no que ela disse", again)
 
 
 def _only_asks_something_else(heard: Heard, last: int) -> bool:
     """Nothing she said later can take the number back: "Mas só uso 2 por vez", "As outras duas não acendem"."""
     rest = [c for c in _clauses(heard.message) if c.sentence > last]
+    selling = {c.sentence for c in rest if _ABOUT_SELLING.search(c.words)}
+    rest = [c for c in rest if not (c.sentence in selling and _JUST_TALKING.fullmatch(c.words))]
     return not heard.later and all(
         c.question
         and not _MAY_TAKE_IT_BACK.search(c.words)
@@ -1683,11 +1708,12 @@ def _limited_before(heard: Heard, claim: _Clause) -> bool:
         fewer = (
             told
             and not _FOR_ONE_DISH.fullmatch(c.words)
-            and _number_at([told["only"] or told["has"] or told["work"]], 0)[0] < number
+            and not _THE_DISH_TAKES.fullmatch(c.words)
+            and sum(_number_at([told[part]], 0)[0] for part in ("only", "has", "more", "work") if told[part]) < number
         )
         if fewer or _ONE_PART_ONLY.search(c.words) or _SOME_DO_NOT.search(c.words):
             return True
-        words = re.sub(r"\bnao sao (?:um )?problemas?\b", " ", c.words)
+        words = _SHE_DENIES_A_FAULT.sub(" ", c.words)
         if _ABOUT_BURNERS.search(words) and (_faulty(words) or _NOT_ALL_BURNERS.search(words)):
             return True
     return False

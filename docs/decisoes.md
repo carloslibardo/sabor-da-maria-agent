@@ -703,8 +703,9 @@ mandava abrir a conta inteira de uma vez.
 - **Os cenários congelados não mudam.** No 04 a cliente pode fazer meia receita, que cabe nos R$ 80,00, e a checagem não previa isso. O
   cenário 22 mede esse caso com uma encomenda que não pode diminuir. O 04 continua como estava, para as baterias seguirem comparáveis. O h7 é separado e
   também fica como está; o que ele mostrou é medido no 21.
-- **As bocas, com o que ela diz em volta.** O atalho da decisão 27 ("posso usar as 4 ao mesmo tempo") agora olha a frase de antes e a de depois. "Só duas pegam" segura
-  o 4. "Será que vende bem?" não segura, porque não fala do fogão. E o número de bocas do prato nunca vira o limite dela.
+- **As bocas, com o que ela diz em volta.** O atalho da decisão 27 ("posso usar as 4 ao mesmo tempo") agora olha a frase de antes e a de depois. "Só duas pegam. Posso
+  usar as 4" não grava o 4 direto: vai para a segunda leitura, e sem um "sim" claro o agente pergunta de novo. Antes as regras aceitavam sozinhas. Um número que ela
+  não disse nunca chega ao leitor. "Será que vende bem?" não segura, porque não fala do fogão. E o número de bocas do prato nunca vira o limite dela.
 - **O avaliador fica igual.** A revisão apontou um texto do avaliador que descreve a mensagem antiga, com a conta aberta. Mudar o avaliador agora impediria comparar esta
   bateria com as anteriores, então ele não mudou.
 - **Menos idas à internet.** A instrução pede para abrir duas ou três páginas de receita na mesma chamada, e não uma por vez.

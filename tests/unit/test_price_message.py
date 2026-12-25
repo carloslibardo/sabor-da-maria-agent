@@ -61,13 +61,14 @@ def test_the_skills_agree_on_the_short_price_message():
     assert "a lista de compras vai no resumo" in menu
 
 
-def test_the_message_the_skill_asks_for_fits_the_limit(accepted):
+@pytest.mark.parametrize("closing", [r"que é a escolha: \"(.+?)\"", r"em uma pergunta aberta: \"(.+?)\""])
+def test_the_message_the_skill_asks_for_fits_the_limit(accepted, closing):
     pricing = skill("precificacao-delivery")
     quoted = {
         name: re.search(rf"\*\*{name}\*\*: .*?\"(.+?)\"[,.]?(?= \d\. \*\*| Só se)", pricing).group(1)
         for name in ("Taxa", "Opções")
     }
-    question = re.search(r"que é a escolha: \"(.+?)\"", pricing).group(1)
+    question = re.search(closing, pricing).group(1)
     told = accepted.agent.price_scenarios("s1", DISH)
     message = " ".join([told["custo_em_uma_frase"], quoted["Taxa"], *told["diga_sempre"], *[quoted["Opções"]] * 3, question])
     assert "R$ 9,00" in quoted["Taxa"] and "lucra" in quoted["Opções"]
@@ -115,11 +116,29 @@ def burners(said: str, value: int):
             "Metade não funciona.",
         ),
         *("Meu fogão tem 2 bocas.", "Meu fogão tá ruim.", "Não consigo usar todas as bocas.", "Só uso 2 por vez."),
+        *(
+            "Nem todas.",
+            "Duas das 4 não acendem.",
+            "Duas bocas do meu fogão não acendem.",
+            "Uma delas quebrou.",
+            "Pra mim só dá 2.",
+        ),
+        *("Só a metade das bocas.", "Só metade funciona.", "As bocas de trás queimaram.", "Uma já não acende mais."),
+        *(
+            "Duas estão quebradas.",
+            "Meu fogão tem 2 bocas grandes.",
+            "Só 2 bocas grandes funcionam.",
+            "Meu fogão só usa 2 bocas.",
+        ),
+        *("Uma não tá boa.", "Uma tá com problema.", "Duas pararam de funcionar.", "Tá com duas ruins.", "Duas tão entupidas."),
+        *("No máximo 2.", "Uso no máximo duas.", "Meu fogão é de 2 bocas.", "Só tem duas boas.", "Uso uma por vez."),
     ],
 )
 def test_a_limit_told_just_before_holds_the_number(before):
     for said in (ALL_FOUR, f"{QUOTE}."):
         assert all(burners(f"{before} {said}", value) for value in (1, 2, 3, 4))
+        assert burners(f"{before} {said}", 4).soft, "the second reader may still find a clear yes"
+        assert not burners(f"{before} {said}", 6).soft, "a number she never said is not for the reader"
 
 
 @pytest.mark.parametrize(
@@ -135,14 +154,24 @@ def test_a_limit_told_just_before_holds_the_number(before):
         ),
         *("Meu fogão não é novo, mas é bom.", "Meu fogão não é grande.", "Uso 2 bocas no arroz.", "A receita usa 2 bocas."),
         *("Todas funcionam.", "Só tenho 2 panelas.", "Só tenho 2 horas hoje.", "As bocas não são problema."),
+        *(
+            "Tenho 2 bocas grandes e 2 pequenas.",
+            "Tem uma boca grande e 3 pequenas.",
+            "Tenho 2 bocas grandes e 2 pequenas, todas funcionam.",
+        ),
+        *("A receita só usa 2 bocas.", "A panqueca só precisa de 2.", "Pra panqueca só uso 2.", "Não vou usar todas as bocas."),
+        *("Uma panela queimou.", "Uma vez queimou o arroz.", "Uma cliente não pega aqui.", "Uma amiga parou de vender."),
+        *("Nem todas as receitas eu gosto.", "Só a metade do frango.", "No máximo 2 horas.", "Só tenho duas panelas boas."),
+        *("Não tenho problema com as bocas.", "Meu fogão nunca quebrou.", "Meu fogão não tem problema."),
     ],
 )
 def test_other_things_told_before_do_not(before):
     for said in (ALL_FOUR, f"{QUOTE}."):
         assert burners(f"{before} {said}", 4) is None
+        assert not burners(f"{before} {said}", 6).soft
 
 
-@pytest.mark.parametrize("then", ["Mas será que dá mesmo?", "Acho que sim, né?", "Sei lá, né?"])
+@pytest.mark.parametrize("then", ["Mas será que dá mesmo?", "Acho que sim, né?", "Sei lá, né?", "Sei lá, será que dá?"])
 def test_a_doubt_asked_right_after_holds_the_number(then):
     assert burners(f"{ALL_FOUR} {then}", 4)
 
@@ -159,7 +188,13 @@ def test_asking_the_price_next_still_takes_nothing_back():
     assert burners(f"{ALL_FOUR} Quanto custa a panqueca por porção?", 4) is None
 
 
-@pytest.mark.parametrize("then", ["Será que vende bem?", "Acho que vende bem, né?", "Será que o pessoal vai gostar?"])
+@pytest.mark.parametrize(
+    "then",
+    [
+        *("Será que vende bem?", "Acho que vende bem, né?", "Será que o pessoal vai gostar?"),
+        *("Será que fica bom?", "Será que faz sucesso?", "Sei lá, será que vende?"),
+    ],
+)
 def test_a_doubt_about_the_sale_takes_nothing_back(then):
     assert burners(f"{ALL_FOUR} {then}", 4) is None
 

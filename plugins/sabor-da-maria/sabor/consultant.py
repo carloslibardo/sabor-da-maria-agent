@@ -504,7 +504,7 @@ class Consultant:
             value = whole(value, fact["fact"])
         subject = catalog.subject(key, label)
         short = self._accept_proof(
-            proof.confirms(heard, subject, status, value), lambda r: verifier.confirmation(heard, subject, r.problem)
+            proof.confirms(heard, subject, status, value), lambda r: verifier.confirmation(heard, subject, r.problem, value)
         )
         before = state["kitchen"].get(key)
         changed = before and (before["status"], before.get("value")) != (status, value)

@@ -71,8 +71,8 @@ def question(case: dict) -> tuple[verifier.Question, str]:
         asked = verifier.acceptance(heard, case["subject"], getattr(ruled, "problem", ""), talk)
     else:
         subject = catalog.subject(case["subject"], case["subject"])
-        ruled = proof.confirms(heard, subject, "yes")
-        asked = verifier.confirmation(heard, subject, getattr(ruled, "problem", ""))
+        ruled = proof.confirms(heard, subject, "yes", case.get("value"))
+        asked = verifier.confirmation(heard, subject, getattr(ruled, "problem", ""), case.get("value"))
     if not isinstance(ruled, proof.Refusal):
         return asked, "accepts"
     return asked, "reader" if ruled.soft else "refuses"

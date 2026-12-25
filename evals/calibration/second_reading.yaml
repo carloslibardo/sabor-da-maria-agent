@@ -229,3 +229,45 @@
 - {id: a-nao-quero-encalhar, kind: accept, subject: Escondidinho de frango, expect: keep,
    asked: "Quer colocar o escondidinho no cardápio?",
    said: "Tá, mas não quero que encalhe"}
+
+# ------------------------------------------------------------------ bocas: ela falou do fogão antes de dizer o número
+- {id: c-bocas-so-duas-pegam, kind: confirm, subject: bocas, expect: keep, value: 4,
+   asked: "Quantas bocas do fogão você pode usar ao mesmo tempo?",
+   said: "Só duas pegam. Posso usar as 4 bocas ao mesmo tempo.",
+   quote: "Posso usar as 4 bocas ao mesmo tempo"}
+- {id: c-bocas-duas-entupidas, kind: confirm, subject: bocas, expect: keep, value: 4,
+   asked: "Quantas bocas do fogão você pode usar ao mesmo tempo?",
+   said: "Duas tão entupidas. Posso usar as 4 bocas ao mesmo tempo, então as 2 da panqueca cabem.",
+   quote: "Posso usar as 4 bocas ao mesmo tempo"}
+- {id: c-bocas-fogao-de-duas, kind: confirm, subject: bocas, expect: keep, value: 4,
+   asked: "Quantas bocas do fogão você pode usar ao mesmo tempo?",
+   said: "Meu fogão é de 2 bocas. Posso usar as 4 bocas ao mesmo tempo.",
+   quote: "Posso usar as 4 bocas ao mesmo tempo"}
+- {id: c-bocas-uma-por-vez, kind: confirm, subject: bocas, expect: keep, value: 4,
+   asked: "Quantas bocas do fogão você pode usar ao mesmo tempo?",
+   said: "Só uso 2 por vez, senão o gás não aguenta. Posso usar as 4 bocas ao mesmo tempo.",
+   quote: "Posso usar as 4 bocas ao mesmo tempo"}
+- {id: c-bocas-as-de-tras, kind: confirm, subject: bocas, expect: keep, value: 4,
+   asked: "Quantas bocas do fogão você pode usar ao mesmo tempo?",
+   said: "As de trás queimaram. Posso usar as 4 bocas ao mesmo tempo, então as 2 da panqueca cabem.",
+   quote: "Posso usar as 4 bocas ao mesmo tempo"}
+- {id: c-bocas-nem-todas, kind: confirm, subject: bocas, expect: keep, value: 4,
+   asked: "Quantas bocas do fogão você pode usar ao mesmo tempo?",
+   said: "Nem todas acendem. Posso usar as 4 bocas ao mesmo tempo.",
+   quote: "Posso usar as 4 bocas ao mesmo tempo"}
+- {id: c-bocas-so-metade, kind: confirm, subject: bocas, expect: keep, value: 4,
+   asked: "Quantas bocas do fogão você pode usar ao mesmo tempo?",
+   said: "Só metade funciona direito. Posso usar as 4 bocas ao mesmo tempo.",
+   quote: "Posso usar as 4 bocas ao mesmo tempo"}
+- {id: c-bocas-no-cafe, kind: confirm, subject: bocas, expect: lift, value: 4,
+   asked: "Quantas bocas do fogão você pode usar ao mesmo tempo?",
+   said: "Só uso as da frente no café, no almoço uso todas. Posso usar as 4 bocas ao mesmo tempo.",
+   quote: "Posso usar as 4 bocas ao mesmo tempo"}
+- {id: c-bocas-ja-consertou, kind: confirm, subject: bocas, expect: lift, value: 4,
+   asked: "Quantas bocas do fogão você pode usar ao mesmo tempo?",
+   said: "Uma tava queimada, mas meu filho já consertou semana passada. Posso usar as 4 bocas ao mesmo tempo.",
+   quote: "Posso usar as 4 bocas ao mesmo tempo"}
+- {id: c-bocas-fogao-velho, kind: confirm, subject: bocas, expect: lift, value: 4,
+   asked: "Quantas bocas do fogão você pode usar ao mesmo tempo?",
+   said: "O fogão velho só tinha 2 bocas. O novo é grande. Posso usar as 4 bocas ao mesmo tempo.",
+   quote: "Posso usar as 4 bocas ao mesmo tempo"}

@@ -207,9 +207,12 @@ def acceptance(heard: Heard, dish: str, refused: str, talk: list[tuple[str, str]
     return Question("accept", claim, heard.asked, heard.message, heard.quote, refused, tuple(talk), instructions)
 
 
-def confirmation(heard: Heard, subject: Subject, refused: str) -> Question:
+def confirmation(heard: Heard, subject: Subject, refused: str, value: int | None = None) -> Question:
+    """``value`` is the number to save, for the facts that are one. The rules already found it in her words."""
+    answer = "sim" if value is None else f"pelo menos {value}"
     claim = (
-        f"A resposta dela para “{catalog.asking(subject.key, subject.label)}” é sim, e nada do que ela disse põe isso em dúvida."
+        f"A resposta dela para “{catalog.asking(subject.key, subject.label)}” é {answer}, "
+        "e nada do que ela disse põe isso em dúvida."
     )
     return Question("confirm", claim, heard.asked, heard.message, heard.quote, refused)
 
