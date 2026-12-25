@@ -101,7 +101,6 @@ _SAME_PRICE = re.compile(
 )
 _TAKES_BACK = re.compile(r"\b(errei|engan\w+|na verdade|mudou|ah nao|falei errado)\b")
 _WISHES = re.compile(r"\b(vou|quero|queria|preciso)\b")  # what she wants to buy says nothing of what the shop sells
-_ORDERS = re.compile(r"\beu peco\b")  # "eu peço 500 g, ele pesa na hora": what she asks for at the counter is not a package
 _PLAIN_YES = set(
     "sim s isso e eh da pra para de comprar levar pegar menos pode podem posso claro com certeza consigo vende vendem exato tem la no mercado eles"
     " ele elas ela moca senhora viu ne tranquilo uma quantidade qualquer ate bem que o ok beleza uai logico obvio positivo tambem tb tbm".split()
@@ -572,17 +571,11 @@ class _Item:
         size_asked = any(q and _ASKS_SIZE.search(w) and self._asks_of_it(sentences, k) for k, (w, q) in enumerate(sentences))
         how_asked = any(q and _HOW_IT_IS_SOLD.search(w) for w, q in sentences)
         found: set[Decimal] = set()
-        of_the_cream = self._answered_first(sentences, text)
         for piece, _ in self.pieces(text, place == "after"):
             words = norm(piece)
-            if (
-                piece in of_the_cream
-                or _HERS.search(_TO_GET.sub(" ", words))
-                or _NOT_CLOSED.search(words)
-                or (place == "after" and "comprei" in words)
-            ):
+            if _HERS.search(_TO_GET.sub(" ", words)) or _NOT_CLOSED.search(words) or (place == "after" and "comprei" in words):
                 continue
-            tokens = [] if _WISHES.search(_TO_GET.sub(" ", words)) or self._orders(words) else _told_sizes(piece)
+            tokens = [] if _WISHES.search(_TO_GET.sub(" ", words)) else _told_sizes(piece)
             if self._priced_apart(piece):
                 continue
             if self.price in _amounts(piece) and not _PACK.search(words):  # "1 kg é 100 reais" is the price of the kilo
@@ -609,20 +602,6 @@ class _Item:
                 ):
                     found |= {t.value for t in _read(piece) if t.kind == "size" and t.base == self.unit}
         return found
-
-    def _answered_first(self, sentences: list[tuple[str, bool]], text: str) -> set[str]:
-        """ "São 2 caixinhas de 200 g, dá 400 g no total. O camarão custa R$ 89,90 o quilo", when the first question was about the boxes of cream:
-        the clauses from the box until she names this item, but not one with another package."""
-        first = next((words for words, question in sentences if question), "")
-        if not (_BOX.search(first) and self.of_another(first)):
-            return set()
-        pieces = [piece for piece, _ in _pieces(text)]
-        named = next((k for k, piece in enumerate(pieces) if _name_stems(piece) & self.mine), 0)
-        box = next((k for k, piece in enumerate(pieces[:named]) if _BOX.search(norm(piece))), named)
-        return {piece for piece in pieces[box:named] if _BOX.search(norm(piece)) or not _PACK.search(norm(piece))}
-
-    def _orders(self, words: str) -> bool:
-        return bool(_ORDERS.search(words)) and not (_PACK.search(words) or _LOWEST.search(words) or _CLOSED.search(words))
 
     def _priced_apart(self, piece: str) -> bool:
         """ "O pacote de 150 g sai por 25 reais", when the kilo is 100: the package has its own price."""
@@ -688,12 +667,7 @@ class _Item:
             words = _SAME_PRICE.sub(" ", _NOT_CLOSED.sub(" ", norm(piece)))
             if _CATCH.search(words + " ") or _PACK.search(words) or self._other_amount(piece):
                 return True
-            if (
-                words == norm(piece)
-                and ("menos" in words or not _HERS.search(words))
-                and not _WISHES.search(words)
-                and not self._orders(words)
-            ):
+            if words == norm(piece) and ("menos" in words or not _HERS.search(words)) and not _WISHES.search(words):
                 if any(t.base == self.unit for t in _told_sizes(piece)):  # "pesa na hora, cada um dá uns 800 g"
                     return True
         return False
