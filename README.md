@@ -218,13 +218,13 @@ Cada reprovada, a medida do avaliador e o histórico das baterias estão em [doc
 
 | Camada | O que prova | Quantos | Comando |
 |---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.290 | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.302 | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 10 | `SABOR_E2E_WEB=1 python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade | 22 cenários de desenvolvimento e 7 separados | `python -m evals.run --set all --k 3 --max-usd 40` |
 | Segunda leitura | O modelo não levanta recusa que devia ficar | 82 frases | `python -m evals.second_reading` |
 | Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 81 conversas | `python -m evals.second_reading --set by-weight` |
-| Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 140 respostas | `python -m evals.second_reading --set kitchen-costs` |
+| Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 144 respostas | `python -m evals.second_reading --set kitchen-costs` |
 
 Só as quatro últimas camadas chamam modelo. Com `--auth claude-login` elas usam a assinatura do Claude já logada na máquina, sem chave de API; sem
 isso, usam `ANTHROPIC_API_KEY`, e a conta vem por uso. O `evals.run` para quando chega ao `--max-usd` (10 dólares, se não for informado); a segunda
@@ -245,7 +245,7 @@ Hermes e do perfil `sabor` instalados. Mais em [docs/avaliacao.md](docs/avaliaca
   leitura por modelo tira só dois tipos de recusa cautelosa; as outras ainda repetem pergunta de vez em quando. Ver
   [docs/guardrails.md](docs/guardrails.md#como-a-prova-funciona).
 - **A segunda leitura não é determinística.** Foi medida em 82 frases e em 50 conversas em que o sim veio antes do preço, e não levantou nenhuma
-  recusa que devia ficar, mas é um modelo. O mesmo vale para o sim aos gastos da cozinha, medido em 140 respostas.
+  recusa que devia ficar, mas é um modelo. O mesmo vale para o sim aos gastos da cozinha, medido em 144 respostas.
 - **A resposta demora.** A mediana foi de 11 segundos na última bateria, e a mais lenta levou 62. As que passam de um minuto são quase sempre as que
   procuram receita na internet, com até 14 chamadas ao modelo em sequência ([medida](docs/decisoes.md#27-os-últimos-ajustes-depois-de-ler-cada-falha)).
 - **Se o plugin não carregar, as travas somem.** O Hermes desiste de um plugin que demora e abre a conversa mesmo assim. O padrão dele é

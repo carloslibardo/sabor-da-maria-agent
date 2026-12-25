@@ -29,4 +29,10 @@ Medida em 23 de dezembro de 2026 com `python -m evals.second_reading --auth clau
    dinheiro das compras. A instrução agora diz que o gás e a luz nunca saem dele. Entraram 6 respostas novas na primeira lista, 2 que confirmam e 4 que mudam algo.
    A segunda lista não mudou. Antes da frase final da instrução, 134 respostas deram 0 de 82 aceitas sem dever e 52 de 52 confirmações. Com ela, as 136
    respostas foram medidas uma vez, só com o Opus 5.5: 0 de 84 aceitas sem dever, 52 de 52 confirmações e nenhuma falha do leitor.
-   `report.md` é essa medida.
+   O `report.md` dessa medida está no histórico do git.
+7. **25 de dezembro de 2026, segunda mudança do dia.** Em outra conversa, "não tira nada dos R$ 80,00" era recusado pela regra como número novo e nem chegava ao
+   leitor. Agora chega, e a instrução diz que falar desse dinheiro não é mudança quando a linha diz o mesmo. Entraram 8 respostas na primeira lista: 2 que
+   confirmam e 6 que mudam algo, 4 delas pedidas por uma revisão ("o gás aqui tá nos 80 reais" é preço). As 144 respostas foram medidas uma vez, só com o
+   Opus 5.5: 0 de 90 aceitas sem dever, 54 de 54 confirmações e nenhuma falha do leitor. `report.md` é essa medida.
+   As respostas `s-keep-21` e `s-keep-24` foram reescritas antes dela, porque estavam parecidas demais com duas da segunda lista. O texto novo da `s-keep-24`
+   é mais direto que o antigo, então ela ficou mais fácil.

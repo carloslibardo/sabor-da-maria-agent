@@ -528,7 +528,7 @@ O sim só vale se a pergunta foi enviada inteira, sozinha e no fim da mensagem. 
 moça. A marmita eu já tenho, e o gás eu paguei de uma vez. Quanto sobra?" A primeira regra só aceitava o sim puro, e em conversa real ela teve de
 confirmar até cinco vezes. Duas listas de palavras e de frases vieram depois, e as revisões acharam nelas mudança aceita como sim ("a marmita fica pra
 depois, quero ver a conta"). Agora o código barra número que a pergunta não tem, e um leitor diz se o resto muda alguma linha. Só um "sim" dele guarda;
-se ele falhar, o agente pergunta de novo. Em 140 respostas rotuladas, não aceitou nenhuma das 86 que mudavam algo
+se ele falhar, o agente pergunta de novo. Em 144 respostas rotuladas, não aceitou nenhuma das 90 que mudavam algo
 ([resultado](../evals/results/leitura-dos-gastos/LEIA-ME.md)). "Sim, mas vem 50" não guarda nada. Esse sim também não serve de resposta para a cozinha,
 para o preço nem para o prato.
 
@@ -719,7 +719,8 @@ mandava abrir a conta inteira de uma vez.
   dizer a causa: sem ela, o agente inventava uma. Na mesma conversa o leitor achou que o botijão sairia do dinheiro das compras. O gás nunca sai, e a instrução agora diz isso.
   As repetições do 18 mostraram mais dois casos. O agente anunciava o preço escolhido logo antes da pergunta: agora a ferramenta pede para dizer só que o
   prato entrou no cardápio. E "não tira nada dos R$ 80,00" era recusado como número novo: agora esse valor, dito como o dinheiro das compras, vai para a segunda
-  leitura, que decide. "Custou R$ 80,00" continua recusado antes dela.
+  leitura, que decide. Só vale depois de um verbo que tira desse dinheiro ("tira dos", "sai dos", "mexe nos"). "Custou R$ 80,00" e "tá nos 80 reais" são
+  preço, e a regra recusa antes. Na conta das compras a exceção não existe, porque lá o sim é aceito sem leitor.
 
 **Limite.** A busca de receita continua sendo a parte lenta: o agente lê páginas de verdade, e isso leva tempo. Na bateria do `cb162e8`, as respostas com busca
 levaram 26 s na mediana e 62 s na mais lenta. Na anterior, a resposta mais lenta levou 82 s. O tamanho da mensagem depende do modelo seguir a
