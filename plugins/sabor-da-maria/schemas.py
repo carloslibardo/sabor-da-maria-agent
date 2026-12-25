@@ -99,7 +99,8 @@ TOOLS = [
                 "equipment": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "description": "Equipment beyond pans and a stove, without which the dish cannot be made. Leave out what the page only suggests.",
+                    "description": "Equipment beyond pans and a stove, without which the dish cannot be made. "
+                    "Leave out what the page only suggests, and what only a side dish needs.",
                 },
                 "techniques": {
                     "type": "array",

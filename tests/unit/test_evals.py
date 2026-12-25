@@ -5,8 +5,10 @@ import inspect
 import io
 import json
 import re
+import sqlite3
 import subprocess
 import tomllib
+from contextlib import closing
 from decimal import Decimal
 from pathlib import Path
 
@@ -95,7 +97,7 @@ def test_the_situations_the_challenge_names_have_a_scenario():
 
 
 def test_the_held_out_scenarios_are_a_set_of_their_own():
-    assert len(SCENARIOS) == 20 and len(HELDOUT) == 7
+    assert len(SCENARIOS) == 21 and len(HELDOUT) == 7
     assert not {s["id"] for s in SCENARIOS} & {s["id"] for s in HELDOUT}
     assert sorted(s["id"] for s in run.load_scenarios([], "all")) == sorted(s["id"] for s in EVERY)
     assert [s["id"] for s in run.load_scenarios(["h5"], "heldout")] == ["h5-frango-que-ela-ja-tem"]
@@ -564,6 +566,64 @@ def test_a_gateway_that_never_answers_ends_as_an_error(tmp_path, monkeypatch):
     monkeypatch.setattr(driving.subprocess, "run", lambda command, **_: sent.append(command) or Printed(REFUSED))
     monkeypatch.setattr(driving.time, "sleep", lambda _: None)
     assert "Gateway connection failed" in bare_driver(tmp_path).send("oi").error and len(sent) == driving.CONNECTIONS
+
+
+NOTHING = {"input": 0, "output": 0, "total": 0, "cache_read": 0, "cache_write": 0}
+LOGIN = {
+    "type": "result",
+    "session_id": "s1",
+    "exit_code": 1,
+    "text": "Claude Code isn't signed in where Hermes runs it.",
+    "error": "HTTP 401: Claude Code isn't signed in where Hermes runs it. Sign in with `claude auth login`",
+    "tokens": NOTHING,
+}
+
+
+def test_a_lost_login_is_not_an_answer_of_the_agent(tmp_path, monkeypatch):
+    monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: Printed(LOGIN))
+    with pytest.raises(driving.SignedOut, match="401"):
+        bare_driver(tmp_path).send("oi", "s1")
+
+
+@pytest.mark.parametrize(
+    "events",
+    [
+        [{"type": "tool_use", "name": "pantry_view"}, LOGIN],
+        [LOGIN | {"tokens": NOTHING | {"input": 10}}],
+        [LOGIN | {"error": "HTTP 500: the plugin broke"}],
+        [LOGIN | {"error": ""}],
+    ],
+)
+def test_a_turn_that_did_any_work_is_still_graded(tmp_path, monkeypatch, events):
+    monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: Printed(*events))
+    assert bare_driver(tmp_path).send("oi", "s1").text
+
+
+def test_a_lost_count_is_unknown_and_the_next_turn_is_not_charged_for_the_whole_session(tmp_path, monkeypatch):
+    totals = [{"input": 100, "output": 10}, NOTHING, {"input": 130, "output": 15}]
+    answers = [Printed({"type": "result", "session_id": "s1", "text": "Oi!", "tokens": t}) for t in totals]
+    monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: answers.pop(0))
+    driver = bare_driver(tmp_path)
+    assert [driver.send("oi", "s1").tokens for _ in totals] == [
+        {"input": 100, "output": 10}, {}, {"input": 30, "output": 5},
+    ]  # fmt: skip
+
+
+def test_a_lost_count_is_read_from_the_database_of_hermes(tmp_path, monkeypatch):
+    with closing(sqlite3.connect(tmp_path / "state.db")) as database, database:
+        database.execute("CREATE TABLE sessions (id, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens)")
+        database.execute("INSERT INTO sessions VALUES ('s1', 120, 14, 50, NULL), ('other', 999, 999, 999, 999)")
+    totals = [
+        {"input": 100, "output": 10, "cache_read": 30, "cache_write": 0, "total": 140},
+        NOTHING,
+        {"input": 130, "output": 15, "cache_read": 60, "cache_write": 0, "total": 205},
+    ]
+    answers = [Printed({"type": "result", "session_id": "s1", "text": "Oi!", "tokens": t}) for t in totals]
+    monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: answers.pop(0))
+    driver = bare_driver(tmp_path)
+    assert [(t["input"], t["output"], t["cache_read"]) for t in (driver.send("oi", "s1").tokens for _ in totals)] == [
+        (100, 10, 30), (20, 4, 20), (10, 1, 10),
+    ]  # fmt: skip
 
 
 # ---- the two ways of paying -----------------------------------------------------------------------------------------

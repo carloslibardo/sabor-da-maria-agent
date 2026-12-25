@@ -9,9 +9,11 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import time
 import uuid
+from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -24,6 +26,7 @@ SECRETS = {"api-key": "ANTHROPIC_API_KEY", "subscription": "CLAUDE_CODE_OAUTH_TO
 CLAUDE_PLAN = ("subscription", "claude-login")  # with a token of `claude setup-token`, or with the login the program already has
 FIXED_PAGE = Path(__file__).resolve().parent / "fixed_page"
 NO_CONNECTION, CONNECTIONS, WAIT = "Gateway connection failed", 4, 10  # tries, and seconds between them
+SIGNED_OUT = "HTTP 401: Claude Code isn't signed in"
 NOT_LOADED = "no registered web"  # what Hermes answers when the plugin of the page is missing
 
 # US$ per million tokens: input, output, cache read, cache write. From platform.claude.com/docs/en/about-claude/pricing, 2026-12-16.
@@ -32,6 +35,10 @@ PRICES = {
     "claude-sonnet-5-5": (2.00, 10.00, 0.10, 2.50),
     "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125),
 }
+
+
+class SignedOut(RuntimeError):
+    """The Claude login failed, so the agent never saw the message and there is nothing to grade."""
 
 
 @dataclass
@@ -44,6 +51,11 @@ class Turn:
     exit_code: int = 0
     error: str = ""
     seconds: float = 0.0
+
+
+def signed_out(turn: Turn) -> bool:
+    """The model was never called: the login error, no tool and no token. With any sign of work the turn is graded as usual."""
+    return turn.error.startswith(SIGNED_OUT) and not turn.tools and not any(turn.tokens.values())
 
 
 def never_connected(output: str) -> bool:
@@ -196,6 +208,25 @@ class HermesDriver:
             return []
         return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
+    def _stored_tokens(self, session_id: str) -> dict:
+        """The totals of the session in the database of Hermes, for a turn that came back with only zeros.
+
+        The program asks its gateway for the count after the answer, and prints zeros when that second call fails. If the database
+        has nothing either, the count is unknown and the next turn is counted from the last known total.
+        """
+        path = self.profile / "state.db"
+        if not path.exists():
+            return {}
+        kinds = ("input", "output", "cache_read", "cache_write")
+        try:
+            with closing(sqlite3.connect(path, timeout=10)) as database:
+                columns = ", ".join(f"{kind}_tokens" for kind in kinds)
+                row = database.execute(f"SELECT {columns} FROM sessions WHERE id = ?", (session_id,)).fetchone()
+        except sqlite3.Error:
+            return {}
+        total = {kind: count or 0 for kind, count in zip(kinds, row or (), strict=False)}
+        return total | {"total": sum(total.values())} if any(total.values()) else {}
+
     def send(self, text: str, session_id: str | None = None) -> Turn:
         command = ["hermes", "-p", self.profile.name, "chat", "-q", text, "--format", "stream-json"]
         if session_id:
@@ -237,7 +268,10 @@ class HermesDriver:
         if not turn.text and run.returncode:
             turn.error = turn.error or run.stderr[-2000:]
             turn.exit_code = turn.exit_code or run.returncode
-        total, before = turn.tokens, self._spent.get(turn.session_id, {})
+        if signed_out(turn):
+            raise SignedOut(turn.error)
+        total = turn.tokens if any(turn.tokens.values()) else self._stored_tokens(turn.session_id)
+        before = self._spent.get(turn.session_id, {})
         self._spent[turn.session_id] = total or before
         turn.tokens = without_cached({k: max(0, v - before.get(k, 0)) for k, v in total.items()})
         return turn

@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
 from sabor import catalog
 from sabor.proof import Heard, Refusal, accepts, chose_price, confirms
 
+ROOT = Path(__file__).parents[2]
 DISH = "Bife acebolado"
 SCENARIOS = "Com R$ 14,90 você lucra R$ 4,11. Com R$ 17,90, R$ 6,81. Com R$ 20,90, R$ 9,51.\n\n"
 OPEN = SCENARIOS + "Por qual desses preços você quer colocar o bife acebolado no cardápio?"
@@ -54,6 +56,19 @@ def test_the_price_she_names_takes_the_dish_and_the_price(asked, said):
 def test_what_is_not_a_choice_among_the_prices_takes_nothing(asked, said):
     refusal = accepts(heard(said, asked), DISH)
     assert refusal and not refusal.soft
+
+
+@pytest.mark.parametrize("said", ["Sim", "Quero sim", "Pode colocar"])
+def test_a_yes_without_a_price_takes_the_dish_and_leaves_the_price_to_her(said):
+    assert accepts(heard(said, OPEN_YES), DISH) is None
+    for price in ("14.90", "17.90", "20.90"):
+        assert chose_price(heard(said, OPEN_YES), Decimal(price), DISH) is not None
+
+
+def test_the_skill_asks_for_the_dish_without_pushing_one_price():
+    skill = " ".join((ROOT / "skills/precificacao-delivery/SKILL.md").read_text(encoding="utf-8").split())
+    assert '"Quer colocar o <prato> no cardápio, e por qual desses preços?"' in skill
+    assert '"Quer colocar o <prato> no cardápio a R$ X?" apenas quando foi ela quem disse R$ X' in skill
 
 
 @pytest.mark.parametrize(

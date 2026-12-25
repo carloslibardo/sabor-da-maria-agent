@@ -84,7 +84,7 @@ def test_one_missing_price_keeps_its_own_question(table):
 
 def test_what_to_buy_is_not_asked_while_the_kitchen_is_open(table):
     first = table.escondidinho(ingredients=SPICED)["pergunte_agora"]
-    assert first == ["Você tem forno que funcione bem?"]
+    assert first[0] == "Você tem forno que funcione bem?" and len(first) == 2 and "bocas" in first[1]
 
 
 def test_a_doubt_about_the_recipe_comes_before_the_prices(ready):

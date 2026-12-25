@@ -113,6 +113,8 @@ def open_question(blocker: dict) -> str:
 def ask_now(blockers: list[dict]) -> list[str]:
     """The questions of the next message, at most two: what she lacks, then what can sink the dish, then stove and time, then the rest.
 
+    What can sink the dish takes one question about the stove or the time along: they are hers whatever the dish, and she may leave early.
+    Two tools never go together, because "tenho só um" would answer for both.
     With the kitchen settled, what is open in the recipe comes first, then the prices, all in one question, and the seasonings in another.
     """
     open_ones = {b["detalhe"]: b["pergunta"] for b in blockers if b["tipo"] == "falta_perguntar"}
@@ -120,7 +122,8 @@ def ask_now(blockers: list[dict]) -> list[str]:
         return cannot[:1]
     usual = {key: item.label for key, item in OPERATIONAL.items()}
     if hard := [question for label, question in open_ones.items() if label not in usual.values()]:
-        return hard[:1]
+        stove = [open_ones[usual[key]] for key in ("bocas", "tempo_por_sessao") if usual[key] in open_ones]
+        return hard[:1] + stove[:1]
     left = {
         key: open_ones[usual[key]]
         for key in ("bocas", "tempo_por_sessao", "gas", "energia", "espaco_geladeira")
