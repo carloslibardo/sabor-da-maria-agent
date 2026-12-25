@@ -307,3 +307,89 @@ def test_a_line_that_the_glued_page_does_not_have_is_still_refused(page, line, n
 
 def test_a_package_is_never_read_as_grams():
     assert "a página diz" in difference("5garrafasleite", "5garrafasleite", "leite", 5, "g")
+
+
+# ------------------------------------------------------------ four burners that all work, and a "mas" about something else
+
+FOUR = (
+    "Quantas bocas do fogão você consegue usar ao mesmo tempo?\n\nE quantos minutos você costuma ter para cozinhar de cada vez?"
+)
+CONFIRM_FOUR = "Esse jeito em etapas funciona para você?\n\nE me confirma: das 4 bocas, quantas você pode usar ao mesmo tempo?"
+COUNT_ON_FOUR = "Posso contar com as 4 bocas ligadas ao mesmo tempo?\n\nO gás e a luz dão conta de cozinhar mais esta semana?"
+TOGETHER = "quantas bocas do fogão você liga juntas?"
+
+
+@pytest.mark.parametrize(
+    ("asked", "said"),
+    [
+        (FOUR, "Tenho 4 bocas no fogão e todas funcionam, mas uso só uma para essa panela."),
+        (FOUR, "Tenho 4 bocas no fogão e todas funcionam, mas uso só uma pra essa receita."),
+        (
+            CONFIRM_FOUR,
+            "Das 4 bocas, posso usar todas ao mesmo tempo, todas funcionam. Mas parar e religar a carne eu não sei se dá certo.",
+        ),
+        (
+            COUNT_ON_FOUR,
+            "Sim, posso usar as 4 bocas ao mesmo tempo, todas funcionam."
+            " Mas o gás está cheio e a luz aguenta, então cozinhar essa semana não é problema.",
+        ),
+        (TOGETHER, "4 bocas, todas juntas."),
+        (TOGETHER, "São 4 bocas, todas juntas, todas funcionam"),
+    ],
+)
+def test_four_burners_stay_four_when_the_rest_is_about_something_else(asked, said):
+    assert burners(said, 4, asked) is None
+    assert burners(said, 5, asked)
+
+
+@pytest.mark.parametrize("asked", [FOUR, CONFIRM_FOUR, COUNT_ON_FOUR, TOGETHER])
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Tenho 4 bocas, mas uma não funciona",
+        "Tenho 4 bocas no fogão, mas uso só 3",
+        "Tenho 4 bocas no fogão, mas só 2 funcionam",
+        "Tenho 4 bocas no fogão, mas uma é fraquinha",
+        "Tenho 4 bocas no fogão e todas funcionam, mas uso só uma",
+        "Tenho 4 bocas no fogão, mas uso só uma porque para essa panela as outras não prestam",
+        "Tenho 4 bocas no fogão. Mas é velho e queima tudo",
+        "Tenho 4 bocas no fogão. Mas não sei se dá certo",
+        "Tenho 4 bocas no fogão. Mas ligar todas eu não sei se dá certo",
+        "Tenho 4 bocas no fogão. Mas a chama para a carne eu não sei se dá certo",
+        "Tenho 4 bocas no fogão. Mas a carne nas 4 bocas eu não sei se dá certo",
+        "Tenho 4 bocas no fogão. Mas parar e religar a carne eu não sei se dá certo, uma boca apaga",
+    ],
+)
+def test_a_mas_about_the_stove_still_counts(asked, said):
+    assert burners(said, 4, asked)
+
+
+GAS = "O gás e a luz dão conta de cozinhar mais esta semana?"
+
+
+def gas_lasts(said: str, quote: str = ""):
+    answer = confirms(heard(said, GAS, quote), catalog.subject("gas", "gás"), "yes", None)
+    return answer if isinstance(answer, Refusal) else None
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "O gás está cheio e a luz aguenta, então cozinhar essa semana não é problema.",
+        "O gás está cheio, cozinhar não vai ser problema",
+    ],
+)
+def test_not_a_problem_is_not_a_problem(said):
+    assert gas_lasts(said, said.split(" e a luz")[0].split(",")[0]) is None
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "O gás está cheio, mas cozinhar essa semana é problema",
+        "O gás está cheio, a luz não é problema, mas o gás está acabando",
+        "O gás está cheio, o problema não é a luz, é o gás que vaza",
+    ],
+)
+def test_a_real_problem_with_the_gas_still_counts(said):
+    assert gas_lasts(said, "O gás está cheio")

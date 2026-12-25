@@ -1228,6 +1228,8 @@ class Consultant:
                 f"{brl(unsure)} esperam a resposta dela, e com esse dinheiro a embalagem não cabe nos {brl(BUDGET)}",
                 f"pergunte antes “{self._doubts_to_ask(before)['pergunte']}” e guarde com purchase_done",
             )
+        if new == old and not (undo or remove):  # a pack she already had: the shopping money is not hers to confirm here
+            return costs, [*lines, *overheads.together(costs)]
         left = f"sobram {brl(BUDGET - new)}" if new <= BUDGET else f"passam {brl(new - BUDGET)}"
         left += f", sem contar {brl(unsure)} que esperam a resposta dela" if unsure else ""
         return costs, [

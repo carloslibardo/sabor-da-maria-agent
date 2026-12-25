@@ -26,6 +26,7 @@ _WITHOUT = re.compile(r"\bsem (?:(?:o|a|um|uma) )?\w+")  # "sem forno eu faço n
 _HARMLESS = re.compile(
     r"\b((sem|nao tem|nao tenho|nao da|nunca deu|nunca tive) (nenhuma? )?(problemas?|medo|duvidas?|erro|dificuldades?|defeito|restric\w+|limites?|aperto)( nenhum\w?| algum\w?)?"
     r"|nao (tenho|tem|sobra\w?|consigo|posso|passa|da) (de )?mais (do )?(que|de)(?= (\d+|uma?|dois|duas|tres|quatro|meia|trinta|quarenta|cinquenta|sessenta)\b)"
+    r"|nao (e|eh|vai ser) (um |nenhum )?problema"
     r"|(sem|nao|nunca) (costuma\w? )?(cai|cair|caem|caiu|falha|falham|falhar|falhou|falta|faltar|faltou|talh(a|ou|ei)|empelot(a|ou|ei)|queim(a|ei)|desand(a|ou)|apag(a|am|ou)|vaz(a|am|ou))( nada)?|(nao|nunca) (fico|ficamos|fica) sem|(sem|(nao|nunca) deix[oa]) (deixar )?(ferver|talhar|empelotar|queimar|grudar|desandar)|nao vejo a hora)\b( nao(?! \w))?"  # "não cai não"
 )
 _BROKEN = re.compile(
@@ -391,7 +392,7 @@ _OF_THE_DISH = re.compile(
     r"\b(minutos|horas?|h|min) (de|no|ao|em) (forno|fogo|fogao|cozimento|preparo|panela)\b|\bate ficar\b|\bentao\b.*\bcabem?\b|\b(e|eh) o que leva\b|\bta pronto\b"
 )
 _ASKS_LIMIT = re.compile(
-    r"\b(tem|pode|podem|consegue|funciona\w*|acendem?|livres?|disponive\w+|sobra|costuma ter|de cada vez|de uma vez|por vez|por dia|quanto tempo voce|ao mesmo tempo|quantos minutos)\b"
+    r"\b(tem|pode|podem|consegue|funciona\w*|acendem?|livres?|disponive\w+|sobra|costuma ter|de cada vez|de uma vez|por vez|por dia|quanto tempo voce|ao mesmo tempo|juntas|quantos minutos)\b"
 )
 _ASKS_DISH = re.compile(r"\b(receita|prato|leva|levam|demora|rende|porcoes|usa)\b")
 _WORKING = re.compile(
@@ -435,6 +436,14 @@ _HOW_OFTEN = re.compile(  # "às vezes faço bolo" is use, "às vezes funciona" 
 _ONLY_PARTLY = re.compile(r"\b(so(?! que)|pouc[oa]|tem que|tem dia|tenho que)\b")
 _ANOTHER_MATTER = re.compile(
     r"\b(nao vou usar|me (diz|fala|passa|manda|conta)|quanto|qual|preco|mercado|lista|caixa|fila|pressa)\b"
+)
+_ALL_WORK = re.compile(r"\btodas (elas )?(funcionam|acendem|prestam|pegam)\b")
+_FOR_ONE_DISH = re.compile(  # "mas uso só uma para essa panela" is what the dish takes, not what the stove has
+    r"(?:mas |so que |porem )?(?:eu )?(?:so )?(?:uso|vou usar|preciso de) (?:so |apenas )?\w+ (?:bocas? )?(?:para|pra|nessa|nesse|com)(?: (?:essa|esse|esta|este))?"
+    r" (?:panela|receita|prato|comida)"
+)
+_DOUBTS_THE_COOKING = re.compile(  # "mas parar e religar a carne eu não sei se dá certo"
+    r"(?:mas |so que |porem )(?:parar|religar|desligar|esquentar|requentar|congelar|guardar|dividir)\b(?:(?!\b(?:bocas?|fogao|fogo|chama|gas)\b).)* nao sei se (?:da|fica|vai dar) (?:certo|bom|boa)"
 )
 _TOMORROW = re.compile(r"\b(amanha|outro dia|semana que vem|depois eu)\b")
 _BUT = ("mas ", "so que ", "porem ", "embora ", "apesar ")
@@ -1177,6 +1186,7 @@ def _limit(
     said = [c for c in sentence if not _negative(c.words) and c not in broken]
     numbered = [c for c in said if _counts(c, subject, heard.asked, explicit=True)]
     doubtful = [*(numbered or touched), *(c for c in sentence if not catalog.mentioned(c.words))]
+    doubtful = [c for c in doubtful if not _DOUBTS_THE_COOKING.fullmatch(c.words)]
     if any(_UNSURE.search(c.words.replace("mais ou menos", "")) or _NOT_ALL.search(c.words) for c in doubtful):
         return Refusal("ela não deu certeza", again)
     found = [f for c in numbered for f in _counts(c, subject, heard.asked, explicit=True) if _is_hers(f, c, heard, asked)]
@@ -1193,6 +1203,8 @@ def _limit(
         return Refusal(f"esse número é do que a receita usa, não de {subject.label} que ela tem", again)
     values = [f.value for f in found]
     if found and subject.key == "bocas":
+        all_work = any(_ALL_WORK.search(c.words) for c in sentence)
+        said = [c for c in said if not (all_work and _FOR_ONE_DISH.fullmatch(c.words))]
         values += [f.value for c in said if _WORKING.search(c.words) for f in _counts(c, subject, heard.asked, explicit=False)]
     for group in (touched, sentence):
         values = values or [
@@ -1286,6 +1298,8 @@ def _out_of_order(sentence: list[_Clause], after: list[_Clause], subject: Subjec
     if joined := next((m for c in sentence if (m := _JOINED_FAULT.search(c.words))), None):
         return next((f.value for f in figures(joined[1])), Decimal(1))
     for c in [*sentence, *after]:
+        if _DOUBTS_THE_COOKING.fullmatch(c.words):
+            continue
         told = [f for f in figures(c.raw) if not _is_time(f.unit)]
         working = _WORKING.search(c.words) and all(_is_bare(f) or f.unit.startswith("boca") for f in told)  # "mas só uso 3"
         fine = working or (not told and _YES.search(c.words) and not _negative(c.words))

@@ -1105,3 +1105,18 @@ def test_the_same_call_written_in_another_way_does_not_ask_the_reader_again(acce
             accepted.agent.kitchen_costs("s1", prices=prices, confirmed=True)
         reader.answer = verifier.YES
     assert len(reader.asked) == 1
+
+
+def test_packaging_she_already_had_says_nothing_of_the_shopping_money(accepted):
+    """In a real conversation she objected to the R$ 80,00 line, so the marmita she had confirmed was never saved."""
+    accepted.says("a marmita eu já tinha em casa, o pacote com 50 custou 35 reais")
+    question = accepted.agent.kitchen_costs("s1", prices=[pack(35, 50, "had")])["pergunte_assim"]
+    assert "marmita" in question
+    assert "80,00" not in question
+
+
+@pytest.mark.parametrize("status", ["bought", "to_buy"])
+def test_packaging_that_moves_the_shopping_money_still_shows_it(accepted, status):
+    accepted.says("o pacote com 50 marmitas custa 35 reais")
+    question = accepted.agent.kitchen_costs("s1", prices=[pack(35, 50, status)])["pergunte_assim"]
+    assert "dos R$ 80,00 das compras, R$ 39,50 já têm destino" in question
