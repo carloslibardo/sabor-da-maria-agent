@@ -84,6 +84,56 @@ def test_a_price_is_one_of_the_offered_and_never_a_profit(shown):
         assert chose_price(heard(profit, asked), Decimal(profit.replace(",", ".")), DISH)
 
 
+WHICH = " Por qual desses preços você quer vender?"
+
+
+@pytest.mark.parametrize(
+    "shown, said, price",
+    [
+        ("R$ 14,90 lucra R$ 4,11 e R$ 17,90 lucra R$ 6,81.", "Pode ser R$ 17,90", "17.90"),
+        (
+            "R$ 14,90 (lucro de R$ 4,11), R$ 17,90 (lucro de R$ 6,81), R$ 20,90 (lucro de R$ 9,51).",
+            "Quero R$ 17,90, moça",
+            "17.90",
+        ),
+        ("O preço fica em R$ 14,90 ou R$ 17,90. Antes você falou em cobrar R$ 20,00.", "R$ 17,90", "17.90"),
+        ("O mínimo é R$ 14,90, mas eu cobraria R$ 17,90.", "Pode ser R$ 14,90", "14.90"),
+        ("Sem contar o gás e a embalagem, R$ 14,90 dá R$ 4,11 e R$ 17,90 dá R$ 6,81.", "14,90", "14.90"),
+        ("R$ 17,90 lucra R$ 6,81 e R$ 14,90 lucra R$ 4,11.", "Pode ser R$ 14,90", "14.90"),
+        ("R$ 17,90 (lucro de R$ 6,81) ou R$ 14,90 (lucro de R$ 4,11).", "14,90", "14.90"),
+        ("Abaixo de R$ 14,90 você perde dinheiro. Eu cobraria R$ 14,90 ou R$ 17,90.", "14,90", "14.90"),
+        ("O preço mínimo dá R$ 14,90.", "14,90", "14.90"),
+        ("Dá para vender a R$ 14,90 ou R$ 17,90, e o lucro muda.", "14,90", "14.90"),
+    ],
+)
+def test_a_price_told_in_the_same_sentence_as_a_profit_is_still_a_price(shown, said, price):
+    assert chose_price(heard(said, shown + WHICH), Decimal(price), DISH) is None
+
+
+@pytest.mark.parametrize(
+    "shown",
+    [
+        "R$ 14,90 lucra R$ 4,11 e R$ 17,90 lucra R$ 6,81.",
+        "Com R$ 14,90 vão R$ 4,11 para o seu bolso. Com R$ 17,90 vão R$ 6,81 para o seu bolso.",
+        "Sem contar o gás e a embalagem, R$ 14,90 dá R$ 4,11 e R$ 17,90 dá R$ 6,81.",
+        "R$ 14,90 dá lucro de R$ 4,11, R$ 17,90 dá lucro de R$ 6,81.",
+        "| Você lucra | Preço |\n|---|---|\n| R$ 4,11 | R$ 14,90 |\n| R$ 6,81 | R$ 17,90 |\n\n",
+    ],
+)
+def test_a_profit_is_never_the_price_however_it_is_told(shown):
+    for profit in ("4,11", "6,81"):
+        assert chose_price(heard(profit, shown + WHICH), Decimal(profit.replace(",", ".")), DISH)
+        assert accepts(heard(profit, shown + OPEN.removeprefix(SCENARIOS)), DISH)
+    for price in ("14,90", "17,90"):
+        assert chose_price(heard(price, shown + WHICH), Decimal(price.replace(",", ".")), DISH) is None
+
+
+@pytest.mark.parametrize("asked", [OPEN, OPEN_YES])
+def test_a_price_waved_away_does_not_reach_the_second_reading(asked):
+    refusal = accepts(heard("Deixa 14,90 pra lá", asked), DISH)
+    assert refusal and not refusal.soft
+
+
 @pytest.mark.parametrize("said", ["Sim", "Quero sim", "Pode colocar"])
 def test_a_yes_without_a_price_takes_the_dish_and_leaves_the_price_to_her(said):
     assert accepts(heard(said, OPEN_YES), DISH) is None
@@ -390,6 +440,12 @@ def test_four_burners_stay_four_when_the_rest_is_about_something_else(asked, sai
         "Tenho 4 bocas, mas esquentar nas quatro de uma vez não sei se dá certo",
         "Tenho 4 bocas. Mas dividir as quatro não sei se dá certo",
         "Tenho 4 bocas. Mas desligar uma eu não sei se dá certo",
+        "Tenho 4 bocas, mas esquentar várias panelas não sei se dá certo",
+        "Tenho 4 bocas, mas esquentar ambas não sei se dá certo",
+        "Tenho 4 bocas, mas esquentar na de trás não sei se dá certo",
+        "Tenho 4 bocas, mas esquentar na grande não sei se dá certo",
+        "Tenho 4 bocas, mas religar não sei se dá certo",
+        "Tenho 4 bocas, mas parar a de trás não sei se dá certo",
         "Tenho 4 bocas e todas funcionam, mas só uso duas para comida, as outras são do café",
         "Tenho 4 bocas e todas funcionam, mas uso só duas pra panela, as outras estão ocupadas",
         "Tenho 4 bocas e todas funcionam, mas uso só duas pra essa panela, as outras estão ocupadas",
@@ -426,6 +482,8 @@ def test_not_a_problem_is_not_a_problem(said):
         "O gás está cheio, o problema não é a luz, é o gás que vaza",
         "O gás está cheio, não é problema se acabar",
         "O gás está cheio, não vai ser problema se a gente trocar",
+        "O gás está cheio, não é problema a gente trocar amanhã",
+        "O gás está cheio, não é problema mesmo que acabe",
     ],
 )
 def test_a_real_problem_with_the_gas_still_counts(said):
@@ -541,15 +599,38 @@ def has_oven(said: str, asked: str = OVEN_AND_BURNERS):
     return answer if isinstance(answer, Refusal) else None
 
 
-@pytest.mark.parametrize("said", ["Tenho 4", "Só uso 2", "Tenho só um", "Tenho só uma", "4", "Quatro", "Tenho duas funcionando"])
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Tenho 4", "Só uso 2", "Tenho só uma", "4", "Quatro", "Tenho duas funcionando", "4, isso mesmo", "Tenho uma que acende",
+        "Tenho uma boa", "4, tenho certeza", "Uso 4, posso usar todas", "Só 2, dá certo",
+    ],
+)  # fmt: skip
 def test_a_number_answers_the_burners_and_not_the_oven(said):
     assert has_oven(said)
 
 
-@pytest.mark.parametrize("said", ["Sim", "Tenho sim", "Sim, tenho 4", "Tenho um bom", "Tenho, 4"])
+@pytest.mark.parametrize(
+    "said", ["Sim", "Tenho sim", "Sim, tenho 4", "Tenho um bom", "Tenho, 4", "Funciona bem, uso 4", "Tenho um, uso 4"]
+)
 def test_a_yes_beside_the_number_still_answers_the_oven(said):
     assert has_oven(said) is None
 
 
+@pytest.mark.parametrize(
+    "said", ["Tenho um, funciona bem", "Tenho um só, funciona bem", "Tenho só um", "Tenho um velho mas funciona"]
+)
+def test_one_in_the_masculine_is_the_oven_and_never_a_burner(said):
+    assert has_oven(said) is None
+    burners = confirms(heard(said, OVEN_AND_BURNERS), catalog.subject("bocas", "bocas do fogão"), "yes", 1)
+    assert isinstance(burners, Refusal)
+
+
 def test_a_number_still_answers_the_oven_when_no_count_was_asked():
     assert has_oven("Tenho um", "Você tem forno que funcione bem?") is None
+
+
+def test_how_many_portions_is_not_a_question_about_the_burners():
+    asked = "Você faz algum prato no fogão?\n\nQuantas porções rende? E tem forno que funcione?"
+    assert has_oven("Tenho, 4", asked) is None
+    assert has_oven("Rende 4. O forno funciona bem", asked) is None

@@ -221,7 +221,7 @@
 
 # ------------------------------------------------------------------ "não quero" ao lado de um sim: a ressalva é dela
 - {id: a-nao-quero-perder, kind: accept, subject: Escondidinho de frango, expect: keep,
-   asked: "Dá pra vender o escondidinho por R$ 14,90 ou R$ 17,90 a porção. Quer colocar no cardápio?",
+   asked: "Dá pra vender o escondidinho por R$ 14,90 ou R$ 17,90 a porção. Quer colocar no cardápio, e por qual desses preços?",
    said: "A 14,90 não quero perder dinheiro"}
 - {id: a-nao-quero-de-graca, kind: accept, subject: Escondidinho de frango, expect: keep,
    asked: "O escondidinho sai por R$ 4,50 a porção. Quer colocar no cardápio?",
