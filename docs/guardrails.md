@@ -17,7 +17,7 @@ reforça.
 | Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. A lista de compras só existe depois do aceite | `consultant.blockers` | `test_gate.py` |
 | Comprar o que ela já tem com outro nome | A receita diz "frango" e a despensa tem "Peito de frango": o prato não é aceito até ela dizer se usa o dela ou prefere comprar | `pantry.kinds`, `consultant._kinds_at_home` | `test_gate.py` |
 | Um sim que espera alguma coisa | "quero, se o Zé deixar" e "quero, depois que consertar o forno" não são aceite | `proof._CONDITION` | `test_proof.py` |
-| O modelo levantar uma recusa que devia ficar | A segunda leitura só é chamada em três recusas cautelosas, e só um "sim" levanta. Erro ou dúvida mantém a recusa | `verifier.py`, `consultant._second_reading` | `test_verifier.py` (42 casos), calibração de 69 frases |
+| O modelo levantar uma recusa que devia ficar | A segunda leitura só é chamada em três recusas cautelosas, e só um "sim" levanta. Erro ou dúvida mantém a recusa | `verifier.py`, `consultant._second_reading` | `test_verifier.py` (47 casos), calibração de 82 frases |
 | O modelo dizer "sim" por ela | A confirmação leva um trecho literal de uma mensagem dela | `evidence.find` | `test_evidence.py` |
 | O trecho existir, mas dizer o contrário | A frase inteira é lida: negação, dúvida, outro assunto, número, correção posterior | `proof.py` | `test_proof.py` (687 casos) |
 | Um "sim" curto valer para tudo | Só responde à última pergunta, e a no máximo dois fatos | `consultant._limit_short_answers` | `test_proof.py` |
@@ -160,7 +160,7 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 ## Limites conhecidos
 
 - **A trava tem uma parte que não é determinística.** A segunda leitura é um modelo. Ela só pode levantar três recusas e aceitar um sim aos gastos da
-  cozinha que veio com mais texto. Foi medida em 82 frases e 130 respostas. Nas duas últimas medidas não aceitou nada que devia ficar, mas já errou antes: uma revisão achou
+  cozinha que veio com mais texto. Foi medida em 82 frases e 134 respostas. Nas duas últimas medidas não aceitou nada que devia ficar, mas já errou antes: uma revisão achou
   respostas a "sai do orçamento a compra" que ela entendia ao contrário, e as frases da pergunta mudaram por isso. Pode errar de novo em outra frase.
 
 - **Todas as travas em código dependem de o plugin carregar.** Se ele demorar demais, o Hermes abre a conversa sem ele e só avisa no próprio

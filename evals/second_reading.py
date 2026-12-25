@@ -155,7 +155,8 @@ def render(by_model: dict[str, list[dict]]) -> str:
     lines += ["", "O que as regras fazem com as mesmas frases, antes de qualquer leitor: "]
     lines += [", ".join(f"{label}: {routes[key]}" for key, label in ROUTES.items()) + ".", ""]
     for model, rows in by_model.items():
-        wrong = [r for r in rows if not r["right"]]
+        failed = summary(rows)["failed"]
+        wrong = [r for r in rows if not r["right"] or r in failed]
         lines += [f"## {model}", ""]
         if not wrong:
             lines += ["Nenhum erro.", ""]

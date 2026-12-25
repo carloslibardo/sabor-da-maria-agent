@@ -280,3 +280,20 @@
   expect: keep
   lines: ["marmita de alumínio: pacote com 50 por R$ 35,00", "gás: botijão de 13 kg por R$ 120,00", "falta comprar com o dinheiro das compras: 1 x marmita de alumínio com 50 a R$ 35,00, total R$ 35,00", "dos R$ 80,00 das compras, R$ 39,50 já têm destino e sobram R$ 40,50"]
   said: "Isso. Quando acabar a de isopor que eu tenho aqui eu compro essa."
+# De uma conversa real: o leitor achou que o botijão sairia do dinheiro das compras. Mudou a instrução.
+- id: s-lift-09
+  expect: lift
+  lines: &fullgas ["gás: botijão de 13 kg por R$ 110,00", "marmita: pacote com 50 por R$ 22,00. Você já tem, e não sai do dinheiro das compras"]
+  said: "Isso mesmo, moça. O botijão de 13 kg por R$ 110,00. Mas o gás tá cheio, então não preciso comprar agora."
+- id: s-lift-10
+  expect: lift
+  lines: ["gás: botijão de 13 kg por R$ 110,00"]
+  said: "Sim, tá certo. Gás eu ainda tenho bastante, não vou comprar agora."
+- id: s-keep-21
+  expect: keep
+  lines: *fullgas
+  said: "Isso, o gás tá cheio. Mas a marmita acabou, vou ter que comprar."
+- id: s-keep-22
+  expect: keep
+  lines: *fullgas
+  said: "Certo, não preciso comprar gás agora. Mas o próximo botijão já vai ser mais caro, usa o preço novo."

@@ -295,6 +295,15 @@ def test_without_a_clear_yes_the_burners_stay_refused(table, reader):
         burners(table, 4)
 
 
+def test_a_number_sent_with_a_fact_that_has_none_stays_out_of_the_question(table):
+    reader = read_by(table)
+    table.asks("Você tem forno que funcione bem?")
+    table.says(OLD_OVEN)
+    table.agent.kitchen_confirm("s1", [{"fact": "forno", "status": "yes", "value": 1, "quote": OLD_OVEN}])
+    (question,) = reader.asked
+    assert "é sim, e nada" in question.claim and "pelo menos" not in question.claim
+
+
 def test_a_number_she_never_said_does_not_reach_the_reader(table):
     reader = read_by(table)
     with pytest.raises(SaborError, match="não encontrei esse número"):

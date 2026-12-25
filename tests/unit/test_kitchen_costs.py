@@ -1120,3 +1120,41 @@ def test_packaging_that_moves_the_shopping_money_still_shows_it(accepted, status
     accepted.says("o pacote com 50 marmitas custa 35 reais")
     question = accepted.agent.kitchen_costs("s1", prices=[pack(35, 50, status)])["pergunte_assim"]
     assert "dos R$ 80,00 das compras, R$ 39,50 já têm destino" in question
+
+
+NO_NUMBER = "um número antes da pergunta"
+
+
+def test_the_first_question_already_says_that_no_number_may_come_before_it(accepted):
+    accepted.says(HER_WORDS)
+    first = accepted.agent.kitchen_costs("s1", prices=ALL)
+    assert "sem escrever número antes" in first["depois"]
+    assert "motivo" not in first  # nothing went wrong yet
+
+
+def test_a_number_before_the_question_is_refused_with_the_reason(accepted):
+    """In a real conversation the agent wrote "o frango rende 6 porções" before it. Her two yeses did not count, and nobody told the agent why."""
+    accepted.says(HER_WORDS)
+    question = accepted.agent.kitchen_costs("s1", prices=ALL)["pergunte_assim"]
+    accepted.asks(f"O frango rende 6 porções, então as marmitas dão e sobram.\n\n{question}")
+    accepted.says("Está certo sim, moça.")
+    again = accepted.agent.kitchen_costs("s1", prices=ALL, confirmed=True)
+    assert again["guardado"] is False and again["pergunte_assim"] == question
+    assert NO_NUMBER in again["motivo"]
+    accepted.asks(f"Desculpe, pergunto só mais uma vez.\n\n{question}")
+    accepted.says("Está certo sim, moça.")
+    assert accepted.agent.kitchen_costs("s1", prices=ALL, confirmed=True)["guardado"]
+
+
+@pytest.mark.parametrize("asked", ["Posso guardar?", "Vou anotar 2 coisas. Posso?"])
+def test_a_question_that_was_not_sent_gets_another_reason(accepted, asked):
+    accepted.says(HER_WORDS)
+    accepted.asks(asked)
+    accepted.says("sim")
+    again = accepted.agent.kitchen_costs("s1", prices=ALL, confirmed=True)
+    assert again["guardado"] is False
+    assert NO_NUMBER not in again["motivo"] and "não foi a sua última mensagem" in again["motivo"]
+
+
+def test_the_reader_knows_that_gas_never_leaves_the_shopping_money():
+    assert "O gás e a luz nunca saem do dinheiro das compras" in verifier.COSTS_INSTRUCTIONS

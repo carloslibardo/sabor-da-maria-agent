@@ -411,6 +411,8 @@ frase fala de comprar.
 **Escolha.** Duas recusas da prova passaram a ser "cautelosas": a regra achou o sim dela e tropeçou em outra coisa da frase. Nesses dois
 casos, e só neles, o plugin faz uma chamada pequena ao modelo da conversa, com saída estruturada, e só um "sim" levanta a recusa.
 
+*Em 25 de dezembro entrou uma terceira recusa cautelosa, a das bocas do fogão: veja a decisão 28.*
+
 | Recusa cautelosa | Exemplo que as regras recusavam |
 |---|---|
 | "ela disse mais do que um sim" no aceite do prato | "sim, fechado, a freguesia do bairro vai adorar"; "quero sim, faço antes da escola" |
@@ -421,7 +423,7 @@ fecham a lista: toda palavra nova que ela usa ao lado do sim é uma recusa nova.
 
 **O limite que não se negocia.** O modelo nunca inventa um sim. Negação, dúvida, pergunta dela, outro prato, problema contado, condição,
 resposta a outra pergunta e "ela disse o contrário depois" continuam recusa das regras, e o leitor nem é chamado. Um teste conta quantas
-recusas cautelosas existem em `proof.py`, para que uma terceira não entre sem decisão. A compra por peso, da [decisão 7](#7-custo-pelo-uso-orçamento-pela-embalagem), usa o mesmo leitor só para
+recusas cautelosas existem em `proof.py`, para que outra não entre sem decisão. A compra por peso, da [decisão 7](#7-custo-pelo-uso-orçamento-pela-embalagem), usa o mesmo leitor só para
 segurar.
 
 **O sim que veio antes do preço.** Em 23 de dezembro a bateria final mostrou um buraco: ela aceita o prato quando ainda falta um preço, o aceite não
@@ -709,6 +711,10 @@ mandava abrir a conta inteira de uma vez.
 - **O avaliador fica igual.** A revisão apontou um texto do avaliador que descreve a mensagem antiga, com a conta aberta. Mudar o avaliador agora impediria comparar esta
   bateria com as anteriores, então ele não mudou.
 - **Menos idas à internet.** A instrução pede para abrir duas ou três páginas de receita na mesma chamada, e não uma por vez.
+
+- **A recusa do sim aos gastos diz o motivo.** Na repetição do h6, a cliente confirmou a marmita duas vezes e o agente perguntou de novo. Ele tinha escrito um número antes
+  da pergunta ("rende 6 porções"), e aí o sim não vale, porque pode ser para esse número. A regra continua. O que faltava era a ferramenta avisar antes e, na recusa,
+  dizer a causa: sem ela, o agente inventava uma. Na mesma conversa o leitor achou que o botijão sairia do dinheiro das compras. O gás nunca sai, e a instrução agora diz isso.
 
 **Limite.** A busca de receita continua sendo a parte lenta: o agente lê páginas de verdade, e isso leva tempo. O tamanho da mensagem depende do modelo seguir a
 instrução; nenhum código corta o texto.

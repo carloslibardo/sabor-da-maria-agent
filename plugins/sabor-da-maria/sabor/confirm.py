@@ -50,9 +50,19 @@ def question(lines: list[str]) -> str:
 
 def was_asked(asked: str, wanted: str) -> bool:
     """She read this whole question, last in the message and alone. Bold, bullets, numbered lines, line breaks and a kind word before it do not matter."""
+    return _sent(asked, wanted) and not number_before(asked, wanted)
+
+
+def _sent(asked: str, wanted: str) -> bool:
     asked = _NUMBERED.sub("", asked)
-    before, found, after = norm(asked).rpartition(norm(wanted))
-    return bool(found) and not after.strip() and asked.count("?") == 1 and not re.search(r"\d", before)
+    _, found, after = norm(asked).rpartition(norm(wanted))
+    return bool(found) and not after.strip() and asked.count("?") == 1
+
+
+def number_before(asked: str, wanted: str) -> bool:
+    """The question was sent whole, but after a number that is not in it, so her yes may be to that number."""
+    before = norm(_NUMBERED.sub("", asked)).rpartition(norm(wanted))[0]
+    return _sent(asked, wanted) and bool(re.search(r"\d", before))
 
 
 def is_question(asked: str) -> bool:

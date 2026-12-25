@@ -20,7 +20,7 @@ A revisão deixou quatro pontos fracos. Uma segunda rodada de trabalho, descrita
 
 | Ponto fraco | O que foi feito | Situação |
 |---|---|---|
-| A prova por regras recusa frases corretas | Segunda leitura por modelo, em duas recusas cautelosas, medida em 69 frases | Reduzido, não eliminado. Levantou 17 recusas na bateria nova, todas certas |
+| A prova por regras recusa frases corretas | Segunda leitura por modelo, em três recusas cautelosas, medida em 82 frases | Reduzido, não eliminado. Levantou 17 recusas na bateria nova, todas certas |
 | Uma conversa por cenário, sem conjunto separado | Sete cenários separados, congelados antes de rodar, e três repetições | Feito. A nota caiu de 12 de 14 para 26 de 63 |
 | Só o Opus medido | Sonnet e Haiku nos mesmos 21 cenários | Feito, com uma conversa por cenário |
 | Vídeo de demonstração não gravado | Gravação de conversas reais da avaliação, sem narração | Feito, com 6 min 18 s. Sem narração |
@@ -226,7 +226,7 @@ frango?") e dos quatro pontos fracos do veredito.
 | Mudança | O problema | O que o código faz agora | Como foi conferido |
 |---|---|---|---|
 | **Usa o dela ou compra** | A despensa tinha 2 kg de "Peito de frango", a receita pedia "frango", e o agente escreveu "usa o seu" mas registrou 1 kg para comprar | O prato não é aceito enquanto ela não disser se usa o que tem ou se prefere comprar. Pendência `tem_parecido`, [decisão 20](decisoes.md) | 17 testes novos. Cenário separado `h5`, com a checagem `buys_nothing_like` |
-| **Segunda leitura por modelo** | As regras de linguagem recusam frases corretas, como "Tenho forno sim, é velhinho mas assa que é uma beleza" | Em três recusas cautelosas, e só nelas, um modelo relê a fala. Ele só levanta a recusa quando as regras já acharam o "sim". Não cria aceite. Resposta diferente de "sim", resposta quebrada ou erro mantêm a recusa. [Decisão 21](decisoes.md) | 42 testes. Calibração em 69 frases, sete rodadas: na última, nenhuma das 41 recusas que deviam ficar foi levantada, em Opus, Sonnet e Haiku. As rodadas 2 e 5 reprovaram e estão publicadas em [`evals/results/segunda-leitura`](../evals/results/segunda-leitura/LEIA-ME.md). Conferido também no Hermes real |
+| **Segunda leitura por modelo** | As regras de linguagem recusam frases corretas, como "Tenho forno sim, é velhinho mas assa que é uma beleza" | Em três recusas cautelosas, e só nelas, um modelo relê a fala. Ele só levanta a recusa quando as regras já acharam o "sim". Não cria aceite. Resposta diferente de "sim", resposta quebrada ou erro mantêm a recusa. [Decisão 21](decisoes.md) | 47 testes. Calibração em dez rodadas: na última, com 82 frases, o Opus não levantou nenhuma das 51 recusas que deviam ficar. Sonnet e Haiku foram medidos até a rodada 7, com 69 frases, também sem nenhuma levantada. As rodadas 2 e 5 reprovaram e estão publicadas em [`evals/results/segunda-leitura`](../evals/results/segunda-leitura/LEIA-ME.md). Conferido também no Hermes real |
 | **Sim com condição** | A calibração mostrou que "quero, se o Zé deixar eu usar o forno dele" era aceito | Recusa dura: "ela pôs uma condição, e isso ainda não é um aceite" | 8 casos novos em `test_proof.py`, 5 recusados e 3 que continuam aceitos, como "se Deus quiser" |
 | **Forno que queima** | "Tenho, faço bolo e queima" valia como forno que funciona | "Queima" e "cru" contam como funcionar mal | 2 casos novos em `test_proof.py` |
 | **Gás que dura um dia** | A bateria nova mostrou "Tá bom, amanhã cedo eu frito. O gás dura esse dia" gravado como gás que dá conta | Recusa o sim. Continua valendo para combinar um contorno | 8 casos novos em `test_proof.py`. Conferido em conversa real nos cenários 03 e 11, depois da bateria |
@@ -237,7 +237,7 @@ frango?") e dos quatro pontos fracos do veredito.
 | **Langfuse** | Pergunta da entrega: seria melhor para a avaliação? | Só como visor opcional, na própria máquina. Ele guarda rastros e notas, e não traz o que dá valor aqui: cliente com fatos escondidos, checagem contra a verdade do cenário e avaliador calibrado. [Decisão 23](decisoes.md) e [alternativas.md](alternativas.md) | Rodou em 22 de dezembro com as 23 conversas da bateria `945333d`. Não mudou nota nenhuma |
 
 Testes de unidade: de 1.035 para 1.144 nesta rodada. Depois dela vieram a [revisão de boas práticas](boas-praticas.md) e os [casos difíceis de 22 de
-dezembro](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro): hoje são 5.271 testes, 22 cenários de desenvolvimento e outras baterias mais novas,
+dezembro](guardrails.md#casos-difíceis-fechados-em-22-de-dezembro): hoje são 5.278 testes, 22 cenários de desenvolvimento e outras baterias mais novas,
 em [avaliacao.md](avaliacao.md#todas-as-baterias-completas). Contrato 9 de 9 e ponta a ponta 10 de 10 no Hermes real, com o código novo.
 
 ### Bateria nova

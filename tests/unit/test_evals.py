@@ -997,6 +997,14 @@ def test_one_lifted_refusal_fails_the_measure_of_the_second_reading():
     assert "| 1 de 51 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
 
 
+def test_a_reader_that_did_not_answer_shows_in_the_report_with_the_reason():
+    kept = [c for c in SECOND_READING if c["expect"] == "keep"][:1]
+    rows = second_reading.measure(_FixedReader(set(), broken=True), kept, parallel=1)
+    text = second_reading.render({"m": rows})
+    assert not second_reading.passed(rows), "the refusal stays, and the measure still did not happen"
+    assert "leitor falhou: no answer" in text and "Nenhum erro" not in text
+
+
 BY_WEIGHT = second_reading.load(second_reading.BY_WEIGHT) + second_reading.load(second_reading.UNSEEN)
 
 

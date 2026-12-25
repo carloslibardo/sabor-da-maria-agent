@@ -503,8 +503,9 @@ class Consultant:
                 raise SaborError(f"falta o número em “{fact['fact']}”", "envie value: número de bocas, ou minutos por sessão")
             value = whole(value, fact["fact"])
         subject = catalog.subject(key, label)
+        number = value if subject.has_number else None
         short = self._accept_proof(
-            proof.confirms(heard, subject, status, value), lambda r: verifier.confirmation(heard, subject, r.problem, value)
+            proof.confirms(heard, subject, status, value), lambda r: verifier.confirmation(heard, subject, r.problem, number)
         )
         before = state["kitchen"].get(key)
         changed = before and (before["status"], before.get("value")) != (status, value)
@@ -1195,9 +1196,10 @@ class Consultant:
             return {
                 "ok": True,
                 "guardado": False,
+                **({"motivo": _not_asked(asked, question)} if confirmed else {}),
                 "pergunte_assim": question,
-                "depois": "mande esta pergunta sem mudar nada e sem escrever nada depois dela. Com o sim dela, repita esta chamada com "
-                "confirmed true",
+                "depois": "mande esta pergunta sem mudar nada, sem escrever número antes dela e sem escrever nada depois dela. Com o sim dela, "
+                "repita esta chamada com confirmed true",
             }
         if not (confirm.only_yes(message) or self._reader_hears_yes(yes, message, question)):
             raise SaborError(
@@ -1587,6 +1589,13 @@ class Consultant:
 
 
 # ------------------------------------------------------------------- functions
+
+
+def _not_asked(asked: str, question: str) -> str:
+    """Why her yes did not count. Without the reason, the agent made one up and repeated the same mistake."""
+    if confirm.number_before(asked, question):
+        return "você escreveu um número antes da pergunta, e a resposta dela pode ser para ele. Não ponha a culpa no que ela disse: peça desculpa, sem número"
+    return "esta pergunta, inteira e sozinha, não foi a sua última mensagem, então o sim dela não vale para ela"
 
 
 def _had(run: dict, item: str, quantity: Decimal) -> None:
