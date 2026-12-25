@@ -440,3 +440,49 @@ def test_the_energy_question_says_what_a_kwh_is():
     assert "o consumo do mês, um número que vem escrito na conta" in overheads._ASK[overheads.ENERGY]
     skill = " ".join((ROOT / "skills/precificacao-delivery/SKILL.md").read_text(encoding="utf-8").split())
     assert "diga que kWh é o consumo do mês, um número que vem escrito na conta" in skill
+
+
+PANCAKE = "Panqueca de carne"
+PANCAKE_PRICE = "Então fica R$ 10,90. Posso colocar a panqueca de carne no cardápio?"
+CLOSED_PRICE = "Posso deixar o preço da porção fechado em R$ 10,90?"
+YES_AND_PACKAGING = (
+    "Pode colocar sim, moça. R$ 10,90 está bom. Então é isso, a panqueca de carne no cardápio. "
+    "Ah, e eu vou ver aqui as embalagens e o gás pra não ficar no prejuízo."
+)
+YES_AND_BILL_LATER = "Pode deixar fechado, moça, R$ 10,90 por porção. Depois eu vejo a conta da embalagem e do gás com você."
+
+
+@pytest.mark.parametrize(
+    "said, asked",
+    [
+        (YES_AND_PACKAGING, PANCAKE_PRICE),
+        (YES_AND_BILL_LATER, CLOSED_PRICE),
+        ("Pode ser R$ 10,90. Depois vejo a luz.", CLOSED_PRICE),
+        ("Vou ver a conta do gás depois. Fechado em R$ 10,90.", CLOSED_PRICE),
+    ],
+)
+def test_packaging_and_gas_left_for_later_do_not_undo_the_price_she_chose(said, asked):
+    """The first two are what she said in a recorded conversation, where the price was refused four times."""
+    assert chose_price(heard(said, asked), Decimal("10.90"), PANCAKE) is None
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "R$ 10,90 está bom. Mas depois eu vejo.",
+        "R$ 10,90 está bom. Depois eu vejo o preço.",
+        "R$ 10,90 está bom. Depois eu vejo isso com você.",
+        "R$ 10,90 está bom. Vou ver o gás e te falo o preço.",
+        "R$ 10,90 está bom. Primeiro vou ver a embalagem.",
+        "R$ 10,90 está bom. Antes vou ver a conta do gás.",
+        "R$ 10,90 está bom. Mas vou ver a embalagem.",
+        "R$ 10,90 está bom. Vou ver a embalagem e o gás e depois decido.",
+        "R$ 10,90 está bom. Vou ver se a embalagem cabe nesse valor.",
+        "R$ 10,90 está bom, vou ver a embalagem.",
+        "R$ 10,90. Depois eu vejo a conta da embalagem.",
+        "Depois eu vejo a conta da embalagem e do gás.",
+        "Pode ser R$ 10,90. Vou pensar. Depois eu vejo a embalagem.",
+    ],
+)
+def test_a_price_still_open_is_not_chosen(said):
+    assert isinstance(chose_price(heard(said, CLOSED_PRICE), Decimal("10.90"), PANCAKE), Refusal)

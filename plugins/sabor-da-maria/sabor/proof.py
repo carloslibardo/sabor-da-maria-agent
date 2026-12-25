@@ -356,6 +356,13 @@ _LATER = re.compile(  # she has not decided yet
 )
 # She hears of a price, not chooses one: somebody else's, an old one, or one she is still weighing.
 _THEIR_PRICE = re.compile(r"\b(cobra|cobram|vendem|vizinh[oa] vende|vendia|vendi|cobrava|ano passado)\b")
+# "Depois eu vejo a conta da embalagem e do gás com você": all the words such a sentence may have. A price, "isso", "antes" or "mas" is not one of them.
+_OTHER_COST = re.compile(r"\b(embalage(m|ns)|marmitas?|gas|luz|energia)\b")
+_LOOKS_LATER = re.compile(r"\b(vou (ver|olhar)|vejo|olho)\b")
+_IN_A_LOOK = set(
+    "a o as os da do das dos de e ah eu ai tambem so depois agora vou ver vejo olhar olho aqui conta contas custo custos com calma voce"
+    " moca minha filha pra para nao ficar no prejuizo embalagem embalagens marmita marmitas gas luz energia".split()
+)
 _WEIGHING = re.compile(
     r"\b(entre|pensar|decido|decidir|deixa eu ver|vou ver|puxad[oa]|primeiro (eu )?(quero )?(entender|ver|saber|pensar))\b"
 )
@@ -780,7 +787,8 @@ def chose_price(heard: Heard, price: Decimal, dish: str = "", others: list[str] 
     said = " ".join(c.words for c in clauses)
     if _about_another(said, heard.asked, dish, others):
         return Refusal("ela falava de outro prato", "pergunte o preço deste prato, dizendo o nome dele")
-    if _LATER.search(said) or _WEIGHING.search(said) or _TWO_PRICES.search(heard.message):
+    about_it = _without_other_costs(clauses)
+    if _LATER.search(about_it) or _WEIGHING.search(about_it) or _TWO_PRICES.search(heard.message):
         return Refusal("ela ainda não escolheu um preço", "mostre a conta e espere ela escolher")
     for first, last in _places(clauses, heard.quote):
         touched, _, _ = _around(clauses, first, last)
@@ -806,6 +814,27 @@ def chose_price(heard: Heard, price: Decimal, dish: str = "", others: list[str] 
     ):
         return None
     return Refusal(f"ela não disse {brl(price)}", "confirme o valor com ela antes de guardar")
+
+
+def _without_other_costs(clauses: list[_Clause]) -> str:
+    """Her words without a whole sentence about looking at packaging or gas later, when another sentence agrees to a price."""
+    sentences: dict[int, list[_Clause]] = {}
+    for clause in clauses:
+        sentences.setdefault(clause.sentence, []).append(clause)
+
+    def another_cost(sentence: list[_Clause]) -> bool:
+        words = " ".join(c.words for c in sentence)
+        looks = _OTHER_COST.search(words) and _LOOKS_LATER.search(words) and not sentence[0].question
+        return bool(looks) and set(words.split()) <= _IN_A_LOOK
+
+    kept = [s for s in sentences.values() if not another_cost(s)]
+    agreed = any(
+        prices(c.raw) and not c.question and (_GO_AHEAD.search(words) or _FIRM.search(words) or _CHOOSES.search(words))
+        for s in kept
+        for words in [" ".join(c.words for c in s)]
+        for c in s
+    )
+    return " ".join(c.words for s in (kept if agreed else sentences.values()) for c in s)
 
 
 def _sets_aside(clause: _Clause, price: Decimal) -> bool:
