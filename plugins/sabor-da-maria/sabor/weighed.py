@@ -739,7 +739,7 @@ class _Item:
         In "do creme de leite, só pacote fechado" and "o creme de leite eu vi, vem em caixinha fechada" it is of the cream.
         """
         has, there = bool(_HAS_IT.search(cream)), bool(_THERE.search(words))
-        if (_BOX.search(cream) and not has) or (_BOX.search(words) and not (has and there)):
+        if (_BOX.search(cream) and not (has or there)) or (_BOX.search(words) and not (has and there)):
             return False
         if any(re.fullmatch(rf"{_TOPIC}{re.escape(name)}(?: que)?(?: nao)?", cream) for _, name in self.whole_names):
             return False

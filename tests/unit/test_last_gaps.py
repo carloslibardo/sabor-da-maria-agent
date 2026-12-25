@@ -1109,6 +1109,10 @@ def test_no_oven_works_is_no_oven():
         "O creme de leite já tá aqui, e só vem em pacote fechado de 400 g",
         "Comprei 1 creme de leite. Na peixaria só vende pacote fechado de 400 g",
         "Tenho 2 caixinhas de creme de leite. Só vendem pacote fechado de 400 g",
+        "O creme de leite é caixinha, mas na peixaria só vende pacote fechado de 400 g",
+        "A caixinha de creme de leite tá R$ 4,50. Na peixaria só vende pacote fechado de 400 g",
+        "O creme de leite é de caixinha. Na peixaria só tem pacote fechado de 400 g",
+        "Vi a caixinha de creme de leite no mercado. Na peixaria só vende pacote fechado de 400 g",
     ],
 )
 def test_the_box_of_cream_she_has_does_not_hide_the_package_of_the_item(said):
@@ -1127,6 +1131,10 @@ def test_the_box_of_cream_she_has_does_not_hide_the_package_of_the_item(said):
         ("Já descontando a taxa, R$ 14,90 ou R$ 17,90. O preço de R$ 17,90 deixa mais folga." + WHICH, "14.90"),
         ("Já com a taxa, R$ 14,90 ou R$ 17,90. O preço mínimo é R$ 10,33." + WHICH, "14.90"),
         ("Para o cliente, a porção custaria R$ 14,90 ou R$ 17,90." + WHICH, "17.90"),
+        ("Já com a taxa, R$ 14,90 ou R$ 17,90. O preço da concorrência é R$ 22,90." + WHICH, "14.90"),
+        ("Contando a taxa, R$ 14,90. Se quiser mais folga, o preço seria R$ 17,90." + WHICH, "14.90"),
+        ("Na estreia, de R$ 20,90 → R$ 17,90." + WHICH, "17.90"),
+        ("O escondidinho sai de R$ 20,90 → R$ 17,90." + WHICH, "17.90"),
     ],
 )
 def test_a_price_with_what_it_is_for_is_saved(asked, price):
@@ -1141,6 +1149,9 @@ def test_a_price_with_what_it_is_for_is_saved(asked, price):
         ("O escondidinho custaria R$ 9,30. O preço seria R$ 14,90." + WHICH, "9.30"),
         ("Contando os ingredientes, R$ 9,30. O preço seria R$ 14,90." + WHICH, "9.30"),
         ("R$ 17,90 dá mais lucro, R$ 6,81 fica com você." + WHICH, "6.81"),
+        ("Descontando a taxa, R$ 13,41. O preço seria R$ 14,90." + WHICH, "13.41"),
+        ("Contando os ingredientes e a taxa, R$ 9,30. O preço seria R$ 14,90." + WHICH, "9.30"),
+        ("- Na estreia, preço de R$ 14,90 → R$ 4,11" + WHICH, "4.11"),
         ("- A partir de R$ 14,90 → R$ 4,11\n- A partir de R$ 17,90 → R$ 6,81\n" + WHICH, "4.11"),
         ("- R$ 14,90 → R$ 4,11 no almoço\n- R$ 17,90 → R$ 6,81 no almoço\n" + WHICH, "4.11"),
     ],

@@ -415,6 +415,7 @@ _IS_PROFIT = re.compile(  # right before an amount: "você lucra R$ 4,11", "lucr
     r"|tir\w+(?: (?:os|as))?|abaixo de)$"
 )
 _A_COST = r"(?:[oa]s? )?(?:ingredientes?|taxa(?: do ifood)?|gas|luz|energia|embalage(?:m|ns)|custos?|compras?)"
+_WITH_A_COST = re.compile(r"\b(?:descontando|ingredientes?|gas|luz|energia|embalage\w+|custos?|compras?)\b")
 _FEE_INSIDE = re.compile(  # "já com a taxa, R$ 14,90". "Com os ingredientes, R$ 9,30" is what she spends
     rf"\b(?:(?:contando|incluindo|considerando|pagando|descontando)(?: ja)? {_A_COST}(?: (?:e )?{_A_COST})*"
     r"|com(?: ja)?(?: os ingredientes e)? a taxa(?: do ifood)?)$"
@@ -430,6 +431,7 @@ _A_PORTION = re.compile(r"\bporc(?:ao|oes)\b")
 _NEW_CLAUSE = re.compile(r"[,;:.]|\be\b|\bmas\b")
 _MORE_OR_LESS_PROFIT = re.compile(r"\b(?:mais|menos|maior|menor) (?:lucro|sobra|ganho)$")
 _WHAT_IT_LEAVES = re.compile(r"\s*(?:deixa|dá|rende|sobra|tem)\b", re.IGNORECASE)  # "… mais lucro, R$ 14,90 deixa menos"
+_LOWERED = re.compile(r"(?<!\bpreco )(?<!\bpartir )\bde$")  # "de R$ 20,90 → R$ 17,90": the old price and the new one
 _ON_WHICH_OCCASION = re.compile(  # "R$ 14,90 se for no almoço"
     r"\s*(?:se\b|quando\b|(?:n[oa]|(?:para|pra) [oa]) (?:almoço|jantar|semana|fim|estreia|promoção|começo|início)\b)",
     re.IGNORECASE,
@@ -1133,7 +1135,7 @@ def _profits(asked: str) -> set[Decimal]:
             pointed = (
                 i == 1 and _POINTS_TO.fullmatch(text[end : amount.start()]) and (len(leads) > 1 or ">" in text or "→" in text)
             )
-            lowered = norm(text[: found[0].start()]) == "de"  # "de R$ 20,90 → R$ 17,90": the old price and the new one
+            lowered = bool(_LOWERED.search(norm(text[: found[0].start()])))
             both = _ON_WHICH_OCCASION.match(text[amount.end() :]) and any(value > price / 2 for price in sold)
             pointed = pointed and not lowered and not both
             marked = marked or bool(pointed) and all(value < price for price in sold)
@@ -1159,7 +1161,8 @@ def _is_her_price(before: str, rest: str, sold: bool, priced: bool = False) -> b
     ``priced`` says that a higher amount is called the price in another place, so this one may be a cost.
     """
     words = norm(before)
-    if not sold and not priced and _FEE_INSIDE.search(words):
+    fee = None if sold else _FEE_INSIDE.search(words)
+    if fee and not (priced and _WITH_A_COST.search(fee[0])):
         return True
     if _MORE_OR_LESS_PROFIT.search(words) and before.rstrip().endswith(",") and _WHAT_IT_LEAVES.match(rest):
         return True
