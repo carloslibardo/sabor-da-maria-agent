@@ -5,10 +5,8 @@ import inspect
 import io
 import json
 import re
-import sqlite3
 import subprocess
 import tomllib
-from contextlib import closing
 from decimal import Decimal
 from pathlib import Path
 
@@ -609,55 +607,57 @@ def test_a_lost_count_is_unknown_and_the_next_turn_is_not_charged_for_the_whole_
     ]  # fmt: skip
 
 
-def test_a_lost_count_is_read_from_the_database_of_hermes(tmp_path, monkeypatch):
-    """The figures of a real conversation: the database keeps the cached tokens out of the input, the printed count does not."""
-    with closing(sqlite3.connect(tmp_path / "state.db")) as database, database:
-        database.execute("CREATE TABLE sessions (id, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens)")
-        database.execute("INSERT INTO sessions VALUES ('s1', 385, 3171, 165561, 35627), ('other', 9, 9, 9, NULL)")
-    totals = [
-        {"input": 55850, "output": 284, "total": 56134, "cache_read": 34838, "cache_write": 20639},
-        NOTHING,
-        {"input": 276554, "output": 3515, "total": 280069, "cache_read": 237299, "cache_write": 38864},
-    ]
-    answers = [Printed({"type": "result", "session_id": "s1", "text": "Oi!", "tokens": t}) for t in totals]
-    monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: answers.pop(0))
-    driver = bare_driver(tmp_path)
-    assert [driver.send("oi", "s1").tokens for _ in totals] == [
-        {"input": 373, "output": 284, "total": 56134, "cache_read": 34838, "cache_write": 20639},
-        {"input": 12, "output": 2887, "total": 148610, "cache_read": 130723, "cache_write": 14988},
-        {"input": 6, "output": 344, "total": 75325, "cache_read": 71738, "cache_write": 3237},
-    ]
+CALLS = """\
+2026-12-24 23:19:06,072 INFO [local-c7] agent.conversation_loop: API call #1: model=claude-opus-5-5 provider=p in=16448 out=132 \
+total=16580 latency=8.4s write=16080 id=claude-native hdr=0.01s
+2026-12-24 23:19:07,000 INFO [local-c7] agent.tools: tool web_search finished in=3 out=4
+2026-12-24 23:19:12,027 INFO [local-c7] agent.conversation_loop: API call #2: model=claude-opus-5-5 provider=p in=20945 out=177 \
+total=21122 latency=5.9s cache=16080/20945 (77%) write=4863 id=claude-native hdr=0.00s
+"""
+LAST_CALL = """\
+2026-12-24 23:19:23,661 INFO [local-c7] agent.conversation_loop: API call #3: model=claude-opus-5-5 provider=p in=21309 out=248 \
+total=21557 latency=6.8s cache=20943/21309 (98%) write=362 id=claude-native hdr=0.00s
+"""
+UNCOUNTED = "2026-12-24 23:19:30 INFO agent.turn_usage: API call #4: model=m provider=p in=? out=? total=? latency=1.0s usage=unavailable\n"
 
 
-TOTALS = {"input": 100, "output": 10, "total": 110}
-LATER = {"input": 160, "output": 25, "total": 185}
-LAST = {"input": 170, "output": 30, "total": 200}
+def writes(profile, monkeypatch, *turns):
+    """Each turn adds lines to the log of Hermes and prints a total."""
+    (profile / "logs").mkdir()
+    pending = list(turns)
+
+    def run(*_, **__):
+        lines, total = pending.pop(0)
+        with (profile / "logs" / "agent.log").open("a") as log:
+            log.write(lines)
+        return Printed({"type": "result", "session_id": "s1", "text": "Oi!", "tokens": total})
+
+    monkeypatch.setattr(driving.subprocess, "run", run)
+    driver = bare_driver(profile)
+    return [driver.send("oi", "s1").tokens for _ in turns]
 
 
-@pytest.mark.parametrize(
-    ("reads", "counted"),
-    [
-        (
-            [TOTALS, TOTALS, LAST, LAST],
-            {"input": 70, "output": 20, "total": 90},
-        ),  # the answer came out before the count was written
-        ([LATER, LAST, LAST], {"input": 70, "output": 20, "total": 90}),  # the call before the last one was written first
-        ([TOTALS] * 50, {}),  # it never came: unknown, and not zero
-    ],
-)
-def test_the_count_in_the_database_is_read_only_after_hermes_writes_it(tmp_path, monkeypatch, reads, counted):
-    (tmp_path / "state.db").touch()
-    clock = iter(range(1000))
-    monkeypatch.setattr(driving.time, "monotonic", lambda: next(clock))
-    monkeypatch.setattr(driving.time, "sleep", lambda _: None)
-    answers = [Printed({"type": "result", "session_id": "s1", "text": "Oi!", "tokens": t}) for t in (TOTALS, NOTHING, LAST)]
-    monkeypatch.setattr(driving.subprocess, "run", lambda *_, **__: answers.pop(0))
-    driver = bare_driver(tmp_path)
-    monkeypatch.setattr(driver, "_stored_tokens", lambda _: reads.pop(0))
-    first, lost, after = (driver.send("oi", "s1").tokens for _ in range(3))
-    assert first == TOTALS and lost == counted
-    left = {kind: LAST[kind] - TOTALS[kind] - counted.get(kind, 0) for kind in LAST}
-    assert after == left  # and no token is charged twice
+@pytest.mark.parametrize("printed", [NOTHING, {"input": 37393, "output": 309}, {"input": 9, "output": 9}])
+def test_each_call_in_the_log_is_counted_whatever_total_hermes_prints(tmp_path, monkeypatch, printed):
+    """Lines of a real conversation. Hermes printed zeros, or the total of the turn before, in 5 of 59 answers."""
+    first, second = writes(tmp_path, monkeypatch, (CALLS, {"input": 37393, "output": 309}), (LAST_CALL, printed))
+    assert first == {"input": 370, "output": 309, "total": 37702, "cache_read": 16080, "cache_write": 20943}
+    assert second == {"input": 4, "output": 248, "total": 21557, "cache_read": 20943, "cache_write": 362}
+
+
+def test_without_a_count_in_the_log_the_printed_total_is_used(tmp_path, monkeypatch):
+    totals = [{"input": 100, "output": 10}, {"input": 100, "output": 10}, {"input": 130, "output": 15}]
+    turns = writes(tmp_path, monkeypatch, *zip(["", UNCOUNTED, CALLS + UNCOUNTED], totals, strict=True))
+    assert turns == [{"input": 100, "output": 10}, {}, {"input": 30, "output": 5}]  # the same total twice is not a free answer
+
+
+def test_the_report_says_when_an_answer_has_no_count():
+    run_ = graded("a", 1, True, True)
+    counted = {"user": "oi", "reply": "Oi!", "tools": [], "tokens": {"input": 5}, "seconds": 1.0, "error": ""}
+    run_["sessions"] = [{"turns": [counted, counted | {"tokens": {}}]}]
+    assert "- Respostas sem contagem de tokens: 1 de 2. O custo acima é o mínimo" in report.render([run_], TITLES, "x", 0.1)
+    run_["sessions"][0]["turns"].pop()
+    assert "sem contagem" not in report.render([run_], TITLES, "x", 0.1)
 
 
 # ---- the two ways of paying -----------------------------------------------------------------------------------------

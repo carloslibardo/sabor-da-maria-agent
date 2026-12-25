@@ -44,6 +44,8 @@ def render(runs: list[dict], scenarios: list[dict], label: str, spent: float) ->
         f"- Esforço por conversa: média de {_comma(len(turns) / max(len(graded), 1))} mensagens dela e "
         f"{_comma(_mean(len(refusals(r)) for r in graded))} recusas de ferramenta",
     ]
+    if uncounted := sum(not any(t["tokens"].values()) for t in turns):
+        lines.append(f"- Respostas sem contagem de tokens: {uncounted} de {len(turns)}. O custo acima é o mínimo, sem elas")
     if full:
         lines.append(_readings([note for r in graded for note in r.get("readings", [])]))
     lines += ["", "| Cenário | Aprovadas | O que falhou |", "|---|---|---|"]

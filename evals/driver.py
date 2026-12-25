@@ -8,12 +8,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
-import sqlite3
 import subprocess
 import time
 import uuid
-from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -27,7 +26,8 @@ CLAUDE_PLAN = ("subscription", "claude-login")  # with a token of `claude setup-
 FIXED_PAGE = Path(__file__).resolve().parent / "fixed_page"
 NO_CONNECTION, CONNECTIONS, WAIT = "Gateway connection failed", 4, 10  # tries, and seconds between them
 SIGNED_OUT = "HTTP 401: Claude Code isn't signed in"
-COUNT_LIMIT, COUNT_PAUSE = 10, 1  # seconds to wait for a token count that Hermes writes after the answer
+# The line Hermes logs for each model call. "in" holds the cached tokens too; "in=?" is a call whose count never came.
+CALL = re.compile(r"API call #\d+: .*? in=(\d+|\?) out=(\d+|\?)(?: .*?cache=(\d+)/)?(?:[^\n]*? write=(\d+))?")
 NOT_LOADED = "no registered web"  # what Hermes answers when the plugin of the page is missing
 
 # US$ per million tokens: input, output, cache read, cache write. From platform.claude.com/docs/en/about-claude/pricing, 2026-12-16.
@@ -209,43 +209,26 @@ class HermesDriver:
             return []
         return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
-    def _settled_tokens(self, session_id: str, before: dict) -> dict:
-        """The stored totals once they grew and stopped growing: Hermes writes each count from a queue, after the answer is out.
+    def _log_size(self) -> int:
+        path = self.profile / "logs" / "agent.log"
+        return path.stat().st_size if path.exists() else 0
 
-        Empty when nothing new arrives in time. The old total is not the count of this turn, so it must not read as a free one.
+    def _logged_tokens(self, start: int) -> dict:
+        """The sum of the model calls that Hermes logged after ``start``. Empty when there is none, or one without a count.
+
+        The total that Hermes prints comes from a second request, after the answer. It may bring zeros or the total of the turn
+        before, and what is missing there never shows up later. The log has one line per call, written as the call ends.
         """
-        limit, last = time.monotonic() + COUNT_LIMIT, None
-        while True:
-            now = self._stored_tokens(session_id)
-            grew = any(now.get(kind, 0) > before.get(kind, 0) for kind in now)
-            if (grew and now == last) or not (self.profile / "state.db").exists() or time.monotonic() >= limit:
-                return now if grew else {}
-            last = now
-            time.sleep(COUNT_PAUSE)
-
-    def _stored_tokens(self, session_id: str) -> dict:
-        """The totals of the session in the database of Hermes, for a turn that came back with only zeros.
-
-        The program asks its gateway for the count after the answer, and prints zeros when that second call fails. If the database
-        has nothing either, the count is unknown and the next turn is counted from the last known total.
-        """
-        path = self.profile / "state.db"
+        path = self.profile / "logs" / "agent.log"
         if not path.exists():
             return {}
-        kinds = ("input", "output", "cache_read", "cache_write")
-        try:
-            with closing(sqlite3.connect(path, timeout=10)) as database:
-                columns = ", ".join(f"{kind}_tokens" for kind in kinds)
-                row = database.execute(f"SELECT {columns} FROM sessions WHERE id = ?", (session_id,)).fetchone()
-        except sqlite3.Error:
+        with path.open("rb") as file:
+            file.seek(start if start <= path.stat().st_size else 0)  # a smaller file is a new one
+            calls = CALL.findall(file.read().decode("utf-8", "replace"))
+        if not calls or any("?" in call for call in calls):
             return {}
-        stored = {kind: count or 0 for kind, count in zip(kinds, row or (), strict=False)}
-        if not any(stored.values()):
-            return {}
-        cached = (
-            stored["cache_read"] + stored["cache_write"]
-        )  # the database keeps them out of the input; the printed count does not
-        return stored | {"input": stored["input"] + cached, "total": sum(stored.values())}
+        read, answered, cached, wrote = (sum(int(call[i] or 0) for call in calls) for i in range(4))
+        return {"input": read, "output": answered, "total": read + answered, "cache_read": cached, "cache_write": wrote}
 
     def send(self, text: str, session_id: str | None = None) -> Turn:
         command = ["hermes", "-p", self.profile.name, "chat", "-q", text, "--format", "stream-json"]
@@ -253,12 +236,13 @@ class HermesDriver:
             command += ["--resume", session_id]
         if self.model:
             command += ["--model", self.model]
-        turn = Turn(user=text, text="", session_id=session_id or "")
+        turn, logged = Turn(user=text, text="", session_id=session_id or ""), self._log_size()
         for attempt in range(1, CONNECTIONS + 1):
             try:
                 run = subprocess.run(command, capture_output=True, text=True, env=self.env, timeout=self.timeout)
             except subprocess.TimeoutExpired:
                 turn.error, turn.seconds = f"no answer in {self.timeout} s", float(self.timeout)
+                turn.tokens = without_cached(self._logged_tokens(logged))
                 return turn
             if attempt == CONNECTIONS or not never_connected(run.stdout):
                 break
@@ -290,8 +274,10 @@ class HermesDriver:
             turn.exit_code = turn.exit_code or run.returncode
         if signed_out(turn):
             raise SignedOut(turn.error)
-        before = self._spent.get(turn.session_id, {})
-        total = turn.tokens if any(turn.tokens.values()) else self._settled_tokens(turn.session_id, before)
-        self._spent[turn.session_id] = total or before
-        turn.tokens = without_cached({k: max(0, v - before.get(k, 0)) for k, v in total.items()})
+        before, printed = self._spent.get(turn.session_id, {}), turn.tokens
+        if any(printed.values()):
+            self._spent[turn.session_id] = printed
+        since = {kind: max(0, count - before.get(kind, 0)) for kind, count in printed.items()}
+        # no new token at all is a count that was lost, never a free answer
+        turn.tokens = without_cached(self._logged_tokens(logged) or (since if any(since.values()) else {}))
         return turn
