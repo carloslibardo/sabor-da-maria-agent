@@ -1551,7 +1551,7 @@ class Consultant:
         One answer is read once: calling again until the reader agrees would turn a doubt into a yes.
         """
         answer = (yes["session"], yes["at"], yes["asked"], message)  # not the call, that may write the same price in another way
-        if not self.reader or self._not_a_yes == answer or not confirm.may_be_yes(message, question):
+        if not self.reader or self._not_a_yes == answer or not confirm.costs_may_be_yes(message, question):
             return False
         verdict = self._second_reading(verifier.costs(yes["asked"], message))
         if not verdict.lifts and not verdict.failed:

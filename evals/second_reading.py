@@ -82,7 +82,7 @@ def _costs(case: dict) -> tuple[verifier.Question, str]:
     asked = confirm.question(case["lines"])
     if confirm.only_yes(case["said"]):
         return verifier.costs(asked, case["said"]), "accepts"
-    return verifier.costs(asked, case["said"]), "reader" if confirm.may_be_yes(case["said"], asked) else "refuses"
+    return verifier.costs(asked, case["said"]), "reader" if confirm.costs_may_be_yes(case["said"], asked) else "refuses"
 
 
 def _by_weight(case: dict) -> tuple[verifier.Question, str]:

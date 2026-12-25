@@ -968,8 +968,13 @@ def test_the_shopping_money_is_not_a_new_number_but_the_reader_still_decides(acc
 
 
 @pytest.mark.parametrize(
-    "words", ["custou R$ 80,00", "foi 80 reais", "vem dos 80 pacotes", "sai dos R$ 80,50", "sai dos R$ 800", "paguei os 80 reais"]
-)
+    "words",
+    [
+        "custou R$ 80,00", "foi 80 reais", "vem dos 80 pacotes", "sai dos R$ 80,50", "sai dos R$ 800", "paguei os 80 reais",
+        "aqui tá nos 80 reais", "fica na casa dos 80 reais", "vem nos 80 reais", "é dos 80 reais, não o outro", "é dos R$ 80,00 que paguei",
+        "sai nos 80 reais", "eu comprei dos 80 reais", "tira 50 dos R$ 80,00",
+    ],
+)  # fmt: skip
 def test_eighty_as_a_price_or_a_quantity_never_gets_to_the_reader(accepted, words):
     reader = read_by(accepted)
     heard_facts(accepted)
@@ -1189,3 +1194,4 @@ def test_a_question_that_was_not_sent_gets_another_reason(accepted, asked):
 
 def test_the_reader_knows_that_gas_never_leaves_the_shopping_money():
     assert "O gás e a luz nunca saem do dinheiro das compras" in verifier.COSTS_INSTRUCTIONS
+    assert "não mexe nos R$ 80,00, que são o dinheiro das compras dela, quando a linha diz o mesmo" in verifier.COSTS_INSTRUCTIONS

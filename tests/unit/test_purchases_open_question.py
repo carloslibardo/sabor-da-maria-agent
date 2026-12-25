@@ -551,3 +551,19 @@ def test_one_answer_with_the_numbers_of_both_items_saves_both(pair):
     both = [{"ingredient": CREAM, "packs": 2, "paid": 9.5}, {"ingredient": "requeijão", "packs": 2, "paid": 22}]
     assert turn(pair, "2 de cada, 9,50 no creme de leite e 22 no requeijão", both) == ""
     assert purchases_of(pair, "requeijão") == [(2, "22")] and purchases_of(pair, "leite") == [(2, "9.50")]
+
+
+@pytest.mark.parametrize(
+    "words", ["sim, comprei dos R$ 80,00", "sim, paguei dos 80 reais", "sim, saiu dos meus 80 reais", "sim, tira dos 80 reais"]
+)
+def test_the_shopping_money_is_a_new_number_for_a_purchase_that_no_reader_hears(table, words):
+    """ "Dos" is a word of the item name, so nothing else in the answer looked unknown, and the total was saved by rule alone."""
+    name = "pão dos anjos"
+    table.kitchen_is_ready()
+    table.escondidinho(ingredients=[{"name": name, "quantity": 200, "unit": "g"}])
+    price(table, name, "4.50", 200, "g")
+    table.accepts()
+    tells(table, f"comprei 3 pacotes de {name}", name, packs=3)
+    assert "com 2 de agora" in reply(table, f"comprei mais 2 pacotes de {name}", name, packs=2)
+    assert reply(table, words, name, packs=5)
+    assert money(table) == "R$ 13,50"

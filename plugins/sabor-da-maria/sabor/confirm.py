@@ -76,9 +76,11 @@ def before_question(asked: str) -> str:
     return parts[0] if len(parts) == 2 else ""
 
 
-# "dos R$ 80,00", "nos meus 80 reais": the shopping money that both know, not a price. "Custou R$ 80,00" and "dos 80 pacotes" are not that.
+# "Não tira nada dos R$ 80,00", "não mexe nos meus 80 reais": the shopping money that both know. "O gás tá nos 80 reais" is a price.
 _SHOPPING_MONEY = re.compile(
-    rf"\b[dn]os\s+(?:(?:meus|seus|teus)\s+)?(?:r\$\s*{BUDGET:.0f}(?:,00)?|{BUDGET:.0f}(?:,00)?\s+reais)(?![,.]?\d)", re.IGNORECASE
+    r"\b(?:(?:tira|desconta|mexe)\w*\s+(?:(?:em\s+)?nada\s+|mais\s+)?[dn]os|(?:sai|sair|saiu)\s+(?:mais\s+)?dos|(?:entra|entrar)\s+nos)"
+    rf"\s+(?:(?:meus|seus|teus)\s+)?(?:r\$\s*{BUDGET:.0f}(?:,00)?|{BUDGET:.0f}(?:,00)?\s+reais)(?![,.]?\d)",
+    re.IGNORECASE,
 )
 
 
@@ -93,7 +95,12 @@ def only_yes(message: str) -> bool:
 
 
 def may_be_yes(message: str, asked: str) -> bool:
-    """There is a yes in it and no number that she did not read in the question, except the shopping money. Only then it is worth asking the reader."""
+    """There is a yes in it and no number that she did not read in the question. Only then it is worth asking the reader."""
     said = norm(plain_speech(message))
     yes = _YES & set(said.split()) or _OPENS_WITH_YES.match(said)
-    return bool(yes) and set(numbers_in(_SHOPPING_MONEY.sub(" ", message))) <= set(numbers_in(asked))
+    return bool(yes) and set(numbers_in(message)) <= set(numbers_in(asked))
+
+
+def costs_may_be_yes(message: str, asked: str) -> bool:
+    """The same, for the kitchen costs, where a word about the shopping money is no new number. Only for a yes that the reader still has to hear."""
+    return may_be_yes(_SHOPPING_MONEY.sub(" ", message), asked)
