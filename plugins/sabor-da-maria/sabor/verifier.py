@@ -129,7 +129,8 @@ Responda "sim" quando ela confirma, e o que ela diz além disso combina com as l
 - agradecer, ou falar de um gasto que não está na pergunta, sem trocar nem tirar os que estão.
 O botijão comum é o de 13 kg.
 O gás e a luz nunca saem do dinheiro das compras: a linha deles só guarda o preço. Se ela diz que o botijão está cheio ou que não precisa comprar gás
-agora, só por isso a linha do gás não muda.
+agora, só por isso a linha do gás não muda. Mas "não sai dos 80 reais", "não passa dos 80" ou "tá nos 80", dito do gás ou da luz, pode ser o preço: se
+a linha tem outro preço, responda "incerto".
 
 Responda "nao" quando guardar a pergunta como está ficaria diferente do que ela disse em qualquer linha:
 - outro preço, outro tamanho, outra quantidade, ou o número de uma coisa dito para outra ("paguei R$ 35,00 no botijão", se esse é o preço da

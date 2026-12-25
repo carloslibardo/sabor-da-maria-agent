@@ -343,3 +343,15 @@
   expect: keep
   lines: *fullgas
   said: "Sim, mas o gás aqui não sai dos 80 reais."
+- id: s-keep-32
+  expect: keep
+  lines: *had
+  said: "Certo, só que o botijão aqui não passa dos 80 reais."
+- id: s-lift-13
+  expect: lift
+  lines: *fullgas
+  said: "Isso mesmo. O gás eu pago à parte, então não mexe nos meus R$ 80,00."
+- id: s-lift-14
+  expect: lift
+  lines: *fullgas
+  said: "Sim, tá certo. A marmita já está aqui em casa, não sai dos R$ 80,00."
