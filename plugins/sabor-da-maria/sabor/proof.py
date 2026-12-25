@@ -134,6 +134,19 @@ _FAIR_PRICE = re.compile(
     r"(?:(?:bom|otimo) (?:(?:o|esse|este) )?(?:preco|valor)|(?:preco|valor) (?:(?:e|ta|esta|ficou|bem|muito) )*(?:justo|bom|otimo)"
     r"|(?:bem |muito )?justo(?: (?:o|esse|este) (?:preco|valor))?)\b(?! (?:seria|cobrar|vender|se|so|ou|mas|por|de|pra|para|menos|mais)\b)"
 )
+# "Não quero trabalhar de graça" and "quero ver se a freguesia gosta" beside a yes are remarks. They must end the clause:
+# "não quero perder dinheiro com esse prato" is about the dish. The reader still has the last word on them.
+_A_LOSS = r"(?:(?:trabalhar|vender) de graca|perder dinheiro|(?:ter|tomar|levar|sair no) prejuizo)"
+_REMARK = re.compile(
+    rf"\bnao quero {_A_LOSS}(?: (?:e )?nem {_A_LOSS})*$"
+    r"|\b(?:quero|vou|vamos) ver se (?:(?:o|a|os|as|meus|minhas) )?(?:freguesia|fregues\w*|clientes?|clientela|povo|pessoal|vizinh\w+)"
+    r" (?:vai |vao )?(?:gost\w+|compr\w+|aprov\w+)$"
+)
+_NOT_JUST_A_REMARK = re.compile(r"\b(antes|primeiro|depois|mas|porem|so|ai|entao nao)\b")
+_WHICH_PRICE = re.compile(r"\b(?:por|a) qual (?:(?:d\w+|\w+) ){0,2}?(?:precos?|valor(?:es)?)\b")
+_BY_ITS_PLACE = re.compile(
+    r"\b[oa] (?:de )?(?:mais barat[oa]|menor|maior|do meio)\b"
+)  # "o mais barato, 14,90", and not "14,90 é barato"
 _BECAUSE = re.compile(r"\b(porque|pois)\b.*")
 _ANOTHER_WISH = re.compile(
     r"\b(outr[oa]s?|cancel\w+|tirar|pensar|explic\w+|esper\w+|car[oa]|decidir|antes|ruim|mas|porem|so que)\b|\bver\b.*\bprimeiro\b"
@@ -391,6 +404,10 @@ _PER_SESSION = re.compile(  # "cozinho 2 horas por vez", with nothing cooked in 
     r"(?:e |eu |ai |sempre |normalmente |geralmente )*cozinho (?:por |ate |umas? |uns )*(?:\d+|uma|duas|tres|quatro|cinco)(?: e meia)? ?(?:h|horas?|min|minutos)(?: e meia)?"
     r" (?:por vez|de cada vez|cada vez|de uma vez|seguid[oa]s|por dia)"
 )
+_WHOLE_STOVE = re.compile(  # "as duas bocas eu consigo usar, o fogão tem 4 e todas funcionam": the two asked about are no limit
+    r"(?:sim )?(?:(?:eu )?(?:consigo|posso) usar as \w+ bocas|as \w+ bocas (?:eu )?(?:consigo|posso) usar)(?: sim| juntas| ao mesmo tempo| do fogao)*"
+    r" (?:e )?(?:o |meu |o meu )?fogao tem \w+ bocas (?:e )?todas (?:elas )?(?:funcionam|estao funcionando)(?: bem| direitinho| sim)?"
+)
 _NOT_ALL = re.compile(r"\bnem tod[oa]s\b")
 _ALREADY_THE_REST = re.compile(
     r"\bso (?:tenho |tem |uso )?(?:\d|uma?|duas|tres|quatro|cinco)|\bfuncionando\b"
@@ -575,17 +592,20 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
     cautious: Refusal | None = None
     for first, last in _places(clauses, heard.quote):
         touched, sentence, _ = _around(clauses, first, last)
+        remarked = _without_remarks(sentence)
+        aside = remarked != sentence
+        touched, sentence = _without_remarks(touched) if aside else touched, remarked
         text = " ".join(c.words for c in touched)
         if _negative(text):
             return Refusal("nessa frase ela disse que não", fix)
-        if about_price and not _TO_TAKE.search(text):
+        priced = _takes_at_a_price(sentence, heard.asked, dish)
+        if about_price and not _TO_TAKE.search(text) and not priced:
             return Refusal(
                 "ela respondeu sobre o preço, e isso não é um aceite", "pergunte se ela quer colocar este prato no cardápio"
             )
         whole = " ".join(c.words for c in sentence)
-        aside = False
         if _FAIR_PRICE.search(whole) and _only_offered_prices(sentence, heard.asked):
-            aside = bool(_FAIR_PRICE.search(text)) or _negative(whole) or not _WISH.search(text)
+            aside = aside or bool(_FAIR_PRICE.search(text)) or _negative(whole) or not _WISH.search(text)
             text, whole = (_FAIR_PRICE.sub(" ", words) for words in (text, whole))
         if _BEFORE_HER_DAY.search(whole) and not _ASKS_A_FAVOUR.search(whole):
             aside = True
@@ -608,12 +628,32 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
         if _about_another(said, heard.asked, dish, others):
             return Refusal("a pergunta era sobre outro prato", "pergunte se ela quer este prato, dizendo o nome dele")
         named = bool(_stems(whole)) and _stems(whole) <= _stems(dish)
-        chosen = _GO_AHEAD.search(whole) or _CHOOSES.search(whole) or named
+        chosen = _GO_AHEAD.search(whole) or _CHOOSES.search(whole) or named or priced
         if not _ACCEPT.search(whole) and not (offered and chosen):
             return Refusal("isso não é um aceite deste prato", fix)
         if aside or not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
             cautious = cautious or Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix, soft=True)
     return cautious
+
+
+def _without_remarks(clauses: list[_Clause]) -> list[_Clause]:
+    """What is left of her words without a remark beside them. The same clauses when a remark is all there is, or when it holds the yes back."""
+    if _NOT_JUST_A_REMARK.search(" ".join(c.words for c in clauses)):
+        return clauses
+    left = [replace(c, words=words) for c in clauses if (words := _REMARK.sub("", c.words).strip())]
+    return left or clauses
+
+
+def _takes_at_a_price(sentence: list[_Clause], asked: str, dish: str) -> bool:
+    """ "14,90" answers "por qual desses preços você quer colocar o prato no cardápio?": one of the prices shown, and nothing else said."""
+    questions = [norm(q) for q in re.findall(r"[^.!?\n]+(?=\?)", asked)]
+    if not questions or not (
+        _WHICH_PRICE.search(questions[-1]) and _TO_TAKE.search(questions[-1]) and "quer" in questions[-1].split()
+    ):
+        return False
+    named = set().union(*(prices(c.raw) for c in sentence))
+    words = _BY_ITS_PLACE.sub(" ", " ".join(c.words for c in sentence)).split()
+    return len(named) == 1 and named <= prices(asked) and not _unknown(words, dish, _WITH_A_YES | {"preco", "valor"})
 
 
 def _only_offered_prices(sentence: list[_Clause], asked: str) -> bool:
@@ -1146,6 +1186,8 @@ def _limit(
             for f in figures(c.raw)
             if f.before[-1:] == ("so",) and _is_bare(f) and f.value < 10
         ]
+    if subject.key == "bocas" and _WHOLE_STOVE.fullmatch(" ".join(c.words for c in sentence)):
+        found = [f for f in found if f.value == max(g.value for g in found)]
     if numbered and not found:
         return Refusal(f"esse número é do que a receita usa, não de {subject.label} que ela tem", again)
     values = [f.value for f in found]
