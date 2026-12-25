@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from sabor import catalog
+from sabor import catalog, recipe
 from sabor.proof import Heard, Refusal, accepts, chose_price, confirms
 
 ROOT = Path(__file__).parents[2]
@@ -175,3 +175,65 @@ def test_the_two_burners_asked_about_do_not_limit_a_stove_with_four(said):
 )
 def test_a_real_limit_on_the_burners_stays(said):
     assert burners(said, 4)
+
+
+# ------------------------------------------------------------ a page that glues amount, unit, name and note
+
+GLUED = [  # the line as the page of a real recipe reached the model, the ingredient, the amount and the line as the model wrote it
+    ("500gcarne moídapatinho ou acém", "carne moída", 500, "g", "500 g carne moída patinho ou acém"),
+    ("1cebolapicada", "cebola", 1, "un", "1 cebola picada"),
+    ("3dentesalhopicados", "alho", 3, "dentes", "3 dentes alho picados"),
+    ("2colheres de sopaazeite ou óleo", "azeite", 2, "colher de sopa", "2 colheres de sopa azeite ou óleo"),
+    ("300gpresuntoem fatias", "presunto", 300, "g", "300 g presunto em fatias"),
+    ("400gmuçarelaem fatias", "muçarela", 400, "g", "400 g muçarela em fatias"),
+    ("680gmolho de tomate2 sachês ou caixinhas de 340 g", "molho de tomate", 680, "g", "680 g molho de tomate"),
+    ("1xícaraágua240 ml", "água", 1, "xícara", "1 xícara água (240 ml)"),
+    ("1,5kgbatatadescascada", "batata", 1.5, "kg", "1,5 kg batata descascada"),
+]
+PAGE = (
+    "Lasanha\nRende 6 porções\nIngredientes\n" + "\n".join(f"- {line[0]}" for line in GLUED) + "\nModo de preparo\nMonte e asse."
+)
+
+
+def difference(page, line, name, quantity, unit):
+    return recipe._difference(line, name, Decimal(str(quantity)), unit, page)
+
+
+@pytest.mark.parametrize(("glued", "name", "quantity", "unit", "spaced"), GLUED)
+def test_a_glued_line_agrees_as_it_is_and_with_its_spaces(glued, name, quantity, unit, spaced):
+    """Seen in the battery of 2026-12-24: both ways were refused, and the same recipe was registered up to six times."""
+    assert difference(PAGE, glued, name, quantity, unit) == ""
+    assert difference(PAGE, spaced, name, quantity, unit) == ""
+
+
+@pytest.mark.parametrize("written", [0, 4], ids=["glued", "spaced"])
+def test_no_glued_line_is_said_to_be_missing(written):
+    ingredients = [{"name": line[1], "source_text": line[written]} for line in GLUED]
+    assert recipe.left_out(PAGE, ingredients) == []
+    assert recipe.left_out(PAGE, ingredients[1:]) == [GLUED[0][0]]  # what is missing is still told
+
+
+@pytest.mark.parametrize(("glued", "name", "quantity", "unit", "spaced"), GLUED)
+def test_a_wrong_amount_on_a_glued_line_is_still_told(glued, name, quantity, unit, spaced):
+    for line in (glued, spaced):
+        assert "a página diz" in difference(PAGE, line, name, quantity * 7, unit)
+
+
+@pytest.mark.parametrize(
+    ("page", "line", "name", "quantity", "unit"),
+    [
+        ("13ovos", "3 ovos", "ovo", 3, "un"),
+        ("1,5kgbatata", "15 kg batata", "batata", 15, "kg"),
+        ("15kgbatata", "1,5 kg batata", "batata", 1.5, "kg"),
+        ("1 1/2xícaraleite", "11/2 xícara leite", "leite", 5.5, "xícara"),
+        ("5garrafaságua", "5 g", "água", 5, "g"),
+        ("500gcarne moída", "500 g carne de porco", "carne", 500, "g"),
+        ("Leia: 500gcarne moída", "500 g carne moída", "carne moída", 500, "g"),
+    ],
+)
+def test_a_line_that_the_glued_page_does_not_have_is_still_refused(page, line, name, quantity, unit):
+    assert difference(page, line, name, quantity, unit) == "não achei esta linha na página"
+
+
+def test_a_package_is_never_read_as_grams():
+    assert "a página diz" in difference("5garrafasleite", "5garrafasleite", "leite", 5, "g")
