@@ -679,3 +679,193 @@ def test_the_package_of_shrimp_still_counts_beside_the_cream(asked, said):
 def test_a_yes_about_the_cream_is_not_about_the_shrimp():
     about_cream = ("Dá para comprar menos de 1 kg de creme de leite?", "Dá sim, eles pesam na hora")
     assert shrimp(SHRIMP_PRICE, about_cream) is not None
+
+
+# ------------------------------------------------------------ the second review of 2026-12-24
+GAINS = "R$ 14,90 lucra R$ 4,11.\nR$ 17,90 lucra R$ 6,81.\n\n"
+
+
+@pytest.mark.parametrize(
+    "asked, said",
+    [
+        (GAINS + "Por quanto você quer vender?\nR$ ____", "Pode ser R$ 14,90"),
+        ("R$ quanto você quer cobrar?\nEu iria de R$ 14,90 ou R$ 17,90.", "R$ 14,90"),
+        ("R$ 14,90 ou R$ 17,90?\nOutro valor? Me diga:\nR$", "14,90"),
+    ],
+)
+def test_a_line_with_the_money_sign_and_no_amount_is_not_a_price(asked, said):
+    assert chose_price(heard(said, asked), Decimal("14.90"), DISH) is None
+    chose_price(heard("A mais barata", asked), Decimal("14.90"), DISH)  # must not raise
+    accepts(heard("A mais barata", asked), DISH)
+
+
+@pytest.mark.parametrize(
+    "asked, price",
+    [
+        ("Que tal R$ 14,90 para você começar?", "14.90"),
+        ("Já com a taxa, R$ 14,90 ou R$ 17,90." + WHICH, "17.90"),
+        ("Já contando a taxa: R$ 14,90, R$ 17,90 ou R$ 20,90." + WHICH, "17.90"),
+        ("Para o cliente, a marmita custaria R$ 14,90 ou R$ 17,90." + WHICH, "17.90"),
+        ("A marmita custa R$ 14,90 ou R$ 17,90 para o cliente." + WHICH, "14.90"),
+        ("Eu sugiro R$ 14,90 para você começar, ou R$ 17,90 se quiser mais folga." + WHICH, "14.90"),
+        ("Com R$ 17,90 você lucra R$ 6,81 e R$ 14,90 deixa R$ 4,11." + WHICH, "14.90"),
+        ("R$ 17,90, R$ 14,90 ou R$ 12,90 no almoço\nR$ 20,90 ou R$ 19,90 no jantar\n" + WHICH, "14.90"),
+        ("| | R$ 14,90 | R$ 17,90 |\n|---|---|---|\n| Lucro | R$ 4,11 | R$ 6,81 |\n\n" + WHICH, "17.90"),
+    ],
+)
+def test_a_price_beside_words_about_her_or_the_fee_is_still_a_price(asked, price):
+    said = f"Pode ser R$ {price.replace('.', ',')}"
+    assert chose_price(heard(said, asked), Decimal(price), DISH) is None
+
+
+@pytest.mark.parametrize(
+    "shown, profits",
+    [
+        ("- R$ 14,90 → R$ 4,11\n- R$ 17,90 → R$ 6,81\n\n", ("4,11", "6,81")),
+        ("- R$ 14,90: R$ 4,11\n- R$ 17,90: R$ 6,81\n\n", ("4,11", "6,81")),
+        ("- R$ 14,90 - R$ 4,11\n- R$ 17,90 - R$ 6,81\n\n", ("4,11", "6,81")),
+        ("Com R$ 14,90, fica R$ 4,11 pra você. Com R$ 17,90, fica R$ 6,81.", ("4,11", "6,81")),
+        ("R$ 14,90 rende R$ 4,11 por porção e R$ 17,90 rende R$ 6,81.", ("4,11", "6,81")),
+        ("Com R$ 14,90 você fica com R$ 4,11 para você, e com R$ 17,90 são R$ 6,81 para você.", ("4,11", "6,81")),
+        ("| | R$ 14,90 | R$ 17,90 |\n|---|---|---|\n| Lucro | R$ 4,11 | R$ 6,81 |\n\n", ("4,11", "6,81")),
+        ("| | Opção 1 | Opção 2 |\n|---|---|---|\n| Preço | R$ 14,90 | R$ 17,90 |\n| Lucro | R$ 4,11 | R$ 6,81 |\n\n", ("4,11", "6,81")),
+        ("| Preço | Lucro |\n|---|---|\n| R$ 14,90 | R$ 4,11 |\n\n", ("4,11",)),
+        ("Com R$ 14,90, tirando os ingredientes e a taxa, R$ 4,11.", ("4,11",)),
+    ],
+)  # fmt: skip
+def test_a_profit_told_with_an_arrow_or_a_sideways_table_is_not_a_price(shown, profits):
+    for profit in profits:
+        for said in (profit, f"Pode ser R$ {profit}"):
+            assert chose_price(heard(said, shown + WHICH), Decimal(profit.replace(",", ".")), DISH), said
+    assert chose_price(heard("14,90", shown + WHICH), Decimal("14.90"), DISH) is None
+
+
+def test_the_cheapest_of_a_sideways_table_is_the_cheapest_price():
+    asked = "| | R$ 14,90 | R$ 17,90 |\n|---|---|---|\n| Lucro | R$ 4,11 | R$ 6,81 |\n\n" + WHICH
+    assert chose_price(heard("A mais barata", asked), Decimal("14.90"), DISH) is None
+    assert chose_price(heard("A mais barata", asked), Decimal("4.11"), DISH)
+
+
+PAN = "Você tem panela de pressão e se sente tranquila usando?\n\nQuantas bocas do fogão você pode usar ao mesmo tempo?"
+FRYER = "Você tem air fryer?\n\nQuantas bocas do fogão você pode usar ao mesmo tempo?"
+
+
+def has_tool(said: str, asked: str, key: str):
+    answer = confirms(heard(said, asked), catalog.subject(key, key), "yes", None)
+    return answer if isinstance(answer, Refusal) else None
+
+
+def uses_burners(said: str, asked: str, count: int):
+    answer = confirms(heard(said, asked), catalog.subject("bocas", "bocas do fogão"), "yes", count)
+    return answer if isinstance(answer, Refusal) else None
+
+
+@pytest.mark.parametrize("asked, key", [(PAN, "panela_de_pressao"), (FRYER, "air_fryer")])
+@pytest.mark.parametrize("said", ["Tenho uma, funciona bem", "Tenho uma sim", "Tenho uma sim, uso sempre", "Tenho uma"])
+def test_one_in_the_feminine_is_the_tool_when_the_tool_is_feminine(asked, key, said):
+    assert has_tool(said, asked, key) is None
+    assert uses_burners(said, asked, 1)
+
+
+def test_the_burners_told_after_the_tool_still_count():
+    assert has_tool("Tenho uma sim, uso 4", PAN, "panela_de_pressao") is None
+    assert uses_burners("Tenho uma sim, uso 4", PAN, 4) is None
+
+
+@pytest.mark.parametrize("said", ["Tenho só uma", "Só tenho uma"])
+def test_only_one_could_be_the_tool_or_the_burner_and_proves_neither(said):
+    assert has_tool(said, PAN, "panela_de_pressao")
+    assert uses_burners(said, PAN, 1)
+
+
+def test_one_that_lights_is_a_burner_and_a_bare_one_answers_the_count():
+    for said in ("Tenho uma que acende", "Uma"):
+        assert has_tool(said, PAN, "panela_de_pressao")
+        assert uses_burners(said, PAN, 1) is None
+    assert uses_burners("Tenho uma", OVEN_AND_BURNERS, 1) is None
+
+
+@pytest.mark.parametrize(
+    "said",
+    ["Tenho e funciona bem, uso 4", "Tenho e funciona, 4", "Tá funcionando, uso 4", "Funciona muito bem, uso 4", "É novo, uso 4"],
+)
+def test_a_yes_in_more_words_before_the_number_answers_the_oven(said):
+    assert has_oven(said) is None
+    assert uses_burners(said, OVEN_AND_BURNERS, 4) is None
+
+
+@pytest.mark.parametrize(
+    ("said", "asked", "most"),
+    [
+        ("Tenho, 4", OVEN_AND_BURNERS, 4),
+        ("Tenho 4 que acendem", OVEN_AND_BURNERS, 4),
+        ("Tenho uma que pega", PAN, 1),
+        ("Tenho 4, uma não acende", OVEN_AND_BURNERS, 3),
+        ("Tenho 4 bocas, uma apagou", OVEN_AND_BURNERS, 3),
+        ("Tenho uma, as outras 3 queimaram", PAN, 1),  # "as outras" says the one is a burner, not the pan
+        ("Tenho 3 que não acendem", OVEN_AND_BURNERS, 0),
+    ],
+)
+def test_the_most_burners_a_short_answer_proves(said, asked, most):
+    assert uses_burners(said, asked, most + 1)
+    if most:
+        assert uses_burners(said, asked, most) is None
+
+
+OFFER = "Quer colocar o bife acebolado no cardápio?"
+
+
+@pytest.mark.parametrize("said", ["Quero esse, deixa a lasanha pra lá", "Aceito. Deixei as dúvidas pra lá"])
+def test_leaving_something_else_does_not_undo_her_yes(said):
+    assert accepts(heard(said, OFFER), DISH) is None
+
+
+@pytest.mark.parametrize("said", ["Pode colocar, moça. A conta do gás deixa pra lá.", "Sim, deixa o medo pra lá"])
+def test_leaving_something_else_is_never_a_hard_no(said):
+    refusal = accepts(heard(said, OFFER), DISH)
+    assert refusal is None or refusal.soft
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Deixa pra lá", "Sim, não, deixa pra lá", "Sim... deixa isso pra lá", "Quero, deixa esse prato pra lá", "Sim, deixa o bife pra lá",
+        "Quero. Deixa essa ideia pra lá", "Sim, mas deixa o cardápio pra lá", "Pode, deixa ele pra lá", "O bife deixa pra lá",
+    ],
+)  # fmt: skip
+def test_leaving_this_dish_is_a_hard_no(said):
+    refusal = accepts(heard(said, OFFER), DISH)
+    assert refusal and not refusal.soft
+
+
+@pytest.mark.parametrize("said", ["Deixa 14,90 pra lá", "14,90 deixa pra lá", "Deixa pra lá 14,90"])
+def test_leaving_the_price_is_a_hard_no_in_any_order(said):
+    refusal = accepts(heard(said, OPEN_YES), DISH)
+    assert refusal and not refusal.soft
+
+
+GAS_ONLY = "O gás dá conta de cozinhar mais esta semana?"
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Dá sim, não é problema o gás acabar", "Dá sim, não é problema pedir outro", "Dá sim, não é problema pra trocar",
+        "Dá sim, não é problema comprar outro", "Dá sim, não é problema chamar o moço do gás",
+    ],
+)  # fmt: skip
+def test_not_a_problem_to_get_more_gas_does_not_say_it_lasts(said):
+    assert isinstance(confirms(heard(said, GAS_ONLY), catalog.subject("gas", "gás"), "yes", None), Refusal)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Dá sim, não é problema",
+        "Dá sim, não é problema nenhum",
+        "Dá sim, não é problema pra mim",
+        "Dá sim, não é problema cozinhar",
+    ],
+)
+def test_not_a_problem_alone_still_says_it_lasts(said):
+    assert not isinstance(confirms(heard(said, GAS_ONLY), catalog.subject("gas", "gás"), "yes", None), Refusal)
