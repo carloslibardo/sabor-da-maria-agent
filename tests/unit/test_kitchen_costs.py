@@ -1213,4 +1213,6 @@ def test_a_question_that_was_not_sent_gets_another_reason(accepted, asked):
 def test_the_reader_knows_that_gas_never_leaves_the_shopping_money():
     assert "O gás e a luz nunca saem do dinheiro das compras" in verifier.COSTS_INSTRUCTIONS
     assert "não mexe nos R$ 80,00, que são o dinheiro das compras dela, quando a linha diz o mesmo" in verifier.COSTS_INSTRUCTIONS
-    assert "dito do gás ou da luz, pode ser o preço" in verifier.COSTS_INSTRUCTIONS
+    assert (
+        'dito do gás ou da luz, pode ser o preço: se\na linha tem outro preço, responda "incerto".' in verifier.COSTS_INSTRUCTIONS
+    )

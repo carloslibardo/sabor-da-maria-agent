@@ -720,7 +720,7 @@ mandava abrir a conta inteira de uma vez.
   As repetições do 18 mostraram mais dois casos. O agente anunciava o preço escolhido logo antes da pergunta: agora a ferramenta pede para dizer só que o
   prato entrou no cardápio. E "não tira nada dos R$ 80,00" era recusado como número novo: agora esse valor, dito como o dinheiro das compras, vai para a segunda
   leitura, que decide. Só vale depois de um verbo que tira desse dinheiro ("tira dos", "sai dos", "mexe nos"). "Custou R$ 80,00" e "tá nos 80 reais" são
-  preço, e a regra recusa antes. "O gás não sai dos 80 reais" dá para ler dos dois jeitos: o leitor aceitou
+  preço, e a regra recusa antes se a pergunta não tem esse valor; se tem, o leitor decide. "O gás não sai dos 80 reais" dá para ler dos dois jeitos: o leitor aceitou
   uma vez, e a instrução agora manda perguntar. Na conta das compras a exceção não existe, porque lá o sim é aceito sem leitor.
 
 **Limite.** A busca de receita continua sendo a parte lenta: o agente lê páginas de verdade, e isso leva tempo. Na bateria do `cb162e8`, as respostas com busca

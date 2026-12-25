@@ -39,4 +39,7 @@ Medida em 23 de dezembro de 2026 com `python -m evals.second_reading --auth clau
 8. **25 de dezembro de 2026, terceira mudança do dia.** Outra revisão pediu mais uma resposta: "Sim, mas o gás aqui não sai dos 80 reais". O leitor aceitou, porque
    leu que o gás não sai do dinheiro das compras, e a medida reprovou: 1 de 91 aceita sem dever. A instrução agora diz que isso, dito do gás ou da luz, pode ser o
    preço, e o agente pergunta de novo. Entraram mais 3 respostas, com o rótulo escrito antes de medir: 1 que muda algo e 2 que confirmam. As 148 respostas deram
-   0 de 92 aceitas sem dever, 56 de 56 confirmações e nenhuma falha do leitor. `report.md` é essa medida.
+   0 de 92 aceitas sem dever, 56 de 56 confirmações e nenhuma falha do leitor, em duas rodadas iguais. `report.md` é a segunda.
+
+Dois casos parecidos ainda não têm resposta rotulada: o gás que "não sai dos R$ 80,00 das compras", que é verdade e pode custar uma pergunta a mais, e um
+pacote de embalagem que "não sai dos 80 reais", que pode ser o preço dele.
