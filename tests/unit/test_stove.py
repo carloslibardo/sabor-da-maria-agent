@@ -281,3 +281,58 @@ def test_a_second_reading_cannot_lift_a_denial(table):
     with pytest.raises(SaborError, match="não disse que acende as 4"):
         burners(table, said, 4, quote="Posso usar as 4 bocas ao mesmo tempo")
     assert reader.asked == 0
+
+
+@pytest.mark.parametrize(
+    "end",
+    ["sem problemas", "sem problema", "sem dúvida", "nunca falhou", "não falham", "sem dificuldade", "não tem problema não"],
+)
+def test_a_reassurance_is_not_a_denial(table, end):
+    assert burners(table, f"As 4 acendem juntas, {end}.", 4, asked=stove.QUESTION) == saved(4)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "As 4 acendem juntas o fogão é quase novo.",
+        "As 4 acendem juntas. Não tenho.",
+        "Tem 4 bocas e todas acendem juntas. Batedeira não.",
+    ],
+)
+def test_a_denial_of_another_matter_is_not_of_the_burners(table, said):
+    assert burners(table, said, 4, asked="Você tem batedeira? " + stove.QUESTION) == saved(4)
+
+
+@pytest.mark.parametrize(
+    "said",
+    ["Só 2, todas juntas não dá.", "Só 2 acendem, não acendem todas juntas.", "Só 2 funcionam. Todas juntas não.", "Só 2 bocas juntas, todas não.",
+     "Me enganei: só 2 acendem, não acendem todas juntas."],
+)  # fmt: skip
+def test_the_smaller_number_replaces_an_older_four(table, said):
+    assert burners(table, "As 4.", 4, asked=stove.QUESTION) == saved(4)
+    assert burners(table, said, 2, asked=stove.QUESTION) == saved(2)
+
+
+@pytest.mark.parametrize(
+    "said", ["Não. Tem erro as 4 juntas.", "Não, dá erro as 4 ao mesmo tempo.", "Não! Dá erro usar as 4 juntas."]
+)
+def test_a_no_does_not_join_the_next_sentence(table, said):
+    with pytest.raises(SaborError):
+        burners(table, said, 4)
+
+
+@pytest.mark.parametrize("said", ["Sem problema.", "Não tem problema.", "...", "", "Juntas."])
+def test_a_message_without_a_number_denies_nothing(said):
+    assert not stove.not_together(said, 4)
+
+
+@pytest.mark.parametrize("after", ["nunca", "nem sempre", "quase nunca", "às vezes", "nunca usei", "é difícil", "impossível"])
+def test_a_short_denial_right_after_it(after):
+    assert stove.not_together(f"As 4 juntas, {after}.", 4)
+
+
+def test_a_stove_that_does_not_work_is_still_a_no(table):
+    table.asks(ASKED)
+    table.says("Nenhuma boca funciona, moça.")
+    told = {"fact": "bocas", "status": "no", "quote": "Nenhuma boca funciona, moça."}
+    assert table.agent.kitchen_confirm("s1", [told])["cozinha"] == ["bocas do fogão: não"]

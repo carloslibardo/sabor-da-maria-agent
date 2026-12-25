@@ -1,7 +1,8 @@
 """How many burners she uses is not how many she can use, and having 4 is not lighting the 4 together.
 
 Asked how many she can use at the same time, she may answer for the dish they were talking about: "tem 4 bocas, e eu uso 2 delas". A limit of 2
-hides the dishes that need 3, so the agent asks for the number once more, about the whole stove. The proof of the number is the same as always.
+hides the dishes that need 3, so the agent asks for the number once more, about the whole stove. The number is proved as any other, with two
+additions about lighting them together: a denial of it is refused, and in a plain answer "ao mesmo tempo" is not taken for the time to cook.
 """
 
 from __future__ import annotations
@@ -29,19 +30,20 @@ _LIMIT = re.compile(
 _TOGETHER = r"(?:ao mesmo tempo|juntas|de uma (?:so )?vez(?: so)?)"
 _AS_WRITTEN = re.compile(r"\s*\b(?:ao mesmo tempo|juntas|de uma (?:s[oó] )?vez(?: s[oó])?)\b", re.IGNORECASE)
 _CLAUSE = re.compile(r"[.!?;,\n]+|\b(?:mas|porem|e)\b")
-_SURE = re.compile(
-    r"\bnao (?:da|tem|ha|vejo|e) (?:nenhum )?(?:problema|erro)(?: nenhum)?\b|\bsem (?:nenhum )?problema(?: nenhum)?\b"
+# A denial of lighting them together, and nothing else: "sem problemas", "nunca falhou" and "batedeira não" are about another matter.
+_NEVER = r"(?:nao|nunca|nem|jamais|quase|rar[ao]|raramente|evit\w+|sem|dificil\w*|complicad\w*|impossivel|pouc\w+|as vezes|de vez em quando)"
+_AROUND = (
+    rf"(?:{_COUNT}|as|todas|elas|bocas?|so|tudo|sempre|eu|ser|usar|uso|usei|usava|acender|acendo|acendi|acendem|funcionam|ligo|ligar|da|para"
+    r"|pra|consigo|posso|mesmo|moca|muito|bem)"
 )
-_DENIES = re.compile(
-    r"\b(?:nao|nunca|nem|jamais|quase|rar[ao]|raramente|evit\w+|sem|dificil\w*|complicad\w*|pouc\w+|as vezes|de vez em quando)\b"
-)
-# "Não uso mais de 2 juntas" and "as outras não acendem juntas" explain the smaller number.
-_THE_REST = re.compile(r"\b(?:mais|outras?|resto)\b")
+_DENIED = re.compile(rf"(?:\b{_AROUND}\b|\s)*\b{_NEVER}\b(?:\b(?:{_AROUND}|{_NEVER})\b|\s)*")
+_ALONE = re.compile(rf"{_NEVER}(?: {_NEVER}| sempre| mesmo| usei| uso| acendi| demais)*")
+_ONLY = re.compile(rf"\b(?:so|somente|apenas|maximo|ate) (?:as |umas )?{_COUNT}\b")
 _BURNERS = re.compile(rf"\b{_COUNT}(?= bocas?\b| delas\b| acend| funciona| peg| {_TOGETHER}|$)")
 # The words of a plain answer. Any other word leaves the whole message to the proof, as it was written.
 _PLAIN = re.compile(
     rf"(?:\b(?:{_COUNT}|as|e|todas|elas|bocas?|do|meu|fogao|sao|tem|tenho|eu|da|para|pra|consigo|posso|uso|usar|acender|acendo|acendem|funcionam|pegam|sim"
-    r"|moca|tudo|bem)\b|\s)*"
+    r"|moca|tudo|bem|sem problemas?|sem duvida)\b|\s)*"
 )
 
 
@@ -65,22 +67,22 @@ def not_together(message: str, value: int) -> bool:
         return True
     if any((number_word(m[1]) or 0) > value for c in clauses for m in _BURNERS.finditer(c)):
         return False  # the number is the smaller one that she gave after it
-    for here, after in zip(clauses, [*clauses[1:], ""], strict=True):
-        if not re.search(rf"\b{_TOGETHER}\b", here):
-            continue
-        said = f"{here} {after}" if len(after.split()) <= 2 else here  # "As 4 juntas, nunca."
-        if _DENIES.search(said) and not _THE_REST.search(said):
+    if any(number_word(m[1]) == value for c in clauses for m in _ONLY.finditer(c)):
+        return False  # "só 2, todas juntas não dá"
+    for here, after in zip(clauses, [*clauses[1:], ""], strict=False):
+        rest, found = re.subn(rf"\b{_TOGETHER}\b", " ", here)
+        if found and (_DENIED.fullmatch(rest) or _ALONE.fullmatch(after)):  # "nunca juntas", or "juntas, nunca"
             return True
     return False
 
 
 def without_together(message: str) -> str:
     """Her words without "ao mesmo tempo", which elsewhere is about the time to cook. Only when all of it is a plain answer with one number."""
-    rest = re.sub(rf"\b{_TOGETHER}\b", " ", _SURE.sub(" ", norm(re.sub(r"\?", " perguntou ", message))))
+    rest = re.sub(rf"\b{_TOGETHER}\b", " ", norm(re.sub(r"\?", " perguntou ", message)))
     counts = {number_word(m[1]) for m in re.finditer(rf"\b{_COUNT}\b", rest)}
     return _AS_WRITTEN.sub("", message) if len(counts) == 1 and _PLAIN.fullmatch(rest) else message
 
 
 def _clauses(text: str) -> list[str]:
     parts = (norm(p) for p in re.split(r"[.!?;,\n]+", text))
-    return [c for p in parts for part in _CLAUSE.split(_SURE.sub(" ", p)) if (c := " ".join(part.split()))]
+    return [c for p in parts for part in _CLAUSE.split(p) if (c := " ".join(part.split()))]
