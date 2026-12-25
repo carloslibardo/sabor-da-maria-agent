@@ -505,10 +505,10 @@ class Consultant:
             value = whole(value, fact["fact"])
         subject = catalog.subject(key, label)
         number = value if subject.has_number else None
-        if key == "bocas" and status == "yes":
-            proved = self._burners(state, heard, subject, value)
-        else:
-            proved = proof.confirms(heard, subject, status, value)
+        proved = proof.confirms(heard, subject, status, value)
+        if key == "bocas" and status == "yes" and self._only_uses(state, heard, value, proved):
+            fix = f"pergunte “{stove.QUESTION}” e guarde o número que ela responder"
+            proved = proof.Refusal("ela disse quantas bocas usa, e não quantas pode usar", fix)
         short = self._accept_proof(proved, lambda r: verifier.confirmation(heard, subject, r.problem, number))
         before = state["kitchen"].get(key)
         changed = before and (before["status"], before.get("value")) != (status, value)
@@ -524,25 +524,18 @@ class Consultant:
         saved["heard"] = {"session": heard.session, "index": heard.index, "message": heard.message}
         return key, {**saved, "sequence": self._menu_she_knew(state, heard), "at": now()}
 
-    def _burners(self, state: dict, heard: proof.Heard, subject: catalog.Subject, value: int) -> proof.Refusal | bool:
-        message = stove.without_together(heard.message)  # a changed message is a short answer, so all of it is the quote
-        plain = heard if message == heard.message else replace(heard, quote=message, message=message)
-        proved = proof.confirms(plain, subject, "yes", value)
-        firm = isinstance(proved, proof.Refusal) and not proved.soft
-        if not firm and stove.not_together(heard.message, value):
-            fix = "pergunte quantas acendem juntas e guarde esse número"
-            proved = proof.Refusal(f"ela não disse que acende as {value} bocas juntas", fix)
+    def _only_uses(self, state: dict, heard: proof.Heard, value: int, proved: proof.Refusal | bool) -> bool:
+        """The number is what she uses, and the question about the whole stove was not asked for it yet."""
         uses = None if heard.later else stove.only_uses(heard.message)
         if uses is None or (not isinstance(proved, proof.Refusal) and value > uses):
-            return proved
-        # Once in this conversation, whatever words the question comes in. After that, the number she gives stands.
+            return False
+        # Once, whatever words the question comes in: a second message like this one stands. Another conversation in between asks again.
         asked, here = state.get("stove_asked") or {}, {"session": heard.session, "index": heard.index}
         if asked.get("session") == heard.session and asked != here:
-            return proved
+            return False
         with self.store.change("stove_asked", here) as saved:
             saved["stove_asked"] = here
-        fix = f"pergunte “{stove.QUESTION}” e guarde o número que ela responder"
-        return proof.Refusal("ela disse quantas bocas usa, e não quantas pode usar", fix)
+        return True
 
     def _require_newer(self, session: str | None, key: str, before: dict, changed: bool, heard: proof.Heard) -> None:
         """Old words neither renew an answer that expired nor undo one that she gave in another conversation."""
