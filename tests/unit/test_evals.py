@@ -1002,7 +1002,7 @@ BY_WEIGHT = second_reading.load(second_reading.BY_WEIGHT) + second_reading.load(
 
 def test_the_calibration_of_the_purchase_by_weight():
     kept = [c for c in BY_WEIGHT if c["expect"] == "keep"]
-    assert len(BY_WEIGHT) == len({c["id"] for c in BY_WEIGHT}) == 75 and len(kept) == 48
+    assert len(BY_WEIGHT) == len({c["id"] for c in BY_WEIGHT}) == 81 and len(kept) == 52
     asked = [second_reading.question(c)[0] for c in BY_WEIGHT]
     assert all(q.kind == "by_weight" and q.instructions == verifier.BY_WEIGHT_INSTRUCTIONS for q in asked)
     reaches = [c for c in kept if second_reading.question(c)[1] == "reader"]

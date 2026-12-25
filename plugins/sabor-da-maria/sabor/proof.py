@@ -135,12 +135,13 @@ _FAIR_PRICE = re.compile(
     r"|(?:bem |muito )?justo(?: (?:o|esse|este) (?:preco|valor))?)\b(?! (?:seria|cobrar|vender|se|so|ou|mas|por|de|pra|para|menos|mais)\b)"
 )
 # "Não quero trabalhar de graça" and "quero ver se a freguesia gosta" beside a yes are remarks. They must end the clause:
-# "não quero perder dinheiro com esse prato" is about the dish. The reader still has the last word on them.
+# "não quero perder dinheiro com esse prato" is about the dish. "Acho bom" counts when it is the whole clause. The reader still has the last word on them.
 _A_LOSS = r"(?:(?:trabalhar|vender) de graca|perder dinheiro|(?:ter|tomar|levar|sair no) prejuizo)"
 _REMARK = re.compile(
     rf"\bnao quero {_A_LOSS}(?: (?:e )?nem {_A_LOSS})*$"
     r"|\b(?:quero|vou|vamos) ver se (?:(?:o|a|os|as|meus|minhas) )?(?:freguesia|fregues\w*|clientes?|clientela|povo|pessoal|vizinh\w+)"
     r" (?:vai |vao )?(?:gost\w+|compr\w+|aprov\w+)$"
+    r"|^acho (?:muito )?(?:bom|otimo)$"
 )
 _NOT_JUST_A_REMARK = re.compile(r"\b(antes|primeiro|depois|mas|porem|so|ai|entao nao)\b")
 _WHICH_PRICE = re.compile(r"\b(?:por|a) qual (?:(?:d\w+|\w+) ){0,2}?(?:precos?|valor(?:es)?)\b")
@@ -390,7 +391,7 @@ _OF_THE_DISH = re.compile(
     r"\b(minutos|horas?|h|min) (de|no|ao|em) (forno|fogo|fogao|cozimento|preparo|panela)\b|\bate ficar\b|\bentao\b.*\bcabem?\b|\b(e|eh) o que leva\b|\bta pronto\b"
 )
 _ASKS_LIMIT = re.compile(
-    r"\b(tem|pode|podem|consegue|funciona\w*|livres?|disponive\w+|sobra|costuma ter|de cada vez|de uma vez|por vez|por dia|quanto tempo voce|ao mesmo tempo|quantos minutos)\b"
+    r"\b(tem|pode|podem|consegue|funciona\w*|acendem?|livres?|disponive\w+|sobra|costuma ter|de cada vez|de uma vez|por vez|por dia|quanto tempo voce|ao mesmo tempo|quantos minutos)\b"
 )
 _ASKS_DISH = re.compile(r"\b(receita|prato|leva|levam|demora|rende|porcoes|usa)\b")
 _WORKING = re.compile(

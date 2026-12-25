@@ -71,6 +71,50 @@ def test_the_skill_asks_for_the_dish_without_pushing_one_price():
     assert '"Quer colocar o <prato> no cardápio a R$ X?" apenas quando foi ela quem disse R$ X' in skill
 
 
+MARMITA = "Marmita de frango ao molho com arroz e feijão"
+WHICH_MARMITA = SCENARIOS + (
+    "A marmita completa entra no cardápio no lugar do frango sozinho. Por qual desses preços você quer colocar?"
+)
+ORDER = "Então coloca a marmita de frango com arroz e feijão por R$ 14,90, moça."
+PRAISE = " Acho bom, fica um preço justo pra mim e pro cliente. Obrigada pela ajuda!"
+
+
+def test_an_order_with_the_dish_and_the_price_takes_both():
+    order = heard(ORDER, WHICH_MARMITA)
+    assert accepts(order, MARMITA) is None
+    assert chose_price(order, Decimal("14.90"), MARMITA) is None
+    assert chose_price(order, Decimal("17.90"), MARMITA)
+
+
+@pytest.mark.parametrize("quote", [ORDER, ORDER + PRAISE])
+def test_i_think_it_is_good_beside_the_order_is_not_a_doubt(quote):
+    """What she really said in a recorded conversation. At most, the second reading looks at it."""
+    order = Heard("s", 1, quote, ORDER + PRAISE, asked=WHICH_MARMITA)
+    refusal = accepts(order, MARMITA)
+    assert refusal is None or refusal.soft
+    assert chose_price(order, Decimal("14.90"), MARMITA) is None
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Acho bom",
+        "Acho bom, moça",
+        "Acho bom, mas vou pensar",
+        "Acho bom esperar",
+        "Acho bom, talvez eu coloque",
+        "Coloca a marmita, acho bom, mas antes quero ver a lista",
+        "Quero, acho",
+        "Acho que coloca a marmita",
+        "Não coloca a marmita, acho bom",
+        "Coloca a marmita? Acho bom, não sei",
+    ],
+)
+def test_i_think_it_is_good_alone_or_with_a_doubt_is_still_no_yes(said):
+    refusal = accepts(heard(said, WHICH_MARMITA), MARMITA)
+    assert refusal and not refusal.soft
+
+
 @pytest.mark.parametrize(
     "asked",
     [
@@ -175,6 +219,32 @@ def test_the_two_burners_asked_about_do_not_limit_a_stove_with_four(said):
 )
 def test_a_real_limit_on_the_burners_stays(said):
     assert burners(said, 4)
+
+
+HOW_MANY = ["Quantas bocas do fogão acendem?", "Quantas bocas acendem?", "E quantas bocas acendem hoje?"]
+
+
+@pytest.mark.parametrize("asked", HOW_MANY)
+@pytest.mark.parametrize(
+    ("said", "value"),
+    [
+        ("Hoje acendem só 2 bocas", 2), ("Só 2", 2), ("Hoje acendem só 2", 2), ("Acendem 3", 3), ("as 4 bocas acendem", 4),
+        ("hoje só acende uma", 1),
+    ],
+)  # fmt: skip
+def test_the_burners_that_light_answer_how_many_light(said, value, asked):
+    assert burners(said, value, asked) is None
+
+
+@pytest.mark.parametrize("asked", HOW_MANY)
+@pytest.mark.parametrize(
+    ("said", "value"),
+    [
+        ("Hoje acendem só 2 bocas", 4), ("não sei, acho que 2", 2), ("a receita usa 3", 3), ("4 e uma num acende", 4), ("tinha 4", 4),
+    ],
+)  # fmt: skip
+def test_another_count_a_doubt_and_a_past_do_not_answer_how_many_light(said, value, asked):
+    assert burners(said, value, asked)
 
 
 # ------------------------------------------------------------ a page that glues amount, unit, name and note
