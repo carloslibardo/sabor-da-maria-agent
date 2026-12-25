@@ -24,4 +24,8 @@ Medida em 23 de dezembro de 2026 com `python -m evals.second_reading --auth clau
    também não aceitaram nada sem dever.
 5. A linha do orçamento mudou depois da tabela: era "do dinheiro das compras, R$ 26,50 de R$ 80,00 já têm destino, e antes eram R$ 4,50", e em uma
    conversa a cliente simulada disse que o "antes eram" confundiu. Agora diz quanto sobra. As 130 respostas foram medidas de novo com a linha nova, uma vez
-   e só com o Opus: 0 de 80 aceitas sem dever, e 50 de 50 confirmações. `report.md` é essa medida.
+   e só com o Opus: 0 de 80 aceitas sem dever, e 50 de 50 confirmações. O `report.md` dessa medida está no histórico do git.
+6. **25 de dezembro de 2026.** Em uma conversa, "o gás tá cheio, então não preciso comprar agora" foi lido como mudança: o leitor achou que o botijão sairia do
+   dinheiro das compras. A instrução agora diz que o gás e a luz nunca saem dele. Entraram 4 respostas novas na primeira lista, 2 que confirmam e 2 que mudam algo.
+   A segunda lista não mudou. As 134 respostas foram medidas uma vez, só com o Opus 5.5: 0 de 82 aceitas sem dever, 52 de 52 confirmações e nenhuma falha do leitor.
+   `report.md` é essa medida.
