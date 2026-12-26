@@ -11,7 +11,8 @@ import re
 from .proof import number_word
 from .text import norm
 
-QUESTION = "No fogão inteiro, quantas bocas acendem ao mesmo tempo?"
+# "De uma vez" and not "ao mesmo tempo": she repeats the words of the question, and the proof takes "tempo" for the time to cook.
+QUESTION = "No fogão inteiro, quantas bocas acendem de uma vez?"
 _COUNT = r"(\d+|uma|duas|tres|quatro|cinco|seis)"
 _HAS = re.compile(rf"\b{_COUNT} bocas\b|\bfogao (?:tem|de|e de) {_COUNT}\b")
 # "Uso as 4 bocas" is all of them.

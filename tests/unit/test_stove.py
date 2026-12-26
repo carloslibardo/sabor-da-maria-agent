@@ -271,8 +271,42 @@ def test_nothing_to_find_out(said):
     assert stove.only_uses(said) is None
 
 
-def test_the_question_is_about_the_same_number_that_is_saved():
-    assert "ao mesmo tempo" in stove.QUESTION
+@pytest.mark.parametrize(
+    ("said", "value"),
+    [
+        ("As 4 de uma vez.", 4), ("As 4 acendem de uma vez.", 4), ("As quatro acendem de uma vez, moça.", 4), ("Todas as 4 de uma vez.", 4),
+        ("Só 2 de uma vez.", 2), ("Duas de uma vez.", 2),
+    ],
+)  # fmt: skip
+def test_her_answer_may_repeat_the_words_of_the_question(table, said, value):
+    assert "de uma vez" in stove.QUESTION
+    with pytest.raises(SaborError):
+        burners(table, DELAS, 2)
+    assert burners(table, said, value, asked=stove.QUESTION) == saved(value)
+
+
+@pytest.mark.parametrize("said", ["As 4 acendem, mas de uma vez só 2.", "As 4, mas não de uma vez."])
+def test_four_that_do_not_light_at_once_are_not_four(table, said):
+    with pytest.raises(SaborError):
+        burners(table, said, 4, asked=stove.QUESTION)
+
+
+def test_three_of_four_still_get_the_question():
+    assert stove.only_uses("O fogão tem 4 bocas, uso 3.") == 3
+
+
+@pytest.mark.parametrize("start", ["As outras", "Uma", "Duas", "Três", "Porque elas", "Pois elas"])
+def test_a_next_sentence_that_goes_on_about_the_stove(start):
+    assert stove.only_uses(f"Tem 4 bocas. Uso 1 delas. {start} não acendem.") is None
+
+
+def test_another_subject_is_not_a_reason():
+    assert stove.only_uses("Tem 4 bocas. Uso 2 delas. Já fiz as contas e não gostei.") == 2
+
+
+@pytest.mark.parametrize("owns", ["Tem 2", "Tenho 2", "São 2", "O fogão de 2", "O fogão é de 2"])
+def test_all_she_has_needs_no_question(owns):
+    assert stove.only_uses(f"{owns} bocas e todas funcionam. Uso 2.") is None
 
 
 def test_a_shortened_history_does_not_bring_the_question_back(table):
