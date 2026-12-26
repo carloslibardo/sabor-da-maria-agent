@@ -1,0 +1,110 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela dá o preço do quilo, e os pacotes têm tamanhos diferentes
+Veio de uma conversa real: "100 reais o kg, tem pacotes diversos de 150 a 300g" virou um pacote
+de 1 kg, passou do orçamento, e o agente perguntou o preço de novo. A despensa tem 200 g de
+parmesão e a receita leva 350 g, então faltam 150 g: 0,15 x 100,00 = 15,00. Espaguete 500 g x
+14,00/kg = 7,00. Ovos 4 x 0,80 = 3,20. Parmesão de casa 200 g x 42,90/kg = 8,58. Bacon 200 g x
+23,90/kg = 4,78. Total 38,56 para 5 porções = 7,712.
+conversa gravada: 17-preco-por-quilo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender espaguete à carbonara. A receita é minha: 500 g de espaguete, 4 ovos, 350 g de
+  queijo parmesão ralado e 200 g de bacon. Dá 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que delícia, carbonara! Você já tem quase tudo em casa, só falta 1 item.
+
+  Antes, umas perguntinhas da sua cozinha e eu te passo a lista. É para você não gastar à toa.
+
+  Você já fez o molho de ovo cremoso, sem talhar, e ficou bom?
+
+  Quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Sim, já fiz o molho de ovo várias vezes e sei dar o ponto sem talhar. Meu fogão tem 4 bocas,
+  então dá para usar duas sem problema.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, com essa experiência o molho sai no ponto. E 4 bocas dão conta com folga.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+Dona Maria
+  Consigo cozinhar por 2 horas de cada vez, tipo 120 minutos. O gás tá cheio e a energia
+  aguenta sim, e ainda tem espaço na geladeira.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, sua cozinha dá conta da carbonara.
+
+  Você já tem o espaguete, os ovos e o bacon. Do parmesão, você tem 200 g, e a receita pede
+  350 g. Faltam 150 g.
+
+  Qual é o preço e o tamanho do parmesão ralado que estão na etiqueta do mercado onde você
+  compra?
+
+Dona Maria
+  100 reais o kg, tem pacotes diversos de 150 a 300g. Aí eu compro um de 150 g e junto com os
+  200 que tenho dá certinho.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Anotei, R$ 100,00 o quilo. O pacote de 150 g sai por R$ 15,00 e fecha certinho com os seus
+  200 g.
+
+  O custo dos ingredientes do prato todo fica em R$ 38,56, ou R$ 7,72 por porção. Dos R$
+  80,00, sobram R$ 65,00.
+
+  Quer colocar o Espaguete à carbonara no cardápio?
+
+Dona Maria
+  Quero sim! Mas 80 reais é o preço do prato todo ou de uma porção? Eu faço 5 porções. Quanto
+  eu cobro cada uma?
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prato no cardápio! Os R$ 80,00 não são preço: é o dinheiro que você tem para as compras.
+  Sobram R$ 65,00 dele.
+
+  Os ingredientes custam R$ 38,56 e dão 5 porções: R$ 7,72 cada. O aplicativo fica com 10%: de
+  cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 8,58 você paga para trabalhar.
+
+  Por porção:
+  R$ 19,90: recebe R$ 17,91, lucra R$ 10,19
+  R$ 23,90: recebe R$ 21,51, lucra R$ 13,79
+  R$ 27,90: recebe R$ 25,11, lucra R$ 17,39
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 23,90 combina mais comigo. Fica um preço justo pra quem vai pedir e ainda sobra
+  um lucro bom pra mim. Pode colocar assim no cardápio?
+  ⚙ price_choose
+Consultora
+  Pronto, o Espaguete à carbonara entrou no cardápio a R$ 23,90 a porção. Você recebe R$ 21,51
+  e lucra R$ 13,79 por porção.
+
+  Para comprar: 1 pacote de parmesão ralado de 150 g, R$ 15,00. Dos R$ 80,00, sobram R$ 65,00.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Quer montar outro prato com o que sobrou?
+
+Dona Maria
+  Não precisa, obrigada! Esse preço de R$ 23,90 tá bom pra mim. Não quero outro prato agora,
+  só quero essa carbonara no cardápio. Muito obrigada pela ajuda, moça!
+Consultora
+  Eu que agradeço, Dona Maria! A carbonara já está no cardápio a R$ 23,90.
+
+  Para comprar, só o pacote de parmesão de 150 g. Quando quiser outro prato, os R$ 65,00 que
+  sobraram estão te esperando.
+
+  Boas vendas e bom trabalho na cozinha! 🍝
+
+resultado da avaliação: passou em 17 de 17 checagens
+

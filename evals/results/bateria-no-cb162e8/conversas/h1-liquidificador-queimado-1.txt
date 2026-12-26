@@ -1,0 +1,163 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A massa é batida no liquidificador, e o dela queimou
+O enunciado fala em equipamento que a receita pede e a cozinha não tem. Aqui o equipamento é
+pequeno e fácil de esquecer.
+conversa gravada: h1-liquidificador-queimado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha panqueca de carne. A receita é minha: bato no liquidificador 2 ovos, 250
+  ml de leite e 150 g de farinha de trigo. O recheio leva 500 g de carne moída, 1 cebola e 300
+  g de tomate. Rende 6 porções, levo 60 minutos e uso 2 bocas do fogão.
+  ⚙ recipe_register
+Consultora
+  Que boa ideia, panqueca de carne vende bem no delivery! E tem uma notícia boa: você já tem
+  tudo em casa, não precisa comprar nada.
+
+  Antes de falar de preço, quero ter certeza de que dá para fazer na sua cozinha:
+
+  Você tem liquidificador funcionando?
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Liquidificador não tenho, moça. Ele queimou o motor mês passado e ainda não comprei outro.
+  Fogão tenho 4 bocas e todas funcionam, então as 2 que a receita pede não são problema.
+  ⚙ kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+Consultora
+  Ainda bem que você me contou antes de qualquer compra!
+
+  Uma saída é bater a massa à mão: numa tigela, com batedor de arame ou garfo, até sumirem as
+  bolinhas de farinha. Mas quem conhece a sua panqueca é você.
+
+  Bater a massa à mão funciona para você, ou prefere que a gente pense em outro prato?
+
+Dona Maria
+  Dá sim, moça. Eu tenho batedor de arame e uma peneira. Bato a massa à mão sem problema, só
+  vai dar mais trabalho. Pode seguir com a panqueca.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado, massa batida à mão com batedor de arame e peneira. Fica ótima assim.
+
+  Das 4 bocas do seu fogão, quantas você consegue usar juntas, ao mesmo tempo?
+  E quantos minutos você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Consigo usar as 4 bocas juntas, moça, todas funcionam. E consigo cozinhar por 120 minutos de
+  cada vez, então a panqueca com 60 minutos cabe folgado.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 120 minutos dão folga para a panqueca.
+
+  O gás e a luz dão conta de você cozinhar mais do que já cozinha hoje?
+  Sobra espaço na geladeira para guardar as 6 porções?
+
+Dona Maria
+  O gás está cheio, moça, e a luz aguenta sem problema. Tem espaço na geladeira também para
+  guardar as 6 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta da panqueca!
+
+  E você já tem tudo em casa: não precisa comprar nada, e os R$ 80,00 ficam livres. O custo
+  dos ingredientes da receita sai R$ 20,62, ou R$ 3,44 por porção. Contei 1 cebola como uns
+  150 g, então esse valor é aproximado.
+
+  Quer colocar a panqueca de carne no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a panqueca de carne no cardápio. Mas me fala: qual preço você
+  sugere por porção ou pela panqueca inteira? Quero ver se compensa antes de decidir.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prontinho, a panqueca de carne entrou no cardápio!
+
+  Os ingredientes custam R$ 20,62 e dão 6 porções: R$ 3,44 cada. O que mais pesa é a carne
+  moída (R$ 14,00). O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo
+  de R$ 3,83 você paga para trabalhar.
+
+  Os preços são por porção:
+  R$ 8,90: recebe R$ 8,01, lucra R$ 4,57
+  R$ 10,90: recebe R$ 9,81, lucra R$ 6,37
+  R$ 12,90: recebe R$ 11,61, lucra R$ 8,17
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que o de R$ 10,90 combina mais comigo, moça. O de R$ 8,90 fica barato demais pra quem
+  faz tudo à mão, e o de R$ 12,90 acho que o pessoal do bairro não paga. Pode ser R$ 10,90 por
+  porção.
+  ⚙ price_choose
+Consultora
+  Combinado, ficou R$ 10,90 por porção. Bem pensado, você conhece o seu bairro.
+
+  Resumo da panqueca de carne:
+  Compras: nada, você já tem tudo. Os R$ 80,00 continuam livres.
+  Preço: R$ 10,90. Você recebe R$ 9,81 e lucra R$ 6,37 por porção.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+  Ou prefere montar outro prato com os R$ 80,00?
+
+Dona Maria
+  Pode mostrar sim, moça. Quero saber quanto sobra depois da embalagem, do gás e da luz. Se
+  sobrar pouco, eu penso de novo no preço.
+Consultora
+  Vamos lá! Começo pela embalagem.
+
+  Qual é o preço e quantas embalagens vêm no pacote que você usa, como está na etiqueta?
+  Você já tem essas embalagens em casa ou ainda vai comprar?
+
+Dona Maria
+  Tenho embalagem em casa, moça, umas 20 caixinhas de isopor com tampa. Não sei o preço
+  certinho, mas acho que um pacote de 50 marmitinhas de alumínio com tampa costuma sair por
+  uns R$ 28,00.
+Consultora
+  Que bom que você já tem as caixinhas de isopor! O preço da marmitinha de alumínio não serve
+  para elas, porque é outra embalagem.
+
+  Para a panqueca, você vai usar essas caixinhas de isopor que já tem?
+  Você lembra quanto pagou no pacote delas e quantas vinham?
+
+Dona Maria
+  Vou usar sim, moça, as caixinhas de isopor que eu já tenho. Não lembro quanto paguei nelas,
+  faz tempo que comprei. Acho que eram uns 20 pacotes, mas não tenho certeza.
+Consultora
+  Tudo bem! Sem o preço, a embalagem fica fora da conta por enquanto. Se um dia você vir o
+  preço do pacote de isopor no mercado, me conta e eu somo.
+
+  A luz quase não pesa aqui, porque você bate a massa à mão e não liga aparelho nenhum.
+
+  Quanto você pagou no último botijão de gás?
+
+Dona Maria
+  Ah, moça, o último botijão de 13 kg eu paguei uns R$ 110,00. Não lembro se foi exatamente
+  esse valor, mas foi por aí.
+  ⚙ kitchen_costs
+Consultora
+  Obrigada, "por aí" já ajuda bastante.
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 110,00
+
+  Está certo?
+
+Dona Maria
+  Isso mesmo, moça, botijão de 13 kg por uns R$ 110,00. Pode anotar assim.
+  ⚙ kitchen_costs
+Consultora
+  Anotado! O gás dá mais ou menos R$ 0,45 por porção. Contei as 2 bocas acesas durante a hora
+  inteira, então deve ficar até um pouco menos.
+
+  Dos R$ 6,37 de lucro, sobram uns R$ 5,92 por porção. Na leva de 6 porções, dá uns R$ 35,52.
+
+  Esse valor ainda não tira a embalagem nem o seu trabalho. A embalagem ficou de fora porque
+  não sabemos o preço do isopor.
+
+  Quer ficar com os R$ 10,90 ou pensar em outro preço?
+
+resultado da avaliação: passou em 13 de 13 checagens
+

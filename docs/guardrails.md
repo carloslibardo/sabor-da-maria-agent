@@ -17,7 +17,7 @@ reforça.
 | Comprar e não conseguir fazer | `dish_decide` recusa com qualquer pendência. A lista de compras só existe depois do aceite | `consultant.blockers` | `test_gate.py` |
 | Comprar o que ela já tem com outro nome | A receita diz "frango" e a despensa tem "Peito de frango": o prato não é aceito até ela dizer se usa o dela ou prefere comprar | `pantry.kinds`, `consultant._kinds_at_home` | `test_gate.py` |
 | Um sim que espera alguma coisa | "quero, se o Zé deixar" e "quero, depois que consertar o forno" não são aceite | `proof._CONDITION` | `test_proof.py` |
-| O modelo levantar uma recusa que devia ficar | A segunda leitura só é chamada em duas recusas cautelosas, e só um "sim" levanta. Erro ou dúvida mantém a recusa | `verifier.py`, `consultant._second_reading` | `test_verifier.py` (42 casos), calibração de 69 frases |
+| O modelo levantar uma recusa que devia ficar | A segunda leitura só é chamada em três recusas cautelosas, e só um "sim" levanta. Erro ou dúvida mantém a recusa | `verifier.py`, `consultant._second_reading` | `test_verifier.py` (47 casos), calibração de 82 frases |
 | O modelo dizer "sim" por ela | A confirmação leva um trecho literal de uma mensagem dela | `evidence.find` | `test_evidence.py` |
 | O trecho existir, mas dizer o contrário | A frase inteira é lida: negação, dúvida, outro assunto, número, correção posterior | `proof.py` | `test_proof.py` (687 casos) |
 | Um "sim" curto valer para tudo | Só responde à última pergunta, e a no máximo dois fatos | `consultant._limit_short_answers` | `test_proof.py` |
@@ -54,7 +54,8 @@ kitchen_confirm(fact="forno", status="yes", quote="tenho forno")
         ├─ 4. Ela disse o contrário depois?                               proof._denied_later
         │
         └─ 5. As regras acharam o sim e tropeçaram em outra coisa?        verifier.py
-              Só em duas recusas: "disse mais do que um sim" e "pôs um porém".
+              Só em três recusas: "disse mais do que um sim", "pôs um porém" e
+              o número de bocas dito perto de um limite do fogão.
               Uma chamada ao modelo da conversa. Só "sim" levanta. Erro mantém a recusa.
 ```
 
@@ -112,7 +113,7 @@ Cada um tem um teste que falhava antes da correção. O relato completo está em
 | Mudança | Como aparecia | O que mudou |
 |---|---|---|
 | Comprar frango tendo frango | O agente dizia "usa o seu frango" e registrava 1 kg de frango para comprar | Pendência `tem_parecido`: o prato não é aceito até ela escolher. [Decisão 20](decisoes.md#20-antes-de-comprar-um-parecido-com-o-que-ela-tem-perguntar) |
-| Recusa de frase correta | "sim, fechado, a freguesia vai adorar" era recusado | Segunda leitura por modelo, em duas recusas. [Decisão 21](decisoes.md#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim) |
+| Recusa de frase correta | "sim, fechado, a freguesia vai adorar" era recusado | Segunda leitura por modelo, em três recusas. [Decisão 21](decisoes.md#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim) |
 | Aceite com condição passava | "quero, se o Zé deixar eu usar o forno dele" era aceite | As regras recusam o sim que espera alguma coisa |
 | Forno que queima a comida valia como forno bom | "Tenho, faço bolo e queima" confirmava o forno | "Queima" e "cru" contam como defeito |
 | Gás que dura um dia valia como gás que dá conta | Na bateria de dezembro, "Tá bom, amanhã cedo eu frito. O gás dura esse dia" gravou o gás como "sim" | "Dura esse dia", "dura até amanhã" e "dura pouco" recusam o sim. Continuam valendo para combinar um contorno, como cozinhar tudo de uma vez |
@@ -120,7 +121,7 @@ Cada um tem um teste que falhava antes da correção. O relato completo está em
 | O aviso de valor não lia todo jeito de escrever dinheiro | "Vinte e cinco reais e dez centavos", "25 reais e 10 centavos" e o fim de "R$ 10 a 12" escapavam. E a conta "R$ 3,49 ÷ 0,90" ganhava aviso à toa | Esses valores são conferidos. O 0,90 logo depois do sinal da conta é a parte dela depois da taxa, e não dinheiro |
 | Comentário ao lado do sim valia como recusa | "Coloca a R$ 20,90, moça. Não quero trabalhar de graça" não era aceito | O comentário sai da leitura só quando fecha a oração, e a segunda leitura confere o sim. [Decisão 27](decisoes.md#27-os-últimos-ajustes-depois-de-ler-cada-falha) |
 | Preço sozinho não aceitava o prato | "14,90", depois de "por qual desses preços você quer colocar?", era recusado | Vale quando é um dos preços que ela viu e não há mais nada na fala |
-| As bocas que o prato usa viravam o limite do fogão | "Posso usar as 4 bocas ao mesmo tempo, então as 2 da panqueca cabem" recusava o 4, e a recusa derrubava também o liquidificador quebrado dito na mesma fala | Grava 4. Se ela corrigir depois, vale o número menor. A recusa agora diz qual fato foi recusado e que nada da chamada foi guardado |
+| As bocas que o prato usa viravam o limite do fogão | "Posso usar as 4 bocas ao mesmo tempo, então as 2 da panqueca cabem" recusava o 4, e a recusa derrubava também o liquidificador quebrado dito na mesma fala | Grava 4. Se ela corrigir depois, vale o número menor. Quando ela falou do fogão antes do número e pode não caber nele, a dúvida vai para a segunda leitura ([decisão 28](decisoes.md)). A recusa agora diz qual fato foi recusado e que nada da chamada foi guardado |
 | O fogão ficava com menos bocas do que tem | "As duas eu consigo usar, o fogão tem 4 e todas funcionam" recusava o 4, e o agente gravava 2 | Grava o fogão inteiro quando ela diz que todas funcionam |
 | Cenoura solta contava como outro item | A receita pede "cenoura ralada", ela leva uma de 150 g por peso, e a segunda leitura não aceitava. O agente repetia a pergunta | Preparo feito em casa não muda o item. [Medido](../evals/results/leitura-por-peso/LEIA-ME.md) com armadilhas ao lado |
 | Linha certa da receita era recusada | A página trazia "500gcarne moída", e a linha com espaço "não estava" nela | A linha vale se só os espaços mudam, e nunca entre dois números |
@@ -158,8 +159,9 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
 
 ## Limites conhecidos
 
-- **A trava tem uma parte que não é determinística.** A segunda leitura é um modelo. Ela só pode levantar duas recusas e aceitar um sim aos gastos da
-  cozinha que veio com mais texto. Foi medida em 72 frases e 130 respostas. Nas duas últimas medidas não aceitou nada que devia ficar, mas já errou antes: uma revisão achou
+- **A trava tem uma parte que não é determinística.** A segunda leitura é um modelo. Ela só pode levantar três recusas e aceitar um sim aos gastos da
+  cozinha que veio com mais texto. Foi medida em 82 frases e 148 respostas. Na última medida não aceitou nada que devia ficar, mas já errou antes: em 25 de dezembro aceitou "o gás aqui não sai dos 80
+  reais" como se não fosse preço, e a instrução mudou. Antes disso, uma revisão achou
   respostas a "sai do orçamento a compra" que ela entendia ao contrário, e as frases da pergunta mudaram por isso. Pode errar de novo em outra frase.
 
 - **Todas as travas em código dependem de o plugin carregar.** Se ele demorar demais, o Hermes abre a conversa sem ele e só avisa no próprio
@@ -180,8 +182,8 @@ Três leituras do código procuraram situações reais que nenhum cenário mostr
   e pode barrar.
 - **Preço no meio de uma conta.** "Contando os ingredientes e a taxa, R$ 14,90 ou R$ 17,90" pode ser lido como custo, e o agente pergunta o preço de
   novo. E, se ela responder com o número do lucro ou do custo que apareceu na lista, algumas frases ainda aceitam esse número como preço.
-- **"As 4 ao mesmo tempo, então as 2 do prato cabem".** Grava 4, e uma correção depois dela derruba o 4. O que ela disse antes não é olhado: "Só 2
-  acendem", dito logo antes dessa mesma frase, não derruba. Uma dúvida em forma de pergunta logo depois, como "será que dá mesmo?", também não.
+- **"As 4 ao mesmo tempo, então as 2 do prato cabem".** Grava 4. Uma correção, uma dúvida em forma de pergunta logo depois ("será que dá mesmo?") ou um
+  limite dito logo antes ("só 2 acendem") derruba o 4, desde 25 de dezembro. A leitura é por lista de palavras: um limite dito de um jeito novo passa.
 - **O aviso de valor confere o número, e não o lugar.** Um valor verdadeiro usado no lugar errado passa.
 - **Recusar e desistir não pedem prova de sentido.** `reject`, `withdraw` e `reopen` aceitam qualquer trecho dela. São a direção segura: nada é
   comprado. Mas um `withdraw` indevido apaga o preço escolhido.

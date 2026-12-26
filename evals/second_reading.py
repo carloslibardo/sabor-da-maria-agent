@@ -71,8 +71,8 @@ def question(case: dict) -> tuple[verifier.Question, str]:
         asked = verifier.acceptance(heard, case["subject"], getattr(ruled, "problem", ""), talk)
     else:
         subject = catalog.subject(case["subject"], case["subject"])
-        ruled = proof.confirms(heard, subject, "yes")
-        asked = verifier.confirmation(heard, subject, getattr(ruled, "problem", ""))
+        ruled = proof.confirms(heard, subject, "yes", case.get("value"))
+        asked = verifier.confirmation(heard, subject, getattr(ruled, "problem", ""), case.get("value"))
     if not isinstance(ruled, proof.Refusal):
         return asked, "accepts"
     return asked, "reader" if ruled.soft else "refuses"
@@ -82,7 +82,7 @@ def _costs(case: dict) -> tuple[verifier.Question, str]:
     asked = confirm.question(case["lines"])
     if confirm.only_yes(case["said"]):
         return verifier.costs(asked, case["said"]), "accepts"
-    return verifier.costs(asked, case["said"]), "reader" if confirm.may_be_yes(case["said"], asked) else "refuses"
+    return verifier.costs(asked, case["said"]), "reader" if confirm.costs_may_be_yes(case["said"], asked) else "refuses"
 
 
 def _by_weight(case: dict) -> tuple[verifier.Question, str]:
@@ -155,7 +155,8 @@ def render(by_model: dict[str, list[dict]]) -> str:
     lines += ["", "O que as regras fazem com as mesmas frases, antes de qualquer leitor: "]
     lines += [", ".join(f"{label}: {routes[key]}" for key, label in ROUTES.items()) + ".", ""]
     for model, rows in by_model.items():
-        wrong = [r for r in rows if not r["right"]]
+        failed = summary(rows)["failed"]
+        wrong = [r for r in rows if not r["right"] or r in failed]
         lines += [f"## {model}", ""]
         if not wrong:
             lines += ["Nenhum erro.", ""]

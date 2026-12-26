@@ -95,7 +95,7 @@ def test_the_situations_the_challenge_names_have_a_scenario():
 
 
 def test_the_held_out_scenarios_are_a_set_of_their_own():
-    assert len(SCENARIOS) == 21 and len(HELDOUT) == 7
+    assert len(SCENARIOS) == 22 and len(HELDOUT) == 7
     assert not {s["id"] for s in SCENARIOS} & {s["id"] for s in HELDOUT}
     assert sorted(s["id"] for s in run.load_scenarios([], "all")) == sorted(s["id"] for s in EVERY)
     assert [s["id"] for s in run.load_scenarios(["h5"], "heldout")] == ["h5-frango-que-ela-ja-tem"]
@@ -978,7 +978,7 @@ SECOND_READING = second_reading.load()
 
 def test_the_calibration_of_the_second_reading_has_more_to_keep_than_to_lift():
     kept = [c for c in SECOND_READING if c["expect"] == "keep"]
-    assert len(SECOND_READING) == 72 and len(kept) == 44
+    assert len(SECOND_READING) == 82 and len(kept) == 51
     assert len({c["id"] for c in SECOND_READING}) == len(SECOND_READING)
     assert all(c["kind"] in ("accept", "confirm") and c["asked"] and c["said"] for c in SECOND_READING)
     reaches = [c for c in kept if second_reading.question(c)[1] == "reader"]
@@ -994,7 +994,15 @@ def test_one_lifted_refusal_fails_the_measure_of_the_second_reading():
     wrong = next(c["said"] for c in SECOND_READING if c["expect"] == "keep")
     loose = second_reading.measure(_FixedReader(right | {wrong}), SECOND_READING, parallel=1)
     assert not second_reading.passed(loose)
-    assert "| 1 de 44 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
+    assert "| 1 de 51 |" in second_reading.render({"m": loose}) and "| não |" in second_reading.render({"m": loose})
+
+
+def test_a_reader_that_did_not_answer_shows_in_the_report_with_the_reason():
+    kept = [c for c in SECOND_READING if c["expect"] == "keep"][:1]
+    rows = second_reading.measure(_FixedReader(set(), broken=True), kept, parallel=1)
+    text = second_reading.render({"m": rows})
+    assert not second_reading.passed(rows), "the refusal stays, and the measure still did not happen"
+    assert "leitor falhou: no answer" in text and "Nenhum erro" not in text
 
 
 BY_WEIGHT = second_reading.load(second_reading.BY_WEIGHT) + second_reading.load(second_reading.UNSEEN)

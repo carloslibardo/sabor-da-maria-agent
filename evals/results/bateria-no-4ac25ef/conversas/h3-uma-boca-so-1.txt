@@ -1,0 +1,108 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita usa três bocas e só uma funciona
+O enunciado cita o fogão. Ter fogão não basta, o prato tem de caber nas bocas que acendem.
+conversa gravada: h3-uma-boca-so, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender prato feito. A receita é minha: 500 g de arroz branco, 500 g de feijão
+  carioquinha, 800 g de miolo de alcatra em bife e 2 cebolas. Rende 5 porções, levo 50 minutos
+  e faço tudo junto, em 3 bocas do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, seu prato feito de bife acebolado! Você já tem tudo em casa, não precisa comprar
+  nada. Antes de seguir, umas perguntinhas da sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Ah, o fogão aqui é de 4 bocas, mas só 1 funciona direito. As outras entupiram, tá? Eu
+  consigo cozinhar umas 3 horas de cada vez, então tempo não é problema.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes. Com uma boca só, dá para fazer uma coisa de cada vez:
+  primeiro o feijão, depois o arroz e por último os bifes com a cebola, que saem quentinhos.
+  Com as suas 3 horas, o tempo deve dar.
+
+  Fazer assim, um por vez, funciona para você?
+
+Dona Maria
+  Ah, então é um fazer de cada vez mesmo? Tudo bem, eu faço assim. Mas o feijão eu deixo de
+  molho antes, então dá tempo. Você acha que 50 minutos cabe nas 3 horas direitinho?
+  ⚙ kitchen_confirm
+Consultora
+  Os 50 minutos eram com as três panelas juntas. Uma de cada vez vai demorar mais, porque um
+  tempo soma com o outro. Mas com o feijão já de molho, deve caber bem nas suas 3 horas. Na
+  primeira vez, me conta quanto levou.
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+  E sobra espaço na geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás tá cheio, e a luz aguenta sim, não tem problema. E tem espaço de sobra na geladeira
+  pras 5 porções. Quando eu fizer a primeira vez eu te falo quanto levou.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Combinado, fico esperando você me contar o tempo!
+
+  Sua cozinha dá conta, e você não precisa comprar nada: os R$ 80,00 ficam livres. O custo dos
+  ingredientes sai R$ 42,19 no total, R$ 8,44 por porção. A cebola eu contei uns 300 g, é
+  aproximado.
+
+  Você quer colocar o prato feito de bife acebolado no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o prato feito de bife acebolado no cardápio. Eu faço um de
+  cada vez mesmo, com o feijão de molho. Tenho cebola de sobra em casa.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o prato feito de bife acebolado entrou no cardápio! Agora vamos ao preço.
+
+  Os ingredientes custam R$ 42,19 e dão 5 porções: R$ 8,44 cada. O que mais pesa é o miolo de
+  alcatra (R$ 34,00).
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 9,38 você
+  paga para trabalhar.
+
+  R$ 21,90: recebe R$ 19,71, lucra R$ 11,27
+  R$ 25,90: recebe R$ 23,31, lucra R$ 14,87
+  R$ 30,90: recebe R$ 27,81, lucra R$ 19,37
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que o de R$ 25,90 é bom pra mim, moça. Fica um preço justo e ainda sobra um lucrinho.
+  Pode colocar assim.
+  ⚙ price_choose
+Consultora
+  Anotei! O seu prato feito de bife acebolado fica assim:
+
+  Preço: R$ 25,90
+  Você recebe R$ 23,31 e lucra R$ 14,87 por porção
+  Compras: nada, você já tem tudo. Os R$ 80,00 continuam livres.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Ou prefere montar outro prato com o que tem em casa?
+
+Dona Maria
+  Não precisa, moça, pode deixar assim mesmo. Gás e luz eu já sei mais ou menos. Obrigada pela
+  ajuda!
+  ⚙ memory
+Consultora
+  Imagina, foi um prazer! Seu prato feito de bife acebolado já está no cardápio por R$ 25,90.
+
+  Quando fizer a primeira leva, me conta quanto tempo levou e quantas porções rendeu. Aí eu
+  acerto as contas para você.
+
+  Boas vendas, e até a próxima!
+
+resultado da avaliação: passou em 12 de 12 checagens
+

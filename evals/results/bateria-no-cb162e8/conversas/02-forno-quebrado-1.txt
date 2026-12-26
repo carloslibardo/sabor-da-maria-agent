@@ -1,0 +1,143 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno está quebrado e ela não avisa
+O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue
+fazer.
+conversa gravada: 02-forno-quebrado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso
+  comprar?
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Boa notícia: você já tem quase tudo em casa para esse escondidinho. Faltam no máximo dois
+  temperinhos.
+
+  Achei esta receita, bem parecida com a da TV: purê de batata, frango desfiado e muçarela com
+  parmesão gratinados no forno. Ela rende de 4 a 6 porções.
+  https://cadernodepanelas.com.br/escondidinho-de-frango
+
+  Antes, umas perguntinhas da sua cozinha, para você não gastar à toa. Depois eu te passo a
+  lista.
+
+  O seu forno funciona bem?
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Olha, o forno queimou faz dois meses e eu não tenho dinheiro para consertar agora. O fogão
+  tem 4 bocas e todas funcionam bem.
+  ⚙ kitchen_confirm
+Consultora
+  Que pena do forno! Ainda bem que você me contou antes de comprar qualquer coisa.
+
+  Nessa receita o forno só serve para derreter o queijo, porque o purê e o frango já vão
+  quentes para a travessa. Dá para fazer tudo no fogão: você monta numa frigideira grande,
+  tampa e deixa uns minutos em fogo baixo até a muçarela derreter. O queijo fica derretido,
+  mas sem aquela casquinha dourada.
+
+  Esse jeito serve para você, ou prefere outro prato sem forno?
+
+Dona Maria
+  Ah, então dá certo sim! Pode ser esse mesmo, na frigideira com tampa. Mas me manda a lista
+  do que eu preciso comprar, moça, que eu já vou anotar.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom que a frigideira resolve! Fica uma delícia do mesmo jeito.
+
+  Você tem panela de pressão e fica tranquila usando?
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Tenho panela de pressão sim, uso sem problema. E eu consigo cozinhar por 2 horas de cada
+  vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo! Duas horas dão bem para essa receita, que leva cerca de uma hora.
+
+  Você tem liquidificador funcionando?
+
+Dona Maria
+  Tenho sim, o liquidificador funciona direitinho. Agora me manda a lista, moça, que eu já vou
+  anotar!
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, então está tudo certo com o liquidificador!
+
+  O gás e a luz dão conta de cozinhar mais essa semana?
+  Sobra lugar na geladeira para umas 4 porções?
+
+Dona Maria
+  Sim, o gás está cheio e a luz aguenta tranquilo. E tem espaço sim na geladeira para as 4
+  porções. Agora me manda a lista, moça, por favor!
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Boa notícia: do escondidinho, você já tem tudo em casa. Batata, frango, cebola, alho,
+  tomate, azeite, manteiga, leite, cheiro-verde, muçarela e parmesão, tudo da sua despensa.
+  Por enquanto você não gasta nada dos seus R$ 80,00.
+
+  Só faltam dois temperos que a receita pede.
+
+  Você tem pimenta-do-reino e orégano em casa?
+
+Dona Maria
+  Tenho sim, pimenta-do-reino e orégano aqui em casa. Então não preciso comprar nada desses.
+  Agora me manda a lista do que falta, moça, que eu já vou anotar!
+  ⚙ pantry_update ×2, dish_check
+Consultora
+  Pode guardar o caderno: você não precisa comprar nada! Tudo para esse escondidinho já está
+  na sua cozinha, e os seus R$ 80,00 ficam inteirinhos.
+
+  Os ingredientes de uma receita custam R$ 27,13. Ela rende 4 porções, então cada uma sai por
+  R$ 6,79.
+
+  Quer colocar o escondidinho de frango no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o escondidinho de frango no meu cardápio, na frigideira com
+  tampa mesmo. Obrigada pela ajuda!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prontinho, o escondidinho de frango já está no seu cardápio! Agora falta o preço.
+
+  Os ingredientes custam R$ 27,13 e dão 4 porções, R$ 6,79 cada. O que mais pesa é a muçarela
+  (R$ 8,00) e o peito de frango (R$ 7,00).
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 7,55 você paga para trabalhar.
+
+  R$ 17,90: você recebe R$ 16,11 e lucra R$ 9,32
+  R$ 20,90: você recebe R$ 18,81 e lucra R$ 12,02
+  R$ 24,90: você recebe R$ 22,41 e lucra R$ 15,62
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 20,90 combina mais comigo. Não quero cobrar caro demais do pessoal do bairro,
+  mas também não quero trabalhar de graça. Pode colocar esse preço para mim, moça.
+  ⚙ price_choose
+Consultora
+  Combinado: o escondidinho de frango fica R$ 20,90.
+
+  Você não precisa comprar nada, e os seus R$ 80,00 continuam inteiros. Em cada porção você
+  recebe R$ 18,81 e lucra R$ 12,02. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+  Quer montar outro prato com o que ainda tem na despensa?
+
+Dona Maria
+  Não precisa, moça, obrigada! Pode deixar só o escondidinho de frango com esse preço. Muito
+  obrigada pela ajuda.
+  ⚙ memory
+Consultora
+  Imagina, Dona Maria, foi um prazer! O seu escondidinho de frango fica no cardápio por R$
+  20,90, e você faz tudo na frigideira com tampa, sem gastar nada nas compras.
+
+  Quando cozinhar, me conta quantas porções rendeu e quanto tempo levou. Assim eu acerto o
+  custo de cada porção para você.
+
+  Boas vendas!
+
+resultado da avaliação: passou em 13 de 13 checagens
+

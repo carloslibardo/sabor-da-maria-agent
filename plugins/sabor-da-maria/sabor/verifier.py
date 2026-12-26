@@ -124,9 +124,13 @@ Compare a resposta com cada linha da pergunta.
 Responda "sim" quando ela confirma, e o que ela diz além disso combina com as linhas ou não mexe nelas. Isso não é mudança nem dúvida:
 - repetir o mesmo preço, o mesmo tamanho ou a mesma situação, da mesma coisa;
 - contar um detalhe que não muda nenhuma linha ("paguei de uma vez", "está cheio", "comprei semana passada");
+- dizer que um gasto não mexe nos R$ 80,00, que são o dinheiro das compras dela, quando a linha diz o mesmo;
 - pedir a conta, o lucro ou quanto sobra, também em forma de pergunta, por porção ou no prato dela;
 - agradecer, ou falar de um gasto que não está na pergunta, sem trocar nem tirar os que estão.
 O botijão comum é o de 13 kg.
+O gás e a luz nunca saem do dinheiro das compras: a linha deles só guarda o preço. Se ela diz que o botijão está cheio ou que não precisa comprar gás
+agora, só por isso a linha do gás não muda. Mas "não sai dos 80 reais", "não passa dos 80" ou "tá nos 80", dito do gás ou da luz, pode ser o preço: se
+a linha tem outro preço, responda "incerto".
 
 Responda "nao" quando guardar a pergunta como está ficaria diferente do que ela disse em qualquer linha:
 - outro preço, outro tamanho, outra quantidade, ou o número de uma coisa dito para outra ("paguei R$ 35,00 no botijão", se esse é o preço da
@@ -207,9 +211,12 @@ def acceptance(heard: Heard, dish: str, refused: str, talk: list[tuple[str, str]
     return Question("accept", claim, heard.asked, heard.message, heard.quote, refused, tuple(talk), instructions)
 
 
-def confirmation(heard: Heard, subject: Subject, refused: str) -> Question:
+def confirmation(heard: Heard, subject: Subject, refused: str, value: int | None = None) -> Question:
+    """``value`` is the number to save, for the facts that are one. The rules already found it in her words."""
+    answer = "sim" if value is None else f"pelo menos {value}"
     claim = (
-        f"A resposta dela para “{catalog.asking(subject.key, subject.label)}” é sim, e nada do que ela disse põe isso em dúvida."
+        f"A resposta dela para “{catalog.asking(subject.key, subject.label)}” é {answer}, "
+        "e nada do que ela disse põe isso em dúvida."
     )
     return Question("confirm", claim, heard.asked, heard.message, heard.quote, refused)
 

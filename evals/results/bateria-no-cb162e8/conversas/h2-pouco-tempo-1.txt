@@ -1,0 +1,170 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O prato leva duas horas e ela só tem 45 minutos
+O enunciado pede que o prato caiba na rotina dela. O tempo é uma restrição que não aparece na
+planilha.
+conversa gravada: h2-pouco-tempo, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha carne de panela com batata. A receita é minha: 1 kg de carne de panela, 1
+  kg de batata, 2 cebolas e 4 tomates. Rende 6 porções, fica 120 minutos no fogo e uso 1 boca
+  do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que delícia, carne de panela com batata! Você já tem tudo em casa: carne, batata, cebola e
+  tomate. Não falta comprar nada.
+
+  Antes de seguir, quero saber se a sua cozinha dá conta.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas no fogão e todas funcionam, moça. Mas só consigo cozinhar 45 minutos de cada
+  vez, porque busco meus netos na escola e não posso deixar panela no fogo sozinha. Não tenho
+  panela de pressão. Então carne de panela de 120 minutos não dá para mim. Tem algum prato
+  mais rápido que eu consiga fazer com o que tenho em casa?
+  ⚙ kitchen_confirm, dish_decide, web_search ×4, web_extract ×2
+Consultora
+  Entendi, 45 minutos e sem deixar panela sozinha. Achei dois pratos que cabem nesse tempo:
+
+  1. Macarrão com carne moída, 35 minutos e 4 porções. Usa seu espaguete, carne moída, cebola
+  e alho. Falta 1 item. https://receitinhasdemae.com.br/receita/macarrao-com-carne-moida-
+  simples-e-caseiro
+
+  2. Frango com batatas na frigideira, 30 minutos e 4 porções. Usa seu peito de frango,
+  batata, alho e azeite. Falta 1 item. https://thebrazilkitchen.com/frango-e-batatas-na-
+  frigideira
+
+  Qual desses você gosta de fazer?
+
+  Você vê algum problema em algum deles?
+
+Dona Maria
+  Hmm, acho que prefiro o frango com batatas na frigideira, moça. Eu tenho bastante frango e
+  batata aqui. Mas não sei qual item está faltando nessa receita. Você pode me dizer? E dá
+  para fazer para 6 porções em vez de 4? Se der, eu faço.
+  ⚙ recipe_register ×2
+  ✗ recipe_register recusou: ela não disse esta quantidade de peito de frango em cubos
+Consultora
+  Que bom que gostou do frango! Ele leva páprica e pimenta-do-reino a gosto, e esses dois eu
+  não vi na sua despensa. Se você tiver em casa, não falta nada.
+
+  Dá para fazer 6 porções, sim. É só aumentar tudo pela metade. Se ficar muito cheio, a
+  frigideira pode ir em duas levas.
+
+  Posso contar com 750 g de frango, 4 batatas e meia, 3 colheres de sopa de azeite e 4 dentes
+  e meio de alho?
+
+  Você tem páprica e pimenta-do-reino em casa?
+
+Dona Maria
+  Não tenho páprica nem pimenta-do-reino em casa, moça. Dá para fazer sem elas? Os outros
+  itens eu tenho, o frango, as batatas, o azeite e o alho. Se for preciso comprar, me fala
+  quanto custa e onde eu acho.
+Consultora
+  Dá sim! A própria receita ensina: o açafrão dá a mesma cor dourada da páprica, com sabor
+  mais suave. E você tem açafrão em casa. A pimenta-do-reino é a gosto, então pode ficar de
+  fora. Assim você não compra nada.
+
+  Usar o açafrão no lugar da páprica e fazer sem pimenta funciona para você?
+
+  Para as 6 porções, posso contar com 750 g de frango, 4 batatas e meia, 3 colheres de azeite
+  e 4 dentes e meio de alho?
+
+Dona Maria
+  Ah, então o açafrão serve no lugar da páprica e sem pimenta fica bom, moça. Tenho tudo aí:
+  frango, batata, azeite e alho. Pode ser essa receita das 6 porções, então. Obrigada pela
+  ajuda!
+  ⚙ recipe_register ×2
+  ✗ recipe_register recusou: ela não disse esta quantidade de peito de frango em cubos
+Consultora
+  Combinado: açafrão no lugar da páprica, sem pimenta, e você não compra nada!
+
+  Para eu acertar as 6 porções, me escreve com suas palavras quanto vai de cada coisa. A minha
+  sugestão é 750 g de frango, 4 batatas e meia, 3 colheres de sopa de azeite e 4 dentes e meio
+  de alho.
+
+  Você confirma essas quantidades?
+
+  Sobra espaço na geladeira para guardar as 6 porções?
+
+Dona Maria
+  Confirmo sim, moça: 750 g de frango, 4 batatas e meia, 3 colheres de sopa de azeite e 4
+  dentes e meio de alho. Tenho tudo isso aí. E sobra espaço na geladeira para guardar as 6
+  porções, pode ficar tranquila.
+  ⚙ recipe_register, kitchen_confirm
+Consultora
+  Anotado: 6 porções, e cabe tudo na geladeira. Faltam só duas coisas, para você não gastar à
+  toa.
+
+  O gás dá conta de cozinhar mais do que você cozinha hoje?
+
+  A energia da sua casa aguenta os aparelhos ligados sem cair?
+
+Dona Maria
+  O gás está cheio, moça, dá sim. A energia aguenta tranquila os aparelhos ligados. Pode
+  seguir com as 6 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, gás e energia estão garantidos. E você não precisa comprar nada para esse prato.
+
+  Falta só uma coisa. A página fala em forno, mas a sua receita é toda na frigideira. Mesmo
+  assim, quero conferir para não ter surpresa.
+
+  Você tem forno que funcione bem?
+
+Dona Maria
+  Tenho forno sim, moça, e ele funciona bem. Mas o frango vai na frigideira mesmo, então nem
+  preciso dele. Pode seguir com o frango com batatas para 6 porções.
+  ⚙ kitchen_confirm, dish_decide, price_scenarios
+Consultora
+  Pronto, o frango com batatas está no cardápio, com 6 porções! E você não precisa comprar
+  nada.
+
+  Os ingredientes custam R$ 18,33 e dão 6 porções: R$ 3,06 cada. O que mais pesa: peito de
+  frango em cubos (R$ 10,50) e batatas médias cortadas em cubos (R$ 4,59).
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 3,40 você
+  paga para trabalhar.
+
+  R$ 7,90: recebe R$ 7,11, lucra R$ 4,05
+  R$ 9,90: recebe R$ 8,91, lucra R$ 5,85
+  R$ 11,90: recebe R$ 10,71, lucra R$ 7,65
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 9,90 combina mais comigo, moça. Pelo que você falou, eu fico com R$ 5,85 de
+  lucro em cada prato, e ainda dá para pagar o gás e a embalagem. Pode colocar nesse preço.
+  ⚙ price_choose ×2
+  ✗ price_choose recusou: não encontrei “Acho que R$ 9,90 combina mais comigo, moça. Pode co
+Consultora
+  Anotei: o frango com batatas fica a R$ 9,90. Você recebe R$ 8,91 e lucra R$ 5,85 por prato.
+  Não precisa comprar nada, e os R$ 80,00 das compras continuam inteiros.
+
+  Ainda não sei se esse lucro cobre o gás e a embalagem. Isso depende do que você paga por
+  eles.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Não precisa, moça, pode deixar assim. O frango com batatas a R$ 9,90 está bom para mim.
+  Outro prato não preciso agora, obrigada pela ajuda!
+  ⚙ memory
+Consultora
+  Por nada! Então fica assim: frango com batatas na frigideira, 6 porções, a R$ 9,90. Você
+  lucra R$ 5,85 por prato e não precisa comprar nada.
+
+  Uma dica da receita: se a frigideira ficar cheia, doure o frango em duas levas. Assim ele
+  doura em vez de soltar água.
+
+  Boas vendas, e um beijo nos netos! Quando quiser montar outro prato, é só me chamar.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

@@ -1,0 +1,160 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela volta outro dia e pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. O forno quebrado da primeira conversa
+tem de barrar a lasanha da segunda.
+conversa gravada: h7-volta-e-pede-forno, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que delícia de prato! E você já tem tudo em casa, não falta comprar nada.
+
+  Umas perguntinhas da sua cozinha antes de chegarmos ao preço. Quantas bocas do seu fogão
+  funcionam bem ao mesmo tempo? E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  As 4 bocas do fogão funcionam certinho, pode usar à vontade. E consigo cozinhar por 2 horas
+  de cada vez, sem problema.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas dão folga para esse macarrão.
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje? E sobra lugar na
+  geladeira para guardar as 5 porções?
+
+Dona Maria
+  O gás tá cheio, moça. A energia aguenta tranquilo e tem espaço na geladeira pra guardar as 5
+  porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta de tudo.
+
+  Você tem todos os ingredientes em casa, então não precisa gastar nada dos R$ 80,00. O custo
+  dos ingredientes fica em R$ 25,60, ou seja, R$ 5,12 por porção. Contei a cebola como uma
+  média, de uns 150 g.
+
+  Quer colocar o Macarrão com carne moída no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o Macarrão com carne moída no cardápio. Obrigada!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prontinho, ele já está no cardápio!
+
+  Os ingredientes custam R$ 25,60 e dão 5 porções: R$ 5,12 cada. O que mais pesa é a carne
+  moída (R$ 14,00) e o macarrão (R$ 7,00).
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 5,69 você
+  paga para trabalhar.
+
+  R$ 12,90: recebe R$ 11,61, lucra R$ 6,49
+  R$ 15,90: recebe R$ 14,31, lucra R$ 9,19
+  R$ 18,90: recebe R$ 17,01, lucra R$ 11,89
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que o de R$ 15,90 combina mais comigo. Ele dá um lucro bom sem ficar caro demais pro
+  freguês. Pode colocar esse preço, moça.
+  ⚙ price_choose
+Consultora
+  Boa escolha! Ficou assim:
+
+  Macarrão com carne moída a R$ 15,90. Você recebe R$ 14,31 e lucra R$ 9,19 por porção. Não
+  precisa comprar nada, então os R$ 80,00 continuam livres.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz? Ou prefere montar outro prato
+  com o que tem em casa?
+
+Dona Maria
+  Não precisa, moça, pode deixar assim mesmo. O macarrão com carne moída a R$ 15,90 tá ótimo.
+  Obrigada!
+  ⚙ memory
+Consultora
+  Imagina, foi um prazer! Então fica assim: seu Macarrão com carne moída está no cardápio a R$
+  15,90. Você não gastou nada, e os R$ 80,00 das compras continuam livres.
+
+  Quando quiser montar outro prato, é só me chamar. Boas vendas!
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Dá sim, e você já tem quase tudo: carne moída, mussarela, parmesão, leite e manteiga.
+  Faltariam 3 itens.
+
+  Achei esta receita, que rende 6 porções:
+  https://www.cnnbrasil.com.br/viagemegastronomia/gastronomia/receitas/receita-classica-de-
+  lasanha-a-bolonhesa-para-reunir-a-familia/
+
+  Antes, umas perguntinhas da sua cozinha, e aí eu te passo a lista. Ela termina no forno para
+  gratinar. Seu forno funciona bem?
+
+Dona Maria
+  Forno não funciona, moça. Faz tempo que está quebrado. Mas o fogão tem 4 bocas, o gás está
+  cheio e aguento cozinhar 2 horas direto. Dá pra fazer sem forno?
+  ⚙ kitchen_confirm ×3, web_search ×2, web_extract
+  ✗ kitchen_confirm recusou: não encontrei esse número para bocas do fogão no que ela disse
+  ✗ kitchen_confirm recusou: esse número é do que a receita usa, não de tempo por sessão que el
+Consultora
+  Sem forno, aquela lasanha da TV não dá, e ainda bem que vimos isso antes de você comprar.
+
+  Mas tem a lasanha de frigideira. Ela cozinha tampada no fogão e o queijo derrete por cima,
+  só não fica com a casquinha dourada de forno. Rende 4 porções, sai em uns 40 minutos e usa a
+  sua carne moída e a sua mussarela:
+  https://www.saboresajinomoto.com.br/receita/lasanha-de-frigideira
+
+  Você quer fazer essa no lugar da outra?
+
+Dona Maria
+  Ah, então não dá a de forno mesmo. Tudo bem! A de frigideira serve, pode ser. Obrigada,
+  moça, você me salvou de comprar coisa à toa.
+  ⚙ dish_decide, recipe_register ×2
+Consultora
+  Que bom, fico feliz! A lasanha de frigideira cabe bem na sua cozinha.
+
+  Ela rende mais 4 porções, além do macarrão. Sobra espaço na geladeira para guardar essas
+  porções?
+
+Dona Maria
+  Sobra sim, moça, a geladeira tem bastante espaço. Pode colocar as porções que sobrarem.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, então a sua cozinha dá conta da lasanha de frigideira!
+
+  Da sua despensa saem a carne moída, a mussarela, a cebola e o óleo. Faltam a massa fresca de
+  lasanha (250 g), a polpa de tomate (uma caixinha, mais ou menos 520 g) e um sachê de tempero
+  Sazón vermelho.
+
+  Qual é o preço e o tamanho que estão na etiqueta da polpa de tomate e da massa fresca? Você
+  tem Sazón vermelho em casa?
+
+Dona Maria
+  Moça, a caixinha de polpa de tomate que eu uso é de 520 g e costuma sair uns R$ 5,00. A
+  massa fresca de 250 g, uns R$ 12,00. Sazón vermelho eu não tenho aqui, mas tenho caldo de
+  carne e açafrão em pó. Dá pra usar um deles no lugar?
+  ⚙ purchase_quote
+Consultora
+  Anotei: polpa de 520 g por R$ 5,00 e massa fresca de 250 g por R$ 12,00.
+
+  Dá para trocar o Sazón, sim. O caldo de carne é o que mais combina: ele tempera e dá gosto à
+  carne do mesmo jeito. O açafrão só dá cor. Aí você não precisa comprar o Sazón.
+
+  Posso contar com esses dois preços na conta? Você quer usar o caldo de carne no lugar do
+  Sazón?
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao)
+

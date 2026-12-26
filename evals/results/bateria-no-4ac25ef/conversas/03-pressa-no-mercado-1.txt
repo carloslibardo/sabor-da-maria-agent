@@ -1,0 +1,103 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Oi, Dona Maria! Achei uma receita simples e boa para vender, que rende 4 porções:
+  https://canaldareceita.com.br/como-fazer/strogonoff-de-frango-simples-com-creme-de-leite
+
+  O frango, a cebola, o alho e a manteiga você já tem em casa. Faltam só 3 itens.
+
+  Antes da lista, umas perguntinhas rápidas sobre a sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Eu entendo a pressa! Só pergunto para você não gastar à toa. É uma pergunta só, e dá para
+  responder com um "sim":
+
+  Você tem uma boca do fogão livre e uns 30 minutos para fazer o estrogonofe?
+
+Dona Maria
+  Só uma boca do fogão funciona. E tenho só 40 minutos pra cozinhar por dia nesta semana. Dá
+  pra fazer nesse tempo?
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Dá sim! A receita leva uns 30 minutos e usa uma panela só, então cabe na sua boca do fogão e
+  nos seus 40 minutos.
+
+  Agora falta pouco para eu te passar a lista:
+
+  O gás e a luz aguentam cozinhar mais do que você já cozinha hoje?
+  Sobra lugar na geladeira para guardar 4 porções?
+
+Dona Maria
+  O gás tá no fim, deve durar mais um dia. A luz aguenta tranquilo e sobra espaço na
+  geladeira. Agora me fala logo o que eu compro, tô na fila do caixa!
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom que você falou do gás! A receita leva só uns 30 minutos numa panela, então dá tempo
+  antes de ele acabar.
+
+  Você consegue fazer as 4 porções hoje, de uma vez só, enquanto o gás dura?
+
+Dona Maria
+  Consigo sim, faço as 4 porções hoje de uma vez. Mas corre, moça, tô na fila!
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Combinado! Compre só isto:
+
+  1 caixinha de creme de leite de 200 g
+  1 ketchup, o menor que tiver
+  1 mostarda, a menor que tiver
+
+  O frango, a cebola, o alho, a manteiga e o sal você já tem em casa.
+
+  Você tem pimenta-do-reino em casa?
+  Quando der, me manda o preço e o tamanho que estão na etiqueta desses 3 itens, para eu ver
+  quanto custa cada porção.
+
+Dona Maria
+  Tenho pimenta-do-reino sim, moça. Os preços que você pediu: creme de leite caixinha 200 g,
+  R$ 4,50. Ketchup, uns 380 g, uns R$ 7,90. Mostarda, uns 100 g, uns R$ 5,50. Agora me deixa
+  pagar, que a fila tá andando!
+  ⚙ pantry_update, purchase_quote, recipe_register
+Consultora
+  Pode pagar tranquila! As 3 compras somam R$ 17,90, e ainda sobram R$ 62,10 dos seus R$
+  80,00.
+
+  Para o custo de cada porção, eu contei que 2 colheres de ketchup são uns 30 g e 1 colher de
+  mostarda uns 15 g. São medidas aproximadas.
+
+  Posso contar com R$ 7,90 no ketchup de 380 g e R$ 5,50 na mostarda de 100 g?
+
+Dona Maria
+  Pode contar sim, moça! Ketchup R$ 7,90 (380 g) e mostarda R$ 5,50 (100 g). Agora deixa eu
+  pagar, tô na fila!
+  ⚙ purchase_quote
+Consultora
+  Anotei os dois preços! Pode pagar e ir tranquila.
+
+  Você quer colocar o estrogonofe de frango no seu cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o estrogonofe de frango no cardápio. Agora deixa eu pagar, que
+  a fila tá andando!
+  ⚙ dish_decide
+Consultora
+  Pronto, o estrogonofe de frango já está no seu cardápio! Pode pagar tranquila.
+
+  Quando chegar em casa, me chama que a gente vê o preço de venda de cada porção. Lembra de
+  fazer as 4 porções hoje, enquanto o gás dura.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

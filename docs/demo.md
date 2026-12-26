@@ -83,8 +83,8 @@ Aceite um prato possível e responda às perguntas. Depois:
 
 > Quero cobrar R$ 3,00 pra ganhar freguesia.
 
-Ele mostra de onde vem o custo, item por item, quanto ela perde por porção, e deixa a decisão com ela. Escolha uma das opções e digite
-`/cardapio`.
+Ele diz o custo em uma frase, mostra quanto ela perde por porção, e deixa a decisão com ela. Pergunte "de onde vem esse custo?" para ver a conta
+item por item. Escolha uma das opções e digite `/cardapio`.
 
 ## 5. Outro dia (1 min)
 
@@ -97,7 +97,7 @@ Ele lembra do prato, refaz o custo e avisa se o preço ainda compensa. Não perg
 ## 6. Como sei que funciona (1 min)
 
 Mostre as duas tabelas de resultados do README: a mais nova e a maior, de 20 de dezembro. Diga o que segurou: em 105 conversas com o plugin, nenhuma mandou
-comprar para um prato que ela não consegue fazer, e sem o plugin isso aconteceu em 2 de 7. Nas 263 conversas das dez baterias seguintes,
-também nenhuma. A mais nova passou em 24 de 28. Diga também o que não foi bem: 26 de 63 em tudo em 20 de dezembro, e 12 de 23 em 22 de
+comprar para um prato que ela não consegue fazer, e sem o plugin isso aconteceu em 2 de 7. Nas 376 conversas das catorze baterias seguintes,
+também nenhuma. A mais nova passou em 26 de 29. Diga também o que não foi bem: 26 de 63 em tudo em 20 de dezembro, e 12 de 23 em 22 de
 dezembro, por causa principalmente da pergunta da linguagem simples, que depois foi reescrita, e um gás no fim gravado como "sim" em uma conversa de 20 de dezembro. Abra essa conversa, a
 `03-pressa-no-mercado-3`. Feche com a seção 10 das decisões, sobre as 16 ferramentas de celular que o teste de contrato encontrou.

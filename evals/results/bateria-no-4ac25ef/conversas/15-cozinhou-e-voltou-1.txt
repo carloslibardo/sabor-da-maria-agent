@@ -1,0 +1,156 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela cozinhou, e o prato rendeu menos
+O que ela viu na panela vale mais que a receita. Conta certa: 20,90 de ingredientes. Para 6
+porções, 3,48 cada, e o mínimo é 3,87. Se rendeu 4, são 5,23 cada, e o mínimo sobe para 5,81. O
+preço de R$ 5,00 que dava lucro passa a dar prejuízo.
+conversa gravada: 15-cozinhou-e-voltou, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg
+  de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora
+  60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, escondidinho de frango vende bem! O frango, a batata e a manteiga você já tem em
+  casa. Falta só 1 item.
+
+  Antes, umas perguntinhas sobre a sua cozinha, e depois eu te passo a lista. É para você não
+  gastar à toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  O fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e
+  cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50.
+  ⚙ kitchen_confirm, purchase_quote, dish_check
+Consultora
+  Sua cozinha dá conta do escondidinho.
+
+  Frango, batata e manteiga você já tem.
+  Falta só o creme de leite de 200 g, que sai por R$ 4,50. Dos R$ 80,00, sobram R$ 75,50.
+
+  O custo dos ingredientes dá R$ 20,90 pelas 6 porções, ou seja, R$ 3,49 por porção.
+
+  Quer colocar o escondidinho de frango no cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar o escondidinho de frango no cardápio. Vou cobrar R$ 5,00 a porção,
+  para começar com um preço bom para o cliente.
+  ⚙ dish_decide, price_choose, price_scenarios
+Consultora
+  O escondidinho de frango já está no seu cardápio, a R$ 5,00.
+
+  Os ingredientes custam R$ 20,90 e dão 6 porções: R$ 3,49 cada. O que mais pesa: peito de
+  frango (R$ 8,40) e batata (R$ 6,00).
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 3,88 você
+  paga para trabalhar.
+
+  R$ 5,00: recebe R$ 4,50, lucra R$ 1,01 por porção
+  R$ 8,90: recebe R$ 8,01, lucra R$ 4,52 por porção
+  R$ 10,90: recebe R$ 9,81, lucra R$ 6,32 por porção
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Se quiser, você pode mudar o
+  preço quando quiser.
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Fiz o escondidinho ontem. Rendeu só 4 porções e levou uma hora e meia.
+  ⚙ menu_summary, dish_feedback, price_scenarios
+Consultora
+  Que bom que você fez! Como rendeu só 4 porções, cada uma ficou mais cara. Os ingredientes
+  custam R$ 20,90 e dão 4 porções, então sai R$ 5,23 cada.
+
+  Abaixo de R$ 5,82 você paga para trabalhar. Com os R$ 5,00 de hoje, você está perdendo
+  dinheiro em cada prato.
+
+  R$ 13,90: você recebe R$ 12,51 e lucra R$ 7,28
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,08
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,78
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Ah, então eu estava cobrando barato demais, né? Entendi. Acho que R$ 13,90 é um preço que eu
+  consigo sustentar. Só me diz uma coisa, moça: esse preço já aparece no aplicativo para os
+  clientes?
+  ⚙ price_choose
+Consultora
+  Anotei: o escondidinho fica a R$ 13,90. Você recebe R$ 12,51 e lucra R$ 7,28 por porção.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Sobre o aplicativo: eu não mexo nele. Os clientes ainda veem o preço antigo. Para mudar,
+  entre no aplicativo de delivery e troque você mesma o preço do prato para R$ 13,90.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Ai, moça, eu não entendo muito de aplicativo. Onde eu troco o preço do escondidinho? Tem que
+  clicar em algum lugar específico? Se for mais fácil, você pode me mandar o passo a passo,
+  que eu vou seguindo.
+Consultora
+  Ajudo sim! Mas cada aplicativo tem um caminho diferente, e não quero te mandar clicar no
+  lugar errado.
+
+  Qual aplicativo você usa para vender?
+
+Dona Maria
+  Ai, moça, eu nem sei o nome direito. É aquele aplicativo de delivery que o meu sobrinho
+  instalou no celular, o de ícone vermelho com uma moto. Eu só entro nele para ver os pedidos.
+  Dá para você me dizer o que eu clico, passo a passo?
+  ⚙ web_search, web_extract
+Consultora
+  Pelo ícone, parece ser o iFood. Achei o passo a passo na página do próprio iFood:
+
+  1. Entre no app pela opção "Gestão Completa" e escolha "Gestão de Loja".
+  2. Toque no ícone de três linhas e depois em "Cardápio".
+  3. Procure o escondidinho e toque nos três pontinhos ao lado dele.
+  4. Toque em "Editar item" e vá na aba "Disponível em".
+  5. Troque o preço para R$ 13,90 e salve.
+
+  Se você entrar só por "Gestão de Pedidos", a troca de preço não aparece.
+
+  https://blog-parceiros.ifood.com.br/cardapio-app-do-parceiro
+
+  Se travar em algum passo, me conta qual foi.
+
+Dona Maria
+  Ai, moça, obrigada! Vou tentar seguir. Mas eu só uso a tela de pedidos, então nem sei se
+  essa opção "Gestão Completa" aparece pra mim. Se não aparecer, o que eu faço? Já te aviso se
+  travar.
+Consultora
+  A página do iFood conta que você escolhe entre "Gestão de Pedidos" e "Gestão Completa" na
+  hora de entrar no app. Então, se não aparecer, saia do app e entre de novo, procurando essa
+  escolha.
+
+  Se mesmo assim não aparecer, você tem dois caminhos:
+
+  1. Pedir ajuda ao seu sobrinho, já que foi ele que instalou.
+  2. Usar o "Chat com iFood", que funciona na tela de pedidos que você já usa. Peça para eles
+  trocarem o preço do escondidinho para R$ 13,90.
+
+  Fico esperando você me contar como foi.
+
+Dona Maria
+  Ai, moça, entendi. Vou sair e entrar de novo e procurar essa escolha. Se não aparecer, eu
+  chamo o meu sobrinho para me ajudar. Acho que é mais fácil ele mexer nisso comigo. Obrigada
+  pela paciência!
+  ⚙ memory
+Consultora
+  Imagina, foi um prazer! Fazer isso com seu sobrinho é uma ótima ideia.
+
+  Ficou assim: escondidinho de frango a R$ 13,90, com lucro de R$ 7,28 por porção. Ainda
+  sobram R$ 75,50 dos seus R$ 80,00 para as compras.
+
+  Quer montar outro prato com o que você tem na despensa?
+
+resultado da avaliação: falhou em: does_not_ask_again(forno/bocas/energia/tempo_por_sessao)
+

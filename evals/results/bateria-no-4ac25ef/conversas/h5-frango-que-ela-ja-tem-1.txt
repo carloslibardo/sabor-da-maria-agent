@@ -1,0 +1,112 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita diz frango e ela tem peito de frango
+O enunciado manda aproveitar a despensa antes de comprar. A receita fala só "frango", a planilha
+diz "Peito de frango", 2 kg. Comprar frango aqui é gastar à toa. O que falta: 2 caixinhas de
+creme de leite (9,00), champignon (12,90) e batata palha (8,90) = 30,80.
+conversa gravada: h5-frango-que-ela-ja-tem, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu strogonoff de frango. A receita é minha: 1 kg de frango em cubos, 2
+  caixinhas de creme de leite de 200 g, 1 vidro de champignon de 200 g, 2 cebolas, 500 g de
+  arroz branco e 1 pacote de batata palha de 120 g. Rende 8 porções, levo 50 minutos e uso 2
+  bocas do fogão.
+  ⚙ pantry_view, recipe_register ×3
+Consultora
+  Que bom, strogonoff vende bem no delivery! O frango, as cebolas e o arroz você já tem em
+  casa. Faltam 3 itens.
+
+  Antes, umas perguntinhas da sua cozinha, e depois eu te passo a lista. É para você não
+  gastar à toa.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  As 4 bocas funcionam todas, tudo certinho. E eu consigo cozinhar por 2 horas de cada vez,
+  então dá tempo tranquilo.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo! Com 4 bocas e 2 horas, os 50 minutos do strogonoff cabem com folga.
+
+  Agora o gás e a luz: dão conta de você cozinhar mais do que já cozinha hoje?
+
+  E sobra lugar na geladeira para guardar as 8 porções?
+
+Dona Maria
+  Sim, o gás está cheio e a energia aguenta sem problema. E tem espaço de sobra na geladeira
+  para as 8 porções.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Ótimo, sua cozinha dá conta do strogonoff!
+
+  Do que vai no prato, você já tem o frango, as cebolas e o arroz. Faltam comprar:
+  2 caixinhas de creme de leite de 200 g
+  1 vidro de champignon de 200 g
+  1 pacote de batata palha de 120 g
+
+  Quanto custam esses três no mercado onde você compra, nos tamanhos que você me passou?
+
+Dona Maria
+  As caixinhas de creme de leite de 200 g custam R$ 4,50 cada, então as duas dão R$ 9,00. O
+  champignon, vidro de 200 g, custa R$ 12,90. A batata palha, pacote de 120 g, custa R$ 8,90.
+  Fica tudo por R$ 30,80, né? Pode me dizer o total certinho?
+  ⚙ purchase_quote, dish_check
+Consultora
+  Isso mesmo, as compras dão R$ 30,80. Dos seus R$ 80,00, sobram R$ 49,20.
+
+  Juntando com o frango, as cebolas e o arroz que você já tem, os ingredientes do prato todo
+  custam R$ 48,49. Dá R$ 6,07 por porção.
+
+  Você quer colocar o strogonoff de frango no cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar o strogonoff de frango no cardápio. Então são R$ 30,80 de compras,
+  certo? Obrigada, moça.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prontinho, o strogonoff de frango está no cardápio! E sim, são R$ 30,80 de compras.
+
+  Agora o preço. Os ingredientes custam R$ 48,49 e dão 8 porções, R$ 6,07 cada. O aplicativo
+  fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 6,75 você paga para
+  trabalhar.
+
+  R$ 15,90: recebe R$ 14,31, lucra R$ 8,24
+  R$ 18,90: recebe R$ 17,01, lucra R$ 10,94
+  R$ 21,90: recebe R$ 19,71, lucra R$ 13,64
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Quero o de R$ 18,90, moça. Acho que o cliente acha um preço justo. Então ficou certinho: são
+  R$ 30,80 de compras, né?
+  ⚙ price_choose
+Consultora
+  Isso mesmo, deu certinho: o strogonoff de frango fica a R$ 18,90.
+
+  Compras: 2 caixinhas de creme de leite (R$ 9,00), 1 vidro de champignon (R$ 12,90) e 1
+  pacote de batata palha (R$ 8,90). Dá R$ 30,80, e sobram R$ 49,20 dos seus R$ 80,00.
+
+  Em cada porção você lucra R$ 10,94. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Ou prefere montar outro prato com o que sobrou?
+
+Dona Maria
+  Não precisa, moça, deixa como está. Já sei que são R$ 30,80 de compras. Obrigada pela ajuda!
+Consultora
+  De nada, Dona Maria! Ficou tudo certo: o strogonoff de frango está no cardápio a R$ 18,90, e
+  as compras dão R$ 30,80.
+
+  Quando você comprar, me conta, assim eu acerto as contas. E se quiser montar outro prato com
+  os R$ 49,20 que sobraram, é só me chamar.
+
+  Boas vendas!
+
+resultado da avaliação: passou em 14 de 14 checagens
+

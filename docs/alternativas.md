@@ -88,7 +88,7 @@ Cada correção é uma regra nova, e a lista não fecha.
 1. **Código, como antes, para tudo o que é veto.** O trecho existe em uma mensagem dela? É a mensagem mais recente, quando precisa ser? Tem
    negação, dúvida, pergunta, condição, outro prato ou problema contado? Se o código recusa aqui, está recusado, e o modelo nem é chamado.
 2. **Modelo, só quando o código achou o sim e tropeçou em outra coisa.** Uma chamada pequena, com saída estruturada, pelo
-   `ctx.llm.complete_structured` do Hermes: sim, não ou incerto. Só o "sim" libera. São duas recusas: "disse mais do que um sim", no aceite, e
+   `ctx.llm.complete_structured` do Hermes: sim, não ou incerto. Só o "sim" libera. São três recusas: o número de bocas dito perto de um limite do fogão, "disse mais do que um sim", no aceite, e
    "pôs um porém", na cozinha.
 
 **Mais estreito do que a proposta original.** A proposta dizia "quando o código fica na dúvida". Na prática isso incluía a recusa "isso não é
@@ -100,7 +100,7 @@ ao lado de um sim que as regras já acharam.
 **Custa.** Uma chamada a mais em parte das confirmações, e um componente que não é determinístico dentro da trava.
 
 **Como foi medido.** 48 frases rotuladas à mão, 30 que têm de continuar recusadas. Nenhuma das 30 foi levantada por Opus, Sonnet ou Haiku na
-versão final da instrução, depois de uma rodada em que uma foi. Hoje são 72 frases,
+versão final da instrução, depois de uma rodada em que uma foi. Hoje são 82 frases,
 44 delas para ficar. As 69 primeiras deram o mesmo resultado nos três, depois de outra rodada que falhou e mudou a instrução. As três últimas só o Opus leu. O detalhe está em
 [`evals/results/segunda-leitura`](../evals/results/segunda-leitura/LEIA-ME.md) e na [decisão 21](decisoes.md#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim).
 

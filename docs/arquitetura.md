@@ -38,7 +38,7 @@ flowchart TD
 | Procedimentos | `skills/` | Quatro roteiros: conduzir, pesquisar, entrevistar, precificar. As 42 skills que o Hermes traz ficam de fora | Entram no contexto só quando são necessários, e podem evoluir com aprovação |
 | Configuração | `config.yaml` | Modelo, lista fechada de ferramentas, memória, aprovação de skills | Tira do agente tudo o que ele não precisa: terminal, arquivos, navegador |
 | Adaptador | `plugins/sabor-da-maria/__init__.py` | Liga as regras ao Hermes: ferramentas, três ganchos, `/cardapio` e a chamada ao modelo da segunda leitura | Só ele importa o Hermes. Trocar de agente é trocar este arquivo |
-| Regras | `plugins/sabor-da-maria/sabor/` | Despensa, receita, cozinha, compras, preço e prova | Python puro, sem Hermes e sem pacote externo. É o que os 5.156 testes de unidade exercitam |
+| Regras | `plugins/sabor-da-maria/sabor/` | Despensa, receita, cozinha, compras, preço e prova | Python puro, sem Hermes e sem pacote externo. É o que os 5.572 testes de unidade exercitam |
 | Estado | `<perfil>/sabor-da-maria/` | `state.json`, `events.jsonl`, `pages.json`, `refusals.jsonl`, `repeats.jsonl`, `verifier.jsonl` | Fato que custa dinheiro fica em arquivo conferido, e não na memória do modelo |
 
 ### Dentro de `sabor/`
@@ -53,7 +53,7 @@ flowchart TD
 | `evidence.py` | O que ela escreveu em cada conversa, e os valores em reais que têm origem conhecida |
 | `proof.py` | Diz se a frase citada prova o que o modelo quer gravar |
 | `weighed.py` | Diz se o preço é do quilo e se ela pode comprar menos que isso |
-| `verifier.py` | A segunda leitura: monta a pergunta para o modelo da conversa em duas recusas cautelosas, e só um "sim" levanta a recusa. Na compra por peso é o contrário: as regras já aceitaram, e ele só pode segurar. Lê também o sim aos gastos da cozinha que veio com mais texto |
+| `verifier.py` | A segunda leitura: monta a pergunta para o modelo da conversa em três recusas cautelosas, e só um "sim" levanta a recusa. Na compra por peso é o contrário: as regras já aceitaram, e ele só pode segurar. Lê também o sim aos gastos da cozinha que veio com mais texto |
 | `checks.py` | A recusa com o motivo e o caminho para resolver, e a conferência dos números que o modelo envia |
 | `ledger.py` | Lotes de estoque, compra por embalagem ou por peso, sobra e custo do prato |
 | `purchases.py` | O que ela já comprou, como fato próprio, e as compras em dúvida |
@@ -93,7 +93,7 @@ A dependência corre em um sentido só: `consultant` usa os outros, e nenhum del
 | 2.1 Receitas reais | `web_search` e `web_extract`, guiados pela skill `pesquisa-receitas` | `recipe_register` só aceita página aberta, e compara linha, quantidade e rendimento com o texto dela |
 | 2.2 Restrições | Skill `entrevista-cozinha`: no máximo duas perguntas por mensagem, começando pelo que derruba o prato | `dish_check` lista cada pendência. O catálogo lê o modo de preparo: "asse por 20 minutos" vira "precisa de forno" |
 | 2.3 Ingredientes | `dish_check` mostra o que ela tem, o que falta e quanto custa | Compra por embalagem inteira, sobra reaproveitada, orçamento de R$ 80,00 conferido a cada aceite |
-| 2.4 CMV e preço | Skill `precificacao-delivery`: custo, taxa, mínimo, opções e a escolha dela | `price_scenarios` faz a conta e mostra de onde vem o custo, item por item. `price_choose` só grava o preço que ela escreveu, ou que ela apontou entre os que viu, como "a do meio" |
+| 2.4 CMV e preço | Skill `precificacao-delivery`: custo, taxa, mínimo, opções e a escolha dela | `price_scenarios` faz a conta. O custo sai em uma frase, com o que mais pesa, e a conta item por item vem se ela perguntar. `price_choose` só grava o preço que ela escreveu, ou que ela apontou entre os que viu, como "a do meio" |
 
 ## As três regras de desenho
 
@@ -107,7 +107,7 @@ preço mínimo arredondam para cima.
 
 **3. Ninguém responde por ela.** Confirmar a cozinha, aceitar um prato e escolher o preço exigem um trecho literal de uma mensagem dela. O trecho é
 procurado no histórico, e depois `proof.py` confere se a frase inteira diz aquilo: recusa negação, dúvida, outro assunto, número que ela não disse e
-fala que ela corrigiu depois. Em duas recusas cautelosas, "disse mais do que um sim" e "pôs um porém", o modelo da conversa relê a frase, e só um
+fala que ela corrigiu depois. Em três recusas cautelosas, "disse mais do que um sim", "pôs um porém" e o número de bocas dito perto de um limite, o modelo da conversa relê a frase, e só um
 "sim" claro levanta a recusa. Erro ou dúvida mantém. O porquê está na
 [decisão 21](decisoes.md#21-segunda-leitura-por-modelo-só-onde-as-regras-já-acharam-o-sim).
 
@@ -136,7 +136,7 @@ acionar, e as que gravam exigem a frase da Dona Maria.
 
 - **Uma cozinha por perfil.** Duas pessoas no mesmo perfil dividem a despensa.
 - **A prova é por regras de linguagem.** Elas erram para os dois lados, e a escolha foi errar para o lado de perguntar de novo. É o ponto mais
-  frágil do projeto. Em duas recusas, um modelo relê a frase e pode levantar a recusa. O que foi feito e o que ficou de fora está em
+  frágil do projeto. Em três recusas, um modelo relê a frase e pode levantar a recusa. O que foi feito e o que ficou de fora está em
   [alternativas.md](alternativas.md#5-verificador-por-modelo-para-as-provas).
 - **O Hermes muda.** O adaptador depende de três ganchos e do formato do resumo de compactação. O teste de contrato roda contra o Hermes instalado
   e aciona `pre_llm_call` e `transform_llm_output`. Ele não aciona `post_tool_call` nem confere o formato do resumo, que só tem teste de unidade,

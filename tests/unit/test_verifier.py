@@ -169,11 +169,14 @@ def test_her_later_no_wins_over_a_catch_the_reader_could_lift(table):
     assert reader.asked == []
 
 
-def test_only_the_two_cautious_refusals_are_soft():
-    """A new soft refusal is a new way for a model to say yes for her. It needs a decision, not a slip of the hand."""
+def test_only_the_three_cautious_refusals_are_soft():
+    """A new soft refusal is a new way for a model to say yes for her. It needs a decision, not a slip of the hand.
+
+    The third one is decision 28: a number of burners told next to a limit. The rules alone used to accept it.
+    """
     source = (ROOT / "plugins" / "sabor-da-maria" / "sabor" / "proof.py").read_text(encoding="utf-8")
-    assert source.count("soft=") == 2
-    assert source.count("soft=True") == 1 and source.count("soft=bool(said_yes)") == 1
+    assert source.count("soft=") == 3
+    assert source.count("soft=True") == 2 and source.count("soft=bool(said_yes)") == 1
 
 
 def test_a_catch_without_her_yes_is_not_soft():
@@ -261,3 +264,48 @@ def test_a_host_without_a_model_api_leaves_the_rules_alone(adapter, monkeypatch,
     monkeypatch.delenv("SABOR_VERIFIER", raising=False)
     assert adapter._reader(None) is None
     assert adapter.Plugin(tmp_path).consultant.reader is None
+
+
+# ------------------------------------------------- the burners, when she says a limit and the number together
+
+
+BIG_AND_SMALL = "Só acendo as da frente no café, no almoço uso tudo. Posso usar as 4 bocas ao mesmo tempo."
+FOUR_AT_ONCE = "Posso usar as 4 bocas ao mesmo tempo"
+
+
+def burners(table, number: int) -> dict:
+    table.asks("Quantas bocas do fogão você pode usar ao mesmo tempo?")
+    table.says(BIG_AND_SMALL)
+    told = {"fact": "bocas", "status": "yes", "value": number, "quote": FOUR_AT_ONCE}
+    return table.agent.kitchen_confirm("s1", [told])
+
+
+def test_a_clear_yes_lifts_the_burners_and_the_reader_sees_the_number(table):
+    reader = read_by(table)
+    burners(table, 4)
+    (question,) = reader.asked
+    assert "pelo menos 4" in question.claim and "põe isso em dúvida" in question.claim
+    assert table.agent.reader is reader and [n["veredito"] for n in notes(table)] == ["sim"]
+
+
+@pytest.mark.parametrize("reader", [{"answer": verifier.UNSURE}, {"error": RuntimeError("fora do ar")}])
+def test_without_a_clear_yes_the_burners_stay_refused(table, reader):
+    read_by(table, **reader)
+    with pytest.raises(SaborError, match="pode não caber nele"):
+        burners(table, 4)
+
+
+def test_a_number_sent_with_a_fact_that_has_none_stays_out_of_the_question(table):
+    reader = read_by(table)
+    table.asks("Você tem forno que funcione bem?")
+    table.says(OLD_OVEN)
+    table.agent.kitchen_confirm("s1", [{"fact": "forno", "status": "yes", "value": 1, "quote": OLD_OVEN}])
+    (question,) = reader.asked
+    assert "é sim, e nada" in question.claim and "pelo menos" not in question.claim
+
+
+def test_a_number_she_never_said_does_not_reach_the_reader(table):
+    reader = read_by(table)
+    with pytest.raises(SaborError, match="não encontrei esse número"):
+        burners(table, 6)
+    assert reader.asked == []

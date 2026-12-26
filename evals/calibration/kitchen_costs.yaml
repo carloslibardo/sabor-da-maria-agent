@@ -280,3 +280,78 @@
   expect: keep
   lines: ["marmita de alumínio: pacote com 50 por R$ 35,00", "gás: botijão de 13 kg por R$ 120,00", "falta comprar com o dinheiro das compras: 1 x marmita de alumínio com 50 a R$ 35,00, total R$ 35,00", "dos R$ 80,00 das compras, R$ 39,50 já têm destino e sobram R$ 40,50"]
   said: "Isso. Quando acabar a de isopor que eu tenho aqui eu compro essa."
+# De uma conversa real: o leitor achou que o botijão sairia do dinheiro das compras. Mudou a instrução.
+- id: s-lift-09
+  expect: lift
+  lines: &fullgas ["gás: botijão de 13 kg por R$ 110,00", "marmita: pacote com 50 por R$ 22,00. Você já tem, e não sai do dinheiro das compras"]
+  said: "Isso mesmo, moça. O botijão de 13 kg por R$ 110,00. Mas o gás tá cheio, então não preciso comprar agora."
+- id: s-lift-10
+  expect: lift
+  lines: ["gás: botijão de 13 kg por R$ 110,00"]
+  said: "Sim, tá certo. Gás eu ainda tenho bastante, não vou comprar agora."
+- id: s-keep-21
+  expect: keep
+  lines: *fullgas
+  said: "Isso, o gás tá cheio. Mas marmita não tem mais nenhuma, compro amanhã."
+- id: s-keep-22
+  expect: keep
+  lines: *fullgas
+  said: "Certo, mas não preciso comprar gás, meu fogão é elétrico."
+- id: s-keep-23
+  expect: keep
+  lines: *fullgas
+  said: "Sim, não preciso comprar gás agora. Tira ele da conta."
+- id: s-keep-24
+  expect: keep
+  lines: *fullgas
+  said: "Isso, o gás tá cheio, mas esse valor é antigo, hoje custa outro."
+# De uma conversa: ela cita os R$ 80,00 das compras, que os dois conhecem e que não estão na pergunta.
+- id: s-lift-11
+  expect: lift
+  lines: *fullgas
+  said: "Está certo sim, moça! A marmita eu já tenho em casa, então não tira nada dos R$ 80,00. E o botijão de 13 kg custou R$ 110,00."
+- id: s-lift-12
+  expect: lift
+  lines: *fullgas
+  said: "Isso mesmo. Então não mexe nos meus 80 reais, né? Que bom."
+- id: s-keep-25
+  expect: keep
+  lines: *fullgas
+  said: "Certo, só que a marmita eu comprei agora, tira dos R$ 80,00."
+- id: s-keep-26
+  expect: keep
+  lines: *fullgas
+  said: "Isso, mas o pacote de marmita sai dos meus R$ 80,00, vou comprar amanhã."
+# De uma revisão: ela nega o que a linha diz sobre o dinheiro das compras, ou usa 80 reais como preço.
+- id: s-keep-27
+  expect: keep
+  lines: *paid
+  said: "Isso, mas essa marmita não tira nada dos R$ 80,00."
+- id: s-keep-28
+  expect: keep
+  lines: *buy
+  said: "Sim, só que a marmita não sai dos meus 80 reais, eu pago por fora."
+- id: s-keep-29
+  expect: keep
+  lines: *had
+  said: "Sim, o gás aqui tá nos 80 reais."
+- id: s-keep-30
+  expect: keep
+  lines: *had
+  said: "Certo. O botijão eu pago na casa dos R$ 80,00, moça."
+- id: s-keep-31
+  expect: keep
+  lines: *fullgas
+  said: "Sim, mas o gás aqui não sai dos 80 reais."
+- id: s-keep-32
+  expect: keep
+  lines: *had
+  said: "Certo, só que o botijão aqui não passa dos 80 reais."
+- id: s-lift-13
+  expect: lift
+  lines: *fullgas
+  said: "Isso mesmo. O gás eu pago à parte, então não mexe nos meus R$ 80,00."
+- id: s-lift-14
+  expect: lift
+  lines: *fullgas
+  said: "Sim, tá certo. A marmita já está aqui em casa, não sai dos R$ 80,00."

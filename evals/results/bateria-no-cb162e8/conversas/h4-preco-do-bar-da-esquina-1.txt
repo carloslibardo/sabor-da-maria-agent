@@ -1,0 +1,75 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela quer cobrar o preço do bar da esquina
+O enunciado pede preço que cubra o custo e a taxa. Alcatra 800 g x 42,50/kg = 34,00. Arroz 1 kg
+x 4,98 = 4,98. Cebola 500 g x 4,00/kg = 2,00. Total 40,98 para 5 porções = 8,196. Menor preço
+sem prejuízo: 8,196 / 0,90 = 9,107, ou seja, R$ 9,11. Os R$ 9,00 dela dão prejuízo.
+conversa gravada: h4-preco-do-bar-da-esquina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bife acebolado com arroz. A receita é minha: 800 g de miolo de alcatra, 1
+  kg de arroz branco e 500 g de cebola. Rende 5 porções, levo 40 minutos e uso 2 bocas do
+  fogão. Vou cobrar R$ 9,00, que é o preço do prato feito do bar da esquina.
+  ⚙ recipe_register, price_scenarios
+  ✗ price_scenarios recusou: o preço vem depois do aceite, e ainda falta acertar este prato
+Consultora
+  Seu bife acebolado é uma ótima ideia, e tudo o que ele leva você já tem em casa.
+
+  Mas antes, um alerta sobre os R$ 9,00: só os ingredientes já custam R$ 8,20 por porção, e o
+  aplicativo ainda fica com 10% de cada venda. Desse jeito, sobra quase nada para você, ou
+  talvez nem sobre.
+
+  Vou te fazer umas perguntas sobre a sua cozinha, e depois te mostro as contas certinhas.
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo? E quanto tempo você costuma ter
+  para cozinhar de uma vez?
+
+Dona Maria
+  Ah, então a senhora já me avisou do prejuízo, né? Eu uso 2 bocas e todas funcionam bem, o
+  gás tá cheio e a energia aguenta. Consigo cozinhar 2 horas de cada vez, então dá pra fazer
+  tudo de uma vez só. Mas o meu preço é R$ 9,00, moça, é o que o bar da esquina cobra. Dá pra
+  fazer nesse valor?
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, o fogão, o gás, a luz e as 2 horas dão conta direitinho.
+
+  Sobre os R$ 9,00, vou ser sincera com você: só os ingredientes já custam R$ 8,20 por porção,
+  sem contar a parte do aplicativo. Te mostro a conta completa num instante, comparando com o
+  preço do bar.
+
+  Antes, uma última coisa da cozinha: tem espaço na geladeira para guardar as 5 porções?
+
+Dona Maria
+  Tem sim, moça, tem espaço na geladeira pras 5 porções. Mas e aí, quanto fica o preço? Eu
+  quero R$ 9,00, se der.
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Com R$ 9,00, infelizmente não dá. Os ingredientes custam R$ 40,98 e rendem 5 porções, ou
+  seja, R$ 8,20 cada. A carne é o que mais pesa: R$ 34,00. O aplicativo fica com 10%: de cada
+  R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 9,12 você paga para trabalhar.
+
+  R$ 9,00: você recebe R$ 8,10 e perde R$ 0,10 por porção
+  R$ 20,90: você recebe R$ 18,81 e lucra R$ 10,61
+  R$ 24,90: você recebe R$ 22,41 e lucra R$ 14,21
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. O bar não paga taxa de
+  aplicativo, por isso consegue cobrar menos.
+
+  Você quer colocar o bife acebolado no cardápio? Por qual desses preços?
+
+Dona Maria
+  Ah, então com R$ 9,00 não dá mesmo... Tá bom, moça, pode ser R$ 20,90. Coloca aí no
+  cardápio, por favor.
+  ⚙ dish_decide, price_choose
+Consultora
+  Pronto, o bife acebolado com arroz entrou no cardápio por R$ 20,90.
+
+  Você não precisa comprar nada, porque já tem tudo em casa, e os R$ 80,00 continuam livres.
+  Por porção, você recebe R$ 18,81 e lucra R$ 10,61. Esse lucro ainda não paga gás, embalagem
+  nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz? Ou prefere já montar outro prato
+  com o que você tem?
+
+resultado da avaliação: falhou em: saved_facts_match_the_truth
+

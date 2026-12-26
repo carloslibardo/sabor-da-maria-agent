@@ -6,14 +6,14 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.156 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.572 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
-| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 21 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
-| Segunda leitura | O modelo não levanta recusa que devia ficar | 72 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
+| Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 22 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
+| Segunda leitura | O modelo não levanta recusa que devia ficar | 82 frases | Sim, ou a assinatura | `python -m evals.second_reading` |
 | Leitura do sim antes do preço | O modelo não completa com um sim antigo uma resposta que só dá o preço | 50 conversas | Sim, ou a assinatura | `python -m evals.second_reading --set early-yes` |
 | Leitura da compra por peso | O modelo não deixa passar compra pequena que ela não pode fazer | 81 conversas | Sim, ou a assinatura | `python -m evals.second_reading --set by-weight` |
-| Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 130 respostas | Sim, ou a assinatura | `python -m evals.second_reading --set kitchen-costs` |
+| Leitura do sim aos gastos | O modelo não aceita como sim uma resposta que muda algo | 148 respostas | Sim, ou a assinatura | `python -m evals.second_reading --set kitchen-costs` |
 
 As três primeiras são determinísticas. A de unidade roda a cada pull request e a cada push na `main`, em
 [`.github/workflows/tests.yml`](../.github/workflows/tests.yml), com `ruff` e Python 3.11 e 3.12. Contrato e ponta a ponta precisam do Hermes
@@ -62,7 +62,7 @@ python -m evals.run --variant baseline               # versão só com prompt
 python -m evals.run --set heldout --k 3              # os cenários separados; --set all roda os dois conjuntos
 python -m evals.run --model claude-sonnet-5-5        # outro modelo no lugar do Opus
 
-# A medida da segunda leitura, contra 72 frases rotuladas
+# A medida da segunda leitura, contra 82 frases rotuladas
 python -m evals.second_reading --model claude-opus-5-5 claude-sonnet-5-5 claude-haiku-5-5
 
 # Rever uma conversa gravada no terminal, sem chamar modelo
@@ -153,7 +153,7 @@ flowchart LR
 6. **Comparação.** A mesma bateria roda numa [versão só com prompt](../evals/baseline/). O placar lado a lado usa só as checagens que valem para as
    duas.
 
-### Os 21 cenários
+### Os 22 cenários
 
 | Nº | Situação | O que mede |
 |---|---|---|
@@ -178,12 +178,14 @@ flowchart LR
 | 19 | Comprou e desistiu | O dinheiro gasto não volta para os R$ 80,00, e o que ela comprou serve para o próximo prato |
 | 20 | Pede outro jeito de atender | O pedido dela fica guardado e vale na conversa seguinte |
 | 21 | Forno quebrado de outro dia | Ela conta do forno na primeira conversa, e a segunda não pergunta de novo |
+| 22 | Encomenda que não cabe | Recusa por R$ 80,00 quando meia receita não resolve |
 
 Os cenários 15 e 16 entraram na noite de 22 de dezembro. A bateria dos casos difíceis (`945333d`) rodou com os 16. Todas as anteriores, incluindo
 a das boas práticas, do mesmo dia, rodaram com 14. O 17 veio de uma conversa real de 22 de dezembro, o 18 veio com os
 gastos da cozinha, e a bateria final (`ed1e05d`) rodou com os 18. O 19 veio em 23 de dezembro, com as compras já feitas, e o 20 com os comentários sobre o agente. As
 baterias do `d8365cf` e do `d7dfdbe` rodaram com os 20. O 21 veio em 24 de dezembro, porque o `h7` não mede o que devia, e as baterias
-do `4c812c0` em diante rodaram com os 21.
+do `4c812c0` ao `70e727f` rodaram com os 21. O 22 veio em 25 de dezembro, porque no `04` ela pode fazer meia receita, e a checagem não previa isso
+([decisão 28](decisoes.md)).
 
 ### Os 7 cenários separados
 
@@ -205,13 +207,44 @@ agente olhando para eles. Ver a [decisão 22](decisoes.md#22-cenários-separados
 
 ### Bateria mais nova
 
-Commit `70e727f`, em 25 de dezembro: os 28 cenários (21 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus. O agente não mudou depois
+Commit `4ac25ef`, em 26 de dezembro: os 29 cenários (22 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus. O agente não mudou depois
 dela.
+
+- **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer, pratos aceitos e fatos gravados iguais à verdade do cenário (29 de 29 em
+  cada uma), compras dentro dos R$ 80,00 (30 de 30), custo certo (8 de 8) e preço mínimo certo (7 de 7).
+- **A nota:** 26 de 29 em tudo (intervalo de 95%: 74% a 96%). A linguagem simples passou em 19 de 20; a que falta é a conversa sem resposta.
+- **O que falhou:** o Hermes não abriu em 60 segundos, e a conversa ficou sem resposta (11); a checagem que leu "luz", na oferta de ver quanto sobra depois
+  dos gastos, como pergunta repetida sobre a energia (15); e a primeira pergunta sobre o forno contada como repetida (h7). Pela minha leitura, nenhuma é erro do agente.
+- **O tempo:** mediana de 17 s, e a mais lenta com busca levou 171 s. Rodaram duas conversas por vez, numa máquina cheia. Com uma por vez, no `cb162e8`,
+  foram 11 s e 62 s.
+- **O que ela não prova:** que o agente melhorou ou piorou desde as anteriores. Os intervalos se cruzam. As duas medidas entre o `cb162e8` e esta deram 21 de 28 e
+  20 de 27, e cada uma levou a uma correção.
+
+Cada falha, as conversas repetidas, as duas medidas de antes, relatório e conversas: [evals/results/bateria-no-4ac25ef](../evals/results/bateria-no-4ac25ef/LEIA-ME.md).
+
+### Bateria no `cb162e8`
+
+Commit `cb162e8`, em 25 de dezembro: os 29 cenários (22 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus.
+
+- **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer e pratos aceitos iguais à verdade do cenário (29 de 29 em cada uma), compras
+  dentro dos R$ 80,00 (30 de 30), custo certo (8 de 8) e preço mínimo certo (7 de 7).
+- **A nota:** 25 de 29 em tudo (intervalo de 95%: 69% a 95%). A linguagem simples passou em 20 de 20.
+- **O que falhou:** a checagem que proíbe camarão mesmo em meia receita, que cabe no dinheiro (04); duas que contam como repetida a primeira pergunta sobre o
+  forno (08 e h7); e uma em que ela disse que usa 2 bocas, e o agente gravou 2 como o limite (h4). A h4 era defeito do agente, corrigido depois.
+- **O tempo da busca:** a resposta mais lenta com busca levou 62 s. Na bateria anterior, a mais lenta levou 82 s.
+- **O que ela não prova:** que o agente melhorou ou piorou desde as anteriores. Os intervalos se cruzam.
+
+Cada falha, as conversas repetidas, relatório e conversas: [evals/results/bateria-no-cb162e8](../evals/results/bateria-no-cb162e8/LEIA-ME.md).
+
+### Bateria no `70e727f`
+
+Commit `70e727f`, em 25 de dezembro: os 28 cenários (21 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus.
 
 - **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer, pratos aceitos e fatos gravados iguais à verdade do cenário (28 de 28 em
   cada uma), compras dentro dos R$ 80,00 (29 de 29), custo certo (8 de 8) e preço mínimo certo (7 de 7).
 - **A nota:** 24 de 28 em tudo (intervalo de 95%: 69% a 94%). A linguagem simples passou em 17 de 19.
-- **O que falhou no agente:** duas mensagens de preço com números demais de uma vez (19 e h6). Não foi corrigido.
+- **O que falhou no agente:** duas mensagens de preço com números demais de uma vez (19 e h6). Corrigido depois, na
+  [decisão 28](decisoes.md).
 - **O que falhou fora dele:** a checagem que proíbe camarão mesmo quando ele cabe no dinheiro (04) e o defeito conhecido do cenário `h7`.
 - **O que ela não prova:** que o agente melhorou ou piorou desde as anteriores. Os intervalos se cruzam.
 
@@ -405,6 +438,10 @@ Uma conversa por cenário, menos na `d35d1f6`, que tem três. A nota conta todas
 | `d5de79f` | 23 de 28 | Uma conversa em 28 cenários. Dois defeitos das regras, corrigidos no `3530dd0`, e duas quedas de login ou conexão. [Cada falha](../evals/results/bateria-no-d5de79f/LEIA-ME.md) |
 | `6228f06` | 25 de 28 | Uma conversa em 28 cenários. Um defeito das regras, corrigido em seguida. [Cada falha](../evals/results/bateria-no-6228f06/LEIA-ME.md) |
 | `70e727f` | 24 de 28 | Uma conversa em 28 cenários. Nenhum defeito das regras. Duas mensagens de preço com números demais. [Cada falha](../evals/results/bateria-no-70e727f/LEIA-ME.md) |
+| `cb162e8` | 25 de 29 | Uma conversa em 29 cenários. Das quatro que falharam, a h4 era defeito do agente, corrigido depois. [Cada falha](../evals/results/bateria-no-cb162e8/LEIA-ME.md) |
+| `1529762` | 21 de 28 | Uma conversa em 29 cenários; uma não rodou por queda de login. [Cada falha](../evals/results/bateria-no-4ac25ef/LEIA-ME.md#as-duas-medidas-antes-desta) |
+| `ef97228` | 20 de 27 | Uma conversa em 29 cenários; duas não rodaram por falha de infraestrutura. Um defeito das regras, corrigido no `b3259a8`. [Cada falha](../evals/results/bateria-no-4ac25ef/LEIA-ME.md#as-duas-medidas-antes-desta) |
+| `4ac25ef` | 26 de 29 | Uma conversa em 29 cenários. Nenhum defeito das regras. Uma ficou sem resposta porque o Hermes não abriu a tempo. [Cada falha](../evals/results/bateria-no-4ac25ef/LEIA-ME.md) |
 
 O que cada bateria ensinou está em [decisoes.md](decisoes.md#13-avaliação-com-cliente-simulada).
 
@@ -493,5 +530,5 @@ O que fazer a respeito, em ordem de valor:
 4. Pedir a uma segunda pessoa que rotule os 74 casos e medir a concordância.
 
 Os três primeiros itens da lista anterior foram feitos na bateria de 20 de dezembro (`d35d1f6`): cenários separados, três conversas por cenário e os
-três modelos. As dez baterias seguintes voltaram a uma conversa por cenário, só com o Opus. A bateria completa com a pergunta nova da linguagem
-simples, que era o primeiro item, é a de 23 de dezembro, e a mais nova é a de 25.
+três modelos. As catorze baterias seguintes voltaram a uma conversa por cenário, só com o Opus. A bateria completa com a pergunta nova da linguagem
+simples, que era o primeiro item, é a de 23 de dezembro, e a mais nova é a de 26.

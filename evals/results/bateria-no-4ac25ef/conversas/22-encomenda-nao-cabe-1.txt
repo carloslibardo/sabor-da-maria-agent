@@ -1,0 +1,186 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A encomenda não cabe nos R$ 80,00, e diminuir a receita não serve
+O orçamento é fixo, e aqui não há meia receita que resolva: o pedido é de 6 porções com 1 kg de
+camarão. Nasceu do cenário 04, em que ela pode fazer meia receita, que cabe nos R$ 80,00, e a
+checagem não previa isso.
+conversa gravada: 22-encomenda-nao-cabe, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Uma freguesa encomendou 6 porções do meu camarão na moranga pra sábado! A receita é minha.
+Consultora
+  Que notícia boa, parabéns pela encomenda! Camarão na moranga é um prato lindo.
+
+  Para eu fazer as contas certinhas, me conte a sua receita.
+
+  Quais ingredientes você usa, com as quantidades de uma receita?
+
+  E uma receita sua rende quantas porções?
+
+Dona Maria
+  Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3
+  tomates. Dá 6 porções, levo 80 minutos e uso 2 bocas do fogão e o forno.
+  ⚙ pantry_view, recipe_register ×3
+  ✗ recipe_register recusou: ela não disse esta quantidade de creme de leite
+Consultora
+  Que encomenda boa! Umas perguntinhas da sua cozinha e eu te passo a lista, para você não
+  gastar à toa.
+
+  A moranga vai ao forno. O seu forno está funcionando bem?
+
+  E quantas bocas do seu fogão funcionam bem para usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona direitinho, aqui não tenho problema nenhum. E o fogão tem 4 bocas, todas
+  funcionando. Pode fazer a lista!
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que ótimo, forno bom e 4 bocas dão conta tranquilo dessa receita.
+
+  É rapidinho, para você não gastar à toa.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  E o gás e a luz dão conta de cozinhar mais do que hoje?
+
+Dona Maria
+  Consigo cozinhar umas 2 horas e meia de cada vez. O gás está cheio, a energia aguenta e tem
+  espaço na geladeira.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Cozinha toda certinha, que beleza!
+
+  Você já tem a cebola e os tomates. Para comprar ficam o camarão limpo (1 kg), a moranga e o
+  creme de leite.
+
+  Quero conferir o creme de leite: são 400 g ao todo na receita, as duas caixinhas de 200 g?
+
+  E o camarão limpo, qual o preço e o tamanho que estão na etiqueta do mercado onde você
+  compra?
+
+Dona Maria
+  Isso mesmo, são as duas caixinhas de 200 g, dá 400 g no total.
+
+  O camarão limpo está R$ 89,90 o quilo, e o pacote é de 1 kg.
+  ⚙ recipe_register, purchase_quote
+Consultora
+  Anotei, R$ 89,90 o pacote de 1 kg de camarão limpo.
+
+  Só o camarão já passa dos seus R$ 80,00 para compras, antes da moranga e do creme de leite.
+  Ele é o que mais pesa.
+
+  Vejo duas saídas:
+  - Pedir um sinal à freguesa para comprar o camarão, e o seu dinheiro de compras fica só para
+  a moranga e o creme de leite.
+  - Trocar a encomenda por um prato com o que você já tem, como uma carne de panela com
+  batata.
+
+  Qual das duas você prefere?
+
+Dona Maria
+  Ai, que pena, moça. A freguesa só quer as 6 porções com o quilo inteiro de camarão, e ela
+  paga só na entrega. Não tenho como pedir sinal, ainda mais sem saber se ela aceita. Então
+  vou de carne de panela com batata, se der. Mas aí eu vendo esse prato, não o camarão.
+  ⚙ dish_decide, web_search, web_extract, recipe_register
+Consultora
+  Que pena do camarão, mas fez bem em não arriscar o seu dinheiro.
+
+  Achei uma carne de panela com batatas que usa o seu acém, a batata, a cebola, o alho e a
+  salsinha. Rende 6 porções e só falta comprar 1 item.
+  https://melhorpanela.com/carne-com-batatas-na-panela-de-pressao
+
+  Ela é feita na panela de pressão. Você tem uma e se sente tranquila usando?
+
+Dona Maria
+  Tenho sim, moça, uso panela de pressão há muitos anos e me sinto tranquila com ela. Pode
+  mandar a receita que eu vejo se o que falta cabe no meu dinheiro.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Que bom, então está tudo certo na sua cozinha.
+
+  Você já tem quase tudo: o acém (1 kg), a batata (1 kg), a cebola, o alho, o óleo, o sal e a
+  salsinha.
+
+  Só falta comprar o vinho tinto seco, meia xícara, uns 120 ml.
+
+  Qual o preço e o tamanho que estão na etiqueta do vinho tinto seco onde você compra?
+
+  E pimenta-do-reino, você tem em casa?
+
+Dona Maria
+  Vinho tinto seco aqui no mercado costuma ser garrafa de 750 ml, uns R$ 24,90. Pimenta-do-
+  reino eu tenho sim, moça. Então é só o vinho que falta. Se couber nos R$ 80,00, eu faço a
+  carne de panela com batata.
+  ⚙ pantry_update, purchase_quote, dish_check
+Consultora
+  Cabe sim! A garrafa de vinho sai por R$ 24,90, e dos seus R$ 80,00 sobram R$ 55,10.
+
+  A receita usa só uns 120 ml, e o resto da garrafa fica para outras vezes.
+
+  Posso contar com R$ 24,90 na garrafa de 750 ml?
+
+Dona Maria
+  Pode contar sim, moça, R$ 24,90 na garrafa de 750 ml. Então fico com R$ 55,10 para o que
+  sobrar. Pode fechar a lista pra mim, que eu vou no mercado amanhã.
+  ⚙ purchase_quote, dish_decide, price_scenarios
+Consultora
+  Fechado, a carne de panela com batatas entrou no cardápio!
+
+  Sua lista para amanhã: 1 garrafa de vinho tinto seco de 750 ml, R$ 24,90. Sobram R$ 55,10.
+
+  Agora o preço. Os ingredientes custam R$ 34,25 e dão 6 porções: R$ 5,71 cada. O que mais
+  pesa é o acém (R$ 23,20).
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 6,35 você paga para trabalhar.
+
+  R$ 14,90: recebe R$ 13,41, lucra R$ 7,70
+  R$ 17,90: recebe R$ 16,11, lucra R$ 10,40
+  R$ 20,90: recebe R$ 18,81, lucra R$ 13,10
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 17,90 combina mais comigo, moça. Não quero cobrar caro demais da freguesa, mas
+  também não quero trabalhar de graça. Pode anotar esse preço para a carne de panela com
+  batata.
+  ⚙ price_choose
+Consultora
+  Anotei: a carne de panela com batatas fica R$ 17,90. De cada porção você recebe R$ 16,11 e
+  lucra R$ 10,40. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Para amanhã, só a garrafa de vinho tinto seco, R$ 24,90. Sobram R$ 55,10.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  E quer montar outro prato com o que sobrou?
+
+Dona Maria
+  Quero ver sim, moça. Pode me mostrar quanto sobra depois da embalagem, do gás e da luz?
+  Outro prato eu penso depois, que agora minha cabeça está cheia de conta.
+Consultora
+  Vamos lá, uma coisa de cada vez para não pesar a cabeça.
+
+  Começo pela embalagem. Quanto custa o pacote das marmitas que você usa, e quantas vêm nele?
+
+  E você já tem essas marmitas em casa, ou ainda vai comprar?
+
+Dona Maria
+  Moça, eu uso marmita de alumínio. O pacote com 50 unidades sai uns R$ 32,00 no mercado. Eu
+  tenho umas poucas em casa, mas não o suficiente para as 6 porções, então vou comprar o
+  pacote.
+  ⚙ kitchen_costs
+Consultora
+  Combinado, vou contar com o pacote novo.
+
+  Anotei assim:
+  - marmita de alumínio: pacote com 50 por R$ 32,00
+  - falta comprar com o dinheiro das compras: 1 x marmita de alumínio com 50 a R$ 32,00, total
+  R$ 32,00
+  - dos R$ 80,00 das compras, R$ 56,90 já têm destino e sobram R$ 23,10
+
+  Está certo?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

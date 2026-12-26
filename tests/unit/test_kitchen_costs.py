@@ -957,6 +957,50 @@ def test_a_new_number_or_no_yes_at_all_never_gets_to_the_reader(accepted, answer
     assert not reader.asked
 
 
+@pytest.mark.parametrize("words", ["dos R$ 80,00", "dos meus R$ 80", "nos 80 reais", "dos seus R$80,00 das compras"])
+def test_the_shopping_money_is_not_a_new_number_but_the_reader_still_decides(accepted, words):
+    """In a real conversation she said "não tira nada dos R$ 80,00" twice, and two clear yeses were refused."""
+    reader = read_by(accepted, verifier.NO)
+    heard_facts(accepted)
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        confirms(accepted, f"Está certo sim, moça! A marmita eu já tenho, então não tira nada {words}.", **HAD_AND_GAS)
+    assert len(reader.asked) == 1
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "não desconta dos R$ 80,00",
+        "não sai dos meus 80 reais",
+        "não entra nos R$ 80,00",
+        "não mexe em nada dos 80 reais",
+        "não tira mais dos R$ 80",
+    ],
+)
+def test_each_way_to_say_that_it_does_not_come_out_of_the_shopping_money_gets_to_the_reader(accepted, words):
+    reader = read_by(accepted, verifier.NO)
+    heard_facts(accepted)
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        confirms(accepted, f"Isso mesmo. A marmita {words}.", **HAD_AND_GAS)
+    assert len(reader.asked) == 1
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        "custou R$ 80,00", "foi 80 reais", "vem dos 80 pacotes", "sai dos R$ 80,50", "sai dos R$ 800", "paguei os 80 reais",
+        "aqui tá nos 80 reais", "fica na casa dos 80 reais", "vem nos 80 reais", "é dos 80 reais, não o outro", "é dos R$ 80,00 que paguei",
+        "sai nos 80 reais", "eu comprei dos 80 reais", "tira 50 dos R$ 80,00",
+    ],
+)  # fmt: skip
+def test_eighty_as_a_price_or_a_quantity_never_gets_to_the_reader(accepted, words):
+    reader = read_by(accepted)
+    heard_facts(accepted)
+    with pytest.raises(SaborError, match="nada foi guardado"):
+        confirms(accepted, f"Está certo sim, moça! A marmita {words}.", **HAD_AND_GAS)
+    assert not reader.asked
+
+
 def test_a_plain_yes_does_not_need_the_reader(accepted):
     reader = read_by(accepted, verifier.NO)
     heard_facts(accepted)
@@ -1120,3 +1164,55 @@ def test_packaging_that_moves_the_shopping_money_still_shows_it(accepted, status
     accepted.says("o pacote com 50 marmitas custa 35 reais")
     question = accepted.agent.kitchen_costs("s1", prices=[pack(35, 50, status)])["pergunte_assim"]
     assert "dos R$ 80,00 das compras, R$ 39,50 já têm destino" in question
+
+
+NO_NUMBER = "um número antes da pergunta"
+
+
+def test_the_first_question_already_says_that_no_number_may_come_before_it(accepted):
+    accepted.says(HER_WORDS)
+    first = accepted.agent.kitchen_costs("s1", prices=ALL)
+    assert "sem escrever número antes" in first["depois"]
+    assert "sem o preço" in first["depois"]  # she had just chosen it, and the agent wrote it before the question
+    assert "motivo" not in first  # nothing went wrong yet
+
+
+def test_a_number_before_the_question_is_refused_with_the_reason(accepted):
+    """In a real conversation the agent wrote "o frango rende 6 porções" before it. Her two yeses did not count, and nobody told the agent why."""
+    accepted.says(HER_WORDS)
+    question = accepted.agent.kitchen_costs("s1", prices=ALL)["pergunte_assim"]
+    accepted.asks(f"O frango rende 6 porções, então as marmitas dão e sobram.\n\n{question}")
+    accepted.says("Está certo sim, moça.")
+    again = accepted.agent.kitchen_costs("s1", prices=ALL, confirmed=True)
+    assert again["guardado"] is False and again["pergunte_assim"] == question
+    assert NO_NUMBER in again["motivo"] and "chame de novo com o valor dela" in again["motivo"]
+    accepted.asks(f"Desculpe, pergunto só mais uma vez.\n\n{question}")
+    accepted.says("Está certo sim, moça.")
+    assert accepted.agent.kitchen_costs("s1", prices=ALL, confirmed=True)["guardado"]
+
+
+@pytest.mark.parametrize(
+    "asked",
+    [
+        "Posso guardar?",
+        "Vou anotar 2 coisas. Posso?",
+        "Rende 6 porções, tudo bem?\n\n{question}",
+        "Rende 6.\n\n{question}\n\nE o arroz?",
+    ],
+)
+def test_a_question_that_was_not_sent_gets_another_reason(accepted, asked):
+    accepted.says(HER_WORDS)
+    question = accepted.agent.kitchen_costs("s1", prices=ALL)["pergunte_assim"]
+    accepted.asks(asked.format(question=question))
+    accepted.says("sim")
+    again = accepted.agent.kitchen_costs("s1", prices=ALL, confirmed=True)
+    assert again["guardado"] is False
+    assert NO_NUMBER not in again["motivo"] and "não foi a sua última mensagem" in again["motivo"]
+
+
+def test_the_reader_knows_that_gas_never_leaves_the_shopping_money():
+    assert "O gás e a luz nunca saem do dinheiro das compras" in verifier.COSTS_INSTRUCTIONS
+    assert "não mexe nos R$ 80,00, que são o dinheiro das compras dela, quando a linha diz o mesmo" in verifier.COSTS_INSTRUCTIONS
+    assert (
+        'dito do gás ou da luz, pode ser o preço: se\na linha tem outro preço, responda "incerto".' in verifier.COSTS_INSTRUCTIONS
+    )

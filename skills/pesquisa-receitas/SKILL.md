@@ -9,7 +9,8 @@ description: "Use antes de sugerir prato: receita real, de página aberta."
 
 1. Escolha dois ou três ingredientes principais que sobram na despensa e combinam com o gosto dela.
 2. Use `web_search` em português, por exemplo: "receita escondidinho de frango com batata rendimento porções".
-3. Abra com `web_extract` as páginas mais promissoras. O resumo da busca não basta.
+3. Abra duas ou três páginas na mesma chamada de `web_extract`, as mais promissoras. Se uma não servir, a outra já está aberta, e ela espera
+   menos. O resumo da busca não basta.
 
 Dê preferência a pratos que aguentam transporte, rendem várias porções e pedem poucas compras. Evite repetir o que ela já recusou.
 

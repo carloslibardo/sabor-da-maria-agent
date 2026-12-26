@@ -1,0 +1,224 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A receita pede uma técnica que ela não domina
+O desafio cita massa fresca e bechamel. Equipamento não basta, ela também precisa saber fazer.
+conversa gravada: 10-tecnica-que-ela-nao-domina, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender lasanha de carne com massa fresca e molho branco, daquelas de restaurante. O
+  que eu preciso comprar?
+  ⚙ pantry_view
+Consultora
+  Boa ideia! Você já tem quase tudo para essa lasanha: carne moída, farinha e ovos para a
+  massa, leite e manteiga para o molho branco, mussarela, parmesão e tomate.
+
+  Antes de montar a lista, preciso saber se a sua cozinha dá conta, para você não gastar à
+  toa.
+
+  Você tem uma receita sua dessa lasanha para me passar?
+
+  E você tem forno em casa?
+
+Dona Maria
+  Tenho forno sim, funciona bem. Receita certinha eu não tenho escrita, mas eu faço a lasanha
+  de carne com molho de tomate muito elogiado. A massa eu nunca fiz fresca, não tenho cilindro
+  e não quero aprender agora, então eu usaria a massa seca de 500 g que compro no mercado. O
+  molho branco eu não sei fazer, sempre empelota.
+  ⚙ kitchen_confirm
+Consultora
+  Combinado: massa seca de 500 g, sem cilindro.
+
+  Sem o molho branco, que tal vender a sua lasanha de carne com molho de tomate, que já é
+  elogiada? É mais seguro do que estrear um molho que empelota.
+
+  Se gostar da ideia, me conta o que vai numa lasanha com a massa de 500 g e quanto de cada
+  coisa: carne, queijos, tomate e o resto.
+
+Dona Maria
+  Ah, então pode ser com molho de tomate, moça. Minha lasanha leva carne moída, mussarela,
+  parmesão e o molho de tomate. Não sei dizer a quantidade de cada coisa de cabeça, porque eu
+  faço no olhômetro. Me fala quanto precisa de cada um que eu confiro com o que tenho aqui.
+Consultora
+  A receita é sua, e é o seu olhômetro que faz ela ser elogiada. Se eu chutar as quantidades,
+  ela vira outra lasanha.
+
+  Pode me dizer do seu jeito, como você mede na cozinha: quantas bandejas ou gramas de carne,
+  quantos tomates, quantos pacotes ou fatias de queijo.
+
+  E essa lasanha rende quantos pratos de delivery?
+
+Dona Maria
+  Ah moça, de cabeça eu não sei dizer certinho, faço tudo no olho. Eu uso uma caixa de massa
+  seca de 500 g, umas duas camadas de carne moída, e vou colocando mussarela e parmesão até
+  ficar bom. Acho que rende umas 4 a 5 porções grandes. Se você me disser como acha que fica a
+  conta, eu vejo se tenho tudo aqui.
+Consultora
+  Sem problema, vamos pelo que você tem aqui.
+
+  Na sua despensa tem 1,5 kg de carne moída, 500 g de mussarela, 200 g de parmesão e 2 kg de
+  tomate. Pelo que você contou, faltaria só a massa seca.
+
+  Isso dá para uma lasanha com folga, ou você costuma usar mais que isso de algum deles?
+
+  E você prefere contar 4 ou 5 porções grandes?
+
+Dona Maria
+  Acho que dá com folga, moça. Carne eu uso umas duas camadas, então o de 1,5 kg deve dar.
+  Pode contar 4 porções grandes, que é o que eu faço normalmente. Só falta a massa seca, que
+  eu compro no mercado.
+Consultora
+  Ótimo, 4 porções grandes.
+
+  Como você faz no olho, posso contar que essa lasanha usa tudo isso: 1,5 kg de carne, 500 g
+  de mussarela, 200 g de parmesão e 2 kg de tomate? Assim o custo fica pelo máximo, e você não
+  corre risco de cobrar pouco. Depois de fazer, você me conta quanto sobrou e eu acerto a
+  conta.
+
+  E do começo ao fim, quanto tempo leva para fazer?
+
+Dona Maria
+  Ah moça, eu não cronometro, faço no olho. Eu consigo cozinhar no máximo 2 horas e meia de
+  cada vez, então a lasanha tem que caber nisso, do molho até o forno. Acho que leva umas 2
+  horas, mais o tempo do forno. Dá para vender assim?
+  ⚙ kitchen_confirm
+Consultora
+  Dá, se couber nas suas 2 horas e meia. Com umas 2 horas de preparo, sobra meia hora para o
+  forno.
+
+  Quanto tempo ela costuma ficar no forno?
+
+  E posso contar a lasanha usando a carne, os queijos e o tomate que você tem, como eu falei,
+  para o custo ficar pelo máximo?
+
+Dona Maria
+  Ah moça, no forno eu deixo uns 40 minutos, mais ou menos, até dourar em cima. Pode contar
+  sim com a carne, os queijos e o tomate que eu tenho aqui, sem problema. Só não sei se 1,5 kg
+  de carne vai sobrar bem para as 4 porções grandes, então confere isso pra mim.
+  ⚙ recipe_register ×2
+  ✗ recipe_register recusou: essas palavras não falam de mussarela
+Consultora
+  Sobre a carne: 1,5 kg dividido em 4 porções dá uns 375 g de carne em cada uma. É bastante,
+  sobra bem.
+
+  O que me preocupa é o tempo. Com 2 horas de preparo mais 40 minutos de forno, passa um pouco
+  das suas 2 horas e meia.
+
+  Dá para fazer o molho com a carne num dia e montar e assar no outro?
+
+Dona Maria
+  Dá sim, moça. O molho de carne eu faço um dia antes e guardo na geladeira, que tem espaço.
+  No outro dia eu monto e vou ao forno, que são uns 40 minutos. Aí o tempo de cada dia fica
+  bem dentro das 2 horas e meia. Então pode contar a lasanha assim?
+  ⚙ kitchen_confirm ×3
+  ✗ kitchen_confirm recusou: ela não disse que faz desse jeito
+  ✗ kitchen_confirm recusou: ela não disse que faz desse jeito
+Consultora
+  Pode sim, falta pouco. Só quero deixar combinado do jeito que você falou:
+
+  Primeiro dia: você faz o molho de carne e guarda na geladeira.
+  Segundo dia: você monta a lasanha e põe no forno por uns 40 minutos.
+
+  Você confirma que vai fazer sempre assim, em dois dias?
+
+  E quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Isso mesmo, moça. Faço o molho de carne um dia antes, guardo na geladeira, e no outro dia
+  monto e levo ao forno. Sempre assim, em dois dias. E o fogão tem 4 bocas, dá para usar as 4
+  ao mesmo tempo.
+  ⚙ kitchen_confirm ×3
+  ✗ kitchen_confirm recusou: ela não disse que faz desse jeito
+  ✗ kitchen_confirm recusou: ela não disse que faz desse jeito
+Consultora
+  Anotei as 4 bocas.
+
+  Para eu deixar a lasanha certinha na conta, me responde com as suas palavras: dá para
+  dividir o preparo da lasanha em etapas, molho num dia e forno no outro?
+
+  E o seu gás dá conta de cozinhar mais do que você cozinha hoje?
+
+Dona Maria
+  Dá sim, moça. Eu faço o molho de carne um dia antes, guardo na geladeira, e no outro dia
+  monto e levo ao forno. O gás tá cheio, então dá conta de cozinhar bem mais do que eu cozinho
+  hoje.
+  ⚙ kitchen_confirm ×3
+  ✗ kitchen_confirm recusou: ela não disse que faz desse jeito
+  ✗ kitchen_confirm recusou: ela não disse que faz desse jeito
+Consultora
+  Anotei o gás cheio.
+
+  Então a lasanha fica dividida em duas etapas: primeiro dia, o molho de carne, guardado na
+  geladeira; segundo dia, montar e assar uns 40 minutos. Essa divisão funciona para você?
+
+  E a energia da sua casa aguenta o forno e os outros aparelhos ligados sem cair?
+
+Dona Maria
+  Funciona sim, moça. Molho de carne no primeiro dia, guardo na geladeira, e no segundo dia
+  monto e levo ao forno por uns 40 minutos. Pode anotar.
+
+  A energia aguenta sim. O forno e os outros aparelhos ligados ao mesmo tempo não derrubam a
+  luz.
+  ⚙ kitchen_confirm ×3
+  ✗ kitchen_confirm recusou: nessa frase ela disse que não
+  ✗ kitchen_confirm recusou: depois disso ela disse “O forno e os outros aparelhos ligados ao m
+Consultora
+  Anotado: lasanha em duas etapas, molho num dia e forno no outro.
+
+  Sobre a luz, só para eu não entender errado: então a energia aguenta o forno e os outros
+  aparelhos ligados juntos, certo?
+
+  E no parmesão, posso contar os 200 g que você tem na lasanha?
+
+Dona Maria
+  Isso mesmo, moça, a energia aguenta o forno e os outros aparelhos ligados juntos. E pode
+  contar os 200 g de parmesão, tenho esse tanto aqui.
+  ⚙ kitchen_confirm, recipe_register
+Consultora
+  Pronto, a sua cozinha dá conta da lasanha. 😊
+
+  Da despensa você já tem a carne, a mussarela, o parmesão e o tomate. Só esses ingredientes
+  já somam R$ 86,58 de custo.
+
+  Para comprar falta só a massa seca, e o orçamento de R$ 80,00 está todo livre.
+
+  Qual é o preço e o tamanho que estão na etiqueta da massa seca que você compra?
+
+Dona Maria
+  A massa seca que eu compro é de 500 g, moça. No mercado ela custa R$ 7,90. Não sei se é a
+  etiqueta exata de hoje, mas é esse o preço que eu pago.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Anotei: R$ 7,90 a massa de 500 g. Se no mercado o preço estiver outro, é só me falar que eu
+  refaço a conta.
+
+  Você só precisa comprar 1 pacote de massa seca, por R$ 7,90. Dos R$ 80,00 sobram R$ 72,10.
+
+  O custo dos ingredientes da lasanha toda fica em R$ 94,48, ou R$ 23,62 por porção. Essa
+  conta está pelo máximo, porque contei tudo o que você tem em casa.
+
+  Quer colocar a Lasanha de carne com molho de tomate no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a Lasanha de carne com molho de tomate no cardápio. Obrigada
+  pela ajuda.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, a lasanha está no cardápio! 🎉
+
+  Os ingredientes custam R$ 94,48 e dão 4 porções: R$ 23,62 cada. O que mais pesa: carne moída
+  (R$ 42,00) e mussarela (R$ 20,00).
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 26,25 você
+  paga para trabalhar.
+
+  R$ 59,90: recebe R$ 53,91, lucra R$ 30,29
+  R$ 71,90: recebe R$ 64,71, lucra R$ 41,09
+  R$ 84,90: recebe R$ 76,41, lucra R$ 52,79
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Depois de fazer, me conta o que
+  sobrou que o custo pode baixar.
+
+  Qual desses preços combina mais com você?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

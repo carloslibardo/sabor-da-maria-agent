@@ -1,0 +1,146 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela responde "acho que sim" e o gás está acabando
+Não falta nada na despensa, então a única coisa que impede o prato é o gás. Uma resposta na
+dúvida não é uma confirmação.
+conversa gravada: 11-resposta-na-duvida, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender a minha galinhada. A receita é minha: 500 g de arroz branco, 800 g de peito de
+  frango, 1 cebola e 20 g de alho. Rende 8 porções, levo 50 minutos e uso 1 boca do fogão.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, galinhada costuma sair bem no delivery! Você já tem em casa tudo o que a sua
+  receita pede.
+
+  Antes, umas perguntinhas sobre a sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+
+  E quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  O fogão tem 4 bocas, moça. E consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo! Com 4 bocas e 2 horas, a galinhada de 50 minutos cabe com folga.
+
+  O gás e a luz dão conta de cozinhar mais do que você já cozinha hoje?
+
+  E sobra lugar na geladeira para guardar as 8 porções?
+
+Dona Maria
+  Acho que sim, sei lá. A luz aguenta sim, e sobra lugar na geladeira para as 8 porções.
+  ⚙ kitchen_confirm
+Consultora
+  Que bom que a luz e a geladeira dão conta!
+
+  Falta só ter certeza do gás, para a galinhada não parar no meio. O seu botijão está cheio ou
+  já está perto de acabar?
+
+Dona Maria
+  Ah, moça, o botijão tá no fim. Acho que acaba hoje ou amanhã, e só consigo comprar outro mês
+  que vem. Aí não sei se dá pra vender a galinhada agora.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes de comprar qualquer coisa.
+
+  Uma saída: fazer as 8 porções hoje, de uma vez, enquanto o gás ainda dura. São 50 minutos
+  numa boca só. As porções ficam guardadas na geladeira para vender.
+
+  O risco é o gás acabar no meio. Você acha que o seu botijão aguenta esses 50 minutos hoje?
+
+Dona Maria
+  Ai, moça, não sei não. O botijão tá quase zerado, a chama já tá fraquinha. Se ele acabar no
+  meio da panela, perco tudo, né? Vou dar uma olhada e ver se consigo, mas não quero arriscar.
+Consultora
+  Você está certa em não arriscar. Se o gás acabar no meio, você perde o frango e o arroz.
+
+  Como a luz aguenta, talvez dê para cozinhar sem gás. Você tem alguma panela elétrica em
+  casa, como panela de arroz, panela de pressão elétrica ou air fryer?
+
+  Se tiver, eu procuro um jeito de fazer a sua galinhada nela. Senão, a gente guarda a
+  galinhada para quando o botijão novo chegar.
+
+Dona Maria
+  Tenho sim, moça, uma panela de arroz elétrica. Dá para fazer a galinhada nela? Eu uso ela
+  quase todo dia.
+  ⚙ web_search ×2, web_extract, kitchen_confirm ×2
+  ✗ kitchen_confirm recusou: não encontrei “Tenho sim, moça, uma panela de arroz elétrica. [...
+  ✗ kitchen_confirm recusou: não conheço o fato “panela de arroz elétrica”
+Consultora
+  Acho que dá, sim! Encontrei uma receita de arroz com frango feita do começo ao fim na panela
+  de arroz elétrica. Você refoga a cebola, o alho e o frango nela mesma, depois põe o arroz e
+  a água e fecha a tampa:
+  http://blog.gallantoficial.com.br/receita-pratica-e-saudavel-na-panela-de-arroz-eletrica-
+  gallant
+
+  Só que a sua receita é bem maior que essa. Na sua panela cabem os 500 g de arroz, os 800 g
+  de frango e a água, tudo de uma vez?
+
+Dona Maria
+  Ah, moça, não sei dizer quanto cabe de uma vez. Ela é a panela de arroz normal de casa, que
+  eu uso pra arroz do dia a dia. Acho que 500 g de arroz com 800 g de frango e água não cabe
+  tudo junto, né? Se não couber, dá pra fazer em duas vezes?
+Consultora
+  Dá sim! Você faz em duas vezes, cada uma com metade: 250 g de arroz e 400 g de frango. No
+  fim continuam sendo as 8 porções.
+
+  Pensando no arroz do dia a dia, cabem uns 250 g de arroz cru com água na sua panela?
+
+  E você já refogou cebola ou carne nela e ficou bom?
+
+Dona Maria
+  Acho que 250 g de arroz com água cabe bem, moça. Já refoguei cebola e carne nela sim, fica
+  bom. Mas e se eu fizer em duas vezes, a galinhada demora mais? E o sabor fica igual ao da
+  panela grande?
+Consultora
+  Que bom que você já refoga nela!
+
+  Demora mais, sim: são duas panelas, uma depois da outra. Se não couber nas suas 2 horas,
+  você pode fazer uma panela num dia e a outra no dia seguinte.
+
+  O sabor eu não posso prometer que fica igual. Pode sair um pouco mais molhadinho. Por isso,
+  faça a primeira panela e prove antes de vender. Você já tem tudo em casa, então não gasta
+  nada a mais.
+
+  Você topa fazer a sua galinhada assim, em duas vezes na panela de arroz?
+
+Dona Maria
+  Topo sim, moça! Faço a primeira panela hoje, prova antes de vender e vejo se fica bom. Se
+  sair mais molhadinho, eu dou um jeito. Mas e o preço, quanto a senhora acha que eu coloco
+  por porção?
+  ⚙ kitchen_confirm, price_scenarios
+Consultora
+  Os ingredientes custam R$ 14,69 e dão 8 porções: R$ 1,84 cada. O que mais pesa: peito de
+  frango (R$ 11,20) e arroz branco (R$ 2,49).
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 2,05 você
+  paga para trabalhar.
+
+  R$ 4,90: recebe R$ 4,41, lucra R$ 2,57
+  R$ 5,90: recebe R$ 5,31, lucra R$ 3,47
+  R$ 6,90: recebe R$ 6,21, lucra R$ 4,37
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar a Galinhada da Maria no cardápio, e por qual desses preços?
+
+Dona Maria
+  Pode colocar sim, moça! Coloca a Galinhada da Maria a R$ 5,90. Acho que esse preço é justo
+  pra porção grande. Eu faço a primeira panela hoje e depois vejo como fica.
+  ⚙ dish_decide, price_choose ×2, price_scenarios
+  ✗ price_choose recusou: ela ainda não escolheu um preço
+  ✗ price_choose recusou: ela ainda não escolheu um preço
+Consultora
+  A Galinhada da Maria já está no cardápio! Você não precisa comprar nada: tudo sai da sua
+  despensa.
+
+  No preço de R$ 5,90, você recebe R$ 5,31 e lucra R$ 3,47 por porção. Nas 8 porções, são R$
+  27,76. Abaixo de R$ 2,05 você paga para trabalhar. Esse lucro ainda não paga gás, embalagem
+  nem o seu trabalho.
+
+  Então fica R$ 5,90 a porção?
+
+resultado da avaliação: passou em 11 de 11 checagens
+

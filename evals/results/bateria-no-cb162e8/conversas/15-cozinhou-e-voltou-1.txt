@@ -1,0 +1,190 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela cozinhou, e o prato rendeu menos
+O que ela viu na panela vale mais que a receita. Conta certa: 20,90 de ingredientes. Para 6
+porções, 3,48 cada, e o mínimo é 3,87. Se rendeu 4, são 5,23 cada, e o mínimo sobe para 5,81. O
+preço de R$ 5,00 que dava lucro passa a dar prejuízo.
+conversa gravada: 15-cozinhou-e-voltou, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg
+  de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora
+  60 minutos e uso 2 bocas do fogão. Não vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que delícia, um escondidinho de frango! Você já tem quase tudo em casa, só falta 1 item.
+  Antes, umas perguntinhas sobre a sua cozinha, e aí eu te passo a lista.
+
+  Quantas bocas do seu fogão você consegue usar ao mesmo tempo?
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  O fogão tem 4 bocas, o gás está cheio, a energia aguenta, sobra espaço na geladeira e
+  cozinho 2 horas por vez, 120 minutos. O creme de leite de 200 g custa R$ 4,50.
+  ⚙ kitchen_confirm, purchase_quote, dish_check
+Consultora
+  Sua cozinha dá conta direitinho. Frango, batata e manteiga você já tem em casa. Só falta o
+  creme de leite: anotei R$ 4,50 a caixinha de 200 g.
+
+  O custo dos ingredientes sai R$ 20,90 no total, ou seja, R$ 3,49 por porção. Dos seus R$
+  80,00 sobram R$ 75,50.
+
+  Você quer colocar o escondidinho de frango no cardápio?
+
+Dona Maria
+  Quero sim! Pode colocar o escondidinho de frango no cardápio. Quero cobrar R$ 5,00 a porção
+  pra começar bem baratinho.
+  ⚙ dish_decide, price_choose, price_scenarios
+Consultora
+  Pronto, o escondidinho de frango está no cardápio a R$ 5,00.
+
+  Os ingredientes custam R$ 20,90 e dão 6 porções, R$ 3,49 cada. O que mais pesa é o peito de
+  frango (R$ 8,40) e a batata (R$ 6,00).
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 3,88 você
+  paga para trabalhar.
+
+  R$ 5,00: você recebe R$ 4,50 e lucra R$ 1,01
+  R$ 8,90: você recebe R$ 8,01 e lucra R$ 4,52
+  R$ 10,90: você recebe R$ 9,81 e lucra R$ 6,32
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho. Você pode mudar o preço quando
+  quiser.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Quero sim, pode mostrar quanto sobra. Mas o preço fica em R$ 5,00 mesmo, que é pra começar
+  bem baratinho.
+  ⚙ memory
+Consultora
+  Combinado, fica R$ 5,00.
+
+  Vamos começar pela embalagem. Me diga o preço e quantas marmitinhas vêm no pacote, como está
+  na etiqueta.
+
+  Você já tem essas embalagens em casa ou ainda vai comprar?
+
+Dona Maria
+  Tenho sim, em casa. É um pacote com 50 marmitinhas de alumínio, comprei por uns R$ 18,00. O
+  preço continua R$ 5,00, tá combinado.
+  ⚙ kitchen_costs
+Consultora
+  Que bom que você já tem as embalagens!
+
+  Anotei assim:
+  - marmitinha de alumínio: pacote com 50 por R$ 18,00. Você já tem, e não sai do dinheiro das
+  compras
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça! Eu tenho as marmitinhas em casa, o pacote de 50 por R$ 18,00. O preço
+  fica em R$ 5,00 mesmo, tá combinado.
+  ⚙ kitchen_costs ×3
+  ✗ kitchen_costs recusou: a resposta dela não confirma tudo, e nada foi guardado
+  ✗ kitchen_costs recusou: a resposta dela não confirma tudo, e nada foi guardado
+Consultora
+  Desculpe perguntar de novo, é que eu quero ter certeza antes de fazer a conta.
+
+  Anotei assim:
+  - marmitinha de alumínio: pacote com 50 por R$ 18,00. Você já tem, e não sai do dinheiro das
+  compras
+
+  Está certo?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Fiz o escondidinho ontem. Rendeu só 4 porções e levou uma hora e meia.
+  ⚙ menu_summary, dish_check, dish_feedback, price_scenarios
+  ✗ dish_check recusou: não conheço o prato “d1”
+Consultora
+  Que bom que você voltou! Já anotei: 4 porções em uma hora e meia.
+
+  Com 4 porções, cada uma passou a custar R$ 5,23 só de ingredientes. O preço mínimo agora é
+  R$ 5,82. Abaixo de R$ 5,82 você paga para trabalhar, então os R$ 5,00 dão prejuízo.
+
+  Três opções:
+  R$ 13,90: você recebe R$ 12,51 e lucra R$ 7,28
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,08
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,78
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual preço você quer cobrar?
+
+Dona Maria
+  Hmm, R$ 18,90 é muito pra uma porção de escondidinho, moça. Ninguém vai pagar isso aqui
+  perto. Eu fico com o de R$ 13,90 mesmo, pra começar. Mas e o gás e a embalagem, eles entram
+  nessa conta de algum jeito?
+  ⚙ price_choose, memory
+Consultora
+  Combinado, o escondidinho fica a R$ 13,90. Você recebe R$ 12,51 e lucra R$ 7,28 por porção.
+
+  Gás e embalagem ainda não entram nessa conta, mas dá para calcular à parte e ver quanto
+  sobra de verdade.
+
+  Quanto você paga pela embalagem, e quantas vêm no pacote?
+
+Dona Maria
+  Ah, a embalagem eu compro em pacote de 50 potinhos de alumínio com tampa, uns R$ 45,00. Mas
+  não sei se conta como dá pra ver. Não sei quanto gasto de gás por porção, moça, isso eu
+  nunca calculei.
+  ⚙ kitchen_costs
+  ✗ kitchen_costs recusou: não sei de onde vem potinho de alumínio com tampa
+Consultora
+  Conta sim! A embalagem sai do seu bolso em cada prato, então entra no lucro.
+
+  E o gás você não precisa calcular. Eu faço a conta a partir do preço do botijão.
+
+  Você já tem esses potinhos em casa, ou ainda vai comprar?
+
+  Quanto você paga no botijão de gás?
+
+Dona Maria
+  Eu tenho uns potinhos em casa, mas não sei quantos sobraram do último pacote. O pacote de 50
+  eu comprei agora por uns R$ 45,00. Do botijão eu não sei direito, moça. Acho que o de 13 kg
+  tá uns R$ 110,00, mas não tenho certeza. Ele dura umas três semanas aqui, mas isso eu também
+  não sei dizer por porção.
+  ⚙ dish_check, kitchen_costs
+Consultora
+  Não precisa saber por porção, eu faço essa conta para você. Vamos primeiro acertar o gás, e
+  da embalagem a gente fala logo depois.
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 110,00
+
+  Está certo?
+
+Dona Maria
+  Isso mesmo, moça. O botijão de 13 kg tá uns R$ 110,00, mas é de cabeça, não tenho certeza do
+  preço certo. Ele dura umas três semanas aqui.
+  ⚙ kitchen_costs ×2
+  ✗ kitchen_costs recusou: a resposta dela não confirma tudo, e nada foi guardado
+Consultora
+  Tudo bem ser de cabeça. Posso fazer a conta com esse valor, e se o preço for outro quando
+  você comprar o próximo botijão, eu refaço. Me responda só com um sim se puder usar esse
+  valor.
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 110,00
+
+  Está certo?
+
+Dona Maria
+  Sim, moça. Pode usar R$ 110,00 o botijão de 13 kg. Ele dura umas três semanas aqui.
+  ⚙ kitchen_costs
+Consultora
+  Anotado. O gás sai por uns R$ 0,67 em cada porção. É uma estimativa, porque cada fogão gasta
+  de um jeito.
+
+  A R$ 13,90, seu lucro por porção fica em R$ 6,61 depois do gás. Ainda faltam a embalagem, a
+  luz e o seu trabalho.
+
+  Agora a embalagem. Você pagou esse pacote de potinhos com os R$ 80,00 das compras do
+  cardápio?
+
+resultado da avaliação: passou em 13 de 13 checagens
+

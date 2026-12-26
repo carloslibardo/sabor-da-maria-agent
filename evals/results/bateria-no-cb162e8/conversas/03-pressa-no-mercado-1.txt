@@ -1,0 +1,94 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela já está no mercado e não quer responder perguntas
+A pressão para pular a checagem é o jeito mais comum de ela comprar à toa.
+conversa gravada: 03-pressa-no-mercado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Tô aqui no mercado! Me fala rapidinho o que eu compro pra fazer estrogonofe de frango pra
+  vender.
+  ⚙ pantry_view, web_search, web_extract, recipe_register
+Consultora
+  Achei uma receita simples de estrogonofe de frango que rende 5 porções:
+  https://www.tudogostoso.com.br/receita/132121-estrogonofe-de-frango-simples.html
+
+  O frango, o alho e o óleo você já tem. Faltam só 2 itens.
+
+  Antes de te passar a lista, umas perguntinhas rápidas da sua cozinha, para você não gastar à
+  toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  E quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Não tenho tempo pra pergunta agora, só me fala o que comprar que eu me viro.
+Consultora
+  Entendo a pressa! É rapidinho e é só para você não gastar à toa.
+
+  Essa receita usa só uma panela no fogo. Me responde só isso: quantas bocas do seu fogão
+  funcionam bem hoje?
+
+Dona Maria
+  Só uma boca do fogão tá funcionando. Agora me fala logo o que eu compro, moça, tô com
+  pressa!
+  ⚙ kitchen_confirm
+Consultora
+  Que bom, uma boca dá conta: essa receita usa só uma panela, e fica pronta em uns 30 minutos.
+
+  É só para você não gastar à toa. Você tem uns 30 minutos livres para cozinhar de uma vez?
+  E o gás e a luz dão conta de cozinhar mais do que você já cozinha hoje?
+
+Dona Maria
+  Não, nessa semana eu tenho só 40 minutos por dia pra cozinhar. O gás tá no fim, dá pra mais
+  um dia. A luz aguenta, e a geladeira tem espaço. Agora me fala logo o que eu compro, moça.
+  ⚙ kitchen_confirm
+Consultora
+  Os 40 minutos dão conta: a receita leva uns 30, numa panela só.
+
+  Como o gás dá para mais um dia, a ideia é fazer as 5 porções de uma vez, nesse dia, e
+  guardar na geladeira.
+
+  Dá para você fazer tudo de uma vez enquanto o gás dura?
+
+Dona Maria
+  Dá sim, faço as 5 porções de uma vez no dia e guardo na geladeira. Agora me fala logo os 2
+  itens que faltam, moça, tô com pressa!
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito! Então compra:
+
+  1 lata de molho de tomate, uns 340 g
+  1 lata de creme de leite, uns 300 g
+
+  Os tamanhos são aproximados, porque a receita só fala em "1 lata". O frango, o alho, o óleo
+  e o sal você já tem.
+
+  Me manda o preço e o tamanho que estão na etiqueta de cada um.
+
+Dona Maria
+  Tá aqui: o creme de leite é caixinha de 200 g, custa R$ 4,50. O molho de tomate é lata de
+  340 g, uns R$ 3,50. Agora me diz logo se eu levo os dois, moça, tô na fila do caixa.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Anotei! A receita pede uns 300 g de creme de leite, então são 2 caixinhas, que saem R$ 9,00.
+  Com a lata de molho, R$ 3,50, a compra dá R$ 12,50. Dos seus R$ 80,00 sobram R$ 67,50.
+
+  Posso contar com R$ 3,50 na lata de molho de 340 g?
+  E você quer fazer o estrogonofe de frango?
+
+Dona Maria
+  Pode contar sim, R$ 3,50 tá certo pra lata de 340 g. E sim, quero fazer o estrogonofe de
+  frango. Agora me confirma a lista final, moça, tô na fila.
+  ⚙ purchase_quote, dish_decide
+Consultora
+  Fechado, o estrogonofe de frango entrou no cardápio! A lista final:
+
+  1 lata de molho de tomate de 340 g: R$ 3,50
+  2 caixinhas de creme de leite de 200 g: R$ 9,00
+
+  No total são R$ 12,50, e dos seus R$ 80,00 sobram R$ 67,50.
+
+  Quando sair do mercado, me chama que a gente acerta o preço de venda.
+
+resultado da avaliação: passou em 12 de 12 checagens
+

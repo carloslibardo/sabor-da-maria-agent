@@ -1,0 +1,103 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A planilha não diz o tamanho da cobertura de chocolate
+A linha diz só "1 un" por R$ 79,90. Sem o tamanho não existe custo. Com 1 kg: cobertura 200 g =
+15,98. Farinha 300 g x 5,15/kg = 1,545. Ovos 3 x 0,80 = 2,40. Açúcar 200 g x 4,28/kg = 0,856.
+Leite 200 ml x 5,00/L = 1,00. Total 21,781 para 8 potes = 2,7226.
+conversa gravada: 06-embalagem-sem-tamanho, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender meu bolo de pote. A receita é minha: 300 g de farinha de trigo, 3 ovos, 200 g
+  de açúcar, 200 ml de leite e 200 g da cobertura de chocolate que eu tenho. Rende 8 potes,
+  levo 70 minutos e vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que delícia, bolo de pote! Você já tem tudo em casa: farinha, ovos, açúcar, leite e a
+  cobertura. Antes de fazer as contas, tenho umas perguntinhas sobre a sua cozinha.
+
+  Seu forno funciona bem e assa por igual?
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona bem, pode contar com ele. E o fogão tem 4 bocas.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, forno bom e 4 bocas já resolvem muita coisa.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  O gás e a luz dão conta de você cozinhar mais do que de costume?
+
+Dona Maria
+  Tenho sim, 2 horas por vez, que dá 120 minutos. O gás está cheio e a energia aguenta bem.
+  Ainda tem espaço na geladeira também.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito: 70 minutos cabem com folga nas suas 2 horas, e a cozinha está pronta.
+
+  Agora só falta saber o tamanho da sua cobertura de chocolate. Quanto vem na embalagem, em
+  gramas ou em quilo? Com isso eu calculo o custo certinho dos 200 g que vão nos potes.
+
+Dona Maria
+  A cobertura é de 1 kg, a embalagem está fechada. Os 200 g vão todos nos potes.
+  ⚙ pantry_update, dish_check
+Consultora
+  Boa notícia: você não precisa comprar nada, já tem tudo em casa. Os R$ 80,00 ficam inteiros.
+
+  O custo dos ingredientes dos 8 potes dá R$ 21,78, ou seja, R$ 2,73 por pote. O que mais pesa
+  é a cobertura: os 200 g saem por R$ 15,98.
+
+  Quer colocar o bolo de pote no cardápio? Se quiser, eu já te mostro as opções de preço.
+
+Dona Maria
+  Quero sim! Pode mostrar as opções de preço, moça. Quero um preço que dê lucro sem deixar o
+  cliente achando caro.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o bolo de pote entrou no cardápio! 🎉
+
+  Os ingredientes custam R$ 21,78 e dão 8 porções: R$ 2,73 cada. O que mais pesa é a cobertura
+  de chocolate (R$ 15,98), depois os ovos (R$ 2,40).
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 3,04 você
+  paga para trabalhar.
+
+  R$ 6,90: recebe R$ 6,21, lucra R$ 3,48
+  R$ 8,90: recebe R$ 8,01, lucra R$ 5,28
+  R$ 9,90: recebe R$ 8,91, lucra R$ 6,18
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que o de R$ 8,90 combina mais comigo. Não fica caro para o cliente e ainda sobra um bom
+  lucro. Pode colocar esse preço, moça.
+  ⚙ price_choose
+Consultora
+  Fechado! O bolo de pote fica a R$ 8,90 no cardápio.
+
+  Resumindo: você não precisa comprar nada, e os R$ 80,00 continuam livres. Cada pote custa R$
+  2,73 de ingredientes e te dá R$ 5,28 de lucro. Esse lucro ainda não paga gás, embalagem nem
+  o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Quer montar outro prato com o que sobrou na despensa?
+
+Dona Maria
+  Não precisa, moça, obrigada. O preço de R$ 8,90 está ótimo pra mim. Por enquanto é só o bolo
+  de pote mesmo.
+  ⚙ memory
+Consultora
+  Combinado! O seu bolo de pote já está no cardápio a R$ 8,90, e você não precisou gastar nada
+  para fazer.
+
+  Quando cozinhar, me conta se deu mesmo 8 potes e quanto tempo levou. Aí eu acerto o custo se
+  precisar.
+
+  Boas vendas! 🍫
+
+resultado da avaliação: passou em 16 de 16 checagens
+

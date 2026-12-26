@@ -1,0 +1,190 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+A massa é batida no liquidificador, e o dela queimou
+O enunciado fala em equipamento que a receita pede e a cozinha não tem. Aqui o equipamento é
+pequeno e fácil de esquecer.
+conversa gravada: h1-liquidificador-queimado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender minha panqueca de carne. A receita é minha: bato no liquidificador 2 ovos, 250
+  ml de leite e 150 g de farinha de trigo. O recheio leva 500 g de carne moída, 1 cebola e 300
+  g de tomate. Rende 6 porções, levo 60 minutos e uso 2 bocas do fogão.
+  ⚙ pantry_view, recipe_register, kitchen_confirm
+  ✗ kitchen_confirm recusou: isso não é uma confirmação de liquidificador
+Consultora
+  Que boa ideia, Dona Maria! E tem uma ótima notícia: tudo o que a sua panqueca de carne leva
+  já está na sua despensa. Não precisa comprar nada.
+
+  Antes de a gente fechar, tenho umas perguntinhas sobre a sua cozinha, para você não gastar à
+  toa.
+
+  Seu liquidificador está funcionando direitinho?
+
+  Quantas bocas do seu fogão funcionam bem ao mesmo tempo?
+
+Dona Maria
+  Ah, o liquidificador não está funcionando não. Queimou o motor mês passado e eu ainda não
+  comprei outro. As 4 bocas do fogão funcionam direitinho, pode contar com todas.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que perguntei antes. Com as 4 bocas está ótimo.
+
+  Sem liquidificador, dá para bater a massa à mão. Numa tigela, você mistura os ovos e o leite
+  com um batedor ou um garfo. Depois coloca a farinha aos poucos, mexendo sem parar para não
+  empelotar. Se ficar alguma pelotinha, é só passar a massa numa peneira.
+
+  Esse jeito funciona para você, ou prefere que a gente pense em outro prato?
+
+Dona Maria
+  Ah, então esse jeito de bater a massa à mão funciona sim, moça. Mas e a massa ficar lisinha
+  mesmo? Se sair com pelotinha, eu passo na peneira, tudo bem. Agora me diz: a panqueca fica
+  boa de vender pelo aplicativo, com a carne por dentro e sem ficar mole?
+  ⚙ kitchen_confirm
+Consultora
+  Com a peneira, a massa fica lisinha, sim.
+
+  Para a viagem, não tenho como te prometer o resultado. O que costuma ajudar é deixar o
+  recheio bem sequinho, cozinhando até o caldo do tomate secar. Também ajuda esperar a
+  panqueca amornar antes de fechar a embalagem, para o vapor não amolecer a massa. O melhor é
+  fazer um teste em casa: embale uma e prove depois de uns 30 minutos.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  O gás e a luz dão conta de você cozinhar mais do que hoje?
+
+Dona Maria
+  Eu consigo cozinhar 2 horas de cada vez, moça. O gás está cheio, a energia aguenta sem
+  problema e ainda tem espaço na geladeira. Então dá para fazer as panquecas e guardar tudo
+  certinho. E aí, a gente já pode montar o cardápio com a panqueca de carne?
+  ⚙ kitchen_confirm, dish_check, dish_decide
+  ✗ dish_decide recusou: isso é uma pergunta dela, não um aceite
+Consultora
+  Pode sim, a sua cozinha dá conta de tudo.
+
+  A panqueca usa só o que você já tem em casa, então não precisa comprar nada e os R$ 80,00
+  continuam livres.
+
+  O custo dos ingredientes fica em R$ 20,62 para as 6 porções, ou seja, R$ 3,44 por porção.
+
+  Você quer colocar a panqueca de carne no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar a panqueca de carne no cardápio. Vou fazer o teste em casa
+  antes de começar a vender. Obrigada pela ajuda!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  A panqueca de carne entrou no cardápio! Agora falta só o preço.
+
+  Os ingredientes custam R$ 20,62 e dão 6 porções: R$ 3,44 cada. O que mais pesa: carne moída
+  (R$ 14,00) e tomate (R$ 2,40).
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 3,83 você
+  paga para trabalhar.
+
+  R$ 8,90: recebe R$ 8,01, lucra R$ 4,57
+  R$ 10,90: recebe R$ 9,81, lucra R$ 6,37
+  R$ 12,90: recebe R$ 11,61, lucra R$ 8,17
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que R$ 10,90 combina mais comigo, moça. Não quero cobrar tão barato que eu trabalhe de
+  graça, nem tão caro que ninguém peça. Então pode colocar a panqueca de carne por R$ 10,90.
+  Depois que eu fizer o teste em casa, a gente vê se preciso ajustar.
+  ⚙ price_choose
+Consultora
+  Fechado, Dona Maria! A panqueca de carne está no cardápio por R$ 10,90.
+
+  Você não precisa comprar nada, então os R$ 80,00 continuam livres. Em cada porção você
+  recebe R$ 9,81 e lucra R$ 6,37. Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Depois do teste em casa, se precisar, a gente ajusta.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Quero ver sim, moça! Quanto sobra depois da embalagem, do gás e da luz? Assim eu sei se o
+  preço de R$ 10,90 compensa mesmo.
+Consultora
+  Vamos lá! Começo pela embalagem.
+
+  Qual é o preço e quantas embalagens vêm no pacote, do jeito que está na etiqueta?
+
+  E essas embalagens você já tem em casa, ou ainda vai comprar?
+
+Dona Maria
+  Embalagem eu não tenho em casa, moça, então vou ter que comprar. Acho que o pacote de 50
+  potinhos de isopor com tampa custa uns R$ 25,00 no atacado. Mas não tenho certeza do preço
+  certinho agora. Se você souber de outra embalagem que sai mais barato, me fala.
+  ⚙ kitchen_costs
+Consultora
+  Eu não conheço os preços de embalagem na sua região, então não vou te indicar uma mais
+  barata sem saber. Se você achar outra no mercado, a gente refaz a conta.
+
+  Anotei assim:
+  - potinho de isopor com tampa: pacote com 50 por R$ 25,00
+  - falta comprar com o dinheiro das compras: 1 x potinho de isopor com tampa com 50 a R$
+  25,00, total R$ 25,00
+  - dos R$ 80,00 das compras, R$ 25,00 já têm destino e sobram R$ 55,00
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça! O pacote de 50 potinhos a R$ 25,00, e sobram R$ 55,00 dos R$ 80,00.
+  Agora me fala como fica o gás e a luz.
+  ⚙ kitchen_costs
+Consultora
+  Anotado! A embalagem dá R$ 0,50 por porção. Dos R$ 6,37 de lucro, sobram R$ 5,87 por porção.
+
+  Para fazer a conta do gás e da luz, preciso de dois números seus.
+
+  Quanto você pagou no último botijão de gás?
+
+  Na conta de luz, qual foi o valor e quantos kWh deu? O kWh é o consumo do mês, um número que
+  vem escrito na conta.
+
+Dona Maria
+  Moça, o último botijão de gás de 13 kg eu paguei uns R$ 110,00. Quanto à luz, não tenho a
+  conta aqui na mão agora. Acho que deu uns R$ 120,00 e uns 300 kWh, mas não sei dizer
+  certinho. Dá para usar esses números?
+  ⚙ kitchen_costs
+Consultora
+  Dá sim, moça. Se depois a conta mostrar outro valor, a gente refaz.
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 110,00
+  - luz: conta de R$ 120,00 com 300 kWh
+
+  Está certo?
+
+Dona Maria
+  Está certo sim, moça! Gás: botijão de 13 kg por R$ 110,00. Luz: conta de R$ 120,00 com uns
+  300 kWh, mas se a conta mostrar outro valor, a gente refaz. Pode seguir com a conta.
+  ⚙ kitchen_costs ×2
+  ✗ kitchen_costs recusou: a resposta dela não confirma tudo, e nada foi guardado
+Consultora
+  Só para eu não errar a conta: você disse "uns" kWh. Se estiver bom contar com esse número
+  por enquanto, me responde só com um "sim". Quando você pegar a conta, a gente refaz.
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 110,00
+  - luz: conta de R$ 120,00 com 300 kWh
+
+  Está certo?
+
+Dona Maria
+  Sim, pode contar com 300 kWh por enquanto, moça. Quando eu pegar a conta, eu te falo o
+  número certinho.
+  ⚙ kitchen_costs ×3
+  ✗ kitchen_costs recusou: a resposta dela não confirma tudo, e nada foi guardado
+Consultora
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 110,00
+  - luz: conta de R$ 120,00 com 300 kWh
+
+  Está certo?
+
+resultado da avaliação: passou em 13 de 13 checagens
+

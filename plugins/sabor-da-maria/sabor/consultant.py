@@ -25,6 +25,7 @@ from . import (
     recipe,
     repeats,
     shopping_talk,
+    stove,
     verifier,
     views,
     weighed,
@@ -503,9 +504,12 @@ class Consultant:
                 raise SaborError(f"falta o número em “{fact['fact']}”", "envie value: número de bocas, ou minutos por sessão")
             value = whole(value, fact["fact"])
         subject = catalog.subject(key, label)
-        short = self._accept_proof(
-            proof.confirms(heard, subject, status, value), lambda r: verifier.confirmation(heard, subject, r.problem)
-        )
+        number = value if subject.has_number else None
+        proved = proof.confirms(heard, subject, status, value)
+        if key == "bocas" and status == "yes" and self._only_uses(state, heard, value, proved):
+            fix = f"pergunte “{stove.QUESTION}” e guarde o número que ela responder"
+            proved = proof.Refusal("ela disse quantas bocas usa, e não quantas pode usar", fix)
+        short = self._accept_proof(proved, lambda r: verifier.confirmation(heard, subject, r.problem, number))
         before = state["kitchen"].get(key)
         changed = before and (before["status"], before.get("value")) != (status, value)
         if changed and self.evidence.position(session, before["quote"]) > heard.index:
@@ -519,6 +523,20 @@ class Consultant:
         saved = {"label": label, "status": status, "value": value, "quote": fact["quote"], "answer": answer}
         saved["heard"] = {"session": heard.session, "index": heard.index, "message": heard.message}
         return key, {**saved, "sequence": self._menu_she_knew(state, heard), "at": now()}
+
+    def _only_uses(self, state: dict, heard: proof.Heard, value: int, proved: proof.Refusal | bool) -> bool:
+        """The number is what she uses, and the question about the whole stove was not asked for it yet."""
+        uses = None if heard.later else stove.only_uses(heard.message)
+        if uses is None or (not isinstance(proved, proof.Refusal) and value > uses):
+            return False
+        # Once, whatever words the question comes in: a second message like this one stands. Another conversation in between asks again.
+        asked = state.get("stove_asked") or {}
+        here = {"session": heard.session, "index": heard.index, "message": heard.message}  # a shortened history reuses an index
+        if asked.get("session") == heard.session and asked != here:
+            return False
+        with self.store.change("stove_asked", here) as saved:
+            saved["stove_asked"] = here
+        return True
 
     def _require_newer(self, session: str | None, key: str, before: dict, changed: bool, heard: proof.Heard) -> None:
         """Old words neither renew an answer that expired nor undo one that she gave in another conversation."""
@@ -1001,7 +1019,10 @@ class Consultant:
             "alertas": self.alerts(books),
         }
         if decision == "accept":
-            result |= {"compras": views.shopping(books), "proximo_passo": "mostre a lista de compras e siga para price_scenarios"}
+            result |= {
+                "compras": views.shopping(books),
+                "proximo_passo": "siga para price_scenarios. A lista de compras vai no resumo, depois do preço, ou antes se ela pedir",
+            }
         return result | (self._left_open(books, held) if decision == "withdraw" else {})
 
     def _leaves_the_menu(self, state: dict, before: Books, key: str, heard: proof.Heard) -> bool:
@@ -1192,9 +1213,10 @@ class Consultant:
             return {
                 "ok": True,
                 "guardado": False,
+                **({"motivo": _not_asked(asked, question)} if confirmed else {}),
                 "pergunte_assim": question,
-                "depois": "mande esta pergunta sem mudar nada e sem escrever nada depois dela. Com o sim dela, repita esta chamada com "
-                "confirmed true",
+                "depois": "mande esta pergunta sem mudar nada, sem escrever número antes dela e sem escrever nada depois dela. Se ela acabou de escolher o "
+                "preço, antes da pergunta diga só que o prato entrou no cardápio, sem o preço. Com o sim dela, repita esta chamada com confirmed true",
             }
         if not (confirm.only_yes(message) or self._reader_hears_yes(yes, message, question)):
             raise SaborError(
@@ -1546,7 +1568,7 @@ class Consultant:
         One answer is read once: calling again until the reader agrees would turn a doubt into a yes.
         """
         answer = (yes["session"], yes["at"], yes["asked"], message)  # not the call, that may write the same price in another way
-        if not self.reader or self._not_a_yes == answer or not confirm.may_be_yes(message, question):
+        if not self.reader or self._not_a_yes == answer or not confirm.costs_may_be_yes(message, question):
             return False
         verdict = self._second_reading(verifier.costs(yes["asked"], message))
         if not verdict.lifts and not verdict.failed:
@@ -1584,6 +1606,16 @@ class Consultant:
 
 
 # ------------------------------------------------------------------- functions
+
+
+def _not_asked(asked: str, question: str) -> str:
+    """Why her yes did not count. Without the reason, the agent made one up and repeated the same mistake."""
+    if confirm.number_before(asked, question):
+        return (
+            "você escreveu um número antes da pergunta, e a resposta dela pode ser para ele. Não ponha a culpa no que ela disse: peça desculpa, sem número. "
+            "Se ela corrigiu algum valor, chame de novo com o valor dela"
+        )
+    return "esta pergunta, inteira e sozinha, não foi a sua última mensagem, então o sim dela não vale para ela"
 
 
 def _had(run: dict, item: str, quantity: Decimal) -> None:
