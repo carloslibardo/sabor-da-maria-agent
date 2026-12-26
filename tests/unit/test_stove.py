@@ -265,7 +265,7 @@ def test_a_stove_that_does_not_work_is_still_a_no(table):
     "said",
     ["Uso 4 bocas, todas funcionam.", "Uso 4 bocas ao mesmo tempo, todas acendem.", "O fogão tem 4 bocas e todas funcionam. Uso 4.",
      "Tem 2 bocas e todas funcionam. Uso 2.", "O fogão tem 4 bocas. Uso 2. As outras não acendem.", "Tem 4 bocas. Uso 2 delas. As de trás queimaram.",
-     "Tem 4 bocas. Uso 2 delas. Duas pifaram.", "Tem 4 bocas. Uso 2 delas. Porque prefiro.", "O fogão tem 4 bocas. Uso 2, não gosto de encher."],
+     "Tem 4 bocas. Uso 2 delas. Duas pifaram.", "Tem 4 bocas. Uso 2 delas. Porque prefiro.", "O fogão tem 4 bocas. Uso 2, não gosto de encher.", "O fogão tem 4 bocas. Uso 2 delas, não gosto de encher."],
 )  # fmt: skip
 def test_nothing_to_find_out(said):
     assert stove.only_uses(said) is None

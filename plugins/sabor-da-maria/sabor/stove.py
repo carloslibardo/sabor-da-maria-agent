@@ -40,7 +40,6 @@ def only_uses(message: str) -> int | None:
     about = " ".join(s for s in sentences if _ABOUT.search(s) or _USES.search(s))
     fewest = min(uses)
     more = any((number_word(m[1] or m[2]) or 0) > fewest for m in _HAS.finditer(about))
-    every = _ALL.search(about) and all(
-        number_word(m[1]) != fewest for m in _OWNS.finditer(about)
-    )  # "tem 2 e todas funcionam, uso 2"
+    owns_no_more = any(number_word(m[1]) == fewest for m in _OWNS.finditer(about))  # "tem 2 e todas funcionam, uso 2"
+    every = _ALL.search(about) and not owns_no_more
     return fewest if (more or every) and not _LIMIT.search(about) else None
