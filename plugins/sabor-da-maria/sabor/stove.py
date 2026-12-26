@@ -1,7 +1,7 @@
 """How many burners she uses is not how many she can use.
 
 Asked how many she can use at the same time, she may answer for the dish they were talking about: "tem 4 bocas, e eu uso 2 delas". A limit of 2
-hides the dishes that need 3, so the agent asks for the number once more, about the whole stove. The proof of the number is the same as always.
+hides the dishes that need 3, so the agent asks for the number once more, about the whole stove.
 """
 
 from __future__ import annotations

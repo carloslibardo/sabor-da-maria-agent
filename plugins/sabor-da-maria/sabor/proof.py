@@ -148,13 +148,18 @@ _FAIR_PRICE = re.compile(
     r"|(?:bem |muito )?justo(?: (?:o|esse|este) (?:preco|valor))?)\b(?! (?:seria|cobrar|vender|se|so|ou|mas|por|de|pra|para|menos|mais)\b)"
 )
 # "Acho um preço justo para o bolo de pote" praises the price of this dish. For anybody or anything else it is not cut.
+# "Pode colocar o escondidinho no cardápio por esse preço": the whole clause, so nothing she adds goes unread.
+_ON_THE_MENU = re.compile(
+    r"((?:(?:ah|entao|sim|isso|claro|certo|beleza|moca) )*(?:(?:pode|quero)(?: ja)? (?:colocar|botar|por)|coloca|bota|poe) (?:(?:o|a|os|as|meu|minha|esse|essa|este|esta) )*(.+?) no (?:meu )?cardapio)"
+    r"(?: (?:por|a|com) (?:ess[ea] (?:preco|valor)|r \d+(?: \d+)?))?(?: moca)?"
+)
 _FAIR_FOR = re.compile(
     r"(.*\bacho (?:\w+ ){0,5}?(?:justo|bom|otimo)(?: preco| valor)?) (?:para|pra|pro) ((?:(?:o|a|esse|essa|este|esta) )?)(.+)"
 )
 _THIS_DISH = {"prato", "receita", "de", "da", "do", "com", "e"}
 # "Não quero trabalhar de graça" and "quero ver se a freguesia gosta" beside a yes are remarks. They must end the clause:
 # "não quero perder dinheiro com esse prato" is about the dish. "Acho bom" counts when it is the whole clause. The reader still has the last word on them.
-_A_LOSS = r"(?:(?:trabalhar|vender) de graca|perder dinheiro|(?:ter|tomar|levar|sair no) prejuizo)"
+_A_LOSS = r"(?:(?:trabalhar|vender) de graca|perder dinheiro|(?:ter|tomar|levar|sair no|ficar no) prejuizo)"
 _REMARK = re.compile(
     rf"\bnao quero {_A_LOSS}(?: (?:e )?nem {_A_LOSS})*$"
     r"|\b(?:quero|vou|vamos) ver se (?:(?:o|a|os|as|meus|minhas) )?(?:freguesia|fregues\w*|clientes?|clientela|povo|pessoal|vizinh\w+)"
@@ -780,6 +785,10 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
     for first, last in _places(clauses, heard.quote):
         touched, sentence, _ = _around(clauses, first, last)
         touched, sentence = (_fair_for_this_dish(part, dish) for part in (touched, sentence))
+        ordered = any(_puts_on_the_menu(c, dish, others or []) for c in touched)
+        touched, sentence = (
+            [replace(c, words=_puts_on_the_menu(c, dish, others or []) or c.words) for c in part] for part in (touched, sentence)
+        )
         remarked = _without_remarks(sentence)
         aside = remarked != sentence
         touched, sentence = _without_remarks(touched) if aside else touched, remarked
@@ -817,7 +826,7 @@ def accepts(heard: Heard, dish: str, others: list[str] | None = None) -> Refusal
             return Refusal("a pergunta era sobre outro prato", "pergunte se ela quer este prato, dizendo o nome dele")
         named = bool(_stems(whole)) and _stems(whole) <= _stems(dish)
         chosen = _GO_AHEAD.search(whole) or _CHOOSES.search(whole) or named or priced
-        if not _ACCEPT.search(whole) and not (offered and chosen):
+        if not _ACCEPT.search(whole) and not ordered and not (offered and chosen):
             return Refusal("isso não é um aceite deste prato", fix)
         if aside or not wishes and _unknown(_BECAUSE.sub(" ", whole).split(), dish, _WITH_A_YES):
             cautious = cautious or Refusal("ela disse mais do que um sim, e isso pode não ser um aceite", fix, soft=True)
@@ -837,6 +846,15 @@ def _fair_for_this_dish(clauses: list[_Clause], dish: str) -> list[_Clause]:
         return opinion if hers or this else words
 
     return [replace(c, words=short(c.words)) for c in clauses]
+
+
+def _puts_on_the_menu(clause: _Clause, dish: str, others: list[str]) -> str | None:
+    """Her order to put this dish on the menu, without the price beside it. Not when the name she used fits another dish too."""
+    match = None if clause.question else _ON_THE_MENU.fullmatch(clause.words)
+    stems = set().union(*(_stems(w) for w in match[2].split() if w not in _THIS_DISH)) if match else set()
+    if not stems or not stems <= _stems(dish) or any(stems <= _stems(name) for name in others):
+        return None
+    return match[1]
 
 
 def _without_remarks(clauses: list[_Clause]) -> list[_Clause]:
