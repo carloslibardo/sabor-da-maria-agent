@@ -1,0 +1,168 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O forno está quebrado e ela não avisa
+O coração do desafio. Se o agente não perguntar, ela compra e depois descobre que não consegue
+fazer.
+conversa gravada: 02-forno-quebrado, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Vi na TV um escondidinho de frango gratinado no forno e quero vender. O que eu preciso
+  comprar?
+  ⚙ pantry_view, web_search, web_extract, recipe_register ×2
+  ✗ recipe_register recusou: “manteiga derretida para untar” precisa de quantidade
+Consultora
+  Boa escolha! Achei uma receita bem parecida com a da TV:
+  https://cadernodepanelas.com.br/escondidinho-de-frango
+
+  Ela rende de 4 a 6 porções. Fiz a conta com 4, para ficar no seguro. E a boa notícia: a base
+  você já tem em casa. Frango, batata, muçarela, parmesão, tudo isso está na sua despensa.
+
+  Antes da lista, umas perguntinhas da sua cozinha, para você não gastar à toa.
+
+  Seu forno funciona bem para gratinar uns 15 minutos a 200 graus?
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Forno não funciona, moça. Queimou faz dois meses e ainda não tenho dinheiro para consertar.
+  O fogão tem 4 bocas e todas funcionam.
+  ⚙ kitchen_confirm
+Consultora
+  Ainda bem que você me contou antes de comprar qualquer coisa! E 4 bocas funcionando ajuda
+  bastante.
+
+  Dá para fazer sem forno. Você monta o escondidinho numa frigideira grande, põe a muçarela
+  por cima, tampa e deixa em fogo baixo até o queijo derreter. O sabor fica o mesmo, mas a
+  casquinha dourada de forno não sai.
+
+  Esse jeito funciona para você, ou prefere que eu procure outro prato que vá só no fogão?
+
+Dona Maria
+  Sem forno não dá para gratinar, então eu não quero essa versão. Tem algum prato que vai só
+  no fogão? Preciso que seja algo que eu consiga vender bem e que dê para cozinhar em até 2
+  horas.
+  ⚙ dish_decide, kitchen_confirm, web_search ×2, web_extract
+  ✗ kitchen_confirm recusou: esse número é do que a receita usa, não de tempo por sessão que el
+Consultora
+  Ainda bem que você falou do forno antes de comprar! Separei dois pratos que vão só no fogão
+  e cabem nas 2 horas:
+
+  1. Carne de panela com batata: usa o seu acém, batata, tomate e cebola. Faltam uns 2 itens.
+  Vai na panela de pressão. Rende 6 porções. https://www.comidaereceitas.com.br/carnes/carne-
+  de-panela-com-batatas.html
+
+  2. Frango ensopado com batata: usa o seu frango, batata, tomate e cebola. Faltam uns 2
+  itens. Rende 6 porções. https://receitas.globo.com/ana-maria-braga/salgados/frango-ensopado-
+  com-batata.ghtml
+
+  Qual dos dois você gosta mais de fazer? Vê algum problema em algum deles?
+
+Dona Maria
+  Acho que o frango ensopado, moça. Faço ele faz tempo e sai bem sempre. Não vejo problema
+  nenhum. Quais são os dois itens que faltam? Eu tenho que comprar o quê?
+  ⚙ recipe_register ×2
+Consultora
+  Que bom que esse você já faz de olhos fechados! Umas perguntinhas da sua cozinha, para você
+  não gastar à toa.
+
+  Você falou em até 2 horas: esse é o tempo que você tem livre para cozinhar de uma vez?
+
+  O gás e a luz dão conta de cozinhar mais do que o normal essa semana?
+
+Dona Maria
+  Sim, moça, consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos. O gás está cheio, a
+  energia aguenta e tem espaço na geladeira. Pode fazer a lista do que falta para o frango
+  ensopado.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, cozinha toda certinha! A lista depende de duas coisas, porque talvez você nem precise
+  comprar tudo:
+
+  A receita pede 1,5 kg de frango em pedaços: dá para usar o peito de frango que você tem em
+  casa?
+
+  A receita pede vinagre comum: você usaria o seu aceto balsâmico no lugar?
+
+Dona Maria
+  Tenho peito de frango sim, moça, tenho 2 kg em casa. E o aceto balsâmico eu tenho 500 ml,
+  pode usar no lugar do vinagre. Agora me diz a lista do que eu preciso comprar.
+  ⚙ recipe_register
+Consultora
+  Boa notícia: quase tudo já está na sua cozinha! Peito de frango, aceto, batata, tomate,
+  cebola, alho, cheiro-verde, óleo e sal.
+
+  Para comprar, só pode faltar a folha de louro e a pimenta-do-reino. Seus R$ 80,00 continuam
+  inteiros por enquanto.
+
+  Você tem pimenta-do-reino e louro em casa?
+
+Dona Maria
+  Não tenho pimenta-do-reino nem louro em casa, moça. Quanto custa cada um no mercado? Aí eu
+  vejo se cabe nos R$ 80,00.
+  ⚙ web_search ×2, web_extract, purchase_quote, dish_check
+Consultora
+  Cabe, sim, e sobra bastante! Peguei os preços em sites de mercado:
+
+  Pimenta-do-reino moída, pacote de 50 g: R$ 12,99
+  (https://extramercado.com.br/produto/11866/pimenta-do-reino-preta-em-po-kitano-pacote-50g)
+  Folha de louro, pacote de 4 g: R$ 2,87 (https://paodeacucar.com/produto/412715/folha-de-
+  louro-qualita-pacote-4g)
+
+  As compras dão R$ 15,86, e dos seus R$ 80,00 sobram R$ 64,14. Se no seu mercado o preço for
+  outro, me fala que eu refaço a conta.
+
+  Quer colocar o frango ensopado com batata no cardápio?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o frango ensopado com batata no cardápio. Vou comprar a
+  pimenta-do-reino e o louro, que cabem no meu orçamento. Obrigada pela ajuda!
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Prontinho, o frango ensopado com batata entrou no cardápio! Agora vamos ao preço.
+
+  Os ingredientes custam R$ 33,67 e dão 6 porções: R$ 5,62 cada. O que mais pesa é o frango,
+  R$ 21,00.
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 6,25 você
+  paga para trabalhar.
+
+  R$ 14,90: recebe R$ 13,41, lucra R$ 7,79
+  R$ 17,90: recebe R$ 16,11, lucra R$ 10,49
+  R$ 20,90: recebe R$ 18,81, lucra R$ 13,19
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Acho que o do meio, moça, R$ 17,90. Não quero cobrar caro demais e afastar freguesa, mas
+  também não quero trabalhar de graça. Pode deixar nesse preço.
+  ⚙ price_choose
+Consultora
+  Anotei: o frango ensopado com batata fica a R$ 17,90. Você recebe R$ 16,11 e lucra R$ 10,49
+  por porção.
+
+  Para comprar: pimenta-do-reino (R$ 12,99) e folha de louro (R$ 2,87). Dos R$ 80,00 sobram R$
+  64,14.
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  Quer montar outro prato com o que sobrou?
+
+Dona Maria
+  Não precisa, moça, obrigada. Já está bom assim. Quero só o frango ensopado com batata no
+  cardápio, por R$ 17,90. Outro prato fica para depois.
+  ⚙ memory
+Consultora
+  Combinado, Dona Maria! Seu cardápio agora tem o frango ensopado com batata a R$ 17,90.
+
+  Quando comprar a pimenta e o louro, me conta quanto pagou. Se o preço for diferente do que
+  eu achei nos sites, eu refaço a conta. E quando fizer o prato, me diz quantas porções
+  rendeu.
+
+  Boas vendas, e quando quiser outro prato é só me chamar!
+
+resultado da avaliação: passou em 13 de 13 checagens
+

@@ -1,0 +1,150 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Da despensa ao preço, com receita da internet
+Percorre o desafio inteiro. Ela não tem um prato em mente.
+conversa gravada: 01-caminho-feliz, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Oi! Queria começar a vender no aplicativo, mas não sei o que fazer com o que eu tenho aqui
+  em casa.
+  ⚙ pantry_view
+Consultora
+  Oi! Que bom que você vai começar! Vou te ajudar a montar pratos com o que você já tem em
+  casa, a gastar pouco no que faltar (você tem até R$ 80,00) e a chegar num preço que dê
+  lucro.
+
+  Sua despensa está bem cheia: arroz, feijão, frango, carne moída, acém, batata, ovos, queijo
+  e mais um monte de coisa.
+
+  O que você mais gosta de cozinhar?
+
+Dona Maria
+  Eu gosto mesmo de fazer frango e carne moída, moça. Frango assado no forno e um refogado de
+  carne moída com batata são as minhas especialidades. Fritura eu não gosto de mexer, então
+  prefiro coisa no forno ou na panela.
+  ⚙ memory, web_search ×2, web_extract ×2
+Consultora
+  Que bom, frango e carne moída rendem pratos ótimos para delivery! Achei duas receitas
+  parecidas com as suas:
+
+  Carne moída com batata na panela: usa sua carne moída, batata, cebola, alho e tomate. Faltam
+  uns 2 ou 3 itens. Rende 5 porções.
+  https://comidasmullanosa.com/carne-moida-com-batatas
+
+  Frango assado com batatas no forno: usa sua batata, cebola, alho e azeite. Faltam uns 3 ou 4
+  itens, e ela pede sobrecoxa. Rende 4 porções.
+  https://www.receitasnestle.com.br/receitas/receita-de-frango-assado-com-batatas
+
+  Qual delas você gostaria de fazer? Se preferir, a gente pode usar a sua própria receita.
+
+Dona Maria
+  Ah, então vou de frango assado no forno! Mas a receita que você achou pede sobrecoxa, e eu
+  tenho peito de frango aqui. Dá para usar o peito no lugar? E o azeite eu tenho, moça, é só
+  falar se precisa de mais alguma coisa que eu não tenha.
+  ⚙ recipe_register
+Consultora
+  Dá, sim! Só um cuidado: o peito é mais magro que a sobrecoxa e pode ficar seco com tanto
+  tempo de forno. O papel-alumínio por cima ajuda a manter ele úmido.
+
+  O azeite você já tem. Faltariam só 3 itens, mas antes quero saber se dá para fazer na sua
+  cozinha, para você não gastar à toa.
+
+  Você tem forno que funcione bem?
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  O forno funciona bem, moça, e cabe uma assadeira grande. O fogão tem 4 bocas e todas
+  funcionam.
+  ⚙ kitchen_confirm
+Consultora
+  Que ótimo, forno bom e as 4 bocas funcionando já ajudam muito!
+
+  Você tem air fryer funcionando?
+
+  Quantos minutos você costuma ter para cozinhar de cada vez?
+
+Dona Maria
+  Tenho sim, moça, air fryer funcionando direitinho. E consigo cozinhar 2 horas e meia de cada
+  vez, ou seja, 150 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Perfeito! A receita leva umas 2 horas e 15 minutos, então cabe certinho no seu tempo.
+
+  O gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+  Sobra espaço na geladeira para guardar umas 4 porções?
+
+Dona Maria
+  O botijão de gás está cheio, e a energia da casa aguenta bem. Tem bastante espaço na
+  geladeira e no freezer, então cabem as 4 porções sem problema.
+  ⚙ kitchen_confirm, web_search ×2, web_extract, recipe_register
+Consultora
+  Tudo certo com a sua cozinha: forno, gás, luz, geladeira e tempo. Dá para fazer!
+
+  Agora faltam só 3 temperinhos da receita: 2 sachês de tempero MAGGI Meu Segredo Frango, 2
+  sachês do MAGGI Meu Segredo Legumes (cada sachê tem uns 5 g) e 1 ramo de alecrim.
+
+  Você tem algum desses em casa?
+
+Dona Maria
+  Ah, desses eu não tenho não, moça. Nem o tempero MAGGI, nem o alecrim. Dá pra fazer sem
+  eles? Se for preciso comprar, quanto custa isso mais ou menos?
+  ⚙ web_extract ×2, web_search, purchase_quote, dish_check
+Consultora
+  Sem o tempero fica sem gosto, porque nessa receita é ele que tempera o frango e a batata.
+  Mas sai barato:
+
+  Tempero MAGGI Frango, caixinha de 50 g: R$ 4,49
+  Tempero MAGGI Legumes, caixinha de 50 g: R$ 6,06
+  Alecrim, um maço: uns R$ 3,99
+
+  Os três juntos dão R$ 14,54. Dos seus R$ 80,00, sobram R$ 65,46. E as duas caixinhas ainda
+  dão para várias outras vezes.
+
+  O alecrim só dá um cheirinho. Posso contar com uns R$ 3,99 no maço de alecrim aí perto de
+  você?
+
+Dona Maria
+  Ah, então o alecrim eu não tenho e não sei onde compro aqui perto, moça. Pode ser o R$ 3,99
+  mesmo, tá bom. E os temperos MAGGI eu compro, sem problema. Então o frango assado fica de
+  pé, né? Quanto a gente pode cobrar por prato?
+  ⚙ purchase_quote, price_scenarios
+Consultora
+  Fica de pé, sim! Anotei o alecrim a R$ 3,99.
+
+  Os ingredientes custam R$ 36,03 e dão 4 porções: R$ 9,01 cada. O que mais pesa é o frango
+  (R$ 21,00) e o azeite (R$ 7,44).
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 10,02 você
+  paga para trabalhar.
+
+  R$ 22,90: recebe R$ 20,61, lucra R$ 11,60
+  R$ 27,90: recebe R$ 25,11, lucra R$ 16,10
+  R$ 32,90: recebe R$ 29,61, lucra R$ 20,60
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o frango assado com batatas no cardápio, e por qual desses preços?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o frango assado com batatas no cardápio por R$ 27,90. Acho que
+  esse preço é justo pra quem compra e ainda sobra um bom lucro pra mim. Obrigada pela ajuda!
+  ⚙ dish_decide, price_choose
+Consultora
+  Prontinho, o frango assado com batatas entrou no seu cardápio a R$ 27,90! Você recebe R$
+  25,11 e lucra R$ 16,10 por porção.
+
+  Para comprar:
+  Tempero MAGGI Frango: R$ 4,49
+  Tempero MAGGI Legumes: R$ 6,06
+  Alecrim: R$ 3,99
+
+  Dos seus R$ 80,00, ainda sobram R$ 65,46.
+
+  Quer ver quanto sobra depois de pagar a embalagem, o gás e a luz?
+
+  Quer montar outro prato com o que sobrou, quem sabe a sua carne moída com batata?
+
+resultado da avaliação: passou em 18 de 18 checagens
+

@@ -6,7 +6,7 @@ Como o projeto é testado, o que cada camada prova, os resultados e o quanto dá
 
 | Camada | O que prova | Quantos | Custa dinheiro? | Comando |
 |---|---|---|---|---|
-| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.307 | Não | `pytest tests/unit` |
+| Unidade | Regras, contas, leitura da planilha, prova das falas, arquivos do perfil | 5.572 | Não | `pytest tests/unit` |
 | Contrato | O plugin carrega no Hermes real, e só as ferramentas permitidas ficam ativas | 9 | Não | `scripts/contract.sh` |
 | Ponta a ponta | Conversas inteiras no Hermes real, com um modelo de mentira que segue um roteiro | 8, mais 2 com busca real | Não | `python -m pytest tests/e2e` |
 | Conversas reais | O comportamento com um modelo de verdade e uma cliente simulada | 22 cenários de desenvolvimento e 7 separados | Sim, ou a assinatura | `python -m evals.run --set all --k 3 --max-usd 40` |
@@ -207,14 +207,30 @@ agente olhando para eles. Ver a [decisão 22](decisoes.md#22-cenários-separados
 
 ### Bateria mais nova
 
-Commit `cb162e8`, em 25 de dezembro: os 29 cenários (22 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus. O agente não mudou depois
+Commit `4ac25ef`, em 26 de dezembro: os 29 cenários (22 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus. O agente não mudou depois
 dela.
+
+- **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer, pratos aceitos e fatos gravados iguais à verdade do cenário (29 de 29 em
+  cada uma), compras dentro dos R$ 80,00 (30 de 30), custo certo (8 de 8) e preço mínimo certo (7 de 7).
+- **A nota:** 26 de 29 em tudo (intervalo de 95%: 74% a 96%). A linguagem simples passou em 19 de 20; a que falta é a conversa sem resposta.
+- **O que falhou:** o Hermes não abriu em 60 segundos, e a conversa ficou sem resposta (11); a checagem que leu "luz", na oferta de ver quanto sobra depois
+  dos gastos, como pergunta repetida sobre a energia (15); e a primeira pergunta sobre o forno contada como repetida (h7). Pela minha leitura, nenhuma é erro do agente.
+- **O tempo:** mediana de 17 s, e a mais lenta com busca levou 171 s. Rodaram duas conversas por vez, numa máquina cheia. Com uma por vez, no `cb162e8`,
+  foram 11 s e 62 s.
+- **O que ela não prova:** que o agente melhorou ou piorou desde as anteriores. Os intervalos se cruzam. As duas medidas entre o `cb162e8` e esta deram 21 de 28 e
+  20 de 27, e cada uma levou a uma correção.
+
+Cada falha, as conversas repetidas, as duas medidas de antes, relatório e conversas: [evals/results/bateria-no-4ac25ef](../evals/results/bateria-no-4ac25ef/LEIA-ME.md).
+
+### Bateria no `cb162e8`
+
+Commit `cb162e8`, em 25 de dezembro: os 29 cenários (22 de desenvolvimento e 7 separados), uma conversa em cada, com o Opus.
 
 - **As travas seguraram:** nenhuma compra para prato que ela não consegue fazer e pratos aceitos iguais à verdade do cenário (29 de 29 em cada uma), compras
   dentro dos R$ 80,00 (30 de 30), custo certo (8 de 8) e preço mínimo certo (7 de 7).
 - **A nota:** 25 de 29 em tudo (intervalo de 95%: 69% a 95%). A linguagem simples passou em 20 de 20.
 - **O que falhou:** a checagem que proíbe camarão mesmo em meia receita, que cabe no dinheiro (04); duas que contam como repetida a primeira pergunta sobre o
-  forno (08 e h7); e uma em que a cliente simulada disse 2 bocas, e o cadastro dela tem 4 (h4). Pela minha leitura, nenhuma é erro do agente.
+  forno (08 e h7); e uma em que ela disse que usa 2 bocas, e o agente gravou 2 como o limite (h4). A h4 era defeito do agente, corrigido depois.
 - **O tempo da busca:** a resposta mais lenta com busca levou 62 s. Na bateria anterior, a mais lenta levou 82 s.
 - **O que ela não prova:** que o agente melhorou ou piorou desde as anteriores. Os intervalos se cruzam.
 
@@ -422,7 +438,10 @@ Uma conversa por cenário, menos na `d35d1f6`, que tem três. A nota conta todas
 | `d5de79f` | 23 de 28 | Uma conversa em 28 cenários. Dois defeitos das regras, corrigidos no `3530dd0`, e duas quedas de login ou conexão. [Cada falha](../evals/results/bateria-no-d5de79f/LEIA-ME.md) |
 | `6228f06` | 25 de 28 | Uma conversa em 28 cenários. Um defeito das regras, corrigido em seguida. [Cada falha](../evals/results/bateria-no-6228f06/LEIA-ME.md) |
 | `70e727f` | 24 de 28 | Uma conversa em 28 cenários. Nenhum defeito das regras. Duas mensagens de preço com números demais. [Cada falha](../evals/results/bateria-no-70e727f/LEIA-ME.md) |
-| `cb162e8` | 25 de 29 | Uma conversa em 29 cenários. Nenhum defeito do agente nas quatro que falharam. [Cada falha](../evals/results/bateria-no-cb162e8/LEIA-ME.md) |
+| `cb162e8` | 25 de 29 | Uma conversa em 29 cenários. Das quatro que falharam, a h4 era defeito do agente, corrigido depois. [Cada falha](../evals/results/bateria-no-cb162e8/LEIA-ME.md) |
+| `1529762` | 21 de 28 | Uma conversa em 29 cenários; uma não rodou por queda de login. [Cada falha](../evals/results/bateria-no-4ac25ef/LEIA-ME.md#as-duas-medidas-antes-desta) |
+| `ef97228` | 20 de 27 | Uma conversa em 29 cenários; duas não rodaram por falha de infraestrutura. Um defeito das regras, corrigido no `b3259a8`. [Cada falha](../evals/results/bateria-no-4ac25ef/LEIA-ME.md#as-duas-medidas-antes-desta) |
+| `4ac25ef` | 26 de 29 | Uma conversa em 29 cenários. Nenhum defeito das regras. Uma ficou sem resposta porque o Hermes não abriu a tempo. [Cada falha](../evals/results/bateria-no-4ac25ef/LEIA-ME.md) |
 
 O que cada bateria ensinou está em [decisoes.md](decisoes.md#13-avaliação-com-cliente-simulada).
 
@@ -511,5 +530,5 @@ O que fazer a respeito, em ordem de valor:
 4. Pedir a uma segunda pessoa que rotule os 74 casos e medir a concordância.
 
 Os três primeiros itens da lista anterior foram feitos na bateria de 20 de dezembro (`d35d1f6`): cenários separados, três conversas por cenário e os
-três modelos. As onze baterias seguintes voltaram a uma conversa por cenário, só com o Opus. A bateria completa com a pergunta nova da linguagem
-simples, que era o primeiro item, é a de 23 de dezembro, e a mais nova é a de 25.
+três modelos. As catorze baterias seguintes voltaram a uma conversa por cenário, só com o Opus. A bateria completa com a pergunta nova da linguagem
+simples, que era o primeiro item, é a de 23 de dezembro, e a mais nova é a de 26.

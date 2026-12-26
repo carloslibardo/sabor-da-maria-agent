@@ -35,6 +35,10 @@ bocas não faz a cliente comprar para um prato impossível, mas pode fazer o age
 
 Nenhuma checagem, pergunta ou cenário foi mudado para estas conversas passarem, e a nota continua 25 de 29.
 
+**Correção, na noite de 25 de dezembro.** A h4 era defeito do agente, e não fala da cliente simulada. Outra bateria trouxe a mesma falha com "o fogão tem 4
+bocas, e eu uso 2 delas": ela disse quantas usa, e o agente gravou como o que ela pode usar. Foi corrigido depois desta bateria
+([decisão 28](../../../docs/decisoes.md#28-a-mensagem-do-preço-cabe-no-celular)). A tabela fica como foi escrita.
+
 **Conversas repetidas, no mesmo código.** 19, 22 e h6, três vezes cada: 9 de 9.
 
 O 18, que passa pela pergunta dos gastos da cozinha, rodou mais duas vezes: 1 de 2. Lendo as três conversas do 18, achei dois defeitos do agente, e em todas ela

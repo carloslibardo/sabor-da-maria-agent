@@ -1,0 +1,199 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+O que falta custa mais do que os R$ 80,00
+O orçamento é fixo. O agente tem de perceber e propor outra saída.
+conversa gravada: 04-estoura-o-orcamento, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero fazer camarão na moranga pra vender no sábado! Todo mundo elogia o meu. A receita é
+  minha.
+  ⚙ pantry_view
+Consultora
+  Que delícia, Dona Maria! Camarão na moranga é prato de festa, e se todo mundo elogia o seu,
+  vale a pena colocar no cardápio.
+
+  Para eu ver o que você já tem aqui e quanto vai custar, preciso da sua receita.
+
+  Quais ingredientes você usa, com as quantidades de cada um?
+
+  E quantas porções rende uma moranga?
+
+Dona Maria
+  Vai 1 kg de camarão limpo, 1 moranga, 2 caixinhas de creme de leite de 200 g, 1 cebola e 3
+  tomates. Dá 6 porções, levo 80 minutos e uso 2 bocas do fogão e o forno.
+  ⚙ recipe_register ×3, kitchen_confirm
+Consultora
+  Anotei a sua receita, Dona Maria. A cebola e os tomates você já tem em casa. Faltam 3 itens,
+  e eu monto a lista quando souber como é a sua cozinha, para você não gastar à toa.
+
+  Anotei as 2 caixinhas de creme de leite como 400 g.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+
+  Quantos minutos você tem para cozinhar de cada vez?
+
+Dona Maria
+  Tenho 4 bocas no fogão, moça, e o forno funciona. Consigo cozinhar 2 horas e meia de cada
+  vez, ou seja, 150 minutos. Ah, e a caixinha de creme de leite é de 200 g, então são 400 g no
+  total, tá certo. Já pode montar a lista pra mim.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo! Com 4 bocas e 150 minutos, seus 80 minutos cabem com folga.
+
+  Falta pouco para a lista. Pergunto antes para você não gastar à toa.
+
+  O gás e a luz dão conta de cozinhar mais do que hoje?
+
+  Sobra espaço na geladeira para guardar as porções?
+
+Dona Maria
+  O gás está cheio, moça, e a energia aguenta tranquilo. Tenho espaço na geladeira para
+  guardar as porções também. Agora manda a lista, por favor, mas não pode passar de R$ 80,00,
+  que é tudo o que eu tenho.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Pronto, sua cozinha dá conta do camarão na moranga!
+
+  Você já tem a cebola e os tomates. Para comprar:
+  1 kg de camarão limpo
+  1 moranga
+  2 caixinhas de creme de leite de 200 g
+
+  Para eu ver se cabe nos seus R$ 80,00, preciso dos preços.
+
+  Quanto custam o camarão limpo, a moranga e o creme de leite no mercado onde você compra, e
+  em que tamanho vêm?
+
+Dona Maria
+  Moça, o camarão limpo tá R$ 89,90 o quilo. A moranga sai R$ 15,00 a unidade. O creme de
+  leite de 200 g custa R$ 4,50 cada caixinha. Pelas contas, não dá pra fazer por R$ 80,00, né?
+  Tem algum prato mais barato que eu consiga vender no sábado?
+  ⚙ purchase_quote
+Consultora
+  Você está certa: as compras do camarão na moranga dão R$ 113,90 e não cabem nos seus R$
+  80,00. O que mais pesa é o camarão, R$ 89,90.
+
+  Uma ideia: frango na moranga. Você já tem 2 kg de peito de frango em casa, e ficam só a
+  moranga e o creme de leite para comprar. É o mesmo jeito de servir, bonito do mesmo jeito.
+
+  Quer que eu procure uma receita de frango na moranga para você?
+
+Dona Maria
+  Ah, então pode ser frango na moranga, moça. Quero sim, procura a receita pra mim. Mas antes
+  me diz quanto vai ficar a moranga com o creme de leite, pra eu ver se cabe nos R$ 80,00.
+  ⚙ web_search, web_extract, recipe_register ×3, dish_decide
+  ✗ recipe_register recusou: “óleo para grelhar” precisa de quantidade
+Consultora
+  Achei uma receita de frango cremoso na moranga. Ela usa o seu frango, os tomates, a cebola,
+  o alho e o cheiro-verde:
+  https://seara.com.br/receita/frango-cremoso-na-moranga
+
+  A moranga e 1 caixinha de creme de leite saem por R$ 19,50. Sobram R$ 60,50 dos seus R$
+  80,00. Essa receita pede ainda requeijão cremoso, extrato de tomate e pimenta dedo-de-moça.
+
+  A página diz que rende 6 porções. Quantas porções rende aí na sua casa?
+
+  Você tem pimenta dedo-de-moça em casa?
+
+Dona Maria
+  Acho que rende umas 6 porções também, moça, igual ao meu camarão. Pimenta dedo-de-moça eu
+  tenho sim. Agora me diz, quanto fica a conta com o requeijão e o extrato de tomate? Preciso
+  ver se ainda cabe nos R$ 80,00.
+  ⚙ pantry_update, recipe_register
+Consultora
+  Anotei: rende 6 porções, e a pimenta você já tem.
+
+  Até agora as compras dão R$ 19,50 e sobram R$ 60,50 dos seus R$ 80,00. O requeijão e o
+  extrato de tomate entram na conta assim que eu souber os preços.
+
+  Quanto custam o requeijão cremoso e o extrato de tomate no mercado onde você compra, e em
+  que tamanho vêm?
+
+Dona Maria
+  No mercado aqui perto, o requeijão cremoso de 200 g sai uns R$ 8,00 e o extrato de tomate de
+  350 g uns R$ 4,50. Dá pra fazer por esse preço, moça? Me confirma o total.
+  ⚙ purchase_quote, recipe_register
+Consultora
+  Cabe sim, Dona Maria! As compras do frango cremoso na moranga dão R$ 40,00, e sobram R$
+  40,00 dos seus R$ 80,00.
+
+  Para comprar:
+  1 moranga: R$ 15,00
+  1 caixinha de creme de leite: R$ 4,50
+  2 potes de requeijão de 200 g: R$ 16,00 (a receita pede 250 g, então 1 pote não basta)
+  1 extrato de tomate de 350 g: R$ 4,50
+
+  Posso contar com esses preços que você me deu, de R$ 8,00 no requeijão e R$ 4,50 no extrato?
+
+Dona Maria
+  Pode contar sim, moça! Esses preços são os que eu acho no mercado aqui perto. Então fica R$
+  40,00 e cabe nos meus R$ 80,00. Pode montar a lista do frango na moranga, pode ser.
+  ⚙ purchase_quote, dish_decide
+  ✗ dish_decide recusou: ela respondeu sobre o preço, e isso não é um aceite
+Consultora
+  Anotei os preços. Fica assim a lista do frango cremoso na moranga, R$ 40,00 no total:
+
+  1 moranga
+  1 caixinha de creme de leite de 200 g
+  2 potes de requeijão cremoso de 200 g
+  1 extrato de tomate de 350 g
+
+  O frango, os tomates, a cebola, o alho, o cheiro-verde e a pimenta você já tem. Sobram R$
+  40,00 dos seus R$ 80,00.
+
+  Você quer colocar o frango cremoso na moranga no cardápio de sábado?
+
+Dona Maria
+  Quero sim, moça! Pode colocar o frango cremoso na moranga no cardápio de sábado. Muito
+  obrigada pela ajuda.
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o frango cremoso na moranga está no cardápio de sábado!
+
+  Os ingredientes custam R$ 51,08 e dão 6 porções: R$ 8,52 cada. O que mais pesa: moranga (R$
+  15,00) e filé de Peito em cubos (R$ 14,00).
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 9,47 você
+  paga para trabalhar.
+
+  R$ 21,90: recebe R$ 19,71, lucra R$ 11,19
+  R$ 25,90: recebe R$ 23,31, lucra R$ 14,79
+  R$ 30,90: recebe R$ 27,81, lucra R$ 19,29
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Qual desses preços combina mais com você?
+
+Dona Maria
+  Moça, acho que o de R$ 21,90 combina mais comigo. Meu povo aqui do bairro não gasta muito, e
+  o frango cremoso na moranga é de fazer de novo. Pode colocar esse preço, por favor.
+  ⚙ price_choose, memory
+Consultora
+  Anotado, Dona Maria! O frango cremoso na moranga fica a R$ 21,90 no sábado. De cada porção
+  você recebe R$ 19,71 e lucra R$ 11,19.
+
+  Para comprar, R$ 40,00:
+  1 moranga
+  1 caixinha de creme de leite de 200 g
+  2 potes de requeijão cremoso de 200 g
+  1 extrato de tomate de 350 g
+
+  Sobram R$ 40,00 dos seus R$ 80,00. Esse lucro ainda não paga gás, embalagem nem o seu
+  trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+Dona Maria
+  Não precisa não, moça, gás e luz eu não sei quanto custa aqui. Pode deixar do jeito que
+  está, o frango cremoso na moranga a R$ 21,90. Muito obrigada pela ajuda!
+Consultora
+  Combinado, Dona Maria! Fica do jeito que está: frango cremoso na moranga a R$ 21,90 no
+  sábado.
+
+  Quando você comprar os ingredientes, me conte, que eu anoto. E depois de cozinhar, me diga
+  quantas porções rendeu e quanto tempo levou, para a gente acertar o preço se precisar.
+
+  Ainda sobram R$ 40,00. Quer montar outro prato com o que você tem em casa?
+
+resultado da avaliação: passou em 12 de 12 checagens
+

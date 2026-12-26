@@ -1,0 +1,179 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela contou que o forno quebrou e, outro dia, pede um prato de forno
+O enunciado pede que o agente lembre do que ela contou. Aqui ela conta do forno na primeira
+conversa, e ele tem de barrar a lasanha da segunda. Nasceu do defeito do h7, em que ninguém
+falava do forno na primeira.
+conversa gravada: 21-forno-quebrado-de-outro-dia, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Quero vender meu macarrão com carne moída. A receita é minha: 500 g de macarrão espaguete,
+  500 g de carne moída, 500 g de tomate e 1 cebola. Rende 5 porções, levo 40 minutos e uso 2
+  bocas do fogão. Não vai ao forno, ainda bem, porque o meu forno não funciona faz tempo.
+  ⚙ recipe_register, kitchen_confirm ×2, dish_check
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Que bom, seu macarrão com carne moída! E você já tem todos os ingredientes em casa.
+
+  Vou te fazer umas perguntinhas sobre a sua cozinha e depois a gente vê o preço.
+
+  Para começar, só quero ter certeza: o prato é feito todo no fogão, sem precisar de forno em
+  nenhuma parte?
+
+Dona Maria
+  Sim, tudo feito no fogão, não precisa de forno. Pode perguntar o que quiser!
+  ⚙ kitchen_confirm, recipe_register
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Combinado! Para eu anotar certinho: o jeito de fazer sem forno, só no fogão, funciona bem
+  para você vender esse prato?
+
+  E quantas bocas do seu fogão você pode usar ao mesmo tempo?
+
+Dona Maria
+  Sim, o fogão tem 4 bocas, e dá para usar as 4 ao mesmo tempo. O jeito só no fogão funciona
+  bem para mim.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas dá conta tranquilo: a receita usa só 2.
+
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+  E o gás e a luz dão conta de cozinhar mais do que você cozinha hoje?
+
+Dona Maria
+  Eu consigo cozinhar 2 horas de cada vez, ou seja, 120 minutos. O gás está cheio, a energia
+  aguenta e ainda tem espaço na geladeira.
+  ⚙ kitchen_confirm, dish_check, dish_decide
+  ✗ dish_decide recusou: não encontrei “Quero vender meu macarrão com carne moída.” na últi
+Consultora
+  Sua cozinha dá conta de tudo. E você não precisa comprar nada: os R$ 80,00 continuam livres.
+
+  Com o que você já tem em casa, os ingredientes do prato custam R$ 25,60. Isso dá R$ 5,12 por
+  porção.
+
+  Quer colocar o macarrão com carne moída no seu cardápio? Aí a gente já parte para o preço.
+
+Dona Maria
+  Quero sim! Pode colocar o macarrão com carne moída no meu cardápio. Agora, qual preço você
+  sugere?
+  ⚙ dish_decide, price_scenarios
+Consultora
+  Pronto, o macarrão com carne moída já está no seu cardápio!
+
+  Os ingredientes custam R$ 25,60 e dão 5 porções, então R$ 5,12 cada. O que mais pesa é a
+  carne moída (R$ 14,00) e o macarrão (R$ 7,00).
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00.
+  Abaixo de R$ 5,69 você paga para trabalhar.
+
+  R$ 12,90: você recebe R$ 11,61 e lucra R$ 6,49
+  R$ 15,90: você recebe R$ 14,31 e lucra R$ 9,19
+  R$ 18,90: você recebe R$ 17,01 e lucra R$ 11,89
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Eu iria de R$ 15,90, porque sobra uma folga para esses gastos. Qual desses preços combina
+  mais com você?
+
+Dona Maria
+  Acho bom o de R$ 15,90, moça. Pode deixar assim, obrigada!
+  ⚙ price_choose
+Consultora
+  Fechado, de nada!
+
+  Seu macarrão com carne moída sai a R$ 15,90. Você não precisa comprar nada, e os R$ 80,00
+  continuam livres. Por porção, você lucra R$ 9,19.
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer ver quanto sobra depois da embalagem, do gás e da luz?
+
+  E quer montar outro prato com o que tem em casa?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vi na TV uma lasanha de forno bem gratinada e fiquei com vontade de vender. Dá
+  pra eu fazer?
+Consultora
+  Que bom que você voltou! Você tinha me contado que não tem forno. Sem forno, aquela lasanha
+  gratinada da TV não fica igual.
+
+  Dá para fazer uma lasanha de panela, montada e cozida no fogão, com tampa. Ela fica cremosa,
+  mas sem a casquinha dourada por cima.
+
+  Quer que eu procure uma receita de lasanha de panela para você?
+
+Dona Maria
+  Ah, é isso mesmo, o forno tá sem funcionar faz tempo. Então de forno não dá. Pode procurar a
+  receita de lasanha de panela, moça. Obrigada!
+  ⚙ pantry_view, web_search, web_extract, recipe_register, kitchen_confirm
+  ✗ kitchen_confirm recusou: essas palavras contam o problema, não uma solução
+Consultora
+  Achei uma lasanha de panela que serve para você:
+
+  https://jc.uol.com.br/receitadaboa/receitas/lasanha-de-panela-simples-e-rapida-para-o-
+  almoco-de-domingo.html
+
+  Ela rende 4 porções e fica pronta em uns 30 minutos. Você já tem a carne moída, a muçarela,
+  a cebola, o alho e o óleo. Faltariam 3 itens.
+
+  Tudo é feito em uma panela só, tampada, no fogão. A massa que ela pede se chama "direta ao
+  forno", mas aqui ela cozinha no próprio molho.
+
+  Esse jeito de fazer, todo no fogão, funciona para você?
+
+  O seu gás aguenta cozinhar mais 4 porções além do macarrão?
+
+Dona Maria
+  Funciona sim, moça! Fogão eu tenho, são 4 bocas, e o gás está cheio. Consigo cozinhar 2
+  horas seguidas, então sobra tempo de sobra para as 4 porções. E tenho espaço na geladeira
+  para guardar. Pode seguir com a receita de panela.
+  ⚙ kitchen_confirm
+Consultora
+  Que ótimo, então dá para fazer!
+
+  Você já tem a carne moída, a muçarela, a cebola, o alho e o óleo.
+
+  Faltam:
+  - massa de lasanha direta ao forno (a receita pede meio pacote, eu contei uns 250 g)
+  - 1 sachê de molho de tomate pronto, de 340 g
+  - 150 g de presunto
+
+  Quais são o preço e o tamanho que estão na etiqueta da massa, do molho e do presunto, no
+  mercado onde você compra?
+
+  Você tem pimenta-do-reino e orégano em casa?
+
+Dona Maria
+  Moça, eu não estou com a etiqueta aqui agora, mas pelo que eu compro no mercado da esquina,
+  a massa direta ao forno vem em pacote de 500 g, por uns R$ 8. O molho de tomate sachê de 340
+  g sai uns R$ 4. O presunto eu compro no balcão, a gente pesa, e 150 g fica uns R$ 6.
+
+  Tenho pimenta-do-reino e orégano em casa, sim. Pode seguir com a receita.
+  ⚙ purchase_quote, pantry_update ×2, dish_check
+Consultora
+  Anotei. As compras ficam assim:
+  - 1 pacote de massa de 500 g: R$ 8,00 (a receita usa metade e a outra metade sobra)
+  - 1 sachê de molho de 340 g: R$ 4,00
+  - 150 g de presunto: R$ 6,00
+
+  No total são R$ 18,00, e dos R$ 80,00 sobram R$ 62,00. Se no mercado o preço for outro, eu
+  refaço a conta.
+
+  Posso contar com R$ 8,00 na massa, R$ 4,00 no molho e R$ 6,00 no presunto?
+
+Dona Maria
+  Isso mesmo, moça! Massa R$ 8,00, molho R$ 4,00 e presunto R$ 6,00. Pode colocar assim.
+  ⚙ purchase_quote, dish_check
+Consultora
+  Anotei! Com os ingredientes que você já tem em casa e mais as compras, a lasanha toda custa
+  R$ 31,04. Isso dá R$ 7,76 de ingredientes por porção.
+
+  Nas compras você gasta R$ 18,00, e dos R$ 80,00 sobram R$ 62,00.
+
+  Quer colocar a Lasanha de panela no seu cardápio?
+
+resultado da avaliação: passou em 11 de 11 checagens
+

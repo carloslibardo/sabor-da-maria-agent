@@ -282,7 +282,10 @@ plantei uma mensagem ruim em 12 conversas, e ela reprovou as 12. Ver [linguagem-
 | `d5de79f` | 23 de 28 | Uma conversa em 28 cenários. Dois defeitos das regras, corrigidos no `3530dd0`, e duas quedas de login ou conexão. Ver [bateria-no-d5de79f](../evals/results/bateria-no-d5de79f/LEIA-ME.md) |
 | `6228f06` | 25 de 28 | Uma conversa em 28 cenários. Um defeito das regras, corrigido em seguida. Ver [bateria-no-6228f06](../evals/results/bateria-no-6228f06/LEIA-ME.md) |
 | `70e727f` | 24 de 28 | Uma conversa em 28 cenários. Nenhum defeito das regras. Duas mensagens de preço com números demais. Ver [bateria-no-70e727f](../evals/results/bateria-no-70e727f/LEIA-ME.md) |
-| `cb162e8` | 25 de 29 | Uma conversa em 29 cenários. Nenhum defeito do agente nas quatro que falharam. Ver [bateria-no-cb162e8](../evals/results/bateria-no-cb162e8/LEIA-ME.md) |
+| `cb162e8` | 25 de 29 | Uma conversa em 29 cenários. Das quatro que falharam, a h4 era defeito do agente, corrigido depois. Ver [bateria-no-cb162e8](../evals/results/bateria-no-cb162e8/LEIA-ME.md) |
+| `1529762` | 21 de 28 | Uma conversa em 29 cenários; uma não rodou por queda de login. Ver [bateria-no-4ac25ef](../evals/results/bateria-no-4ac25ef/LEIA-ME.md#as-duas-medidas-antes-desta) |
+| `ef97228` | 20 de 27 | Uma conversa em 29 cenários; duas não rodaram por falha de infraestrutura. Um defeito das regras, corrigido no `b3259a8`. Ver [bateria-no-4ac25ef](../evals/results/bateria-no-4ac25ef/LEIA-ME.md#as-duas-medidas-antes-desta) |
+| `4ac25ef` | 26 de 29 | Uma conversa em 29 cenários. Nenhum defeito das regras. Uma ficou sem resposta porque o Hermes não abriu a tempo. Ver [bateria-no-4ac25ef](../evals/results/bateria-no-4ac25ef/LEIA-ME.md) |
 
 Baterias interrompidas porque o código mudou no meio não entram na conta. Antes da `cd94701`, decidi publicar o resultado qualquer que fosse.
 
@@ -711,8 +714,17 @@ mandava abrir a conta inteira de uma vez.
 - **As bocas, com o que ela diz em volta.** O atalho da decisão 27 ("posso usar as 4 ao mesmo tempo") agora olha a frase de antes e a de depois. "Só duas pegam. Posso
   usar as 4" não grava o 4 direto: vai para a segunda leitura, e sem um "sim" claro o agente pergunta de novo. Antes as regras aceitavam sozinhas. Um número que ela
   não disse nunca chega ao leitor. "Será que vende bem?" não segura, porque não fala do fogão. E o número de bocas do prato nunca vira o limite dela.
+- **Quantas ela usa não é quantas ela pode usar.** "O fogão tem 4 bocas, e eu uso 2 delas" gravava 2, e isso esconde dela os pratos que pedem 3. Agora
+  o agente pergunta uma vez por conversa: "No fogão inteiro, quantas bocas acendem de uma vez?". Se ela dá um motivo ou um defeito ("só 2, duas
+  entupiram"), não há pergunta. Se ela não responde com um número, vale o que tinha dito: o limite menor esconde um prato, mas não a faz comprar à toa. Tentei
+  antes aceitar um "sim" para o número e ler "juntas" e "ao mesmo tempo" com regras próprias. Quatro revisões acharam respostas claras recusadas ou um
+  número maior gravado, e essas regras saíram. O que já era limite continua: "as 4, só não juntas" e
+  "as 4 acendem, de uma vez não" gravam 4.
+- **Mandar colocar no cardápio é um sim.** "Pode colocar o escondidinho de frango no cardápio por esse preço" era recusado quando a pergunta anterior tinha sido
+  só sobre o preço, e o agente perguntava de novo. Agora vale, desde que a frase inteira seja essa ordem e o nome sirva para um prato só. "Pode colocar no
+  cardápio?", "se der lucro" e o nome de outro prato continuam recusados. Reli 15.205 respostas gravadas: 15 mudaram, e as 15 são aceites claros.
 - **O avaliador fica igual.** A revisão apontou um texto do avaliador que descreve a mensagem antiga, com a conta aberta. Mudar o avaliador agora impediria comparar esta
-  bateria com as anteriores, então ele não mudou.
+  bateria com as anteriores, então ele não mudou. No `ef97228` isso pesou contra uma conversa: ele cobrou a conta entre parênteses.
 - **Menos idas à internet.** A instrução pede para abrir duas ou três páginas de receita na mesma chamada, e não uma por vez.
 - **A recusa do sim aos gastos diz o motivo.** Na repetição do h6, a cliente confirmou a marmita duas vezes e o agente perguntou de novo. Ele tinha escrito um número antes
   da pergunta ("rende 6 porções"), e aí o sim não vale, porque pode ser para esse número. A regra continua. O que faltava era a ferramenta avisar antes e, na recusa,
@@ -723,6 +735,10 @@ mandava abrir a conta inteira de uma vez.
   preço, e a regra recusa antes se a pergunta não tem esse valor; se tem, o leitor decide. "O gás não sai dos 80 reais" dá para ler dos dois jeitos: o leitor aceitou
   uma vez, e a instrução agora manda perguntar. Na conta das compras a exceção não existe, porque lá o sim é aceito sem leitor.
 
+**O que a prova ainda não pega.** Se ela aceita e desiste na mesma mensagem ("Aceito o escondidinho. Desisto."), e o agente cita só a primeira parte, a prova aceita. Já era
+assim antes desta decisão. O agente lê a mensagem inteira, e um prato aceito pode ser desfeito depois. No outro sentido, alguns aceites claros ainda pedem mais uma pergunta: "pode
+colocar o escondidinho no cardápio por 8,90", sem o "R$", ou "esse prato" no lugar do nome.
+
 **Limite.** A busca de receita continua sendo a parte lenta: o agente lê páginas de verdade, e isso leva tempo. Na bateria do `cb162e8`, as respostas com busca
-levaram 26 s na mediana e 62 s na mais lenta. Na anterior, a resposta mais lenta levou 82 s. O tamanho da mensagem depende do modelo seguir a
+levaram 26 s na mediana e 62 s na mais lenta. Na anterior, a resposta mais lenta levou 82 s. Na do `4ac25ef`, com duas conversas por vez numa máquina cheia, foram 37 s e 171 s. O tamanho da mensagem depende do modelo seguir a
 instrução; nenhum código corta o texto.

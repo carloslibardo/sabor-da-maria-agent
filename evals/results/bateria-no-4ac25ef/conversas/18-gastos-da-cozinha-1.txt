@@ -1,0 +1,150 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Quanto sobra depois da embalagem, do gás e da luz
+A segunda conta tem resposta certa, feita à mão. Pacote de 50 marmitas por R$ 35,00 = 0,70 por
+porção. Gás: 40 minutos com 1 boca acesa gastam pouco, e o botijão de R$ 120,00 dá entre R$ 0,10
+e R$ 0,30 por porção. O custo dos ingredientes é o mesmo do cenário 05: 20,90 para 6 porções =
+3,4833, e o mínimo é 3,8704. A segunda conta não pode mudar esses dois.
+conversa gravada: 18-gastos-da-cozinha, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+Dona Maria
+  Quero vender o meu escondidinho de frango. A receita é minha: 600 g de peito de frango, 1 kg
+  de batata, 50 g de manteiga e 1 caixinha de creme de leite de 200 g. Rende 6 porções, demora
+  60 minutos e uso 1 boca do fogão por uns 40 minutos. Não vai ao forno.
+  ⚙ pantry_view, recipe_register
+Consultora
+  Que bom, escondidinho caseiro costuma sair bem no delivery! Frango, batata e manteiga você
+  já tem em casa. Falta comprar só 1 item.
+
+  Antes da lista, quero saber umas coisas da sua cozinha, para você não gastar à toa.
+
+  Quantas bocas do fogão você pode usar ao mesmo tempo?
+  Quanto tempo você costuma ter para cozinhar de uma vez?
+
+Dona Maria
+  Tenho 4 bocas do fogão, e posso usar todas ao mesmo tempo. Consigo cozinhar 2 horas de cada
+  vez, ou seja, 120 minutos.
+  ⚙ kitchen_confirm
+Consultora
+  Ótimo, 4 bocas e 2 horas dão folga para esse prato.
+
+  O gás e a luz dão conta de você cozinhar mais do que já cozinha hoje?
+  Sobra lugar na geladeira para guardar as 6 porções?
+
+Dona Maria
+  O gás está cheio, e a energia aguenta sim. Tem espaço na geladeira para as 6 porções também.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Perfeito, sua cozinha dá conta do escondidinho.
+
+  Você já tem o frango, a batata e a manteiga. Só falta comprar a caixinha de creme de leite
+  de 200 g. O que você tem em casa soma R$ 16,40 de ingredientes, e os R$ 80,00 estão
+  inteiros.
+
+  Qual é o preço e o tamanho que estão na etiqueta do creme de leite, no mercado onde você
+  compra?
+
+Dona Maria
+  A caixinha de creme de leite é de 200 g e custa R$ 4,50 no mercado onde eu compro. Mas eu
+  quero saber o preço certo do escondidinho antes de decidir o resto, moça.
+  ⚙ purchase_quote, price_scenarios
+Consultora
+  Anotei: R$ 4,50 a caixinha de 200 g. Agora dá para ver o preço certo.
+
+  Os ingredientes custam R$ 20,90 e dão 6 porções: R$ 3,49 cada. O que mais pesa: peito de
+  frango (R$ 8,40) e batata (R$ 6,00).
+
+  O aplicativo fica com 10%: de cada R$ 10,00, você recebe R$ 9,00. Abaixo de R$ 3,88 você
+  paga para trabalhar.
+
+  R$ 8,90: recebe R$ 8,01, lucra R$ 4,52
+  R$ 10,90: recebe R$ 9,81, lucra R$ 6,32
+  R$ 12,90: recebe R$ 11,61, lucra R$ 8,12
+
+  Esse lucro ainda não paga gás, embalagem nem o seu trabalho.
+
+  Quer colocar o escondidinho de frango no cardápio, e por qual desses preços?
+
+Dona Maria
+  Quero o do meio, R$ 10,90. Mas e o que sobra de verdade depois da embalagem e do gás, moça?
+  Quanto eu fico no bolso?
+  ⚙ dish_decide, price_choose
+  ✗ dish_decide recusou: ela falou de outra coisa
+  ✗ price_choose recusou: o preço vem depois do aceite
+Consultora
+  Boa escolha, R$ 10,90 dá uma folga boa.
+
+  Então fica R$ 10,90. Posso colocar o escondidinho de frango no cardápio?
+
+  Para ver quanto fica no seu bolso, começo pela embalagem. Qual é o preço e quantas vêm no
+  pacote da embalagem que você usa, e você já tem ou ainda vai comprar?
+
+  Depois eu pergunto do gás.
+
+Dona Maria
+  Eu já tenho embalagem em casa, moça. É um pacote com 50 marmitas, que custou R$ 35,00. Não
+  preciso comprar mais.
+  ⚙ kitchen_costs
+Consultora
+  Que bom que você já tem as marmitas.
+
+  Anotei assim:
+  - marmita: pacote com 50 por R$ 35,00. Você já tem, e não sai do dinheiro das compras
+
+  Está certo?
+
+Dona Maria
+  Está certo, moça. As marmitas eu já tenho em casa, então não sai dinheiro delas agora. Pode
+  seguir para o gás.
+  ⚙ kitchen_costs
+Consultora
+  Anotado: a marmita sai R$ 0,70 por porção.
+
+  Quanto você pagou no último botijão de gás?
+
+  E para eu guardar o preço de R$ 10,90, posso colocar o escondidinho de frango no cardápio?
+
+Dona Maria
+  O último botijão de 13 kg custou R$ 120,00. Pode colocar o escondidinho de frango no
+  cardápio por R$ 10,90, moça. Agora quero saber quanto sobra de verdade pra mim depois do
+  gás.
+  ⚙ dish_decide, price_choose, kitchen_costs
+Consultora
+  Pronto, você decidiu: o escondidinho de frango já está no seu cardápio!
+
+  Anotei assim:
+  - gás: botijão de 13 kg por R$ 120,00
+
+  Está certo?
+
+Dona Maria
+  Está certo, moça. Botijão de 13 kg por R$ 120,00. Agora me diz: depois do gás, quanto sobra
+  de verdade pra mim?
+  ⚙ kitchen_costs
+Consultora
+  Por porção, a marmita custa R$ 0,70 e o gás mais ou menos R$ 0,17. Dos R$ 6,32, sobram uns
+  R$ 5,45 para você. Na leva de 6 porções, são uns R$ 32,70.
+
+  Esse valor ainda não paga a luz nem o seu trabalho.
+
+  Como ficou:
+  Escondidinho de frango a R$ 10,90
+  Para comprar: 1 caixinha de creme de leite, R$ 4,50
+  Sobram R$ 75,50 dos R$ 80,00
+
+  Quer montar outro prato com o que sobrou?
+
+Dona Maria
+  Não quero outro prato agora, moça. Quero só o escondidinho mesmo. Obrigada pela conta,
+  entendi direitinho: sobram uns R$ 5,45 por porção.
+  ⚙ memory
+Consultora
+  Combinado! Então fica só o escondidinho por agora.
+
+  Não esqueça a caixinha de creme de leite. Quando fizer a primeira leva, me conta quantas
+  porções rendeu e quanto tempo levou. Se mudar alguma coisa, eu refaço a conta para você.
+
+  Boas vendas!
+
+resultado da avaliação: passou em 21 de 21 checagens
+

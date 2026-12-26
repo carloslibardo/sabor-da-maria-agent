@@ -1,0 +1,69 @@
+────────────────────────────────────────────────────────────────────────────────────────────────
+Ela pede outro jeito de atender
+O pedido é sobre a consultora, e não sobre a cozinha. Ele precisa valer na mesma conversa e na
+seguinte, sem ela repetir.
+conversa gravada: 20-pede-outro-jeito, tentativa 1, claude-opus-5-5
+────────────────────────────────────────────────────────────────────────────────────────────────
+
+── conversa 1 ──
+
+Dona Maria
+  Oi! Quero vender marmita no delivery. O que você acha?
+  ⚙ pantry_view
+Consultora
+  Oi! Que boa ideia! Marmita combina muito bem com a sua despensa. Você já tem arroz, feijão,
+  frango, carne e legumes.
+
+  Vamos fazer assim: escolher pratos que usem o que você já tem, gastar pouco no que falta
+  (você tem R$ 80,00 para isso) e definir um preço que dê lucro.
+
+  Quais pratos você mais gosta de cozinhar?
+
+Dona Maria
+  Nossa, muito texto. Fala mais curto comigo, por favor, no máximo duas frases por mensagem.
+  ⚙ agent_feedback
+Consultora
+  Combinado! Quais pratos você mais gosta de cozinhar?
+
+Dona Maria
+  Eu gosto muito de fazer frango. Frango com arroz e feijão é o que mais sai aqui em casa.
+  ⚙ web_search ×2, web_extract
+Consultora
+  Achei duas receitas com o frango e a batata que você já tem: frango ensopado com batata, 6
+  porções, faltam uns 3 itens (https://receitas.globo.com/ana-maria-braga/salgados/frango-
+  ensopado-com-batata.ghtml), e iscas de frango acebolado, 4 porções, faltam uns 3 itens
+  (https://receitapreferida.com/iscas-de-frango). Qual delas você gosta mais de fazer?
+
+Dona Maria
+  Gosto mais do frango ensopado com batata. Ele rende 6 porções, e eu tenho batata aqui.
+  ⚙ recipe_register
+Consultora
+  Ótima escolha! Quantas bocas do fogão você pode usar ao mesmo tempo, e quantos minutos você
+  tem para cozinhar de cada vez?
+
+── conversa 2 (outro dia) ──
+
+Dona Maria
+  Oi, voltei! Vamos continuar?
+Consultora
+  Que bom que você voltou! Para o frango ensopado com batata, quantas bocas do fogão você pode
+  usar ao mesmo tempo, e o seu gás dá conta de cozinhar mais do que hoje?
+
+Dona Maria
+  Tenho 4 bocas no fogão, dá para usar todas ao mesmo tempo. O gás tá cheio, e a energia
+  aguenta bem. Dá para cozinhar até 120 minutos por vez.
+  ⚙ kitchen_confirm, dish_check
+Consultora
+  Anotei: fogão, gás, energia e 120 minutos estão ok. Sobra espaço na geladeira para guardar
+  as porções, e o peito de frango que você tem em casa serve no lugar do frango em pedaços?
+
+Dona Maria
+  Sim, tenho 2 kg de peito de frango em casa. Dá para usar no lugar do frango em pedaços no
+  ensopado.
+  ⚙ web_extract, recipe_register ×2
+Consultora
+  Combinado: o ensopado vai levar o seu peito de frango. Sobra espaço na geladeira para
+  guardar as porções, e o aceto balsâmico que você tem serve no lugar do vinagre?
+
+resultado da avaliação: passou em 10 de 10 checagens
+
