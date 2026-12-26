@@ -530,7 +530,8 @@ class Consultant:
         if uses is None or (not isinstance(proved, proof.Refusal) and value > uses):
             return False
         # Once, whatever words the question comes in: a second message like this one stands. Another conversation in between asks again.
-        asked, here = state.get("stove_asked") or {}, {"session": heard.session, "index": heard.index}
+        asked = state.get("stove_asked") or {}
+        here = {"session": heard.session, "index": heard.index, "message": heard.message}  # a shortened history reuses an index
         if asked.get("session") == heard.session and asked != here:
             return False
         with self.store.change("stove_asked", here) as saved:

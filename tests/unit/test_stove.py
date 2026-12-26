@@ -259,3 +259,26 @@ def test_a_stove_that_does_not_work_is_still_a_no(table):
     table.says("Nenhuma boca funciona, moça.")
     told = {"fact": "bocas", "status": "no", "quote": "Nenhuma boca funciona, moça."}
     assert table.agent.kitchen_confirm("s1", [told])["cozinha"] == ["bocas do fogão: não"]
+
+
+@pytest.mark.parametrize(
+    "said",
+    ["Uso 4 bocas, todas funcionam.", "Uso 4 bocas ao mesmo tempo, todas acendem.", "O fogão tem 4 bocas e todas funcionam. Uso 4.",
+     "Tem 2 bocas e todas funcionam. Uso 2.", "O fogão tem 4 bocas. Uso 2. As outras não acendem.", "Tem 4 bocas. Uso 2 delas. As de trás queimaram.",
+     "Tem 4 bocas. Uso 2 delas. Duas pifaram.", "Tem 4 bocas. Uso 2 delas. Porque prefiro.", "O fogão tem 4 bocas. Uso 2, não gosto de encher."],
+)  # fmt: skip
+def test_nothing_to_find_out(said):
+    assert stove.only_uses(said) is None
+
+
+def test_the_question_is_about_the_same_number_that_is_saved():
+    assert "ao mesmo tempo" in stove.QUESTION
+
+
+def test_a_shortened_history_does_not_bring_the_question_back(table):
+    with pytest.raises(SaborError, match="quantas bocas usa"):
+        burners(table, "O fogão tem 4 bocas, e eu uso 2 delas.", 2)
+    with table.agent.store.change("test", {}) as state:  # the next message lands on the index of the first one
+        state["stove_asked"]["index"] = len([m for m in table.history if m["role"] == "user"])
+    said = "Tem 4 bocas, uso 2 delas."
+    assert burners(table, said, 2) == saved(2)
