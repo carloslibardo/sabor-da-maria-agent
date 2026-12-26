@@ -91,6 +91,16 @@ def test_a_name_that_fits_two_dishes_is_not_an_order_for_one_of_them():
     assert answer("Pode colocar o escondidinho de frango no cardápio.", others=["Escondidinho de carne"]) is None
 
 
+def test_the_name_may_have_short_words_in_the_middle():
+    said = "Pode colocar o espaguete à carbonara no cardápio por esse preço."
+    assert (
+        accepts(
+            Heard("s1", 1, quote=said, message=said, asked="Qual desses preços combina mais com você?"), "Espaguete à carbonara"
+        )
+        is None
+    )
+
+
 def test_the_fear_of_a_loss_beside_the_order_goes_to_the_second_reading():
     refusal = answer(RECORDED)
     assert isinstance(refusal, Refusal) and refusal.soft
